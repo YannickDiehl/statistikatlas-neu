@@ -164,7 +164,7 @@ allbus %>%
   ) %>%
   describe(populismus)'
 
-V$a1w <- '# Populismus-Index wie in Schritt 1, mit mindestens fünf von sieben Antworten
+V$a1w <- '# Populismus-Index: Mittelwert der sieben Aussagen je Person, mit mindestens fünf von sieben Antworten
 # Wie populistisch sind die Befragten im Mittel? Aussage über alle: mit Gewicht
 allbus %>%
   mutate(
@@ -196,7 +196,7 @@ allbus %>%
   reliability(pa31, pa32, pa33)
 '
 
-V$a3 <- '# Wie zuverlässig messen die sechs Aussagen zum Islam zusammen, so wie sie im Datensatz stehen?
+V$a3 <- '# Wie zuverlässig messen die sechs Aussagen zu Islam und Muslimen zusammen, so wie sie im Datensatz stehen?
 allbus %>%
   reliability(mm01, mm02, mm03, mm04, mm05, mm06) %>%
   summary()'
@@ -462,6 +462,7 @@ d <- beschr(out, "populismus")
 ok("A1 a1b N mit min_valid = 5", d[["n"]], 3595)
 ok("A1 Mean ungewichtet min 5 (Sonderfall)", d[["mean"]], 2.602)
 ok("A1 Zusätzliche Personen", 3595 - 3427, 168)
+ja("Übung 3 Festlegung u3-tipp (Aufgaben-Abgleich): 168 liegt zwischen 50 und 500", 3595 - 3427 > 50 && 3595 - 3427 < 500)
 out <- laufen("a1 (min_valid = 6)", loesen(V$a1, list("7" = "6")))
 ok("A1 N mit min_valid = 6", beschr(out, "populismus")[["n"]], 3563)
 out <- laufen("a1 (min_valid = 1)", loesen(V$a1, list("7" = "1")))
@@ -513,6 +514,7 @@ k <- rel_kurz(out); ok("A2 Vorlage wie dasteht: alpha", k$alpha, 0.833)
 out <- laufen("a2ohne (gelöst)", loesen(V$a2ohne, list("pa29, " = "")))
 k <- rel_kurz(out)
 ok("A2 a2d alpha ohne pa29", k$alpha, 0.842); ok("A2 ohne pa29: N", k$n, 3441)
+ja("Übung 4 Festlegung u4-tipp (Aufgaben-Abgleich): ohne pa29 etwas mehr N, 14 mehr", k$n - 3427 == 14)
 ja("A2 ohne pa29: Stufe Good", k$stufe == "Good")
 o <- capture.output(roh %>% frequency(pa29, weights = wghtpew))
 ok("A2 pa29 Zustimmung gewichtet (Cum. % bei 2)", freq(o, "2")[4], 78.01)
@@ -608,6 +610,125 @@ i <- which(grepl("^\\|\\s+3\\s+\\|", out))
 zp <- out[i + 1]
 ok("A4 frei West alle drei col %", zahlen(zp)[1], 12.9)
 ok("A4 frei Ost alle drei col %", zahlen(zp)[2], 20.7)
+
+# =============================================================================================
+abschnitt("Lernpfad: Schritte „Zum Anfassen“ in Aufgabe 1 und 3 (seit 25.11.2026)")
+# =============================================================================================
+# Konstruierte Personen (ANFASSEN in src/chapter/s08/content.ts), keine ALLBUS-Daten. Person A ist die Person aus
+# Aufgabe 1, Schritt 2; Person B ein Vorschlag; dazu A mit Ausrutscher (pa31: 4 statt 3) und A mit pa33 andersherum gefragt (4).
+bsp <- tibble(
+  person = c("A", "B", "A mit Ausrutscher", "A, pa33 andersherum"),
+  pa29 = c(1, 4, 1, 1), pa30 = c(2, 4, 2, 2), pa31 = c(3, 5, 4, 3), pa32 = c(2, 3, 2, 2),
+  pa33 = c(2, 4, 2, 4), pa34 = c(4, 4, 4, 4), pa35 = c(3, 5, 3, 3)
+) %>%
+  mutate(
+    summe = row_sums(pick(pa29, pa30, pa31, pa32, pa33, pa34, pa35), min_valid = 7),
+    index = row_means(pick(pa29, pa30, pa31, pa32, pa33, pa34, pa35), min_valid = 7)
+  )
+ok("Anfassen A: Summe", bsp$summe[1], 17)
+ok("Anfassen A: Indexwert", round(bsp$index[1], 2), 2.43)
+ok("Anfassen B: Summe", bsp$summe[2], 29)
+ok("Anfassen B: Indexwert", round(bsp$index[2], 2), 4.14)
+ok("Anfassen Ausrutscher: Summe", bsp$summe[3], 18)
+ok("Anfassen Ausrutscher: Indexwert", round(bsp$index[3], 2), 2.57)
+ok("Anfassen Ausrutscher: ein Siebtel mehr", round(bsp$index[3] - bsp$index[1], 2), 0.14)
+ok("Anfassen andersherum: einfach gemittelt, Summe", bsp$summe[4], 19)
+ok("Anfassen andersherum: einfach gemittelt", round(bsp$index[4], 2), 2.71)
+# Umpolen auf der Skala 1 bis 5: (kleinster + größter Code) − alter Wert, aus 4 wird 2
+um <- bsp %>%
+  filter(person == "A, pa33 andersherum") %>%
+  mutate(
+    pa33_um = (1 + 5) - pa33,
+    index_um = row_means(pick(pa29, pa30, pa31, pa32, pa33_um, pa34, pa35), min_valid = 7)
+  )
+ok("Anfassen andersherum: pa33 umgepolt", um$pa33_um, 2)
+ok("Anfassen andersherum: richtig gepolt wieder wie A", round(um$index_um, 2), 2.43)
+# Die gesperrte Stufe „Alle Befragten“ zeigt den gewichteten Mittelwert aus Aufgabe 1 (a1d, oben geprüft): 2,646.
+# (Seit dem Kursplan 26.11.2026 hat der Lernpfad diese Stufe nicht mehr; Person A, Ausrutscher und pa33 andersherum bleiben.)
+
+# =============================================================================================
+abschnitt("Lernpfad, Kursplan (26.11.2026): Kern A1 Teil 3, Kern A2 „Wer tanzt aus der Reihe?“, Übung 4")
+# =============================================================================================
+# A1 Teil 3: fünf Zeilen (FIVE_ROWS), Regel min_valid = 5; Zeilen 1 bis 3 bekommen einen Wert.
+zeilen <- tibble(
+  pa29 = c(1, 2, 1, NA, NA), pa30 = c(2, 2, NA, NA, NA), pa31 = c(3, NA, 2, NA, NA), pa32 = c(2, 3, NA, 3, NA),
+  pa33 = c(2, 2, 1, NA, NA), pa34 = c(4, 3, 2, 4, NA), pa35 = c(3, 2, 1, NA, NA)
+) %>%
+  mutate(index = row_means(pick(pa29, pa30, pa31, pa32, pa33, pa34, pa35), min_valid = 5))
+ja("Kursplan A1 Teil 3: Wert für Zeile 1 bis 3, nicht für 4 und 5", identical(!is.na(zeilen$index), c(TRUE, TRUE, TRUE, FALSE, FALSE)))
+ok("Kursplan A1 Teil 3: Zeile 1", round(zeilen$index[1], 2), 2.43)
+ok("Kursplan A1 Teil 3: Zeile 2 (sechs Antworten)", round(zeilen$index[2], 2), 2.33)
+ok("Kursplan A1 Teil 3: Zeile 3 (fünf Antworten)", round(zeilen$index[3], 2), 1.40)
+
+# A2: sechs Personen (K bis P), vier Aussagen; p3 andersherum gefragt (ANFASSEN_REIHE in content.ts), keine ALLBUS-Daten.
+reihe <- tibble(p1 = c(2, 1, 4, 3, 5, 5), p2 = c(1, 3, 2, 3, 4, 4), p3 = c(5, 4, 3, 1, 2, 2), p4 = c(1, 2, 3, 2, 4, 1))
+roh_out <- withCallingHandlers(capture.output(reihe %>% reliability(p1, p2, p3, p4) %>% summary()), warning = function(w) invokeRestart("muffleWarning"))
+roh_rel <- rel_lang(roh_out)
+ok("Kursplan A2 wie gefragt: α", roh_rel$alpha, -0.547)
+ok("Kursplan A2 wie gefragt: Trennschärfe p3", roh_rel$items$p3[3], -0.721)
+ja("Kursplan A2 wie gefragt: nur p3 negativ", all(sapply(c("p1", "p2", "p4"), function(v) roh_rel$items[[v]][3] > 0)))
+# Teil 2: dasselbe r mit dem Mittelwert der übrigen drei (so zeichnet es das Streudiagramm)
+uebrige <- rowMeans(select(reihe, p1, p2, p4))
+ok("Kursplan A2 Teil 2: r von p3 mit dem Mittelwert der übrigen", round(cor(reihe$p3, uebrige), 3), -0.721)
+reihe_um <- reihe %>% mutate(p3 = 6 - p3)
+um_rel <- rel_lang(capture.output(reihe_um %>% reliability(p1, p2, p3, p4) %>% summary()))
+ok("Kursplan A2 umgepolt: α", um_rel$alpha, 0.794)
+trenn_soll <- c(p1 = 0.667, p2 = 0.679, p3 = 0.721, p4 = 0.398)
+for (v in names(trenn_soll)) ok(paste("Kursplan A2 umgepolt: Trennschärfe", v), um_rel$items[[v]][3], trenn_soll[[v]])
+ok("Kursplan A2 Teil 4: Alpha if Deleted p4", um_rel$items$p4[4], 0.829)
+ja("Kursplan A2 Teil 4: nur ohne p4 steigt α",
+   all(sapply(c("p1", "p2", "p3"), function(v) um_rel$items[[v]][4] < um_rel$alpha)) && um_rel$items$p4[4] > um_rel$alpha)
+ok("Kursplan A2 Teil 4: α ohne p4 (Gegenprobe)", rel_kurz(capture.output(reihe_um %>% reliability(p1, p2, p3)))$alpha, 0.829)
+r_soll <- matrix(c(1, 0.559, 0.638, 0.384, 0.559, 1, 0.717, 0.317, 0.638, 0.717, 1, 0.329, 0.384, 0.317, 0.329, 1), 4)
+ja("Kursplan A2 Teil 3 und 4: Korrelationsmatrix nach dem Umpolen", isTRUE(all.equal(unname(round(cor(as.matrix(reihe_um)), 3)), r_soll)))
+
+# Übung 4, Bild nach dem Prüfen: Korrelationsmatrix der sieben Populismus-Aussagen (PA_COR), ungewichtet, listenweise
+pa_rel <- roh %>% reliability(pa29, pa30, pa31, pa32, pa33, pa34, pa35)
+pa_soll <- matrix(c(
+  1, 0.277, 0.250, 0.254, 0.316, 0.246, 0.222,
+  0.277, 1, 0.507, 0.515, 0.407, 0.324, 0.480,
+  0.250, 0.507, 1, 0.532, 0.498, 0.433, 0.503,
+  0.254, 0.515, 0.532, 1, 0.508, 0.458, 0.575,
+  0.316, 0.407, 0.498, 0.508, 1, 0.497, 0.465,
+  0.246, 0.324, 0.433, 0.458, 0.497, 1, 0.368,
+  0.222, 0.480, 0.503, 0.575, 0.465, 0.368, 1), 7)
+ja("Kursplan Übung 4: Korrelationsmatrix pa29 bis pa35", isTRUE(all.equal(unname(round(pa_rel$inter_item_cor, 3)), pa_soll)))
+ok("Kursplan Übung 4: n listenweise", pa_rel$n, 3427)
+
+# =============================================================================================
+abschnitt("Lernpfad, Funktionen im Kern (27.11.2026): TEMPLATES_LERNPFAD in content.ts, wörtlich")
+# =============================================================================================
+# Sie stehen nicht im Plan (sitzung08.md): Der Plan-Abgleich unten kennt nur die Atlas-Vorlagen in V.
+LP <- list()
+LP$a1t_lp <- r"(# Westen und Osten im Populismus-Index: t-Test wie in Sitzung 7, gewichtet
+# populismus bilden: wie in der ersten Vorlage
+allbus %>%
+  mutate(
+    populismus = row_means(pick(pa29, pa30, pa31, pa32, pa33, pa34, pa35), min_valid = 5)
+  ) %>%
+  t_test(populismus, group = eastwest, weights = wghtpew))"
+LP$a2k_lp <- r"(# Was steckt hinter einer Zahl der Korrelationsmatrix?
+# pa32 und pa35 als Kreuztabelle mit Zeilenprozent, ohne Gewicht wie reliability()
+allbus %>%
+  crosstab(pa32, pa35, percentages = "row"))"
+out <- laufen("a1t_lp", LP$a1t_lp)
+z <- finde(out, "^\\s*t\\(")
+ja("Kern A1 Vorlage 2: t-Test-Zeile wie erwartet", grepl("t(856.1) = 8.264, p < 0.001 ***, g = 0.375 (small), N = 3591", z, fixed = TRUE))
+# Lösungsschutz: Die Kurzausgabe nennt keinen Gruppenmittelwert und nicht den Gesamtmittelwert 2,646 (a1d).
+ja("Kern A1 Vorlage 2: keine Mittelwerte in der Kurzausgabe", !any(grepl("2\\.646|Mean", out)))
+out <- laufen("a2k_lp", LP$a2k_lp)
+ja("Kern A2 Vorlage 2: N (valid) 3499, ohne Gewicht", any(grepl("N (valid): 3499", out, fixed = TRUE)) && !any(grepl("Weight", out)))
+zp <- function(n) zahlen(out[grep("row %", out)[n]])
+ok("Kern A2 Vorlage 2: pa32 voll zu, pa35 voll zu (Zeilenprozent)", zp(1)[1], 61.2)
+ok("Kern A2 Vorlage 2: pa32 eher zu, pa35 eher zu", zp(2)[2], 38.0)
+ok("Kern A2 Vorlage 2: teils/teils, teils/teils", zp(3)[3], 46.8)
+ok("Kern A2 Vorlage 2: lehne eher ab, lehne eher ab", zp(4)[4], 41.0)
+# Text: „auf oder nahe der Diagonale“ — in Zeile 1 bis 4 liegt das größte Prozent auf der Diagonale, in Zeile 5 eine Spalte daneben.
+for (n in 1:4) ja(sprintf("Kern A2 Vorlage 2: Zeile %d größtes Prozent auf der Diagonale", n), which.max(zp(n)[1:5]) == n)
+ja("Kern A2 Vorlage 2: Zeile 5 größtes Prozent eine Spalte neben der Diagonale", which.max(zp(5)[1:5]) == 4)
+# pa32 und pa35 sind das am stärksten korrelierte Paar (0,575); pa29 (Antwort von a2b) steht nicht in der Vorlage.
+ok("Kern A2 Vorlage 2: r(pa32, pa35) in der Matrix", round(pa_rel$inter_item_cor[4, 7], 3), 0.575)
+ja("Kern A2 Vorlage 2: pa29 nicht in der Vorlage", !grepl("pa29", LP$a2k_lp))
 
 # =============================================================================================
 abschnitt("Fehlermeldungen dieser Sitzung (Wortlaut für die Fehlerhilfe)")

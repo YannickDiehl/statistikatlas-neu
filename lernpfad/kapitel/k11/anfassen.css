@@ -1,0 +1,42 @@
+/* Kapitel 11, „Zum Anfassen“ (anfassen.tsx, Kursplan 26.11.2026): nur die Zeichen dieses Kapitels. Rahmen, Knöpfe, Regler, Achsen und
+   Text kommen aus dem Baukasten (lernpfad/react/anfassen/anfassen.css).
+   Anteile als Kreise (Beispiel blau, Kreuztabelle grün, Modell weiß mit Ring); Gerade orange gestrichelt, deine Verlängerung dunkel
+   gepunktet mit hohlem Punkt; S-Kurve petrol, die fallende blass gestrichelt; 100 % grau gestrichelt; Schritte als dunkle Pfeile.
+   Formen und Strichart tragen die Bedeutung mit, nicht nur die Farbe. */
+.af-svg .af11-punkt{fill:#86B9DE;stroke:#1E2D3C;stroke-width:1.5}
+.af-svg .af11-punkt.echt{fill:#9FD3B4;stroke:#2f7a4f}
+.af-svg .af11-punkt.modell{fill:#fff;stroke:#2E8C86;stroke-width:2.5}
+.af-svg .af11-gerade{fill:none;stroke:#c97b55;stroke-width:2.4;stroke-dasharray:8 4}
+.af-svg .af11-du{fill:none;stroke:#1E2D3C;stroke-width:2;stroke-dasharray:2 3}
+.af-svg .af11-eigen{fill:#fff;stroke:#1E2D3C;stroke-width:2.2}
+.af-svg .af11-kurve{fill:none;stroke:#2E8C86;stroke-width:3}
+.af-svg .af11-kurve.blass{stroke:#9DC9C5;stroke-width:2.2;stroke-dasharray:6 4}
+.af-svg .af11-grenze{fill:none;stroke:#8a939c;stroke-width:1.4;stroke-dasharray:5 4}
+.af-svg .af11-pfeil{stroke:#1E2D3C;stroke-width:2.2}
+.af-svg .af11-spitze{fill:#1E2D3C}
+.af-legende .af11-kurve,.af-legende .af11-gerade,.af-legende .af11-du,.af-legende .af11-grenze{fill:none}
+.af .k11-richtig{font-weight:800;color:#2f7a4f;margin-left:4px;white-space:nowrap}
+.af .k11-karten-rahmen{margin:12px 0 0;max-width:100%;overflow-x:auto;border-radius:8px}
+.af .k11-karten-rahmen:focus-visible{outline:3px solid #2C6CA8;outline-offset:2px}
+.af .k11-karten{margin:0;border-collapse:collapse;font-size:15px}
+.af .k11-karten th,.af .k11-karten td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+.af .k11-karten select{font:inherit;font-size:15px;padding:4px 6px;border:1.5px solid var(--line);border-radius:8px;background:#fff;max-width:100%}
+.af .k11-karten select:disabled{color:var(--ink);opacity:1;background:var(--gelbh)}
+/* Stufe 2b: auf Touch mindestens 44 px hoch (wie die Auswahlfelder in K06) */
+@media (pointer:coarse){ .af .k11-karten select{min-height:44px} }
+@media (max-width:520px){
+  .af .k11-karten{font-size:14px}
+  .af .k11-karten th,.af .k11-karten td{padding:5px 4px}
+  .af .k11-karten select{font-size:14px;padding:3px 2px}
+}
+
+@media (forced-colors:active){
+  .af-svg .af11-punkt,.af-svg .af11-punkt.echt{fill:Highlight;stroke:CanvasText}
+  .af-svg .af11-punkt.modell,.af-svg .af11-eigen{fill:Canvas;stroke:CanvasText}
+  .af-svg .af11-gerade,.af-svg .af11-du,.af-svg .af11-kurve,.af-svg .af11-pfeil{stroke:CanvasText}
+  .af-svg .af11-kurve.blass,.af-svg .af11-grenze{stroke:GrayText}
+  .af-svg .af11-spitze{fill:CanvasText}
+  .af .k11-richtig{color:CanvasText}
+  .af .k11-karten select{border-color:CanvasText}
+  .af .k11-karten-rahmen:focus-visible{outline-color:Highlight}
+}

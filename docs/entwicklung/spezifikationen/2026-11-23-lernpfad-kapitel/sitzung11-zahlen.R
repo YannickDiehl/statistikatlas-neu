@@ -247,6 +247,35 @@ txt_m1 <- ausgabe(summary(m1))
 zeile(txt_m1, "- N: 2759")
 zeile(txt_m1, "pflicht", "1.358", "0.089", "233.933", "1", "<.001", "3.888", "3.267", "4.628")
 zeile(txt_m1, "(Intercept)", "-1.160")
+
+# ---------------------------------------------------------------------------------------------
+# Lernpfad, Kursplan 26.11.2026: Zum Anfassen in Aufgabe 1 und 2 (k11/anfassen.tsx, content.ts ANFASSEN_*)
+# ---------------------------------------------------------------------------------------------
+ok_v <- function(name, ist, soll, tol = 0) for (i in seq_along(soll)) ok(sprintf("%s, Stufe %d", name, i), ist[i], soll[i], tol)
+# Konstruiertes Beispiel: vier Stufen mit je 100 Personen, 20, 50, 80, 95 sagen Ja (keine ALLBUS-Daten)
+bsp_p <- c(20, 50, 80, 95)
+ok_v("Beispiel: Prozentpunkte je Stufe", diff(bsp_p), c(30, 30, 15))
+ok("Aufgabe 1, Teil 1: verlängerte Gerade bei Stufe 4 (%)", bsp_p[3] + (bsp_p[3] - bsp_p[2]), 110)
+bsp_chance <- bsp_p / (100 - bsp_p)
+ok_v("Beispiel: Chance je Stufe", round(bsp_chance, 2), c(0.25, 1, 4, 19))
+ok_v("Aufgabe 1, Teil 2: Logit Stufe 1 bis 3", round(log(bsp_chance[1:3]), 2), c(-1.39, 0, 1.39))
+# Aufgabe 2, Teil 1: S-Kurve durch Stufe 2 (50 %) mit dem Faktor f je Stufe; f = 4 ist unter den Reglerstellungen die beste
+kurve <- function(x, f) plogis(log(f) * (x - 2))
+faktoren <- c(0.25, 0.5, 1, 2, 3, 4, 6, 8)
+qs <- sapply(faktoren, function(f) sum((100 * kurve(1:4, f) - bsp_p)^2))
+stopifnot(faktoren[which.min(qs)] == 4)
+ok_v("Aufgabe 2, Teil 1: Kurve mit Faktor 4 (%)", round(100 * kurve(1:4, 4), 1), c(20, 50, 80, 94.1))
+ok_v("Aufgabe 2, Teil 1: Schritte auf der Kurve, 2→3 und 3→4", round(100 * diff(kurve(2:4, 4))), c(30, 14))
+ok("Aufgabe 2, Teil 1: Logit-Schritt ln 4", round(log(4), 2), 1.39)
+# Lösungsschutz: keine Zahl des Beispiels trifft eine Antwort (a1b 94,17 ± 0,2; a1c 61,4; a1f 82,33 ± 1,6; a3c 16; a4b 94,82)
+stopifnot(!any(abs(c(bsp_p, bsp_chance, 110, 30, 14) - 94.17) <= 0.2), !any(abs(c(bsp_p, bsp_chance) - 82.33) <= 1.6))
+# Gesperrte letzte Stufe: echte Anteile je Stufe (Zeilenprozent), ihre Chance und ihr Logit, die S-Kurve des Modells m1
+echt_p <- c(61.4, 78.3, 94.8, 98.8)
+ok_v("Anfassen: Chance je Stufe (echte Anteile)", round(echt_p / (100 - echt_p), 2), c(1.59, 3.61, 18.23, 82.33))
+ok_v("Anfassen: Logit je Stufe (echte Anteile)", round(log(echt_p / (100 - echt_p)), 2), c(0.46, 1.28, 2.90, 4.41))
+s_kurve <- predict(m1, newdata = tibble(pflicht = 1:4), type = "response")
+ok_v("Anfassen: S-Kurve waehlen ~ pflicht, pflicht 1 bis 4", round(unname(s_kurve), 7), c(0.549398, 0.8258129, 0.9485458, 0.9862414))
+ok_v("Anfassen: S-Kurve mit den gedruckten Zahlen (−1,160 + 1,358 × Stufe)", round(plogis(-1.160 + 1.358 * 1:4), 3), round(unname(s_kurve), 3))
 modell <- a %>% logistic_regression(waehlen ~ pflicht + interesse, weights = wghtpew)
 zeile(ausgabe(modell), "Nagelkerke R2 = 0.275, chi2(2) = 265.83, p < 0.001 ***, Accuracy = 95.1%, N = 2758")
 txt_m <- ausgabe(summary(modell))
@@ -266,6 +295,10 @@ zeile(txt_m, "(Intercept)", "-2.154", "0.371", "33.682", "1", "<.001", "0.116")
 zeile(txt_m, "pflicht", "1.326", "0.090", "214.993", "1", "<.001", "3.765", "3.154", "4.495")
 zeile(txt_m, "interesse", "0.340", "0.096", "12.513", "1", "<.001", "1.405", "1.164", "1.696")
 ok("Interesse: (1.405 - 1) * 100", round((1.405 - 1) * 100, 1), 40.5)
+# Lernpfad, Aufgabe 2, gesperrter Teil: dein Modell bei mittlerem Interesse (3), mit den gedruckten Zahlen
+km <- plogis(-2.154 + 1.326 * 1:4 + 0.340 * 3)
+ok_v("Anfassen A2: Schritte je Stufe Pflichtgefühl bei Interesse 3 (Prozentpunkte)", round(100 * diff(km)), c(27, 12, 4))
+ok_v("Anfassen A2: gedruckte Zahlen nahe an predict() bei Interesse 3", abs(km - predict(modell, newdata = tibble(pflicht = 1:4, interesse = 3), type = "response")) < 5e-3, rep(TRUE, 4))
 ok("Kehrwert bei falscher Richtung: 1 / 3.765", round(1 / 3.765, 2), 0.27)
 d_m <- a %>% transmute(y = num(waehlen), p = num(pflicht), i = num(interesse), w = num(wghtpew)) %>%
   filter(!is.na(y), !is.na(p), !is.na(i))
@@ -405,13 +438,15 @@ allbus %>%
   logistic_regression(lm30 ~ age, weights = wghtpew) %>%
   marginal_effects() %>%
   summary()',
-  a1f = '# Wählen als 0/1 bilden und auszählen, gewichtet
+  a1f = '# Wie viele wollen wählen? Auszählen, gewichtet
+# Vorbereitung: Wahlabsicht als 0/1 (wie die Regel gebaut ist, liest du in Aufgabe 2)
 allbus %>%
   mutate(
     waehlen = rec(pv01, rules = "1:90=1 [würde wählen]; 91=0 [würde nicht wählen]; else=NA")
   ) %>%
   frequency(waehlen, weights = wghtpew)',
-  a1k = '# Wählen als 0/1 und Pflichtgefühl umgepolt; Kreuztabelle mit Zeilenprozent, gewichtet
+  a1k = '# Wie viel Prozent jeder Stufe Pflichtgefühl wollen wählen? Zeilenprozent, gewichtet
+# Vorbereitung: Wahlabsicht als 0/1, Pflichtgefühl umgepolt (höher = mehr Pflichtgefühl)
 allbus %>%
   mutate(
     waehlen = rec(pv01, rules = "1:90=1 [würde wählen]; 91=0 [würde nicht wählen]; else=NA"),
@@ -588,5 +623,112 @@ zeile(g$a3p, "0.7644409", "0.9243475", "0.9601851", "0.9891065")
 stopifnot(identical(g$a4r, "[1] 94.81508"))
 stopifnot(identical(g$a4l, "[1] 1122.279"))
 cat("  ok  Getauschte Fassungen: 4, 82.33333, 3.765, 40.5, 0.764588, 0.9601851/0.9891065, 94.81508, 1122.279\n")
+
+# =============================================================================================
+cat("\n==== Lernpfad, Funktionen im Kern (27.11.2026): TEMPLATES_LERNPFAD in content.ts, wörtlich ====\n")
+# =============================================================================================
+# Sie stehen nicht im Plan (sitzung11.md): Der Plan-Abgleich oben kennt nur die Atlas-Vorlagen.
+ja <- function(name, bed) { if (!isTRUE(bed)) stop(name); cat(sprintf("  ok  %s\n", name)) }
+LP <- list()
+LP$a2p_lp <- r"(# Variablen wie in Schritt 2; nur wer bei allen drei eine gültige Antwort hat
+daten <- allbus %>%
+  mutate(
+    waehlen   = rec(pv01, rules = "1:90=1 [würde wählen]; 91=0 [würde nicht wählen]; else=NA"),
+    pflicht   = rec(pe09, rules = "rev"),
+    interesse = rec(pa02a, rules = "rev")
+  ) %>%
+  drop_na(waehlen, pflicht, interesse)
+
+# Die abhängige Variable im Modell, gezählt: nur 0 und 1? Wie viele Nullen?
+daten %>%
+  frequency(waehlen)
+
+# Modell wie in Schritt 2
+modell <- daten %>%
+  logistic_regression(waehlen ~ pflicht + interesse, weights = wghtpew)
+
+# Exp(B) des Pflichtgefühls nachrechnen: exp() macht aus B den Faktor für die Chance
+exp(coef(modell))["pflicht"]
+
+# Vier Personen von Hand: je Stufe Pflichtgefühl eine, alle mit mittlerem Interesse (3)
+stufen <- tibble(
+  pflicht   = c(1, 2, 3, 4),
+  interesse = c(3, 3, 3, 3)
+)
+
+# Vorhergesagte Wahrscheinlichkeit je Person
+modell %>%
+  predict(newdata = stufen, type = "response")
+
+# Die Schritte gemittelt über alle im Modell (R zeigt einen Anteil)
+modell %>%
+  marginal_effects())"
+lp <- frisch(LP$a2p_lp)
+out <- lp$out
+cat(out, sep = "\n")
+# frequency(): gezählt (ohne Gewicht), nur 0 und 1, 146 Nullen von 2.778 (Verstehen, Voraussetzungen), kein System
+ja("Kern A2 Schritt 4: frequency() ungewichtet", !any(grepl("Weighted Frequency", out)))
+zeile(out, "0", "würde nicht wählen", "146", "5.26")
+zeile(out, "1", "würde wählen", "2632", "94.74")
+zeile(out, "Total", "2778")
+ja("Kern A2 Schritt 4: kein fehlender Wert nach drop_na()", !any(grepl("System", out)))
+# Lösungsschutz: weder 94,17 (a1b, Übung 3) noch 94,82 (a4b, Übung 2) in der Ausgabe
+ja("Kern A2 Schritt 4: keine 94.17 und keine 94.8x in der Ausgabe", !any(grepl("94\\.17|94\\.8", out)))
+# Das Modell ist dasselbe wie in Schritt 2 (drop_na ändert nichts): N gewichtet 2.758, Exp(B) 3,765 und 1,405
+m <- lp$env$modell
+ja("Kern A2 Schritt 4: dasselbe Modell wie Schritt 2 (N, B)", isTRUE(all.equal(unname(round(coef(m), 3)), c(-2.154, 1.326, 0.340))) && round(m$n) == 2758)
+# predict(): vier Stufen bei mittlerem Interesse, wie der gesperrte Teil von A2 Schritt 1 (+27, +12, +4 Prozentpunkte)
+zeile(out, "0.5477045", "0.8201193", "0.9449511", "0.9847629")
+p <- predict(m, newdata = tibble(pflicht = 1:4, interesse = 3), type = "response")
+ja("Kern A2 Schritt 4: Schritte in Prozentpunkten wie im gesperrten Teil (+27, +12, +4)", identical(round(100 * diff(unname(p))), c(27, 12, 4)))
+# Andere Personen als A (2, 2) und B (3, 4) aus Übung 1: deren Wahrscheinlichkeiten stehen nicht in der Ausgabe
+ja("Kern A2 Schritt 4: keine Wahrscheinlichkeit von A oder B (Übung 1)", !any(grepl("0\\.764|0\\.924|0\\.960|0\\.989", out)))
+# marginal_effects(): Kurzausgabe in einer Zeile je Prädiktor (die Umrechnung in Prozentpunkte bleibt a3f, Übung 1)
+zeile(out, "pflicht: AME = 0.054")
+zeile(out, "interesse: AME = 0.014")
+
+# =============================================================================================
+cat("\n== Lernpfad, Aufgaben-Abgleich (28.11.2026): Festlegungen in Übung 3 und 4 (FESTLEGUNG_LERNPFAD) ==\n")
+# =============================================================================================
+# Übung 3 (u3-tipp): Anteil „würde wählen“ unter allen mit gültiger Wahlabsicht, gewichtet: 94,17 %, also „über 90 %“.
+fa <- a %>% transmute(y = num(waehlen), w = num(wghtpew)) %>% filter(!is.na(y))
+anteil <- 100 * sum(fa$w[fa$y == 1]) / sum(fa$w)
+ok("Übung 3 Festlegung: Anteil würde wählen (gewichtet, %)", round(anteil, 2), 94.17)
+ja("Übung 3 Festlegung: über 90 %, nicht wählen knapp 6 von 100", anteil > 90 && 100 - anteil > 5 && 100 - anteil < 6)
+# Übung 4 (u4-tipp): Exp(B) des Interesses 1,405, die Chance wächst je Stufe um 40,5 %, also „um 10 bis 100 %“.
+eb <- unname(exp(coef(modell))["interesse"])
+ok("Übung 4 Festlegung: Exp(B) Interesse", round(eb, 3), 1.405)
+ja("Übung 4 Festlegung: zwischen 10 und 100 % mehr Chance", (eb - 1) * 100 > 10 && (eb - 1) * 100 < 100)
+
+# Nachbesserung (28.11.2026, Gegenlesung Befund 4): Übung 4, Schritt 3 (a2-2 „Ohne das Interesse“), Frage u4-ohne.
+# Exp(B) des Pflichtgefühls ohne das Interesse (Modell m1, die Vorlage a2 ohne „+ interesse“) 3,888, mit dem Interesse 3,765: etwas größer.
+eb_ohne <- unname(exp(coef(m1))["pflicht"])
+eb_mit <- unname(exp(coef(modell))["pflicht"])
+ok("Übung 4, u4-ohne: Exp(B) Pflichtgefühl ohne Interesse", round(eb_ohne, 3), 3.888)
+ok("Übung 4, u4-ohne: Exp(B) Pflichtgefühl mit Interesse", round(eb_mit, 3), 3.765)
+ja("Übung 4, u4-ohne: ohne das Interesse etwas größer (weniger als 0,2)", eb_ohne > eb_mit && eb_ohne - eb_mit < 0.2)
+
+# =============================================================================================
+cat("\n== Lernpfad, Übung 5 (Wiederholung, 28.11.2026): B eines Dummys = Unterschied der Gruppenmittelwerte (u5-dummy) ==\n")
+# =============================================================================================
+# Die Frage nennt die gewichteten Mittelwerte des Vertrauens in den Bundestag ohne und mit Abitur aus Sitzung 7 (3,688 und 4,348) und
+# fragt nach B des Dummys abitur in einer linearen Regression. Gewichtet ist B genau der Unterschied der gewichteten Mittelwerte (0,660),
+# die Konstante der Mittelwert der Referenzgruppe ohne Abitur. abitur wie in Sitzung 7 (educ 1:3 = 0, 4:5 = 1).
+dummy_txt <- ausgabe(allbus %>%
+  mutate(abitur = rec(educ, rules = "1:3=0 [ohne Abitur]; 4:5=1 [mit Abitur]; else=NA")) %>%
+  linear_regression(pt03 ~ abitur, weights = wghtpew))
+zeile(dummy_txt, "Linear Regression: pt03 ~ abitur [Weighted]")
+zeile(dummy_txt, "N = 3505")
+dd <- allbus %>%
+  mutate(abitur = rec(educ, rules = "1:3=0 [ohne Abitur]; 4:5=1 [mit Abitur]; else=NA")) %>%
+  transmute(y = num(pt03), x = num(abitur), w = num(wghtpew)) %>%
+  filter(!is.na(y), !is.na(x), !is.na(w))
+m_dummy <- lm(y ~ x, data = dd, weights = w)
+mw <- dd %>% group_by(x) %>% summarise(m = weighted.mean(y, w))
+ok("Übung 5, u5-dummy: Mittelwert ohne Abitur (gewichtet, Sitzung 7)", round(mw$m[mw$x == 0], 3), 3.688)
+ok("Übung 5, u5-dummy: Mittelwert mit Abitur (gewichtet, Sitzung 7)", round(mw$m[mw$x == 1], 3), 4.348)
+ok("Übung 5, u5-dummy: Konstante = Mittelwert ohne Abitur", round(unname(coef(m_dummy)[1]), 3), 3.688)
+ok("Übung 5, u5-dummy: B von abitur", round(unname(coef(m_dummy)[2]), 3), 0.660)
+ja("Übung 5, u5-dummy: B ist genau der Unterschied der Mittelwerte", abs(unname(coef(m_dummy)[2]) - diff(mw$m)) < 1e-9)
 
 cat("\nFertig: alle Zahlen von Sitzung 11 stimmen.\n")

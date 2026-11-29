@@ -41,12 +41,13 @@ test('foundation blocks with ids, skip links and step labels as in the plan', ()
   ALL.forEach(([name, C], i) => {
     const html = render(C), n = i + 1;
     assert.match(html, new RegExp(`<section class="grund-block" id="g${n}"`), name);
-    if (n <= 4) assert.match(html, new RegExp(`<a class="zur" href="#a${n}">Schon klar\\? Direkt zu Aufgabe ${n} ↓</a>`), name);
+    // Aufgabe 1 kommt vor jeder Grundlage: Grundlage n springt zu Aufgabe n + 1.
+    if (n <= 4) assert.match(html, new RegExp(`<a class="zur" href="#a${n + 1}">Schon klar\\? Direkt zu Aufgabe ${n + 1} ↓</a>`), name);
     else assert.doesNotMatch(html, /class="zur"/, name);
     const found = [...html.matchAll(/<span class="g-schritt"><span class="sr-only">Schritt <\/span>([^<]+)<\/span>/g)].map(m => m[1]);
     assert.deepEqual(found, steps[name], name);
   });
-  assert.match(textOf(render(Foundation1)), /Grundlage zu Aufgabe 1 Zufall oder Unterschied\?/);
+  assert.match(textOf(render(Foundation1)), /Grundlage zu Aufgabe 2 Zufall oder Unterschied\?/);
   assert.match(textOf(render(Overview)), /Überblick zu allen Aufgaben Vergleichen, prüfen, berichten/);
 });
 

@@ -8,9 +8,101 @@ Stand: 23.11.2026. Teil B des Rollouts (`docs/entwicklung/plaene/2026-11-23-lern
 - **Bausteine:** wie Sitzung 4 (`src/chapter/blocks/`, `src/chapter/workshop/`). Daten und Texte gehören in `src/chapter/s11/content.ts`, feste Zielwerte in `allbus.local.test.ts`.
 - **Schreibweise in diesem Plan:** Texte in „…“ oder als Absatz sind Volltext fürs Kapitel. `code` bleibt im Kapitel Code. ⟦…⟧ markiert anzupassende Stellen in Vorlagen.
 
+## Kursplan (26.11.2026)
+
+Nach `docs/entwicklung/plaene/2026-11-26-begriffsaufbau-kurs.md`, §3.1, §3.2 und §3.13, und `docs/entwicklung/arbeitsregeln/regeln.md`. **Maßgeblich für den Lernpfad ist dieser Abschnitt.** Der Abschnitt „Zum Anfassen (25.11.2026)“, die Zeiten in Abschnitt 2 („Zeit“, „Pflichtaufgaben zusammen etwa 43 Minuten“), Entscheidung 4 und die Zeiten im Abschnitt „Prüfung (Agent, 23.11.2026)“ sind für den Lernpfad **überholt** (Aufgabenfolge, Pflicht, Zeiten); sie bleiben als Herleitung und für die Atlas-Seite stehen, die unverändert bleibt (Vorlagen, Fragen, Sonderfälle, Hilfen, Selbsttest).
+
+**Neu gebaut** im Kern (vier Begriffe; Spiralplan §3.2: „Wahrscheinlichkeit“ ist in K11 **B**):
+1. Wahrscheinlichkeit als Anteil auf lange Sicht, zusammen mit „warum keine Gerade für 0 und 1“ (Aufgabe 1, Teil 1: die Gerade durch drei Anteile käme bei Stufe 4 auf 110 %; danach der echte Anteil und die S-Kurve).
+2. Chance (Odds): Ja durch Nein, keine Wahrscheinlichkeit (Aufgabe 1, Teil 2; auf echte Daten angewandt in Schritt 3 und den Fragen `a1f`, `a1g`).
+3. Logit: der Logarithmus der Chance, nach beiden Seiten offen (Aufgabe 1, Teil 2; in Aufgabe 2, Teil 1: im Logit ist die S-Kurve eine Gerade, ihr Schritt ist B).
+4. Exp(B) als Faktor für die Chance, mit Richtung (über 1, unter 1, gleich 1) und „gleicher Faktor, verschiedene Prozentpunkte“ (Aufgabe 2, Teil 1: die S-Kurve selbst anpassen).
+
+**Aufgefrischt:** Anteil (Sitzung 3), Kreuztabelle mit Zeilenprozent, Prozentpunkte und 0/1-Variable mit `rec()` (Sitzung 5), Gewichtung und Umpolen (Sitzung 6), Konfidenzintervall und Sig. (Sitzung 5, 7; nur in Verstehen und in der Ausgabe), Gerade, Konstante, B (Sitzung 9), „bei gleichem …“ mit zwei Prädiktoren (Sitzung 10). **In den Übungen:** Übung 1 „Was heißt das in Prozent?“ (bisher Aufgabe 3: vorhergesagte Wahrscheinlichkeiten, AME), Übung 2 „Erkennt das Modell, wer nicht wählen will?“ (bisher Aufgabe 4: Güte), Übung 3 „Wie viele wollen wählen, und was bringt jede Stufe?“ (die beiden Code-Schritte aus A1, die der Plan in die Übungen schiebt: Auszählen `a1-1` und Prozentpunkte `a1-3`; Fragen `a1b`, `a1d`, `a1e`), Übung 4 „Was bringt das Interesse, und wer steckt im Modell?“ (Exp(B) in Prozent `a2-3`; Fragen `a1a`, `a2d`, `a2e`).
+
+**Abweichung vom Plan:** Der Plan setzt die Deutung von Exp(B) („gleicher Faktor, verschiedene Prozentpunkte“) als Teil 3 in das Element von Aufgabe 1. Sie steht jetzt als eigener Teil in Aufgabe 2 (Schritt 1 „die S-Kurve anpassen“), weil Exp(B) laut §3.13 in Aufgabe 2 gebaut wird und §1.2 sagt „A2 bekommt einen Teil“. Die Studierenden passen dort die S-Kurve selbst an (Faktor am Regler) und vergleichen zwei Schritte; das gleicht auch die Zeit an den Plan an (A1 kürzer, A2 länger).
+
+### Kern (Reiter „Aufgaben“), Zeit für schwache Studierende
+
+Maßstab wie in K06 bis K10: Teil mit neuem Begriff 4–6, leichter Teil 2–3, Code-Schritt 5–6, Taschenrechner ohne Vorlage 2–3, Frage 1, Einleitung 1–2. Keine Festlegung im Kern (`a1-p`, `a2-p` entfallen: Ihre Frage beantwortet jetzt das Element). Zahlen: das konstruierte Beispiel mit vier Stufen zu je 100 Personen (`ANFASSEN_BEISPIEL`: 20, 50, 80, 95 Ja; `ANFASSEN_KURSPLAN`), als „keine echten Befragten“ beschriftet; echte Zahlen nur in den gesperrten Teilen.
+
+| Teil | Was die Studierenden tun | Min. |
+|---|---|---|
+| **Aufgabe 1** (`a1`) Einleitung | `pv01`, `pe09`, Split, Absicht statt Verhalten | 2 |
+| a1-z Teil 1 Die Gerade verlängern | Drei Anteile (20, 50, 80 %) mit einer Geraden; am Regler (0 bis 130 % in Fünferschritten) einstellen, wo die Gerade bei Stufe 4 ankäme; geprüft: 110 % ± 5, Rückmeldung nur „unter“ oder „über der verlängerten Geraden“. Danach Wahrscheinlichkeit mit „Kurz gesagt“, der echte Anteil (95 %), die S-Kurve, das Wort logistische Regression | 3–4 |
+| a1-z Teil 2 Drei Sprachen | Für Stufe 1 (20 %) und Stufe 3 (80 %) Karten in den Spalten Wahrscheinlichkeit, Chance, Logit wählen: fünf Auswahlfelder aus 0,2, 0,25, 0,8, 4, −1,39, +1,39; Stufe 2 und der Logit von Stufe 3 (+1,39) stehen da, der Logit von Stufe 1 ist die Aufgabe zum Kehrwert. Der Auftrag erklärt den Logit an ln(2) ≈ 0,69. Rückmeldung je falscher Zelle. Danach: Der Logit hat keine Grenzen, darum darf im Logit eine Gerade steigen (Brücke zu Teil 1); Chance ≠ Wahrscheinlichkeit, Kehrwerte | 5–6 |
+| a1-2 Code `a1k` (Schritt 2) | Kreuztabelle mit Zeilenprozent; im Text die 0/1-Variable (dichotom) und das Umpolen (Tabelle darunter) | 5–6 |
+| a1-4 Journal (Schritt 3) | Chance bei „stimme voll zu“ mit R als Taschenrechner in einem eigenen Block unter Aufgabe 1 („+ Code-Block“), ohne Vorlage (die Atlas-Vorlage `a1c` zeigt als Beispiel den Anteil, nach dem `a1c` fragt) | 3–4 |
+| a1-5 Fragen (Schritt 4) | `a1c` Anteil bei „stimme gar nicht zu“, `a1f` Chance, `a1g` was sie heißt (Optionen ohne die Zahl von `a1f`) | 3–4 |
+| a1-z Teil 3 Deine Kreuztabelle (gesperrt) | öffnet sich, wenn `a1c`, `a1f`, `a1g` richtig sind: die echten Anteile (gerundet) mit Chance, Logit und der S-Kurve von `waehlen ~ pflicht` | 0–1 |
+| **Summe Aufgabe 1** | 2 Teile und 1 gesperrter, 1 Code-Schritt, 1 Taschenrechner, 3 Fragen | **21–28, typisch 25** |
+| a2-z Teil 1 Die S-Kurve anpassen | **Aufgabe 2** (`a2`) ohne eigene Einleitung. Am Regler den Faktor für die Chance je Stufe einstellen (× 0,25 bis × 8, Start × 1), bis die S-Kurve möglichst nah an allen vier Punkten läuft (bei Stufe 4 knapp darunter, das sagt der Satz danach); dazu eine Wahl: „Der zweite Schritt bringt weniger Prozentpunkte, obwohl die Chance mit demselben Faktor wächst“ gegen „gleich viele“ und „mehr“; geprüft: Faktor 4 und die Wahl. Danach Exp(B) als Faktor, Richtung, Logit-Schritt = B (ohne die Konstante); Lehrbuch-Bild: steigende S-Kurve (Faktor 4) mit zwei Schritt-Pfeilen (+30, +14) und blass die fallende (Faktor 0,25) | 6–7 |
+| a2-1 Code `a2` (Schritt 2) | Einleitung (Prädiktoren, Interesse umgepolt) steht jetzt hier; vor dem Ausführen die gelbe Stelle zu `pflicht + interesse` ergänzen; „Dependent Variable Encoding“, Zeile `pflicht`, Exp(B) | 7–8 |
+| a2-5 Fragen (Schritt 3) | `a2a` die 1, `a2b` Exp(B) des Pflichtgefühls, `a2c` der richtige Satz (Optionen ohne „3,8“, keine Wirkungs-Lesart; Rückmeldung: Das Modell vergleicht Menschen) | 3–4 |
+| a2-z Teil 2 Dein Modell (gesperrt) | öffnet sich, wenn `a2a`, `a2b`, `a2c` richtig sind: die S-Kurve des Modells bei mittlerem Interesse, Schritte +27, +12, +4 Prozentpunkte, je Chance × 3,77 | 1 |
+| **Summe Aufgabe 2** | 1 Teil und 1 gesperrter, 1 Code-Schritt, 3 Fragen | **17–20, typisch 19** |
+| **Kern zusammen** | 3 Teile zum Anfassen (dazu 2 gesperrte), 2 Code-Schritte und 1 Taschenrechner-Schritt, 6 Fragen, 4 neu gebaute Begriffe | **38–48, typisch 44** |
+
+Nach der Gegenlesung (26.11.2026) mit dem Maßstab der Gegenleserin gerechnet: vorher 46–47, jetzt 44–45. Gekürzt: Der Logit von Stufe 3 ist vorausgefüllt (fünf statt sechs Felder, etwa 1 Minute), die Einleitung von Aufgabe 2 steht im Text von Schritt 2 (etwa 1 Minute), der Satz zur Konstante in A2 Teil 1 ist gestrichen. `a1g` und der gesperrte Teil von Aufgabe 2 bleiben (einzige Kern-Prüfung „Chance als Prozent gelesen“ an echten Zahlen; „gleicher Faktor, andere Prozentpunkte“ an echten Daten).
+
+Gekürzt gegenüber der Fassung vom 25.11.: die Festlegungen `a1-p`, `a2-p`, das Element von acht Stufen zum Durchklicken (jetzt drei Aufgaben und zwei gesperrte Teile in zwei Elementen), der Schritt `a2-2` (das Interesse kommt in `a2-1` vor dem Ausführen dazu), der Lesen-Schritt `a2-4`, die Auszählung `a1-1` und die Prozentpunkte `a1-3` (Übung 3), Exp(B) in Prozent `a2-3` (Übung 4), Aufgabe 3 und 4 ganz (Übung 1 und 2). Die Taschenrechner-Schritte `a1-4` und `a1-3` haben im Lernpfad keine Vorlage mehr, weil die Atlas-Vorlagen `a1c` und `a1r` den Anteil 61.4 zeigen, nach dem `a1c` fragt. Alle Fragen eines Blocks stehen gleichzeitig da; darum nennt kein Text einer Frage die Antwort einer anderen (`TEXT_LERNPFAD`, Test mit `src/tasks/kit/antwortLecks.ts` in `content.test.ts`: Kern, Übungen, Sonderfälle, Hilfen und Seitentexte).
+
+### Nachtrag 27.11.2026: Funktionen im Kern
+
+Auftrag `.superpowers/sdd/funktionen/auftrag.md`: `frequency()`, `tibble()`, `predict()` und `marginal_effects()` standen bisher nur in den Übungen (Übung 1 `a3p`, `a3m`; Übung 3 `a1f`). Jetzt kommen alle vier im Kern vor, in **einem** neuen Code-Schritt am Ende von Aufgabe 2 mit einer Vorlage nur im Lernpfad (`TEMPLATES_LERNPFAD.a2p_lp` in `content.ts`, geprüft in `sitzung11-zahlen.R`, Abschnitt „Funktionen im Kern“; nicht als `r`-Block in diesem Plan, weil der Plan-Abgleich nur die Atlas-Vorlagen kennt). Kein neuer Teil zum Anfassen, keine neue Frage, kein neu gebauter Begriff (die vorhergesagte Wahrscheinlichkeit zeigt schon der gesperrte Teil von A2 Schritt 1 als S-Kurve; der Schritt gibt ihr das R-Werkzeug und das Wort).
+
+- **Aufgabe 2, Schritt 4 (`a2-6`, neu), „Dein Modell in Wahrscheinlichkeiten“**, nach den Fragen `a2a` bis `a2c`, weil `predict()` die Punkte des gesperrten Teils rechnet (dieser schützt `a2c`). Die Vorlage bildet die Variablen wie `a2`, behält mit `drop_na(waehlen, pflicht, interesse)` die Befragten im Modell und
+  - zählt `frequency(waehlen)` aus, **gezählt**: nur 0 (146) und 1 (2.632), 2.778 Befragte, die Voraussetzung „genug Fälle in der selteneren Gruppe“ aus Verstehen. Ungewichtet, weil die gewichtete Auszählung 94,83 % zeigte, die Antwort von `a4b` (Übung 2, 94,82 ± 0,05); 94,17 (`a1b`, Übung 3) steht auch nicht darin.
+  - schätzt das Modell wie `a2` (gleiche B, N = 2.758 gewichtet), baut mit `tibble()` die vier Stufen Pflichtgefühl bei mittlerem Interesse (3) und rechnet `predict(…, type = "response")`: 0,548, 0,820, 0,945, 0,985, also +27, +12, +4 Prozentpunkte wie im gesperrten Teil. Nicht die Personen A (2, 2) und B (3, 4) aus Übung 1.
+  - zeigt `marginal_effects()` in der Kurzausgabe (pflicht 0.054, interesse 0.014). Der Text sagt nur, dass die Zeile die Schritte über alle im Modell mittelt; was der AME heißt und dass er mal 100 Prozentpunkte sind, bleibt Übung 1 (`a3f`).
+- **Übungen:** Übung 1 `a3-2` „`tibble()` und `predict()` kennst du aus Aufgabe 2, Schritt 4“ (nicht mehr „neu“), `a3-3` „`marginal_effects()` kennst du aus Aufgabe 2, Schritt 4. Neu ist, was die Zahl heißt“; FREI und Probier-Idee von Übung 1 nehmen sehr starkes Interesse (5) statt des mittleren, das jetzt der Kern rechnet. Übung 2 `a4-2`: Verwechslung um die gezählten Prozent aus Schritt 4 ergänzt. Übung 3 `a1-1`: „anders als in Aufgabe 2, Schritt 4 alle mit gültiger Wahlabsicht“, `frequency()` aus Sitzung 1.
+- **Verstehen:** neue Karte `k2-wahrsch` „Dein Modell in Wahrscheinlichkeiten“ (zu Schritt 4) mit `<Code k="a2p_lp" />`, ohne Zahlen. Mitnehmen und `meta.json` (Ziele „Verfahren“ und „Werkzeug“, „bekannt“) nachgezogen.
+
+| Teil | vorher | nachher |
+|---|---|---|
+| a2-6 Code `a2p_lp` (neu; vorausgefüllt, drei kurze Ausgaben, Prozentpunkte im Kopf) | – | 4–5 |
+| **Summe Aufgabe 2** | **17–20, typisch 19** | **21–25, typisch 23–24** |
+| **Kern zusammen** | **38–48, typisch 44** | **42–53, typisch 48–49** |
+
+Damit hat der Kern 3 Code-Schritte und 1 Taschenrechner-Schritt. Billige Kürzung, falls nötig: im Schritt nur die vier Anteile lesen lassen, ohne die Prozentpunkte auszurechnen (der gesperrte Teil zeigt sie ohnehin, −1).
+
+Nachbesserung (Gegenlesung Nr. 6, 7, 8 und 12):
+- **Überholt:** Der Kommentar über `marginal_effects()` sagte „Die Schritte in Prozentpunkten“, obwohl R einen Anteil druckt (0.054); das las sich als „0,054 Prozentpunkte“ und verriet die Einheit, nach der Übung 1 (`a3f`) fragt. Jetzt „# Die Schritte gemittelt über alle im Modell (R zeigt einen Anteil)“ (`content.ts`, `sitzung11-zahlen.R`); Verstehen `k2-wahrsch` ohne „in Prozentpunkten“. `a3f` bleibt.
+- `a2-6` heißt „Nach den Fragen: dein Modell in Wahrscheinlichkeiten“ und beginnt mit „Wenn die drei Fragen in Schritt 3 geprüft sind: …“ (der Schritt bleibt ungesperrt; Code-Schritte lassen sich nicht sperren).
+- Gekürzt: nur noch zwei Differenzen rechnen, von Stufe 1 auf 2 und von Stufe 3 auf 4 (+27 gegen +4); im „?“-Fenster ist die Wiederholung zu `tibble()`/`predict()` aus dem `kurz` gestrichen.
+- `begriffe.json`: `vorhergesagte-wahrscheinlichkeit` zeigt auf die Kern-Karte `k2-wahrsch` (vorher `k3-rueckweg`, Übung 1).
+
+| Teil | vorher | nachher |
+|---|---|---|
+| a2-6 Code `a2p_lp` | 4–5 | 3,5–4 |
+| **Kern zusammen** | **42–53, typisch 48–49** | **41–52, typisch 47–48** |
+
+### Übungsaufgaben (`uebung: true`)
+
+| Übung | Inhalt | Min. |
+|---|---|---|
+| Übung 1 (`a3`) | Was heißt das in Prozent? Festlegung, Person A von Hand, vier Personen mit `predict()`, AME, Fragen `a3a` bis `a3g` (`a3c`, `a3e`, `a3g` ohne die Zahlen anderer Fragen), Bild Person A und B nach den Fragen | 17–20 |
+| Übung 2 (`a4`) | Erkennt das Modell, wer nicht wählen will? Festlegung, drei Tabellen, Regel „alle wählen“, −2LL des Nullmodells, Fragen `a4a` bis `a4f` (`a4b`, `a4f` ohne die Zahlen anderer Fragen) | 15–18 |
+| Übung 3 (`u3`) | Auszählung `a1-1` (Valid %, `mean=`), Prozentpunkte der letzten Stufe `a1-3` (Taschenrechner ohne Vorlage), Fragen `a1b`, `a1d`, `a1e` | 8–10 |
+| Übung 4 (`u4`) | Exp(B) in Prozent `a2-3` (Vorlage `a2r`), Fragen `a1a` (die Regel), `a2d`, `a2e` (N) | 5–7 |
+
+Fachbegriffe (`lernpfad/begriffe.json`): neu `wahrscheinlichkeit` (Kapitel 11, Karte `k1-gerade`; Kurz gesagt: wie oft etwas auf lange Sicht passiert, als Anteil; Brücke zu Sitzung 5: „in weniger als 5 von 100 Stichproben“). Die übrigen Einträge von Kapitel 11 bleiben (Karten-Ids in Verstehen unverändert). Neue Zahlen und Texte in `content.ts`: `ANFASSEN_BEISPIEL` (neu), `ANFASSEN_KURSPLAN`, `kurveBeispiel`, `kurveModell`, `KERN_FRAGEN`, `TEXT_LERNPFAD`, `lernpfadText`, `HINTS_LERNPFAD`, `AUFLOESUNG_LERNPFAD`, `SELF_TEST_LERNPFAD` (eine neue Frage zur Wahrscheinlichkeit), geprüft in `content.test.ts` und `sitzung11-zahlen.R` (Abschnitt „Lernpfad, Kursplan 26.11.2026“).
+
+---
+
+## Zum Anfassen (25.11.2026)
+*Für den Lernpfad überholt: siehe „Kursplan (26.11.2026)“ oben.*
+
+Nach `docs/entwicklung/spezifikationen/2026-11-25-lernpfad-anfassen-design.md` (Mischform). Nur im Lernpfad (`lernpfad/kapitel/k11/bausteine.tsx`, Baustein `AnfassenSKurve`): ein neuer Schritt 2 in Aufgabe 1 direkt nach „Erst festlegen“, „Zum Anfassen: von Anteilen zur S-Kurve“; die übrigen Schritte von A1 rücken um eins nach (Fragen jetzt Schritt 7). Ids und Fragen unverändert.
+
+- **Beispiel** (`ANFASSEN_BEISPIEL`, keine ALLBUS-Daten): vier Stufen mit je 20 Personen, 5, 10, 15 und 18 sagen Ja (25, 50, 75, 90 %; Chance 1/3, 1, 3, 9, also je Stufe × 3; Logit −1,10, 0, 1,10, 2,20, also je Stufe + ln 3). Stufen: Schätzen (Anteil der verdeckten Stufe 4, Marke ziehen) → Die Anteile (Prozentpunkte 25, 25, 15; eine Gerade käme auf 100 und 125 %) → Die Chance → Der Logit (drei Leitern: Wahrscheinlichkeit, Chance, Logit) → Ohne Grenzen (Regler 1 bis 99 %) → Vergleichen → Im Lehrbuch (S-Kurve durch die Anteile, gestrichelt die Gerade über 100 %; Modell-Hinweis).
+- **Gesperrte letzte Stufe „Deine Kreuztabelle“**: die echten Zeilenprozente aus `CROSSTAB` (61,4, 78,3, 94,8, 98,8 %; Chance 1,59, 3,61, 18,2, 82,3; Logit 0,46, 1,28, 2,90, 4,41) auf der S-Kurve des Modells `waehlen ~ pflicht` (`ANFASSEN_KURVE`, predict für pflicht 1 bis 4: 54,9, 82,6, 94,9, 98,6 %). Öffnet sich erst, wenn alle Fragen von Aufgabe 1 (`a1b` bis `a1g`) richtig sind. Kein Exp(B), kein Odds Ratio, keine Trefferquote.
+- Geprüft in `sitzung11-zahlen.R` (Abschnitt „Lernpfad, Aufgabe 1, Schritt 2“), `content.test.ts` und `allbus.local.test.ts`.
+
 ---
 
 ## 1 Kopf
+*Für den Lernpfad überholt (Pflicht, Zeiten): siehe „Kursplan (26.11.2026)“ oben.*
 
 **Stein:** 11. **Titel:** Logistische Regression.
 
@@ -21,14 +113,12 @@ Stand: 23.11.2026. Teil B des Rollouts (`docs/entwicklung/plaene/2026-11-23-lern
 - „Vier Themen“ – „je erst die Grundlage, dann die Aufgabe; im Seminar direkt zur Aufgabe springen“
 - „Zum Schluss“ – „Überblick, Wichtigstes, Selbsttest, Skript“
 
-**Was du nach dieser Sitzung kannst** (Lernziele, als Liste):
-1. erklären, warum man für eine Variable mit nur zwei Ausprägungen (0 und 1) keine Gerade nimmt, und eine Wahrscheinlichkeit in eine Chance (Odds) und einen Logit übersetzen und zurück *(Verfahren)*
-2. ein logistisches Modell gewichtet schätzen und in der Ausgabe B, Exp(B) und Sig. finden *(Verfahren)*
-3. Exp(B) in Alltagssprache deuten: ein Faktor für die Chance, nicht für die Wahrscheinlichkeit *(Interpretation)*
-4. vorhergesagte Wahrscheinlichkeiten für Beispielpersonen ausrechnen und erklären, warum derselbe Faktor je nach Ausgangspunkt verschieden viele Prozentpunkte bringt; den durchschnittlichen marginalen Effekt (AME) als Mittelwert lesen *(Interpretation)*
-5. die Güte eines Modells einschätzen: Trefferquote gegen die einfachste Regel, −2LL und Omnibus-Test, Pseudo-R² *(Interpretation)*
-6. die Voraussetzungen nennen: richtig kodierte 0/1-Variable, genug Fälle in der selteneren Gruppe, gleichmäßiger Verlauf im Logit, unabhängige Fälle, Gewichtung für Aussagen über Deutschland, keine Ursache aus Zusammenhang *(Voraussetzungen)*
-7. `logistic_regression()`, `exp()`, `tibble()` mit `c()`, `predict(…, type = "response")` und `marginal_effects()` lesen und anpassen *(Code lesen)*
+**Was du nach dieser Sitzung kannst** (Lernziele, als Liste; „Verfahren zuerst“ 25.11.2026: vier Ziele zum Verfahren, danach eine Zeile Werkzeug):
+1. **Verstehen:** an den Anteilen je Gruppe sehen, warum man für eine Variable mit nur zwei Ausprägungen (0 und 1) keine Gerade nimmt, und eine Wahrscheinlichkeit in Odds (Chance) und einen Logit übersetzen und zurück
+2. **Verfahren:** eine logistische Regression gewichtet schätzen: die abhängige Variable als 0/1 festlegen, in der Ausgabe B, Exp(B) und Sig. finden und vorhergesagte Wahrscheinlichkeiten für Beispielpersonen ausrechnen
+3. **Deuten und berichten:** Exp(B) als Faktor für die Chance deuten, nicht für die Wahrscheinlichkeit; erklären, warum derselbe Faktor je nach Ausgangspunkt verschieden viele Prozentpunkte bringt, und den durchschnittlichen marginalen Effekt (AME) als Mittelwert berichten
+4. **Voraussetzungen und Grenzen:** die Güte einschätzen (Trefferquote gegen die Basisrate, −2LL und Omnibus-Test, Pseudo-R² ist kein Anteil erklärter Varianz) und die Voraussetzungen nennen: richtig kodierte 0/1-Variable, genug Fälle in der selteneren Gruppe, Linearität im Logit, unabhängige Fälle, Gewichtung, keine Ursache aus Zusammenhang
+5. **Werkzeug in R:** `logistic_regression()` mit `summary()`, die 0/1-Variable mit `rec()` in `mutate()`, `exp()`, `tibble()` mit `c()`, `predict(…, type = "response")` und `marginal_effects()`
 
 **Hinweis „schon bekannt“ (grau):** „Schon bekannt und hier nur kurz erinnert: der Startblock und `lm30` mit seinem TNZ: FILTER (Sitzung 1), Ketten mit `%>%` (Sitzung 4), neue Variablen mit `rec()` in `mutate()`, auch Umpolen mit `rules = "rev"`, und Kreuztabellen mit Zeilenprozent (Sitzung 5), Gewichten mit `weights = wghtpew` (Sitzung 6), `summary()`, Sig. und Konfidenzintervall (Sitzung 7), die lineare Regression mit Konstante, B und Vorhersage = Konstante + B × Wert (Sitzung 9), mehrere Prädiktoren mit `+` und „bei gleichem …“ (Sitzung 10). Solche Stellen tragen ein graues Schild „kennst du aus Sitzung …“.“
 
@@ -41,6 +131,7 @@ Stand: 23.11.2026. Teil B des Rollouts (`docs/entwicklung/plaene/2026-11-23-lern
 ---
 
 ## 2 Themen, Grundlagen, Aufgaben
+*Für den Lernpfad überholt (Pflicht, Zeiten): siehe „Kursplan (26.11.2026)“ oben.*
 
 | Thema | Grundlage (Variablen) | Aufgabe (Variablen) | Art | Zeit |
 |---|---|---|---|---|
@@ -237,7 +328,7 @@ Link „↑ Grundlage 1 nachlesen“.
 
 Leitfrage: „Wie hängt die Absicht zu wählen damit zusammen, ob jemand Wählen für eine Bürgerpflicht hält?“
 
-Ziel: „Am Ende hast du die Wahlabsicht als 0/1-Variable gebildet, liest in einer Kreuztabelle, wie der Anteil der Wählenden mit dem Pflichtgefühl steigt, und kannst mit zwei kleinen Rechnungen zeigen, warum eine Gerade hier an ihre Grenze stößt und was eine Chance ist.“
+Ziel: „Am Ende hast du abgelesen, wie viele wählen wollen, liest in einer Kreuztabelle, wie der Anteil der Wählenden mit dem Pflichtgefühl steigt, und kannst mit zwei kleinen Rechnungen zeigen, warum eine Gerade hier an ihre Grenze stößt und was eine Chance ist.“
 
 Grundlage: „Grundlage 1, Ja oder nein: warum keine Gerade?“
 
@@ -249,10 +340,11 @@ Text: „Arbeite in der Code-Werkstatt direkt hier oder in RStudio. In RStudio f
 
 **Schritte:**
 
-1. „Bilde die 0/1-Variable `waehlen` und zähl sie aus. `rec()` macht aus allen Parteien (1 bis 90) eine 1 und aus „würde nicht wählen“ (91) eine 0; alles andere wird NA. Führe die Vorlage aus.“ Schild „rec() in mutate(): kennst du aus Sitzung 5“, „weights: kennst du aus Sitzung 6“.
+1. „Wie viele wollen wählen? Die Variable `waehlen` kennt nur zwei Werte: 1 = würde wählen, 0 = würde nicht wählen. Sie ist vorbereitet: Die ersten Zeilen der Vorlage bilden sie aus `pv01`. Wie die Regel gebaut ist, liest du in Aufgabe 2. Führe die Vorlage aus; `frequency()` zählt gewichtet aus.“ Schild „frequency(): kennst du aus Sitzung 3“, „weights: kennst du aus Sitzung 6“. („Verfahren zuerst“: Aufgabe 1 schaut zuerst auf den Inhalt; die Regel für die 0/1-Variable wird in Aufgabe 2 eingeführt, wo das Modell sie braucht.)
 
 ```r
-# Wählen als 0/1 bilden und auszählen, gewichtet
+# Wie viele wollen wählen? Auszählen, gewichtet
+# Vorbereitung: Wahlabsicht als 0/1 (wie die Regel gebaut ist, liest du in Aufgabe 2)
 allbus %>%
   mutate(
     waehlen = rec(pv01, rules = "1:90=1 [würde wählen]; 91=0 [würde nicht wählen]; else=NA")
@@ -260,12 +352,11 @@ allbus %>%
   frequency(waehlen, weights = wghtpew)
 ```
 
-Hilfezeile: „In Sitzung 5 hast du `nichtwahl` andersherum gebildet (91 = 1). Heute ist Wählen die 1, weil das Modell die Wahrscheinlichkeit der 1 vorhersagt.“
-
 2. „Jetzt die Kreuztabelle: Wie viel Prozent jeder Stufe wollen wählen? `pe09` läuft von „stimme voll zu“ (1) bis „stimme gar nicht zu“ (4). Damit ein höherer Wert mehr Pflichtgefühl heißt, polt die Vorlage um: `pflicht` läuft von 1 = stimme gar nicht zu bis 4 = stimme voll zu. Führe die Vorlage aus und lies die Zeilen `row %` in der Spalte „würde wählen“.“ Schild „crosstab() mit Zeilenprozent: kennst du aus Sitzung 5“.
 
 ```r
-# Wählen als 0/1 und Pflichtgefühl umgepolt; Kreuztabelle mit Zeilenprozent, gewichtet
+# Wie viel Prozent jeder Stufe Pflichtgefühl wollen wählen? Zeilenprozent, gewichtet
+# Vorbereitung: Wahlabsicht als 0/1, Pflichtgefühl umgepolt (höher = mehr Pflichtgefühl)
 allbus %>%
   mutate(
     waehlen = rec(pv01, rules = "1:90=1 [würde wählen]; 91=0 [würde nicht wählen]; else=NA"),
@@ -318,7 +409,6 @@ allbus %>%
 
 | id | Art | Label | Optionen | Ziel | Toleranz | Text richtig | Text falsch / Hinweis | Hilfezeile |
 |---|---|---|---|---|---|---|---|---|
-| a1a | choice | Was passiert mit Befragten, die „weiß nicht“ oder „nicht wahlberechtigt“ angegeben haben? | na: „Sie werden NA und zählen nicht mit“; null: „Sie zählen als 0, also „würde nicht wählen““; eins: „Sie zählen als 1“ | na | – | Genau: `else=NA` macht alles außer 1 bis 91 zu NA. In der Ausgabe stehen sie unter „System“ (gewichtet 1.269). Wer nicht wählen darf oder noch unentschieden ist, hat sich nicht gegen das Wählen entschieden. | Schau auf `else=NA` in der Regel: Alles, was nicht 1 bis 90 oder 91 ist, wird fehlend. Als 0 zählt nur Code 91. | Aus der Regel in `rec()`. |
 | a1b | number | Wie viel Prozent der Befragten mit gültiger Antwort wollen wählen? | – | 94.17 | 0.2 | 94,17 % (Valid %). Dasselbe steht als Mittelwert in der Kopfzeile: mean=0.94. Der Mittelwert einer 0/1-Variable ist der Anteil der Einsen. | Lies in der Zeile „würde wählen“ die Spalte Valid %. Sonderfall 0,94 (± 0,01): Das ist der Mittelwert als Anteil; gefragt ist Prozent, also 94. Sonderfall 71,38 (± 0,1): Das sind Raw %, von allen Befragten. | Prozent, eine Kommazahl reicht. |
 | a1c | number | Wie viel Prozent derer, die „stimme gar nicht zu“ sagen, wollen trotzdem wählen? | – | 61.4 | 0.1 | 61,4 %, fast zwei Drittel. Bei „stimme voll zu“ sind es 98,8 %. | Lies in der Zeile STIMME GAR NICHT ZU die Zeile `row %`, Spalte „würde wählen“. Sonderfall 38,6: Das sind die, die nicht wählen wollen. | Aus der Kreuztabelle, Schritt 2. |
 | a1d | number | Wie viele Prozentpunkte bringt die letzte Stufe, von „stimme eher zu“ zu „stimme voll zu“? | – | 4 | 0.1 | 4,0 Prozentpunkte (98,8 − 94,8). Die erste Stufe brachte 16,9, die zweite 16,5. | Tausch in der Vorlage aus Schritt 3 die Zahlen: 98.8 und 94.8. Sonderfall 16,9: Das ist die erste Stufe aus der Vorlage. Sonderfall −4: die größere Zahl zuerst. | Prozentpunkte, eine Kommazahl reicht. |
@@ -334,7 +424,7 @@ Erlaubte Lesarten (für die Antwortprüfung): a1f Zielbereich 80,73 bis 83,93 um
 
 **Hilfe, Stufe 2: Wo schaue ich?:** „Valid % und mean= in der Ausgabe von Schritt 1. Die Prozente je Stufe in Schritt 2, Zeilen `row %`, Spalte „würde wählen“; daneben „würde nicht wählen“. In Schritt 3 und 4 tauschst du die markierten Zahlen gegen diese Prozente.“
 
-**Hilfe, Stufe 3: Lösung:** „„Weiß nicht“ und „nicht wahlberechtigt“ werden NA. 94,17 % wollen wählen (mean=0.94). Je Stufe Pflichtgefühl: 61,4 %, 78,3 %, 94,8 %, 98,8 %. Die letzte Stufe bringt `98.8 - 94.8`, also 4 Prozentpunkte, weil oben kaum Platz ist. Chance bei „stimme voll zu“: `98.8 / 1.2` ergibt 82.33333, also „82 zu 1“.“
+**Hilfe, Stufe 3: Lösung:** „94,17 % wollen wählen (mean=0.94). Je Stufe Pflichtgefühl: 61,4 %, 78,3 %, 94,8 %, 98,8 %. Die letzte Stufe bringt `98.8 - 94.8`, also 4 Prozentpunkte, weil oben kaum Platz ist. Chance bei „stimme voll zu“: `98.8 / 1.2` ergibt 82.33333, also „82 zu 1“.“
 
 **Ohne Grafik lösbar:** „Alle Zahlen stehen in den Ausgaben von `frequency()` und `crosstab()`; Bild B4 hat eine Textfassung.“
 
@@ -442,7 +532,7 @@ Link „↑ Grundlage 2 nachlesen“.
 
 Leitfrage: „Wie stark hängt die Absicht zu wählen mit dem Pflichtgefühl zusammen, wenn man das politische Interesse berücksichtigt?“
 
-Ziel: „Am Ende hast du ein logistisches Modell gewichtet geschätzt und kannst in einem Satz sagen, was Exp(B) für das Pflichtgefühl und für das Interesse heißt, und warum nur gut die Hälfte der Befragten im Modell steckt.“
+Ziel: „Am Ende weißt du, welche Antwort die 1 ist und was mit den übrigen Antworten geschieht. Du hast ein logistisches Modell gewichtet geschätzt und kannst in einem Satz sagen, was Exp(B) für das Pflichtgefühl und für das Interesse heißt, und warum nur gut die Hälfte der Befragten im Modell steckt.“
 
 Grundlage: „Grundlage 2, Das Modell: B und Exp(B)“.
 
@@ -452,7 +542,7 @@ Einleitung: „Du erklärst `waehlen` (1 = würde wählen) aus Aufgabe 1 mit zwe
 
 **Schritte:**
 
-1. „Führe die Vorlage aus. Sie bildet die Variablen wie in Aufgabe 1 und schätzt ein Modell, zunächst nur mit dem Pflichtgefühl. Lies in „Variables in the Equation“ Exp(B) für `pflicht` (3.888).“ Schild „logistic_regression(): neu heute“, „mutate() mit rec(): wie in Aufgabe 1“.
+1. „Ein logistisches Modell braucht als abhängige Variable eine Variable mit genau zwei Werten, 0 und 1. Die Vorlage bildet sie zuerst mit `rec()`. Welche Codes 1 und welche 0 werden und was mit den übrigen Antworten geschieht, liest du in der Regel. Dann schätzt sie ein Modell, zunächst nur mit dem Pflichtgefühl. Führe die Vorlage aus und lies in „Variables in the Equation“ Exp(B) für `pflicht` (3.888).“ Schild „logistic_regression(): neu heute“, „rec() in mutate(): kennst du aus Sitzung 5“. (Die Erklärung, warum Wählen die 1 ist, steht in der Rückmeldung zu a2a, damit sie a2a nicht vorwegnimmt.) Die Frage a1a (Id bleibt) steht seit „Verfahren zuerst“ als erste Frage im Block von Aufgabe 2.
 
 ```r
 # Variablen wie in Aufgabe 1, dazu Interesse umgepolt; dann das logistische Modell, gewichtet
@@ -499,7 +589,8 @@ allbus %>%
 
 | id | Art | Label | Optionen | Ziel | Toleranz | Text richtig | Text falsch / Hinweis | Hilfezeile |
 |---|---|---|---|---|---|---|---|---|
-| a2a | choice | Wofür sagt das Modell die Wahrscheinlichkeit vorher? | waehlen: „für „würde wählen““; nicht: „für „würde nicht wählen““; beide: „für beides zugleich“ | waehlen | – | Genau: Internal Value 1 ist „würde wählen“. Alle Zahlen sprechen also über die Absicht zu wählen. | Schau in „Dependent Variable Encoding“: Welche Antwort hat den Internal Value 1? | Ganz oben in `summary()`. |
+| a1a | choice | Was passiert mit Befragten, die „weiß nicht“ oder „nicht wahlberechtigt“ angegeben haben? | na: „Sie werden NA und zählen nicht mit“; null: „Sie zählen als 0, also „würde nicht wählen““; eins: „Sie zählen als 1“ | na | – | Genau: `else=NA` macht alles außer 1 bis 91 zu NA. In der Auszählung aus Aufgabe 1 stehen sie unter „System“ (gewichtet 1.269). Wer nicht wählen darf oder noch unentschieden ist, hat sich nicht gegen das Wählen entschieden. | Schau auf `else=NA` in der Regel: Alles, was nicht 1 bis 90 oder 91 ist, wird fehlend. Als 0 zählt nur Code 91. | Aus der Regel in `rec()`. |
+| a2a | choice | Wofür sagt das Modell die Wahrscheinlichkeit vorher? | waehlen: „für „würde wählen““; nicht: „für „würde nicht wählen““; beide: „für beides zugleich“ | waehlen | – | Genau: Internal Value 1 ist „würde wählen“. Alle Zahlen sprechen also über die Absicht zu wählen. Das Modell sagt immer die Wahrscheinlichkeit der 1 vorher; welche Antwort die 1 bekommt, legst du mit der Regel selbst fest. In Sitzung 5 war es bei `nichtwahl` andersherum (91 = 1). | Schau in „Dependent Variable Encoding“: Welche Antwort hat den Internal Value 1? | Ganz oben in `summary()`. |
 | a2b | number | Wie groß ist Exp(B) für das Pflichtgefühl, wenn das Interesse im Modell ist? | – | 3.765 | 0.01 | 3,765, gerundet 3,77. Ohne Interesse waren es 3,888: Ein kleiner Teil des Zusammenhangs geht auf das Interesse zurück. | Lies Exp(B) in der Zeile `pflicht`, nachdem du `pflicht + interesse` eingesetzt hast. Sonderfall 3,888 (± 0,01): Das ist das Modell nur mit dem Pflichtgefühl; setz `pflicht + interesse` ein. Sonderfall 1,326 oder 1,358: Das ist B, nicht Exp(B). Sonderfall 0,27: Kehrwert; ist die 1 richtig kodiert und ist umgepolt? | Aus `summary()`, Spalte Exp(B). |
 | a2c | choice | Welcher Satz beschreibt das Pflichtgefühl richtig? | chance: „Bei gleichem Interesse wird die Chance zu wählen mit jeder Stufe mehr Pflichtgefühl etwa 3,8-mal so groß.“; wahrsch: „Mit jeder Stufe mehr Pflichtgefühl gehen Menschen 3,8-mal so wahrscheinlich wählen.“; pp: „Mit jeder Stufe mehr Pflichtgefühl steigt die Wahrscheinlichkeit um 3,77 Prozentpunkte.“ | chance | – | Genau: Exp(B) ist ein Faktor für die Chance, und er gilt bei gleichem Interesse. | Bei „wahrsch“: Mach die Probe an der ersten Stufe aus Aufgabe 1: 61,4 % × 3,8 wären 233 %. Exp(B) vervielfacht die Chance, nicht die Wahrscheinlichkeit. Bei „pp“: Exp(B) ist ein Faktor, keine Differenz in Prozentpunkten. Grundlage 2b. | – |
 | a2d | number | Um wie viel Prozent steigt die Chance zu wählen je Stufe mehr Interesse? | – | 40.5 | 0.6 | Um 40,5 %: (1,405 − 1) × 100. Exp(B) des Interesses ist 1,405, deutlich kleiner als beim Pflichtgefühl, aber ebenfalls signifikant (Sig. <.001). | Tausch in der Vorlage aus Schritt 3 die 0.927 gegen Exp(B) von `interesse`. Sonderfall −7,3: Das ist das Beispiel aus der Vorlage. Sonderfall 1,405: Das ist der Faktor; gefragt ist die Veränderung in Prozent. Sonderfall 276,5 (± 1): Das ist das Pflichtgefühl. | Prozent, eine Kommazahl reicht. |
@@ -507,11 +598,11 @@ allbus %>%
 
 Rückmeldung zur Festlegung: „Du hattest festgelegt: … Tatsächlich wird die Chance je Stufe mit 3,77 malgenommen, also knapp vervierfacht.“
 
-**Hilfe, Stufe 1: Denkanstoß:** „Das Modell spricht über die 1. Exp(B) ist ein Faktor für die Chance „wählen zu nicht wählen“. Bei zwei Prädiktoren gilt jeder Faktor bei gleichem Wert des anderen.“
+**Hilfe, Stufe 1: Denkanstoß:** „Welche Antworten 1, 0 oder fehlend werden, sagt die Regel in `rec()`. Das Modell spricht über die 1. Exp(B) ist ein Faktor für die Chance „wählen zu nicht wählen“. Bei zwei Prädiktoren gilt jeder Faktor bei gleichem Wert des anderen.“
 
-**Hilfe, Stufe 2: Wo schaue ich?:** „Nach dem Einsetzen von `pflicht + interesse`: „Dependent Variable Encoding“ für die 1, „Variables in the Equation“ Spalte Exp(B) für die Faktoren, `N:` oben in der Ausgabe. Für Prozent rechnest du (Exp(B) − 1) × 100.“
+**Hilfe, Stufe 2: Wo schaue ich?:** „Die Regel in `rec()` am Anfang der Vorlage, vor allem ihr letzter Teil. Nach dem Einsetzen von `pflicht + interesse`: „Dependent Variable Encoding“ für die 1, „Variables in the Equation“ Spalte Exp(B) für die Faktoren, `N:` oben in der Ausgabe. Für Prozent rechnest du (Exp(B) − 1) × 100.“
 
-**Hilfe, Stufe 3: Lösung:** „Die 1 ist „würde wählen“. Mit `waehlen ~ pflicht + interesse`: pflicht B 1,326, Exp(B) 3,765 (Konfidenzintervall 3,154 bis 4,495); interesse B 0,340, Exp(B) 1,405, also `(1.405 - 1) * 100` = 40,5 % mehr Chance je Stufe. Satz: „Bei gleichem Interesse wird die Chance zu wählen mit jeder Stufe mehr Pflichtgefühl etwa 3,8-mal so groß.“ N = 2.758 (gewichtet), weil `pe09` nur einem Teil der Befragten (dem Split-Teil, gut zwei Drittel) gestellt wurde und Fälle mit fehlenden Werten herausfallen.“
+**Hilfe, Stufe 3: Lösung:** „„Weiß nicht“ und „nicht wahlberechtigt“ werden mit `else=NA` fehlend und zählen nicht mit. Die 1 ist „würde wählen“. Mit `waehlen ~ pflicht + interesse`: pflicht B 1,326, Exp(B) 3,765 (Konfidenzintervall 3,154 bis 4,495); interesse B 0,340, Exp(B) 1,405, also `(1.405 - 1) * 100` = 40,5 % mehr Chance je Stufe. Satz: „Bei gleichem Interesse wird die Chance zu wählen mit jeder Stufe mehr Pflichtgefühl etwa 3,8-mal so groß.“ N = 2.758 (gewichtet), weil `pe09` nur einem Teil der Befragten (dem Split-Teil, gut zwei Drittel) gestellt wurde und Fälle mit fehlenden Werten herausfallen.“
 
 **Ohne Grafik lösbar:** „Diese Aufgabe hat keine Grafik. Alle Zahlen stehen in der Ausgabe von `summary()`.“
 
@@ -936,8 +1027,8 @@ Skriptteile in dieser Reihenfolge (Titel als Kopfkommentar `# ---- Titel ----`, 
 | `r_exp` | Aus B wird Exp(B) |
 | `r_predict` | Vorhergesagte Wahrscheinlichkeiten für zwei Beispielpersonen |
 | `r_ame` | Durchschnittlicher marginaler Effekt |
-| `a1f` | Aufgabe 1: Wählen als 0/1 |
-| `a1k` | Aufgabe 1: Kreuztabelle Pflichtgefühl × Wählen |
+| `a1f` | Aufgabe 1: Wie viele wollen wählen? |
+| `a1k` | Aufgabe 1: Wählen je Stufe Pflichtgefühl |
 | `a1r` | Aufgabe 1: Prozentpunkte je Stufe |
 | `a1c` | Aufgabe 1: Chance |
 | `a2` | Aufgabe 2: logistisches Modell |
@@ -981,6 +1072,7 @@ Für Sitzung 11 (Sitzungsplan 12) liegen noch keine Folien vor (`Seminarvorberei
 Geprüft nach `.superpowers/sdd/2026-11-23-lernpfad-kapitel-bausteine-und-pilot/teil-b-plan-pruefung.md`, mit Blick auf `sitzung07.md` (p-Wert), `sitzung09.md` (Regression, B, R², Spalte Sig.) und `sitzung10.md` (mehrere Prädiktoren, Dummys mit `to_dummy()`, Multikollinearität). `Rscript sitzung11-zahlen.R` lief vorher und nach den Änderungen mit Exit 0 (etwa 4 Sekunden); sechs Prüfungen kamen dazu (Gerade mit −0,00474 und mit gerundetem B, Odds Ratio 41,8 / 89,5, AME als `dydx` und ganze Stufe im Mittel kleiner als der AME, Zeile „Factor rows …“ in der Ausgabe von `r_ame`). Alle ```r-Blöcke sind unverändert und werden weiter wörtlich abgeglichen.
 
 ### 1. Schwache Studentin ohne Vorwissen (Durchspielen, Zeit)
+*Für den Lernpfad überholt (Pflicht, Zeiten): siehe „Kursplan (26.11.2026)“ oben.*
 
 Befunde:
 - Zeit: A1 etwa 14 Minuten (vier kurze Vorlagen, sieben Fragen, meist Ablesen und Tauschen), A2 etwa 12, A3 etwa 17 (drei Vorlagen, sieben Fragen); zusammen etwa 43 Minuten. Mit dem ersten Start der Werkstatt (etwa 30 Sekunden) knapp, aber machbar. Jeder Schritt ist mit Grundlage und Vorlage lösbar; die markierten Stellen sind eindeutig benannt (A3 Schritt 2 nennt die einzusetzenden Werte).
@@ -1038,3 +1130,28 @@ Befunde der Kapitelprüfung, im Kapitel und hier im Plan geändert:
 - **Du-Form:** Fürs Plenum in Aufgabe 3: „Bring eine Antwort mit Begründung mit und einen Satz …“.
 - **Gemeinsame Bausteine:** die fünfte Zeile von „So arbeitest du“ über `howToExtra` (statt eigenem Block), „Jeder Block läuft für sich.“ über `scriptNote`.
 - **Regel Auflösung (Entscheidung des Leiters):** „Tatsächlich …“ (Festlegen) und Bild B10 erscheinen erst, wenn keine Frage der Aufgabe mehr offen ist (bisher: sobald eine Frage geprüft war). Die Rückmeldung nach „Antworten prüfen“ zeigt weiter jede Frage einzeln.
+
+### Nachtrag 28.11.2026: `exp()` im Kern
+
+Abgleich mit allen früheren Lernpfad-Ständen: `exp()` stand nur noch in Übung 1. Die Vorlage `a2p_lp` (Aufgabe 2, Schritt 4, nach den Fragen) rechnet jetzt `exp(coef(modell))["pflicht"]` = 3,765, also Exp(B) aus Schritt 2, nach. Nur die Zeile `pflicht`, weil Exp(B) des Interesses (1,405) die Antwort von Übung 4 `a2d` (40,5 %) vorwegnähme. Übung 1 `a3-1` sagt jetzt „`exp()` kennst du aus Aufgabe 2, Schritt 4“. Zeit: +0,5 min.
+
+## Nachtrag Aufgaben-Abgleich (28.11.2026)
+
+**Übung 3 und 4 beginnen wieder mit „Erst festlegen“** (Schritt-Ids `u3-p` und `u4-p`; bis zur Nachbesserung `a1-p` und `a2-p` wie bis zum Kursplan in Aufgabe 1 und 2). Die alten Festlegungen (Anteil bei „stimme gar nicht zu“; Faktor des Pflichtgefühls) fragen heute die Kernfragen a1c und a2b; darum neue Gegenstände in derselben Form und neue Ids aus `FESTLEGUNG_LERNPFAD` (content.ts): `u3-tipp` „Wie viel Prozent aller Befragten mit gültiger Wahlabsicht wollen wählen?“ (unter 80 % / 80 bis 90 % / über 90 %; 94,17 %), `u4-tipp` „Um wie viel Prozent wächst die Chance je Stufe Interesse, bei gleichem Pflichtgefühl?“ (weniger als 10 % / 10 bis 100 % / mehr als 100 %; 40,5 %). Auflösung erst, wenn alle Fragen der Übung richtig sind, und nur mit Antworten der eigenen Übung (Test in `content.test.ts`, Zahlen in `sitzung11-zahlen.R`). Alle übrigen Schritte der beiden Übungen rücken um eins (Schritttexte, `TEXT_LERNPFAD` a2d, `HINTS_LERNPFAD.u3`, Verstehen `gu3`/`gu4`, FREI). Je etwa 1 Minute mehr; der Kern bleibt unverändert. Der alte Schritt `a2-2` („Das Interesse dazunehmen“) bleibt im Kern `a2-1` aufgegangen (siehe `.superpowers/sdd/aufgaben-abgleich/k10-k11-bericht.md`); überholt durch die Nachbesserung unten.
+
+## Nachbesserung nach der Gegenlesung des Aufgaben-Abgleichs (28.11.2026)
+
+- Schritt-Ids der Festlegungen: `u3-p` statt `a1-p` (Übung 3), `u4-p` statt `a2-p` (Übung 4), Befund 3. Mitgezogen: `kapitel.js`, Verstehen `gu3`/`gu4` (Weg, Bezug-Badges der Karten `ku3-auszaehlen` und `ku4-prozent`), Kommentar in `content.ts`. Grund: Die Engine merkt sich „erledigt“ je Schritt-Id, die Wahl je Festlegungs-Id. Mit der alten Schritt-Id sah die neue Festlegung bei einem alten Speicherstand erledigt aus, ohne Wahl. Alte `fertig`-Einträge bleiben verwaist und zählen nicht.
+- Übung 4 hat wieder den alten Schritt **`a2-2`**, jetzt „Ohne das Interesse“ (Schritt 3, Befund 4): Exp(B) von `pflicht` notieren, im Block aus Aufgabe 2, Schritt 2 `+ interesse` löschen, erneut ausführen, vergleichen, `+ interesse` wieder einsetzen. Neue Frage **`u4-ohne`** (`FRAGEN_LERNPFAD.u4` in `content.ts`, Auswahl: etwas größer / etwas kleiner / genau gleich; richtig „etwas größer“, 3,888 statt 3,765) im Block von Schritt 4 nach a2d. Die Rückmeldung von a2b nennt im Lernpfad 3,888 nicht mehr (`TEXT_LERNPFAD.a2b`); die Rückmeldung von u4-ohne nennt 3,765 nicht. Neue Verstehen-Karte `ku4-ohne` (Kontrollvariable, Brutto/Netto aus Sitzung 10, ohne Ergebnis), `ku4-ergebnis` und `HINTS_LERNPFAD.u4` ergänzt, Festlegung „Sind in Schritt 4 alle Fragen richtig“. Leckprüfung mit u4-ohne (abgeleitet: „3,888“), R-Prüfung in `sitzung11-zahlen.R`. Übung 4 etwa 3 Minuten länger (Verstehen: 8 statt 5 Minuten); der Kern bleibt unverändert.
+- Die Festlegung von Übung 4 (Exp(B) des Interesses, steht schon in der Kernausgabe) bleibt als bewusstes Übertragen (Befund 5); gemeldet an den Dozenten.
+
+## Nachtrag Wiederholung (28.11.2026): Übung 5 „Sitzung 7 bis 11 verknüpfen“
+
+Freiwillige Übung am Ende (Id `u5`, Verstehen `gu5`), ohne Lernjournal und ohne ALLBUS-Datei; Fragen in `FRAGEN_WIEDERHOLUNG` (content.ts). Bericht: `.superpowers/sdd/klausurnah/wiederholungen-bericht.md`. Neue Zahl (B des Dummys `abitur` für `pt03`, gewichtet 0,660 = 4,348 − 3,688 aus Sitzung 7) in sitzung11-zahlen.R. `PRUEFEN` (bausteine.tsx) zeigt jetzt die eigene Rückmeldung einer falschen Option (`wrongByOption`, `specialInput`) vor Sonderfall und Hinweis; die übrigen Fragen haben keine, für sie ändert sich nichts.
+
+| Schritt | Inhalt | Fragen | Minuten (schwache Studierende) |
+|---|---|---|---|
+| 1 `u5-1` | Verfahren zuordnen, B eines Dummys, Drittvariable (Sitzung 6, 7, 9, 10, 11) | 3 | 5 |
+| 2 `u5-2` | p, Konfidenzintervall, B und Exp(B) (Sitzung 5, 7, 9, 11) | 3 | 4–5 |
+| 3 `u5-3` | N in Matrix und Modell, vergessenes Umpolen, Ursache (Sitzung 1, 5–8, 10) | 3 | 4 |
+| | | 9 | etwa 13–15 |

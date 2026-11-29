@@ -296,23 +296,37 @@ ok("Paare bei 10 Variablen", choose(10, 2), 45)
 ok("erwartete Fehlalarme bei 45 Paaren ohne Zusammenhang", 45 * 0.05, 2.25)
 
 # =============================================================================================
-cat("\n== Aufgabe 1 (Pflicht): Vertrauen in den Bundestag mit und ohne Abitur ==\n")
+cat("\n== Aufgabe 1 (Pflicht): Vertrauen in den Bundestag im Mittel, ohne Test (seit 25.11.2026) ==\n")
 # =============================================================================================
-# Vorlage a1_kurz, wie sie startet (markierte Stelle: age)
+# Vorlage a1_mittel: dieselben Gruppen wie abitur in Aufgabe 2, je mit filter() und describe()
+txt <- ausgabe(allbus %>%
+  filter(educ <= 3) %>%
+  describe(pt03, weights = wghtpew))
+zeile(txt, "pt03", "3.688", "4.000", "1.667", "6.000", "3.000", "-0.027", "1793", "782")
+txt <- ausgabe(allbus %>%
+  filter(educ >= 4, educ <= 5) %>%
+  describe(pt03, weights = wghtpew))
+zeile(txt, "pt03", "4.348", "5.000", "1.474", "6.000", "2.000", "-0.400", "1712", "799")
+ok("A1: Unterschied der Mittelwerte (mit minus ohne)", round(4.348 - 3.688, 3), 0.660)
+
+# =============================================================================================
+cat("\n== Aufgabe 2 (Pflicht): Vertrauen in den Bundestag mit und ohne Abitur, t-Test ==\n")
+# =============================================================================================
+# Vorlage a2_kurz, wie sie startet (markierte Stelle: age)
 txt <- ausgabe(allbus %>%
   mutate(
     abitur = rec(educ, rules = "1:3=0 [ohne Abitur]; 4:5=1 [mit Abitur]; else=NA")
   ) %>%
   t_test(age, group = abitur, weights = wghtpew))
 zeile(txt, "t(5059.1) = 22.239, p < 0.001 ***, g = 0.625 (medium), N = 5067")
-# Vorlage a1_kurz, angepasst (age -> pt03)
+# Vorlage a2_kurz, angepasst (age -> pt03)
 txt <- ausgabe(allbus %>%
   mutate(
     abitur = rec(educ, rules = "1:3=0 [ohne Abitur]; 4:5=1 [mit Abitur]; else=NA")
   ) %>%
   t_test(pt03, group = abitur, weights = wghtpew))
 zeile(txt, "t(3482.2) = -12.432, p < 0.001 ***, g = -0.419 (small), N = 3505")
-# Vorlage a1_tabelle
+# Vorlage a2_tabelle
 a1 <- allbus %>%
   mutate(
     abitur = rec(educ, rules = "1:3=0 [ohne Abitur]; 4:5=1 [mit Abitur]; else=NA")
@@ -325,24 +339,175 @@ zeile(txt, "ohne Abitur", "1793", "3.688", "1.667", "0.039")
 zeile(txt, "mit Abitur", "1712", "4.348", "1.474", "0.036")
 zeile(txt, "Equal variances assumed", "-12.396", "3503", "<.001", "-0.660", "0.053", "-0.765", "-0.556")
 zeile(txt, "Equal variances not assumed", "-12.432", "3482.193", "<.001", "-0.660", "0.053", "-0.764", "-0.556")
+# Frage a2a (seit 25.11.2026): SE Diff. der Welch-Zeile, Ziel 0.053 (Toleranz 0.005)
 zeile(txt, "pt03", "-0.419", "-0.419", "-0.396", "small")
-ok("A1: größte durch kleinste SD", round(1.667 / 1.474, 2), 1.13)
+ok("A2: größte durch kleinste SD", round(1.667 / 1.474, 2), 1.13)
 # Zahlen für Texte: pt03 nur in einer Fragebogenhälfte; gezählte Fälle je Gruppe
 pt <- table(as.numeric(haven::read_sav(pfad, user_na = TRUE, col_select = "pt03")$pt03))
 ok("pt03: gültig", sum(pt[as.numeric(names(pt)) > 0]), 3592)
 ok("pt03: TNZ Split (-11)", pt[["-11"]], 1596)
 ab <- allbus %>% mutate(abitur = rec(educ, rules = "1:3=0 [ohne Abitur]; 4:5=1 [mit Abitur]; else=NA"))
 n_ab <- ungewichtet_n(ab, pt03, abitur)
-ok("A1: gezählte Befragte ohne Abitur", n_ab[1], 1832)
-ok("A1: gezählte Befragte mit Abitur", n_ab[2], 1681)
+ok("A2: gezählte Befragte ohne Abitur", n_ab[1], 1832)
+ok("A2: gezählte Befragte mit Abitur", n_ab[2], 1681)
 ed <- table(as.numeric(allbus$educ))
 ok("educ 4 Fachhochschulreife", ed[["4"]], 625)
 ok("educ 5 Hochschulreife", ed[["5"]], 1847)
 
 # =============================================================================================
-cat("\n== Aufgabe 2 (Zusatz): Lebenszufriedenheit mit und ohne Abitur ==\n")
+cat("\n== Lernpfad: Schritte „Zum Anfassen“ in Aufgabe 1 und 2 (seit 25.11.2026) ==\n")
 # =============================================================================================
-# Vorlage a2_alle
+# Aufgabe 1: kleines Beispiel mit zwei Gruppen (konstruiert, ANFASSEN_BEISPIEL in content.ts)
+bsp_a <- c(1, 2, 2, 3, 3, 3, 4, 4, 5, 6)
+bsp_b <- c(3, 3, 4, 4, 5, 5, 5, 5, 6, 6, 7, 7)
+ok("Beispiel A: Mittelwert", round(mean(bsp_a), 2), 3.3)
+ok("Beispiel B: Mittelwert", round(mean(bsp_b), 2), 5.0)
+ok("Beispiel A: Standardabweichung (n - 1)", round(sd(bsp_a), 2), 1.49)
+ok("Beispiel B: Standardabweichung (n - 1)", round(sd(bsp_b), 2), 1.35)
+ok("Beispiel: Unterschied der Mittelwerte", round(mean(bsp_b) - mean(bsp_a), 2), 1.7)
+ok("Beispiel: Bänder überlappen ab (B minus SD)", round(mean(bsp_b) - sd(bsp_b), 2), 3.65)
+ok("Beispiel: Bänder überlappen bis (A plus SD)", round(mean(bsp_a) + sd(bsp_a), 2), 4.79)
+
+# Kursplan 26.11.2026, Aufgabe 1 Teil „Miss den Unterschied in Bändern“ (ANFASSEN_IN_BAENDERN): Unterschied in Standardabweichungen
+bsp_diff <- mean(bsp_b) - mean(bsp_a)
+bsp_sd_gem <- sqrt(((length(bsp_a) - 1) * var(bsp_a) + (length(bsp_b) - 1) * var(bsp_b)) / (length(bsp_a) + length(bsp_b) - 2))
+ok("Beispiel: Unterschied in Standardabweichungen von A", round(bsp_diff / sd(bsp_a), 2), 1.14)
+ok("Beispiel: Unterschied in Standardabweichungen von B", round(bsp_diff / sd(bsp_b), 2), 1.26)
+ok("Beispiel: gemeinsame Standardabweichung", round(bsp_sd_gem, 2), 1.42)
+ok("Beispiel: Unterschied in gemeinsamen Standardabweichungen (etwa eine)", round(bsp_diff / bsp_sd_gem, 2), 1.2)
+ok("Beispiel: der Pfeil ab dem Mittelwert von A endet hinter dem Rand des Bands (5,0 gegen 4,79)", mean(bsp_a) + bsp_diff > mean(bsp_a) + sd(bsp_a), TRUE)
+# Übung 5 „Wer passt wohin?“ (ANFASSEN_KREUZ): näher am Mittelwert der anderen Gruppe
+ok("Übung 5: Personen aus A näher am Mittelwert von B", sum(abs(bsp_a - mean(bsp_b)) < abs(bsp_a - mean(bsp_a))), 2)
+ok("Übung 5: Personen aus B näher am Mittelwert von A", sum(abs(bsp_b - mean(bsp_a)) < abs(bsp_b - mean(bsp_b))), 4)
+
+# Das Band von Hand (ANFASSEN_BAND_VON_HAND, 29.11.2026): Gruppe B von Hand, Reihenfolge wie im Koordinatensystem.
+# Seit „Band in Aufgabe 1“ (29.11.2026) sind Teil 1 bis 3 Aufgabe 1, Teil 3 bis 5; Übung 7 „Die Zahl hinter t“ ist der bisherige Teil 4.
+bv <- c(4, 6, 3, 5, 7, 5, 4, 3, 6, 5, 5, 7)
+stopifnot(all(sort(bv) == sort(bsp_b)))
+ok("Aufgabe 1, Teil 3 bis 5: Mittelwert der Reihe", mean(bv), 5)
+ok("Aufgabe 1, Teil 3: verdeckte Person gleicht die 11 sichtbaren Abweichungen aus", mean(bv) - sum(bv[1:11] - mean(bv)), 7)
+ok("Aufgabe 1, Teil 4: Personen mit Quadrat (Abweichung ungleich 0)", sum(bv != mean(bv)), 8)
+ok("Aufgabe 1, Teil 4: Quadratsumme", sum((bv - mean(bv))^2), 20)
+ok("Aufgabe 1, Teil 4: Varianz (durch n - 1, wie var())", round(var(bv), 3), 1.818)
+ok("Aufgabe 1, Teil 4: durch n geteilt", round(sum((bv - mean(bv))^2) / 12, 3), 1.667)
+ok("Aufgabe 1, Teil 5: Standardabweichung (wie sd())", round(sd(bv), 3), 1.348)
+ok("Aufgabe 1, Teil 5: durch n geteilt", round(sqrt(sum((bv - mean(bv))^2) / 12), 3), 1.291)
+ok("Aufgabe 1, Teil 5: im Band 5 ± 1,348", sum(abs(bv - mean(bv)) <= sd(bv)), 8)
+ok("Übung 7: Freiheitsgrade zweier Gruppen (Student)", (length(bsp_a) - 1) + (length(bsp_b) - 1), 20)
+bv_t <- t.test(bsp_b, bsp_a)
+ok("Übung 7: Welch-Freiheitsgrade A und B", round(unname(bv_t$parameter), 2), 18.42)
+ok("Übung 7: Student-Freiheitsgrade wie t.test(var.equal = TRUE)", unname(t.test(bsp_b, bsp_a, var.equal = TRUE)$parameter), 20)
+ok("Übung 7: qt(0,975; 20)", round(qt(0.975, 20), 3), 2.086)
+ok("Übung 7: qt(0,975; 195), Welch-df bei 100 je Gruppe in Aufgabe 2, Teil 4", round(qt(0.975, 195), 3), 1.972)
+ok("Übung 7: qt(0,975; 3482,2), echte Stichprobe", round(qt(0.975, 3482.193), 3), 1.961)
+
+# Aufgabe 2: gewichtete Anteile je Stufe von pt03 nach abitur (PT03_ABITUR_STUFEN), nur Aggregate
+stufen <- ab %>%
+  filter(!is.na(pt03), !is.na(abitur)) %>%
+  mutate(gruppe = as.numeric(abitur), stufe = as.numeric(pt03)) %>%
+  group_by(gruppe, stufe) %>%
+  summarise(gewicht = sum(wghtpew), .groups = "drop") %>%
+  group_by(gruppe) %>%
+  mutate(prozent = round(100 * gewicht / sum(gewicht), 1)) %>%
+  ungroup()
+plan_stufen <- list(c(13.6, 13.0, 16.4, 23.4, 19.6, 9.9, 4.2), c(4.7, 7.5, 13.8, 23.9, 27.4, 17.7, 5.0))
+stopifnot(all(stufen$prozent[stufen$gruppe == 0] == plan_stufen[[1]]))
+stopifnot(all(stufen$prozent[stufen$gruppe == 1] == plan_stufen[[2]]))
+cat("  ok  Anteile je Stufe ohne Abitur:", paste(plan_stufen[[1]], collapse = " "), "\n")
+cat("  ok  Anteile je Stufe mit Abitur: ", paste(plan_stufen[[2]], collapse = " "), "\n")
+
+# Gewichtete Mittelwerte je Gruppe aus den Einzelantworten (für den Bericht weiter unten)
+pt_ab <- ab %>% filter(!is.na(pt03), !is.na(abitur)) %>% mutate(gruppe = as.numeric(abitur), stufe = as.numeric(pt03))
+mw_mit <- with(filter(pt_ab, gruppe == 1), weighted.mean(stufe, wghtpew))
+ok("Mittelwert mit Abitur", round(mw_mit, 3), 4.348)
+ohne <- filter(pt_ab, gruppe == 0)
+# Übung 5, Teil 2 „Über Kreuz“ (ANFASSEN_UEBER_KREUZ): Prozent ohne Abitur über dem Mittelwert mit Abitur, ungerundet gezählt
+ok("Übung 5: erste Stufe über dem Mittelwert mit Abitur (5, also 5 bis 7)", min(which(1:7 > mw_mit)), 5)
+ok("Übung 5: Prozent ohne Abitur über dem Mittelwert mit Abitur", round(100 * sum(ohne$wghtpew[ohne$stufe > mw_mit]) / sum(ohne$wghtpew), 1), 33.6)
+
+# n-Regler (ANFASSEN_N): Unterschied und Streuungen wie in der Welch-Zeile, gleich viele Befragte je Gruppe
+sd_ohne <- 1.667; sd_mit <- 1.474; unterschied <- 0.660
+n_anf <- tibble(n = c(10, 25, 50, 100, 250, 500, 1000)) %>%
+  mutate(se = sqrt(sd_ohne^2 / n + sd_mit^2 / n), t = unterschied / se)
+print(as.data.frame(n_anf %>% mutate(se = round(se, 3), t = round(t, 2))))
+stopifnot(all(round(n_anf$se, 3) == c(0.704, 0.445, 0.315, 0.223, 0.141, 0.100, 0.070)))
+stopifnot(all(round(n_anf$t, 2) == c(0.94, 1.48, 2.10, 2.97, 4.69, 6.63, 9.38)))
+cat("  ok  n-Regler mit den Streuungen von pt03: Standardfehler und t wie in content.ts\n")
+# 95-%-Konfidenzintervall je n wie in der Welch-Zeile: Unterschied ± t-Quantil (Welch-Freiheitsgrade) × Standardfehler
+n_anf <- n_anf %>%
+  mutate(df = se^4 / ((sd_ohne^2 / n)^2 / (n - 1) + (sd_mit^2 / n)^2 / (n - 1)),
+         lo = unterschied - qt(0.975, df) * se, hi = unterschied + qt(0.975, df) * se)
+stopifnot(all(round(n_anf$lo, 3) == c(-0.820, -0.235, 0.035, 0.221, 0.383, 0.465, 0.522)))
+stopifnot(all(round(n_anf$hi, 3) == c(2.140, 1.555, 1.285, 1.099, 0.937, 0.855, 0.798)))
+cat("  ok  n-Regler: Intervallgrenzen (t-Quantil, Welch) wie in content.ts\n")
+ok("Intervall: kleinstes n im Regler, bei dem die 0 draußen liegt", min(n_anf$n[n_anf$lo > 0]), 50)
+ok("Intervall bei 100 je Gruppe: t-Quantil statt 2", round(qt(0.975, n_anf$df[n_anf$n == 100]), 2), 1.97)
+ok("Übung 7: Welch-Freiheitsgrade bei 100 je Gruppe (gerundet)", round(n_anf$df[n_anf$n == 100]), 195)
+ok("Intervall ab 50 je Gruppe: Abweichung von ± 2 Standardfehlern höchstens 0,02", max(abs(qt(0.975, n_anf$df[n_anf$n >= 50]) - 2) * n_anf$se[n_anf$n >= 50]) <= 0.02, TRUE)
+welch_p <- function(n) {
+  se <- sqrt(sd_ohne^2 / n + sd_mit^2 / n)
+  df <- se^4 / ((sd_ohne^2 / n)^2 / (n - 1) + (sd_mit^2 / n)^2 / (n - 1))
+  2 * pt(-unterschied / se, df)
+}
+ok("kleinstes n je Gruppe mit p < 0,05 (Welch)", min(which(sapply(2:500, welch_p) < 0.05)) + 1, 45)
+ok("echte Gruppen: Standardfehler wie SE Diff. der Welch-Zeile", round(sqrt(sd_ohne^2 / 1793 + sd_mit^2 / 1712), 3), 0.053)
+
+# Teil „Stichproben ziehen“ (ANFASSEN_STICHPROBEN): je 25 Befragte pro Gruppe aus den Anteilen je Stufe gezogen;
+# die Unterschiede der Mittelwerte streuen um den Standardfehler des Unterschieds bei 25 je Gruppe
+se_25 <- sqrt(sd_ohne^2 / 25 + sd_mit^2 / 25)
+ok("Stichproben ziehen: Standardfehler des Unterschieds bei 25 je Gruppe", round(se_25, 3), 0.445)
+ok("Stichproben ziehen: gleich der Zeile n = 25 im n-Regler", round(n_anf$se[n_anf$n == 25], 3), 0.445)
+# Gezogen wird aus den gerundeten Anteilen: ihre Standardabweichungen weichen höchstens 0,01 von den gewichteten ab
+sd_anteile <- sapply(plan_stufen, function(p) { p <- p / sum(p); m <- sum(p * 1:7); sqrt(sum(p * (1:7 - m)^2)) })
+ok("Stichproben ziehen: SD aus den Anteilen ohne Abitur", round(sd_anteile[1], 3), sd_ohne, tol = 0.01)
+ok("Stichproben ziehen: SD aus den Anteilen mit Abitur", round(sd_anteile[2], 3), sd_mit, tol = 0.01)
+# Gegenprobe mit dem Zufallsgenerator von R (der Lernpfad nutzt einen eigenen mit festem Startwert, Prüfung in content.test.ts)
+set.seed(1864)
+sim_diff <- replicate(20000, mean(sample(1:7, 25, replace = TRUE, prob = plan_stufen[[2]])) -
+                             mean(sample(1:7, 25, replace = TRUE, prob = plan_stufen[[1]])))
+ok("Stichproben ziehen: Streuung von 20.000 gezogenen Unterschieden", round(sd(sim_diff), 3), 0.445, tol = 0.01)
+ok("Stichproben ziehen: Mitte der gezogenen Unterschiede", round(mean(sim_diff), 2), 0.66, tol = 0.01)
+ok("Stichproben ziehen: Anteil der Unterschiede im Band ± 1 Standardfehler", round(mean(abs(sim_diff - mean(sim_diff)) <= se_25), 2), 0.68, tol = 0.03)
+
+# Aufgabe 2, Bericht bauen (ANFASSEN_BERICHT): Zahlen der Bausteine wie in der Musterformulierung
+ok("Bericht: Mittelwert mit Abitur, gerundet", round(mw_mit, 2), 4.35)
+ok("Bericht: Mittelwert ohne Abitur, gerundet", round(with(ohne, weighted.mean(stufe, wghtpew)), 2), 3.69)
+ok("Bericht: Unterschied in Punkten", round(unterschied, 2), 0.66)
+ok("Bericht: gewichtetes N beider Gruppen 1.793 + 1.712", round(sum(pt_ab$wghtpew)), 3505)
+
+# Aufgabe 3, signifikant oder groß (ANFASSEN_GROESSE, konstruiert): SD 2 in beiden Gruppen, Effektstärke d, n je Gruppe
+gr_d <- c(0, 0.05, 0.1, 0.15, 0.2, 0.3, 0.4, 0.5, 0.6, 0.8, 1, 1.2)
+gr_n <- c(5, 10, 20, 50, 100, 200, 500, 1000, 2000, 5000)
+gr_se <- 2 * sqrt(2 / gr_n)
+stopifnot(all(round(gr_se, 3) == c(1.265, 0.894, 0.632, 0.4, 0.283, 0.2, 0.126, 0.089, 0.063, 0.04)))
+stopifnot(all(round(qt(0.975, 2 * gr_n - 2), 3) == c(2.306, 2.101, 2.024, 1.984, 1.972, 1.966, 1.962, 1.961, 1.961, 1.96)))
+gr_p <- t(sapply(gr_d, function(d) 2 * pt(-(2 * d) / gr_se, 2 * gr_n - 2)))
+plan_gr_p <- rbind(
+  c(1, 1, 1, 1, 1, 1, 1, 1, 1, 1),
+  c(0.939, 0.912, 0.875, 0.803, 0.724, 0.617, 0.429, 0.264, 0.114, 0.012),
+  c(0.878, 0.826, 0.754, 0.618, 0.480, 0.318, 0.114, 0.025, 0.002, 0),
+  c(0.818, 0.741, 0.638, 0.455, 0.290, 0.134, 0.018, 0, 0, 0),
+  c(0.760, 0.660, 0.531, 0.320, 0.159, 0.046, 0.002, 0, 0, 0),
+  c(0.648, 0.511, 0.349, 0.137, 0.035, 0.003, 0, 0, 0, 0),
+  c(0.545, 0.383, 0.214, 0.048, 0.005, 0, 0, 0, 0, 0),
+  c(0.452, 0.278, 0.122, 0.014, 0, 0, 0, 0, 0, 0),
+  c(0.371, 0.196, 0.065, 0.003, 0, 0, 0, 0, 0, 0),
+  c(0.242, 0.090, 0.016, 0, 0, 0, 0, 0, 0, 0),
+  c(0.153, 0.038, 0.003, 0, 0, 0, 0, 0, 0, 0),
+  c(0.094, 0.015, 0, 0, 0, 0, 0, 0, 0, 0))
+stopifnot(all(ifelse(plan_gr_p == 0, gr_p < 0.001, round(gr_p, 3) == plan_gr_p)))
+cat("  ok  signifikant oder groß: Standardfehler, t-Quantil und p je Effektstärke und Gruppengröße wie in content.ts\n")
+ok("signifikant oder groß: Lagen signifikant, aber vernachlässigbar (0 < d < 0,2)", sum(gr_p[gr_d > 0 & gr_d < 0.2, ] < 0.05), 8)
+ok("signifikant oder groß: Lagen groß, aber nicht signifikant (d >= 0,8)", sum(gr_p[gr_d >= 0.8, ] >= 0.05), 4)
+# Kontrolle mit t_test: d = 0,8 bei 10 je Gruppe, zwei Gruppen mit Mittelwert 0 und 1,6 und SD genau 2.
+# Hedges' g ist dort 0,766 („medium“): Bei sehr kleinen Gruppen korrigiert g etwas nach unten. Darum heißt der Regler „Effektstärke d“.
+gr_bsp <- tibble(g = rep(1:2, each = 10), y = c(scale(1:10)[, 1] * 2, scale(1:10)[, 1] * 2 + 1.6))
+zeile(ausgabe(gr_bsp %>% t_test(y, group = g)), "t(18) = -1.789, p = 0.090, g = -0.766 (medium)")
+
+# =============================================================================================
+cat("\n== Aufgabe 3 (Zusatz): Lebenszufriedenheit mit und ohne Abitur ==\n")
+# =============================================================================================
+# Vorlage a3_alle
 txt <- ausgabe(allbus %>%
   mutate(
     abitur = rec(educ, rules = "1:3=0 [ohne Abitur]; 4:5=1 [mit Abitur]; else=NA")
@@ -353,7 +518,7 @@ zeile(txt, "ohne Abitur", "2539", "7.239", "2.117", "0.042")
 zeile(txt, "mit Abitur", "2487", "7.582", "1.682", "0.034")
 zeile(txt, "Equal variances not assumed", "-6.361", "4820.264", "<.001", "-0.343", "0.054", "-0.448", "-0.237")
 zeile(txt, "ls01", "-0.179", "-0.179", "-0.162", "negligible")
-# Vorlage a2_jung
+# Vorlage a3_jung
 txt <- ausgabe(allbus %>%
   filter(age < 30) %>%
   mutate(
@@ -366,19 +531,19 @@ zeile(txt, "mit Abitur", "491", "7.435", "1.596", "0.072")
 zeile(txt, "Equal variances assumed", "-6.077", "668", "<.001", "-0.986", "0.162", "-1.304", "-0.667")
 zeile(txt, "Equal variances not assumed", "-5.033", "235.165", "<.001", "-0.986", "0.196", "-1.371", "-0.600")
 zeile(txt, "ls01", "-0.531", "-0.530", "-0.405", "medium")
-ok("A2: Breite Student-Intervall", round(-0.667 - -1.304, 3), 0.637)
-ok("A2: Breite Welch-Intervall", round(-0.600 - -1.371, 3), 0.771)
-ok("A2: größte durch kleinste SD (unter 30)", round(2.433 / 1.596, 2), 1.52)
+ok("A3: Breite Student-Intervall", round(-0.667 - -1.304, 3), 0.637)
+ok("A3: Breite Welch-Intervall", round(-0.600 - -1.371, 3), 0.771)
+ok("A3: größte durch kleinste SD (unter 30)", round(2.433 / 1.596, 2), 1.52)
 
 # =============================================================================================
-cat("\n== Aufgabe 3 (Pflicht): Links-rechts nach Wohnort ==\n")
+cat("\n== Aufgabe 4 (Pflicht): Links-rechts nach Wohnort ==\n")
 # =============================================================================================
-# Vorlage a3_anova, wie sie startet (markierte Stellen: age, mode) – siehe Grundlage 3 (gleiche Zahlen)
+# Vorlage a4_anova, wie sie startet (markierte Stellen: age, mode) – siehe Grundlage 3 (gleiche Zahlen)
 txt <- ausgabe(allbus %>%
   oneway_anova(age, group = mode, weights = wghtpew) %>%
   summary())
 zeile(txt, "Between Groups", "101483.969", "2", "50741.984", "160.989", "<.001")
-# Vorlage a3_anova, angepasst
+# Vorlage a4_anova, angepasst
 txt <- ausgabe(allbus %>%
   oneway_anova(pa01, group = gs01, weights = wghtpew) %>%
   summary())
@@ -391,9 +556,9 @@ zeile(txt, "Between Groups", "318.601", "4", "79.650", "26.015", "<.001")
 zeile(txt, "Within Groups", "15069.633", "4922", "3.062")
 zeile(txt, "Welch", "24.149", "4", "433.570", "<.001")
 zeile(txt, "pa01", "0.021", "0.020", "0.020", "small")
-ok("A3: größte durch kleinste SD", round(1.905 / 1.680, 2), 1.13)
-ok("A3: eta² als Prozent", round(100 * 318.601 / 15388.234, 1), 2.1)
-# Vorlage a3_tukey
+ok("A4: größte durch kleinste SD", round(1.905 / 1.680, 2), 1.13)
+ok("A4: eta² als Prozent", round(100 * 318.601 / 15388.234, 1), 2.1)
+# Vorlage a4_tukey
 a3t <- allbus %>%
   oneway_anova(pa01, group = gs01, weights = wghtpew) %>%
   tukey_test() %>%
@@ -412,12 +577,12 @@ zeile(txt, "LAENDL. DORF - EINZELHAUS, LAND", "0.068", "0.227", ".998", "-0.552"
 zeile(ausgabe(allbus %>% oneway_anova(pa01, group = gs01, weights = wghtpew) %>% tukey_test()),
   "pa01: 10 comparisons, 4 significant (p < .05)")
 n_gs <- allbus %>% filter(!is.na(pa01), !is.na(gs01)) %>% count(gs01) %>% pull(n)
-ok("A3: gezählte Befragte im Einzelhaus (mit pa01)", n_gs[5], 55)
+ok("A4: gezählte Befragte im Einzelhaus (mit pa01)", n_gs[5], 55)
 
 # =============================================================================================
-cat("\n== Aufgabe 4 (Zusatz): Vertrauen als Korrelationsmatrix ==\n")
+cat("\n== Aufgabe 5 (Zusatz): Vertrauen als Korrelationsmatrix ==\n")
 # =============================================================================================
-# Vorlage a4_matrix
+# Vorlage a5_matrix
 txt <- ausgabe(allbus %>%
   pearson_cor(pt03, pt12, pt14, pt11, age, weights = wghtpew) %>%
   summary())
@@ -436,14 +601,17 @@ zeile(ausgabe(r4), "9/10 pairs significant (p < .05), N = 3492-3610")
 # =============================================================================================
 cat("\n== Probier-Werkstätten (Weiterdenken) ==\n")
 # =============================================================================================
-# frei_a1: Vertrauen in die Polizei mit und ohne Abitur
+# frei_a1: Vertrauen in die Polizei, erst ohne, dann mit Abitur (describe)
+zeile(ausgabe(allbus %>% filter(educ <= 3) %>% describe(pt14, weights = wghtpew)), "pt14", "4.930", "5.000", "1.467", "6.000", "2.000", "-0.661", "1816")
+zeile(ausgabe(allbus %>% filter(educ >= 4, educ <= 5) %>% describe(pt14, weights = wghtpew)), "pt14", "5.062", "5.000", "1.318", "6.000", "2.000", "-0.887", "1722")
+# frei_a2: Vertrauen in die Polizei mit und ohne Abitur
 zeile(ausgabe(allbus %>%
   mutate(
     abitur = rec(educ, rules = "1:3=0 [ohne Abitur]; 4:5=1 [mit Abitur]; else=NA")
   ) %>%
   t_test(pt14, group = abitur, weights = wghtpew)),
   "t(3525.5) = -2.833, p = 0.005 **, g = -0.095 (negligible), N = 3538")
-# frei_a2: Befragte ab 65
+# frei_a3: Befragte ab 65
 zeile(ausgabe(allbus %>%
   filter(age >= 65) %>%
   mutate(
@@ -451,7 +619,7 @@ zeile(ausgabe(allbus %>%
   ) %>%
   t_test(ls01, group = abitur, weights = wghtpew)),
   "t(947.3) = -0.115, p = 0.908, g = -0.006 (negligible), N = 1392")
-# frei_a3: Lebenszufriedenheit nach Familienstand
+# frei_a4: Lebenszufriedenheit nach Familienstand
 txt <- ausgabe(allbus %>%
   oneway_anova(ls01, group = mstat, weights = wghtpew) %>%
   tukey_test() %>%
@@ -460,7 +628,7 @@ zeile(txt, "VERHEIRAT.ZUSAM.LEB. - LEDIG", "0.653", "0.061", "<.001")
 zeile(txt, "GESCHIEDEN - LEDIG", "-0.059", "0.103", ".979")
 zeile(ausgabe(allbus %>% oneway_anova(ls01, group = mstat, weights = wghtpew)),
   "F(4, 5142) = 39.756, p < 0.001 ***, eta2 = 0.030 (small), N = 5147")
-# frei_a4: neun Vertrauensfragen
+# frei_a5: neun Vertrauensfragen
 zeile(ausgabe(allbus %>%
   pearson_cor(pt01, pt02, pt03, pt08, pt09, pt10, pt12, pt14, pt15, weights = wghtpew)),
   "36/36 pairs significant (p < .05)")
@@ -532,43 +700,60 @@ allbus %>%
   ) %>%
   t_test(dw15, group = geschlecht, weights = wghtpew) %>%
   summary())", erwartet = c("Equal variances not assumed  22.988  2763.588")),
-  a1_kurz = list(code = r"(# t-Test: Unterschied zwischen ohne und mit Abitur, gewichtet
+  a1_mittel = list(code = r"(# Vertrauen in den Bundestag im Mittel: ohne Abitur (educ 1 bis 3), gewichtet
+allbus %>%
+  filter(educ <= 3) %>%
+  describe(pt03, weights = wghtpew)
+
+# Dasselbe mit Abitur (educ 4 und 5)
+allbus %>%
+  filter(educ >= 4, educ <= 5) %>%
+  describe(pt03, weights = wghtpew))", erwartet = c("pt03  3.688  4.000  1.667", "pt03  4.348  5.000  1.474")),
+  frei_a1 = list(code = r"(# Eine Idee: Vertrauen in die Polizei (pt14), erst ohne, dann mit Abitur
+allbus %>%
+  filter(educ <= 3) %>%
+  describe(pt14, weights = wghtpew)
+
+allbus %>%
+  filter(educ >= 4, educ <= 5) %>%
+  describe(pt14, weights = wghtpew))", erwartet = c("pt14  4.930  5.000  1.467", "pt14  5.062  5.000  1.318")),
+  a2_kurz = list(code = r"(# t-Test: Unterschied zwischen ohne und mit Abitur, gewichtet
 allbus %>%
   mutate(
     abitur = rec(educ, rules = "1:3=0 [ohne Abitur]; 4:5=1 [mit Abitur]; else=NA")
   ) %>%
   t_test(age, group = abitur, weights = wghtpew))", erwartet = c("t(5059.1) = 22.239, p < 0.001 ***, g = 0.625 (medium), N = 5067")),
-  a1_kurz_angepasst = list(code = r"(# t-Test: Unterschied zwischen ohne und mit Abitur, gewichtet
+  a2_kurz_angepasst = list(code = r"(# t-Test: Unterschied zwischen ohne und mit Abitur, gewichtet
 allbus %>%
   mutate(
     abitur = rec(educ, rules = "1:3=0 [ohne Abitur]; 4:5=1 [mit Abitur]; else=NA")
   ) %>%
   t_test(pt03, group = abitur, weights = wghtpew))", erwartet = c("t(3482.2) = -12.432, p < 0.001 ***, g = -0.419 (small), N = 3505")),
-  a1_tabelle = list(code = r"(# Dieselbe Rechnung mit der ganzen Tabelle
-# abitur bilden: wie in Schritt 1
+  a2_tabelle = list(code = r"(# Dieselbe Rechnung mit der ganzen Tabelle
+# abitur bilden: wie in Vorlage 1
 allbus %>%
   mutate(
     abitur = rec(educ, rules = "1:3=0 [ohne Abitur]; 4:5=1 [mit Abitur]; else=NA")
   ) %>%
   t_test(pt03, group = abitur, weights = wghtpew) %>%
-  summary())", erwartet = c("Equal variances not assumed  -12.432  3482.193  <.001  -0.660")),
-  frei_a1 = list(code = r"(# Eine Idee: Vertrauen in die Polizei (pt14) mit und ohne Abitur
-# abitur bilden: wie in Schritt 1
+  summary())", erwartet = c("Equal variances not assumed  -12.432  3482.193  <.001  -0.660  0.053")),
+  frei_a2 = list(code = r"(# Eine Idee: Vertrauen in die Polizei (pt14) mit und ohne Abitur
+# abitur bilden: wie in Vorlage 1
 allbus %>%
   mutate(
     abitur = rec(educ, rules = "1:3=0 [ohne Abitur]; 4:5=1 [mit Abitur]; else=NA")
   ) %>%
   t_test(pt14, group = abitur, weights = wghtpew))", erwartet = c("t(3525.5) = -2.833, p = 0.005 **, g = -0.095 (negligible), N = 3538")),
-  a2_alle = list(code = r"(# Lebenszufriedenheit ohne und mit Abitur, alle Befragten
-# abitur bilden: wie in Aufgabe 1
+  a3_alle = list(code = r"(# Lebenszufriedenheit ohne und mit Abitur, alle Befragten
+# abitur bilden: wie in Aufgabe 2
 allbus %>%
   mutate(
     abitur = rec(educ, rules = "1:3=0 [ohne Abitur]; 4:5=1 [mit Abitur]; else=NA")
   ) %>%
   t_test(ls01, group = abitur, weights = wghtpew) %>%
   summary())", erwartet = c("ls01  -0.179  -0.179  -0.162  negligible")),
-  a2_jung = list(code = r"(# Dasselbe nur für Befragte unter 30 Jahren
-# abitur bilden: wie in Aufgabe 1
+  a3_jung = list(code = r"(# Dasselbe nur für Befragte unter 30 Jahren
+# abitur bilden: wie in Aufgabe 2
 allbus %>%
   filter(age < 30) %>%
   mutate(
@@ -576,41 +761,72 @@ allbus %>%
   ) %>%
   t_test(ls01, group = abitur, weights = wghtpew) %>%
   summary())", erwartet = c("Equal variances not assumed  -5.033  235.165  <.001  -0.986")),
-  frei_a2 = list(code = r"(# Eine Idee: Befragte ab 65 Jahren
-# abitur bilden: wie in Aufgabe 1
+  frei_a3 = list(code = r"(# Eine Idee: Befragte ab 65 Jahren
+# abitur bilden: wie in Aufgabe 2
 allbus %>%
   filter(age >= 65) %>%
   mutate(
     abitur = rec(educ, rules = "1:3=0 [ohne Abitur]; 4:5=1 [mit Abitur]; else=NA")
   ) %>%
   t_test(ls01, group = abitur, weights = wghtpew))", erwartet = c("t(947.3) = -0.115, p = 0.908, g = -0.006 (negligible), N = 1392")),
-  a3_anova = list(code = r"(# ANOVA: Mittelwerte von mehr als zwei Gruppen vergleichen, gewichtet
+  a4_anova = list(code = r"(# ANOVA: Mittelwerte von mehr als zwei Gruppen vergleichen, gewichtet
 allbus %>%
   oneway_anova(age, group = mode, weights = wghtpew) %>%
   summary())", erwartet = c("Between Groups  101483.969  2  50741.984  160.989")),
-  a3_anova_angepasst = list(code = r"(# ANOVA: Mittelwerte von mehr als zwei Gruppen vergleichen, gewichtet
+  a4_anova_angepasst = list(code = r"(# ANOVA: Mittelwerte von mehr als zwei Gruppen vergleichen, gewichtet
 allbus %>%
   oneway_anova(pa01, group = gs01, weights = wghtpew) %>%
   summary())", erwartet = c("Between Groups  318.601  4  79.650  26.015")),
-  a3_tukey = list(code = r"(# Tukey: Welche Paare unterscheiden sich?
+  a4_tukey = list(code = r"(# Tukey: Welche Paare unterscheiden sich?
 allbus %>%
   oneway_anova(pa01, group = gs01, weights = wghtpew) %>%
   tukey_test() %>%
   summary())", erwartet = c("GROSSSTADT - EINZELHAUS, LAND  -0.600  0.229  .067")),
-  frei_a3 = list(code = r"(# Eine Idee: Lebenszufriedenheit nach Familienstand
+  frei_a4 = list(code = r"(# Eine Idee: Lebenszufriedenheit nach Familienstand
 allbus %>%
   oneway_anova(ls01, group = mstat, weights = wghtpew) %>%
   tukey_test() %>%
   summary())", erwartet = c("GESCHIEDEN - LEDIG  -0.059  0.103  .979")),
-  a4_matrix = list(code = r"(# Korrelationsmatrix: Vertrauen in vier Institutionen und Alter, gewichtet
+  a5_matrix = list(code = r"(# Korrelationsmatrix: Vertrauen in vier Institutionen und Alter, gewichtet
 allbus %>%
   pearson_cor(pt03, pt12, pt14, pt11, age, weights = wghtpew) %>%
   summary())", erwartet = c("pt12 x age  -0.007  .680")),
-  frei_a4 = list(code = r"(# Eine Idee: neun Vertrauensfragen auf einmal
+  frei_a5 = list(code = r"(# Eine Idee: neun Vertrauensfragen auf einmal
 allbus %>%
   pearson_cor(pt01, pt02, pt03, pt08, pt09, pt10, pt12, pt14, pt15, weights = wghtpew))", erwartet = c("36/36 pairs significant (p < .05)"))
 )
 for (k in names(vorlagen)) frisch_ausfuehren(k, vorlagen[[k]]$code, vorlagen[[k]]$erwartet)
+
+# Lernpfad, Funktionen im Kern (27.11.2026): TEMPLATES_LERNPFAD in content.ts, wörtlich (mit ABITUR eingesetzt). Sie stehen nicht als
+# ```r-Block im Plan, weil der Plan-Abgleich unten und in content.test.ts nur die Atlas-Vorlagen kennt (Nachtrag in sitzung07.md).
+lernpfad_vorlagen <- list(
+  a2_alter_lp = list(code = r"(# Hängt das Alter mit dem Vertrauen in den Bundestag zusammen? Pearsons r, gewichtet
+allbus %>%
+  pearson_cor(pt03, age, weights = wghtpew))", erwartet = c("r = 0.076, p < 0.001 ***, N = 3577")),
+  a2_anova_lp = list(code = r"(# Derselbe Vergleich als ANOVA, gewichtet
+# abitur bilden: wie in Vorlage 1
+allbus %>%
+  mutate(
+    abitur = rec(educ, rules = "1:3=0 [ohne Abitur]; 4:5=1 [mit Abitur]; else=NA")
+  ) %>%
+  oneway_anova(pt03, group = abitur, weights = wghtpew)
+
+# Tukey: Welche Paare von Gruppen unterscheiden sich? Bei zwei Gruppen gibt es nur eins
+allbus %>%
+  mutate(
+    abitur = rec(educ, rules = "1:3=0 [ohne Abitur]; 4:5=1 [mit Abitur]; else=NA")
+  ) %>%
+  oneway_anova(pt03, group = abitur, weights = wghtpew) %>%
+  tukey_test())", erwartet = c("F(1, 3502) = 153.648, p < 0.001 ***, eta2 = 0.042 (small), N = 3505", "pt03: 1 comparison, 1 significant (p < .05)"))
+)
+for (k in names(lernpfad_vorlagen)) frisch_ausfuehren(k, lernpfad_vorlagen[[k]]$code, lernpfad_vorlagen[[k]]$erwartet)
+# Text in A2 Schritt 3: „F ist etwa t zum Quadrat (12,4 × 12,4 ≈ 154)“; Welch-F der ANOVA ist genau Welch-t zum Quadrat.
+ok("Lernpfad A2: 12,4 x 12,4 gerundet", round(12.4^2), 154)
+ok("Lernpfad A2: F der ANOVA gerundet", round(153.648), 154)
+aov_abi <- allbus %>% mutate(abitur = rec(educ, rules = "1:3=0 [ohne Abitur]; 4:5=1 [mit Abitur]; else=NA")) %>%
+  oneway_anova(pt03, group = abitur, weights = wghtpew)
+zeile(capture.output(print(summary(aov_abi))), "Welch", "154.544", "1", "3482.193")
+ok("Lernpfad A2: Welch-t zum Quadrat (12,432²) wie Welch-F 154,544 bis auf Rundung", 12.432^2, 154.544, tol = 0.02)
 
 # =============================================================================================
 cat("\n== Jeder ```r-Block aus sitzung07.md ist wörtlich eine Vorlage oben ==\n")

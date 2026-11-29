@@ -10,6 +10,141 @@ Stand: 23.11.2026. Teil B des Rollouts (`docs/entwicklung/plaene/2026-11-23-lern
 
 ---
 
+## Kursplan (26.11.2026)
+
+Plan `docs/entwicklung/plaene/2026-11-26-begriffsaufbau-kurs.md`, §3.5; Regeln `docs/entwicklung/arbeitsregeln/regeln.md`. Gilt nur für den Lernpfad (`lernpfad/kapitel/k03/`); die Atlas-Seite (`src/chapter/s03`) bleibt, wie sie ist. Die Abschnitte 1 bis 13 unten beschreiben den Stand vor dem Kursplan; wo sie Zeiten, Pflicht und Zusatz oder den Zuschnitt der Aufgaben nennen, gilt dieser Abschnitt.
+
+**Ids:** Schritt-, Fragen- und Festlegungs-Ids bleiben. Neu sind die Aufgabe `a5` (Aufgabe 3, die Wippe) mit den Schritten `a5-z`, `a5-1`, `a5-q` und den Fragen `a5a`, `a5b`, die Übungs-Ids `u1`, `u2`, `u5` mit den Schritten `u1-q`, `u2-z`, `u2-q`, `u5-z`. Weggefallen sind die Lesen-Schritte `a1-2`, `a1-3` und `a2-2`; ihr Auftrag steht im Code-Schritt davor. Die bisherige Aufgabe 3 (`a3`) ist Übung 3, die bisherige Aufgabe 4 (`a4`) Übung 4. Die Fragen a1b und a2b stehen nur noch auf der Atlas-Seite.
+
+### Kern (Reiter „Aufgaben“, höchstens 45 Minuten)
+
+Zeit nach dem Maßstab aus Plan §2.1, für schwache Studierende am oberen Rand: Festlegen 1, Teil zum Anfassen 3 (neuer Begriff 4 bis 5), Code-Schritt 5 bis 6, Frage 1.
+
+| Teil | Min. |
+|---|---|
+| **Aufgabe 1** „Wie geht es der Wirtschaft in einem Jahr?“ (`a1`) | |
+| 1 Erst festlegen (`a1-p`) | 1 |
+| 2 Zum Anfassen „Auszählen“ (`a1-z`), Teil 1 Einsortieren und teilen: 20 Personen in ihre Zeilen (ab der vierten „Alle übrigen einsortieren“), dann Valid % von TAEGLICH wählen (15 %, 20 %, 3 %); danach Raw % und Valid %, die Steine werden zu Balken | 3–5 |
+| Teil 2 Modus und Median: Cum. % erscheint, Modus- und Medianzeile wählen; danach die sortierte Reihe und die Basis n = 15 (Lehrbuch: Tabelle mit Balkendiagramm) | 3–4 |
+| 3 Code `a1`: `frequency(ep04)` lesen: Total valid, Modus, Median (`a1-1`) | 5–6 |
+| 4 Fragen a1a, a1c, a1d (`a1-6`) | 2–3 |
+| **zusammen** | **14–19** |
+| **Aufgabe 2** „Wahlabsicht: zwei Prozentzahlen für dieselbe Partei“ (`a2`) | |
+| 1 Erst festlegen (`a2-p`) | 1 |
+| 2 Zum Anfassen „Wer zählt mit?“ (`a2-z`), ein Teil: Basis umschalten, das Balkendiagramm geht mit (n live), dann wählen, bei welcher Basis der Anteil von SELTENER am kleinsten ist und wie die Spalte heißt (alle 20: Raw %) | 3–4 |
+| 3 Code `a2`: `frequency(pv01)`: Gründe unter der Linie, Raw % und Valid % von CDU/CSU (`a2-1`) | 5–6 |
+| 4 Fragen a2a, a2c, a2d (`a2-5`) | 2–3 |
+| **zusammen** | **11–14** |
+| **Aufgabe 3** „Wo liegt die Mitte? Mittelwert und Median“ (`a5`, neu) | |
+| 1 Zum Anfassen „Die Wippe“ (`a5-z`), Teil 1 Mittelwert als Schwerpunkt: Drehpunkt auf den Mittelwert ziehen (37 ± 1; nach dem ersten Fehlversuch Pfeile und Summen links und rechts); danach heißen die Pfeile Abweichungen (links und rechts je 32) | 4–5 |
+| Teil 2 Ein Ausreißer: 52 → 82; wählen, was sich bewegt (nur der Mittelwert), und den Drehpunkt nachziehen (40 ± 1); Lehrbuch: Punkte auf der Achse mit Mittelwert und Median | 2–3 |
+| 2 Code `a5`: `describe(dw15)`, Mean und Median der Arbeitsstunden (`a5-1`, `describe()` neu) | 5–6 |
+| 3 Fragen a5a, a5b (`a5-q`) | 2 |
+| **zusammen** | **13–16** |
+| **Kern gesamt** (5 Teile zum Anfassen, 3 Code-Schritte, 8 Fragen) | **38–49, im Mittel etwa 43** (ersetzt: siehe „Nachbesserung nach der Gegenlesung“) |
+
+**Neu gebaute Begriffe im Kern (4):**
+- absolute, relative und kumulierte Häufigkeit (Aufgabe 1, Teil 1 und 2; in R Schritt 3);
+- Modus und Median (Aufgabe 1, Teil 2);
+- Prozentbasis, Raw % und Valid % (Aufgabe 2, Teil 1; in R Schritt 3);
+- Mittelwert als Schwerpunkt und Abweichung, dazu der Ausreißer als Anwendung (Aufgabe 3, Teil 1 und 2; in R `describe()`).
+
+**Nur aufgefrischt:** fehlende und gültige Werte (Sitzung 1 und 2), das Skalenniveau (ein Satz im Code-Schritt von Aufgabe 3; die Tafel bekommt im Überblick von Verstehen die Zeile „welche Mitte“, Karte `k5-tafel`). **Nur als Vorverweis:** die Standardabweichung („Die Spalte SD liest du in Sitzung 4“). Die Sätze „SD … brauchst du in dieser Aufgabe nicht“ und „kennst du aus Methoden Ia“ sind gestrichen.
+
+Daten der Elemente:
+- Aufgabe 1 und 2: das konstruierte Beispiel `BUECHER20` (20 Befragte, 15 gültig: TAEGLICH 3, PRO WOCHE 2, PRO MONAT 4, SELTENER 5, NIE 1; 4 „weiß nicht“, 1 „keine Angabe“). Valid % von TAEGLICH 20, Raw % 15; Modus SELTENER, Median MIND. 1X PRO MONAT (Person 8, Cum. % 60). Basen für SELTENER: 20 → 25 %, 19 → 26,32 %, 16 → 31,25 %, 15 → 33,33 %.
+- Aufgabe 3: `WIPPE` (konstruiert, Arbeitsstunden): 20, 28, 32, 36, 38, 40, 40, 40, 44, 52; Summe 370, Mittelwert 37, Median 39, Abweichungen links und rechts je 32. Ausreißer 52 → 82: Mittelwert 40, Median 39.
+- In R (`a5`): `describe(dw15)`: Mean 37,889, Median 40, SD 9,936, N 2.945, Missing 2.301 (davon 2.263 TNZ: FILTER). Cum. % bis 30 Stunden: 20,98 („jede fünfte Person“). Fragen: a5a Mittelwert (37,9 ± 0,3; 40 bekommt den Hinweis „Median“), a5b „Der Mittelwert liegt unter dem Median von 40 Stunden. Woran liegt das?“ → Teilzeitstellen ziehen den Schwerpunkt nach links.
+
+Stand 27.11.2026 (siehe „Nachtrag 27.11.2026“ unten):
+
+```r
+# Was misst dw15? Variablenlabel, Werte und fehlende Werte
+codebook(allbus, dw15)
+
+# Kennwerte: Arbeitsstunden pro Woche
+allbus %>%
+  describe(dw15)
+
+# Dieselben Kennwerte nur für die neuen Bundesländer (eastwest == 2)
+osten <- allbus %>%
+  filter(eastwest == 2)
+
+osten %>%
+  describe(dw15)
+```
+
+Probier-Werkstatt zu Aufgabe 3:
+
+```r
+# Eine Idee: Mit wie vielen Jahren haben die Befragten ihren Beruf aufgegeben?
+allbus %>%
+  describe(dw12a)
+```
+
+### Nachbesserung nach der Gegenlesung (26.11.2026)
+
+> Die Tabelle „Kern“ oben ist durch diese ersetzt. Entscheidung des Controllers (`.superpowers/sdd/kursplan/schritt04-k03-review.md`).
+
+- Aufgabe 2 hat keine Festlegung mehr (`a2-p` entfällt im Lernpfad; `PREDICTIONS.a2` bleibt für die Atlas-Seite). Die Schritte heißen jetzt 1 Zum Anfassen, 2 Code, 3 Fragen.
+- „Alle übrigen einsortieren“ erscheint schon nach 3 selbst einsortierten Personen.
+- „Wer zählt mit?“: geprüft wird erst die Basis (alle 20), dann die Benennung (Raw %).
+- Wippe Teil 1: Die Pfeile von der eigenen Marke bleiben live; die Summen links und rechts stehen nur in der Prüf-Rückmeldung. Der Auftrag nennt „gleich schweres Gewicht“. Teil 2 sagt, dass der Drehpunkt beim alten Mittelwert steht; die Hilfe setzt den Median nicht mehr als fest voraus.
+- a5b: richtige Option „Viele arbeiten deutlich weniger als 40 Stunden, nur wenige deutlich mehr“; Distraktor „R rundet“ ersetzt durch „An den wenigen, die 60 Stunden und mehr arbeiten“ (gespiegelter Denkfehler). Belege in R: 21 % bis 30 Stunden, 4,9 % über 50, 3,2 % ab 60; Abstände unter dem Median zusammen 12.728, darüber 6.511.
+- Übung 1 und 2: Die Lesen-Schritte `a1-5` und `a2-4` sind in die Fragenschritte `u1-q` und `u2-q` gefaltet (Übung 1: 2 Schritte, Übung 2: 3 Schritte).
+- Übung 5: Hilfe Stufe 3 nennt Grenzen, die „fast alle“ erfüllen (25 bis 57 %, 37 bis 42 %); Teil 2 hat eine vergrößerte Achse 30 bis 50 %.
+
+Neue Zeit für schwache Studierende (Maßstab der Gegenlesung):
+
+| Teil | Min. |
+|---|---|
+| A1 Festlegen | 1 |
+| A1 Teil 1 Einsortieren und teilen | 4–6 |
+| A1 Teil 2 Modus und Median | 3–4 |
+| A1 Code `frequency(ep04)` | 6–7 |
+| A1 Fragen a1a, a1c, a1d | 2–3 |
+| **Aufgabe 1** | **16–21** |
+| A2 „Wer zählt mit?“ | 3–4 |
+| A2 Code `frequency(pv01)` | 5–6 |
+| A2 Fragen a2a, a2c, a2d | 2–3 |
+| **Aufgabe 2** | **10–13** |
+| A3 Wippe Teil 1 | 4–6 |
+| A3 Wippe Teil 2 | 2–3 |
+| A3 Code `describe(dw15)` | 5–6 |
+| A3 Fragen a5a, a5b | 2 |
+| **Aufgabe 3** | **13–17** |
+| **Kern gesamt** (5 Teile zum Anfassen, 3 Code-Schritte, 8 Fragen) | **40–51, typisch etwa 45** |
+
+### Nachtrag 27.11.2026: Funktionen der alten Kapitel im Kern
+
+Auftrag `.superpowers/sdd/funktionen/auftrag.md`: `codebook()` und `filter()` standen bisher nur in Übungen (Probier-Kasten in Übung 3, Vorschläge unter „Weiter, wenn du magst“). Beide stehen jetzt in der Kern-Vorlage von Aufgabe 3 (`a5`, Schritt `a5-1`), ohne neuen Begriff und ohne neuen Anfass-Teil:
+
+- **`codebook(allbus, dw15)`** vor `describe()`: Variablenlabel und unter „Missing values“ die Gründe mit Anzahl (−10 TNZ: FILTER n = 2.263, −9 KEINE ANGABE n = 32, −41 DATENFEHLER n = 6). Im Journal druckt das den Text von `summary()`, weil die Lernpfad-Engine `print.codebook` mit `registerS3method` registriert (`lernpfad/engine/engine.js`; headless mit der .sav-Datei geprüft am 27.11.2026, gilt ebenso für Sitzung 1 und 2). Eine globale Hülle `print.codebook <- …` reicht dafür nicht: Beim Autoprint aus einer Funktion heraus gewinnt die registrierte Methode von mariposa. **(Überholt am 28.11.2026: Das Lernjournal zeigt `codebook()` jetzt als Tabelle wie der Viewer; siehe Nachtrag 28.11.2026 „codebook() als Tabelle“.)**
+- **`osten <- allbus %>% filter(eastwest == 2)`** und `osten %>% describe(dw15)` nach `describe()`: Liegt der Mittelwert auch in den neuen Bundesländern unter dem Median? (Mean 38,462, Median 40, N 911, Missing 768.) Verrät die Antwort von a5b nicht. Damit niemand die zweite Ausgabe für a5a abliest: Der Schritttext und der Fragestamm sagen „alle Befragten“, und 38,462 bekommt eine eigene Rückmeldung (`special`, ohne Lösungswert).
+- Das Hilfefenster von `a5-1` grenzt TNZ: FILTER (Fragebogen) von `filter()` (R) ab (Fallstricke 5).
+
+Zeit (schwache Studierende): A3 Code-Schritt 5–6 → 7–9 Minuten (Eintrag im Codebuch lesen 1–1,5, Vergleich Osten 1,5–2). Aufgabe 3 13–17 → 15–20, **Kern 40–51 → 42–54, typisch etwa 47–48**. Gespart ist kaum etwas: Die drei Teile stehen in einer Vorlage (kein eigener Code-Schritt), der Schritttext nennt je Teil nur, was man liest. Weitere billige Kürzungen (Fallstricke §6) gibt der Kern nicht her, ohne einen Teil zu streichen; Kandidat wäre die Festlegung von Aufgabe 1 (1 Minute), falls der Kern in der Sitzung zu lang wird. Weiter 3 Code-Schritte, 8 Fragen.
+
+### Übungsaufgaben (Reiter „Übungsaufgaben“, freiwillig; kein Kern baut darauf auf)
+
+| Übung | Inhalt | bisher | Min. |
+|---|---|---|---|
+| Übung 1 (`u1`) | Zwei Kategorien zusammenfassen (Vorlage `a1r`), dann Deutungssatz und Fragen a1b (Total missing, seit 28.11.2026), a1e, a1f in einem Schritt (`u1-q`) | Aufgabe 1, Schritte a1-4, a1-5 und die Frage a1b | 9 |
+| Übung 2 (`u2`) | Zum Anfassen „Wer darf wählen?“ (`u2-z`, echte Wahlabsicht, gesperrt bis zu den Fragen von Aufgabe 2): die Gründe so zuschalten, dass alle Wahlberechtigten in der Basis stehen (alle außer −50; CDU/CSU 988 / 5.060 = 19,53 %). Dann die eigene Basis in R (`a2r`), dann Zeitungssatz und Fragen a2b (Total missing, seit 28.11.2026), a2e, a2f in einem Schritt (`u2-q`) | Aufgabe 2, Schritte a2-3, a2-4, und der letzte Teil des alten Elements | 12 |
+| Übung 3 (`a3`) | Wie lange dauert Arbeitslosigkeit? Kennwerte mit `describe()` (jetzt aus Aufgabe 3 bekannt), wer fehlt, Mittelwert und Median, Bericht und ep04 | Aufgabe 3 | 14 |
+| Übung 4 (`a4`) | Wie viele liegen über dem Mittelwert? | Aufgabe 4 (Zusatz) | 8 |
+| Übung 5 (`u5`) | „Dieselbe Frage, 30 andere Befragte“ (`u5-z`, gesperrt bis zu den Fragen von Aufgabe 1): je 50 Stichproben aus der Verteilung von ep04 (Anteil „etwas schlechter“, alle 39,84 %), fester Startwert (30 Befragte: Startwert 30, Anteile 23,3 bis 56,7 %; 1.000 Befragte: Startwert 31, 36,7 bis 42,2 %). Teil 1 und 2: zwei Grenzen so ziehen, dass fast alle Punkte dazwischen liegen (90 bis 98 %, `pruefFastAlle`; Lösung zum Vergleich 25 bis 58 % und 36,9 bis 42,15 %); Teil 3: wählen, wie sich die Grenzen ändern (viel enger) | neu (Plan §3.5) | 10 |
+
+### Verstehen
+
+Ein Abschnitt je Aufgabe und je Übung (`Abschnitt` mit `name`, `marke`, `href`; THEMEN mit `zu`): g1 (Aufgabe 1: k1-turm, k1-spalten, k1-mitte, neu k1-ergebnis), g2 (Aufgabe 2: k2-gruende, k2-basis, neu k2-ergebnis), ga5 (Aufgabe 3, neu: km-wippe mit dem Bild „Wippe“ an fünf anderen Personen, km-ausreisser, km-describe, km-ergebnis), gu1 (Übung 1: k1-rechnen, k1-satz), gu2 (Übung 2: neu ku2-wahl, k2-eigen, k2-satz), g3 (Übung 3), g4 (Übung 4), gu5 (Übung 5: ku5-stichproben), dazu „R lesen“ und der Überblick mit der Karte k5-tafel (bisher k5-mitte): die Tafel der Skalenniveaus mit der Zeile „welche Mitte“ und dem Entscheidungsbaum.
+
+### Verzeichnis
+
+`lernpfad/begriffe.json`, nur K03-Einträge: abweichung Kapitel 4 → 3, Karte km-wippe (K03 baut die Abweichung an der Wippe; K04 frischt sie in Teil 4 von „Box und Band“ auf); mittelwert Karte → k03:km-wippe (Kapitel bleibt 2, dort als Wort angelegt); fallzahl Karte → km-describe; ausreisser Karte → km-ausreisser.
+
+---
+
 ## 1 Kopf
 
 **Stein:** 3. **Titel:** Erste Auszählung.
@@ -22,12 +157,12 @@ Stand: 23.11.2026. Teil B des Rollouts (`docs/entwicklung/plaene/2026-11-23-lern
 - „Zum Schluss“ – „Überblick, Wichtigstes, Selbsttest, Skript“
 
 **Was du nach dieser Sitzung kannst** (Lernziele, als Liste):
-1. eine Häufigkeitstabelle lesen: wie oft jede Antwort vorkommt (absolute Häufigkeit, Spalte N), welcher Anteil das ist (relative Häufigkeit, Raw % und Valid %) und wie viel bis zu einer Stufe zusammenkommt (kumulierte Prozent, Cum. %) *(Verfahren)*
-2. den häufigsten Wert (Modus) und die Mitte einer geordneten Antwortreihe (Median) aus der Tabelle ablesen, den Mittelwert mit `describe()` *(Verfahren)*
-3. eine Prozentzahl so in einen Satz schreiben, dass klar ist, von wem sie handelt: von allen Befragten oder nur von denen, die geantwortet haben *(Interpretation)*
-4. Mittelwert und Median vergleichen und sagen, welche Zahl eine schiefe Verteilung ehrlicher beschreibt *(Interpretation)*
-5. fehlende Werte nach ihrem Grund unterscheiden (nie gefragt, nicht beantwortet, beim Erfassen verloren) und wissen, welche Mitte zu welchem Skalenniveau passt *(Voraussetzungen)*
-6. `allbus %>% frequency(…)` und `allbus %>% describe(…)` ausführen, die Ausgabe lesen und R als Taschenrechner für eine eigene Prozentbasis nutzen *(Code lesen)*
+Neu gefasst am 25.11.2026 („Verfahren zuerst, R als Werkzeug“, Muster Kapitel 5):
+1. **Verstehen:** an einer Häufigkeitstabelle sehen, wie viele was sagen: wie oft jede Antwort vorkommt (absolute Häufigkeit, Spalte N) und welcher Anteil das ist (relative Häufigkeit, in Prozent)
+2. **Verfahren:** eine Häufigkeitstabelle vollständig lesen (gültige und fehlende Werte, Raw %, Valid %, Cum. %), Kategorien zu einem Anteil zusammenfassen, die Prozentbasis festlegen und die Mitte bestimmen: Modus, Median und Mittelwert
+3. **Deuten und berichten:** einen Anteil so in einen Satz schreiben, dass klar ist, von wem er handelt (von allen Befragten oder nur von denen, die geantwortet haben), und die Mitte so berichten, dass sie das Typische ehrlich beschreibt
+4. **Voraussetzungen und Grenzen:** wissen, wer in den Zahlen fehlt und warum (nie gefragt, nicht beantwortet, beim Erfassen verloren), welche Mitte zu welchem Skalenniveau passt und was es heißt, wenn Mittelwert und Median weit auseinanderliegen
+5. **Werkzeug in R:** `allbus %>% frequency(…)` zum Auszählen, `allbus %>% describe(…)` für Kennwerte, R als Taschenrechner für zusammengefasste Kategorien und eine eigene Prozentbasis
 
 **Hinweis „schon bekannt“ (grau):** „Schon bekannt und hier nur kurz erinnert: der Startblock, R als Taschenrechner und der erste Blick mit `frequency(allbus, …)` auf Codes, Wertelabels und die Spalte N (Sitzung 1); die Pipe mit einem Schritt wie `frauen <- allbus %>% filter(sex == 2)`, das Nachschlagen mit `codebook(allbus, …)`, die Bauplatte mit ihren Türmen, Steinen und Aufklebern, die Gründe für fehlende Werte (−9, −10, −11, −42 …) und dass Codes für Parteien nur Namen sind (Sitzung 2). Mittelwert und Median kennst du aus Methoden Ia. Solche Stellen tragen ein graues Schild „kennst du aus Sitzung …“ bzw. „kennst du aus Methoden Ia“.“
 
@@ -40,6 +175,8 @@ Stand: 23.11.2026. Teil B des Rollouts (`docs/entwicklung/plaene/2026-11-23-lern
 ---
 
 ## 2 Themen, Grundlagen, Aufgaben
+
+> Überholt durch „Kursplan (26.11.2026)“ oben: Zuschnitt, Pflicht und Zeiten gelten dort. Diese Tabelle beschreibt den Stand vom 23.11.2026.
 
 | Thema | Grundlage (Variablen) | Aufgabe (Variablen) | Art | Zeit |
 |---|---|---|---|---|
@@ -242,7 +379,7 @@ Link „↑ Grundlage 1 nachlesen“.
 
 Leitfrage: „Erwarten die Befragten, dass es der Wirtschaft in Deutschland in einem Jahr besser oder schlechter geht?“
 
-Ziel: „Am Ende kannst du aus einer Häufigkeitstabelle ablesen, wie viele gültig geantwortet haben und wie viele Antworten fehlen, welche Erwartung am häufigsten ist (Modus) und wo die Mitte liegt (Median), und du hast einen Anteil mit R selbst zusammengezählt.“
+Ziel: „Am Ende kannst du aus einer Häufigkeitstabelle ablesen, wie viele gültig geantwortet haben und wie viele Antworten fehlen, welche Erwartung am häufigsten ist (Modus) und wo die Mitte liegt (Median), und du hast zwei Kategorien zu einem Anteil zusammengefasst.“
 
 Grundlage: „Grundlage 1, Die Häufigkeitstabelle“.
 
@@ -565,7 +702,7 @@ Link „↑ Grundlage 3 nachlesen“.
 
 Leitfrage: „Wie lange waren Menschen ohne Arbeit, und welche Zahl beschreibt das ehrlich?“
 
-Ziel: „Am Ende kannst du mit `describe()` Mittelwert, Median und N ablesen, sagen, wer in diesen Zahlen fehlt, und begründen, welche Zahl die typische Dauer besser beschreibt.“
+Ziel: „Am Ende kannst du Mittelwert, Median und N einer Variable ablesen, sagen, wer in diesen Zahlen fehlt, und begründen, welche Zahl die typische Dauer besser beschreibt.“
 
 Grundlage: „Grundlage 3, Die Mitte: Modus, Median, Mittelwert“.
 
@@ -667,7 +804,7 @@ Link „↑ Grundlage 4 nachlesen“.
 
 Leitfrage: „Wie viele waren länger arbeitslos als der Durchschnitt?“
 
-Ziel: „Am Ende kannst du mit Cum. % und dem Taschenrechner ausrechnen, wie viel Prozent über dem Mittelwert liegen, und sagen, was das über die Verteilung verrät.“
+Ziel: „Am Ende kannst du mit Cum. % bestimmen, wie viel Prozent über dem Mittelwert liegen, und sagen, was das über die Verteilung verrät.“
 
 Grundlage: „Grundlage 4, Liegt der Durchschnitt in der Mitte?“
 
@@ -788,7 +925,7 @@ Häufige Verwechslung: „Fehlende Werte „verschwinden“ nicht. Sie stehen in
 - Modus: häufigster Wert. Median: Wert der Person in der Mitte, in der Tabelle die erste Zeile mit Cum. % ab 50. Mittelwert: Summe geteilt durch Anzahl.
 - Welche Mitte passt, sagt das Skalenniveau: nominal Modus, ordinal Median, metrisch Mittelwert und Median.
 - Der Mittelwert folgt wenigen extremen Werten, der Median bleibt in der Mitte. Liegen sie weit auseinander, gehören beide in den Bericht.
-- In R: `allbus %>% frequency(x)` zählt aus, `allbus %>% describe(x)` fasst zusammen. R schreibt Kommazahlen mit Punkt.
+- In R: `allbus %>% frequency(…)` zählt aus, `allbus %>% describe(…)` fasst zusammen. R schreibt Kommazahlen mit Punkt.
 
 ### Prüf dich selbst (5 Fragen, je Auswahl mit Prüfen; Rückmeldung „Deine Wahl: „…“.“ plus Begründung)
 
@@ -915,3 +1052,11 @@ Geändert (8):
 6. **ALLBUS-Test:** 603 „weiß nicht“ liegt über AfD, FDP und Linke und unter den Grünen (Vergleich a2e).
 7. **Kopfzeile:** Doppelung vermieden; `knownNote` nennt beide Schilder, das Methoden-Ia-Schild nutzt `Known label`.
 8. **Freie-Karte-Hinweise** sind `MapLink`s (Test prüft die fünf Begriffe).
+
+### Nachtrag 28.11.2026: codebook() als Tabelle
+
+Das Lernjournal zeigt `codebook(allbus, dw15)` jetzt als Tabelle wie der Viewer (Controller, `engine.js`): Label in einer Spalte, Values nur „0 - 90 (111 distinct)“, die Gründe kursiv unter dem Trennstrich mit Freq. (−41: 6, −10: 2.263, −9: 32). `a5-1` (Text und „Wie lese ich die Ausgabe?“), Verstehen `km-describe` (beide Stellen) und die Probier-/Weiter-Texte zu `codebook(allbus, dw18, dw19)` beschreiben die Tabelle; die Lernpfad-Ersetzung für `HINTS.a3[1]` sagt „im Journal und in RStudio im Viewer als Tabelle“ statt „im Journal als Text“. Atlas-Texte unverändert.
+
+## Nachbesserung nach der Gegenlesung des Aufgaben-Abgleichs (28.11.2026)
+
+Übung 1, Block `u1-q` (Gegenlesung Befund 7): In der Option `knapp` von a1f und in ihrer Rückmeldung steht im Lernpfad kein „48 %“ mehr (a1e im selben Block fragt nach 48,28). Ersetzung in `kapitel.js` (`tausche`); die Atlas-Seite bleibt.

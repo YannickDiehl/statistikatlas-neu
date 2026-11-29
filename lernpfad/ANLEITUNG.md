@@ -192,7 +192,7 @@ Hinweise zur Engine (Stand nachts): Jeder Schritt kann `haken: true` oder `haken
 ## Bauen und prüfen (Pflicht, bis alles grün ist)
 
 ```bash
-cd "/Users/yannickdiehl/Documents/Universität Marburg/Lehre/Methoden Ib B.A./Kartenkonzept/Statistikatlas-Prototyp"
+cd "/Users/yannickdiehl/Documents/Universität Marburg/Lehre/Methoden Ib B.A./Statistikatlas/Statistikatlas-neu"
 node scripts/build-lernpfad.mjs kNN
 node scripts/lernpfad-pruefen.mjs kNN
 ```

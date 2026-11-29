@@ -2,6 +2,7 @@
 // Bücher-Streifen (Median und Modus), Haushalts-Streifen (Klammern), Haushalts-Reihe (Schritt mit der WG),
 // Regale (statt Zuordnen) und Entscheidungsbaum (Beispiele ohne die Variablen der Aufgaben).
 import { useState, type ReactNode } from 'react';
+import { useBreite } from '@lernpfad/anfassen';
 import { ChapterStateProvider } from '@atlas/chapter/ChapterContext';
 import { HOUSEHOLDS9, K1C_Q, K4_Q, MISSING_CODES, ROW_TEXT, SHELVES, WG } from '@atlas/chapter/s03/content';
 import { BookStrip, HouseholdStrip } from '@atlas/chapter/s03/figures/Strip';
@@ -155,5 +156,39 @@ export function MitteBaum() {
       <Knoten x={622} y={240} w={236} zeilen={['metrisch:', 'Mittelwert und Median']} blatt unter="Personen im Haushalt, Alter" />
       <SvgText x={622} y={326} fontSize={11.5} fontStyle="italic">liegen sie weit auseinander: beide berichten</SvgText>
     </svg>
+  </div>;
+}
+
+/* ---------- Die Wippe: Mittelwert und Abweichungen (Verstehen zu Aufgabe 3; anderes Beispiel als das Element der Aufgabe) ---------- */
+/** Fünf Personen mit ihren Arbeitsstunden (konstruiert): Mittelwert 40, Median 38, Abweichungen links und rechts zusammen je 22. */
+export const WIPPE_BEISPIEL = { werte: [25, 35, 38, 42, 60], mittel: 40, median: 38, links: 22, rechts: 22 };
+const WB_TEXT = `Fünf Personen, jede in einer eigenen Zeile, als Punkt bei ihren Arbeitsstunden: ${WIPPE_BEISPIEL.werte.join(', ')}. Ein roter Strich beim Mittelwert ${WIPPE_BEISPIEL.mittel}, ein gestrichelter beim Median ${WIPPE_BEISPIEL.median}. Von jeder Person führt ein Pfeil vom Mittelwert zu ihr, ihre Abweichung: links zusammen ${WIPPE_BEISPIEL.links} Stunden, rechts zusammen ${WIPPE_BEISPIEL.rechts}. Unten die Achse als Brett, darunter beim Mittelwert der Drehpunkt.`;
+
+export function WippeBeispiel() {
+  const { werte, mittel, median } = WIPPE_BEISPIEL;
+  const [ref, W] = useBreite();
+  const w = Math.max(280, W || 540), pl = 22, x = (v: number) => pl + (v - 20) / 45 * (w - 2 * pl), y0 = 34, zh = 24, yA = y0 + werte.length * zh + 6;
+  const ticks = w < 420 ? [20, 40, 60] : [20, 30, 40, 50, 60];
+  return <div className="grafik" role="img" aria-label={WB_TEXT} ref={ref}>
+    {W ? <svg width={w} height={yA + 42} viewBox={`0 0 ${w} ${yA + 42}`} aria-hidden="true" focusable="false" style={{ display: 'block', maxWidth: '100%' }}>
+      {[20, 30, 40, 50, 60].map(v => <line key={v} x1={x(v)} x2={x(v)} y1={y0 - 6} y2={yA} stroke="#EFE6DA" />)}
+      <line x1={x(median)} x2={x(median)} y1={y0 - 10} y2={yA} stroke="#1E2D3C" strokeWidth={2} strokeDasharray="6 4" />
+      <line x1={x(mittel)} x2={x(mittel)} y1={y0 - 10} y2={yA} stroke="#a0452f" strokeWidth={3.5} />
+      <SvgText x={x(median) - 6} y={18} textAnchor="end" fontSize={13} fill="#1E2D3C">{`Median ${median}`}</SvgText>
+      <SvgText x={x(mittel) + 6} y={18} textAnchor="start" fontSize={13} fill="#1E2D3C" fontWeight={800}>{`Mittelwert ${mittel}`}</SvgText>
+      {werte.map((v, i) => {
+        const y = y0 + i * zh + zh / 2, r = v > mittel ? 1 : -1;
+        return <g key={v}>
+          <line x1={x(mittel)} x2={x(v) - r * 14} y1={y} y2={y} stroke="#8a4a2c" strokeWidth={2} />
+          <path d={`M${x(v) - r * 8},${y} l${-r * 7},-4 v8 Z`} fill="#8a4a2c" />
+          <circle cx={x(v)} cy={y} r={6.5} fill="#86B9DE" stroke="#2C6CA8" strokeWidth={1.3} />
+          <SvgText x={x(v) + r * 13} y={y + 4} textAnchor={r > 0 ? 'start' : 'end'} fontSize={13}>{`${v > mittel ? '+' : '−'}${Math.abs(v - mittel)}`}</SvgText>
+        </g>;
+      })}
+      <line x1={8} x2={w - 8} y1={yA} y2={yA} stroke="#5F6A74" strokeWidth={4} strokeLinecap="round" />
+      <path d={`M${x(mittel)},${yA + 2} l-9,17 h18 Z`} fill="#1E2D3C" />
+      {ticks.map(v => <SvgText key={v} x={x(v)} y={yA + 36} fontSize={13}>{String(v)}</SvgText>)}
+    </svg> : null}
+    <p className="af-achse" style={{ margin: '4px 0 0', fontSize: '13.5px' }}>Arbeitsstunden pro Woche, ein Beispiel mit fünf Personen.</p>
   </div>;
 }

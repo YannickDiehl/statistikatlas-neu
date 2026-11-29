@@ -1,7 +1,7 @@
 // Erklärfassungen von Atlas-Bildern aus Sitzung 2, die dort an einer Übung hingen oder eine Aufgabe verraten würden.
 // - VierBoegen: die vier Bögen aus Grundlage 3a ohne Auswahlfragen; jeder Bogen zeigt gleich, was im Datensatz steht,
 //   darunter das Bild der Türme (Luecken), das im Atlas erst nach allen vier Antworten erschien.
-// - AblaufErklaert: „Vom Kreuz zur Zelle“ (Überblick Ü1) mit pa02a statt ep03, weil das Original die Zeile aus Aufgabe 2 zeigt.
+// - AblaufErklaert: „Vom Kreuz zur Zelle“ (Überblick Ü1) mit pa02a statt ep03, weil das Original die Zeile aus Aufgabe 1 zeigt.
 import type { ReactNode } from 'react';
 import { SHEETS } from '@atlas/chapter/s02/content';
 import { Luecken, SmallSheet } from '@atlas/chapter/s02/figures/Pictures';

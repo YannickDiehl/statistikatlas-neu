@@ -158,6 +158,54 @@ export const FIVE: { label: string; value: number }[] = [
   { label: 'Gamma', value: -0.54 },
 ];
 
+/* ---------- Lernpfad: „Zum Anfassen“ (Aufgabe 3 und 4, 25.11.2026) ---------- */
+
+/**
+ * Aufgabe 3: sechs Personen, Schulabschluss (x: 1 Hauptschule bis 3 Abitur) und Interesse an Politik (y: 1 kaum bis 4 sehr).
+ * Konstruiert; Paare, Gamma und Tau-b geprüft in content.test.ts und sitzung06-zahlen.R.
+ */
+export const ANFASSEN_PAARE = {
+  x: { name: 'Schulabschluss', stufen: ['Hauptschule', 'Mittlere Reife', 'Abitur'] },
+  y: { name: 'Interesse an Politik', stufen: ['kaum', 'etwas', 'ziemlich', 'sehr'] },
+  personen: [
+    { name: 'A', x: 1, y: 1 }, { name: 'B', x: 1, y: 2 }, { name: 'C', x: 2, y: 2 },
+    { name: 'D', x: 2, y: 3 }, { name: 'E', x: 3, y: 2 }, { name: 'F', x: 3, y: 4 },
+  ],
+  konkordant: 8, diskordant: 1, bindungX: 3, bindungY: 3, gamma: 0.778, tau: 0.583,
+};
+
+/**
+ * Aufgabe 4: acht Personen, Alter in Jahren (x) und Minuten Nachrichten am Tag (y). Konstruiert; geprüft in content.test.ts
+ * und sitzung06-zahlen.R. `summeZ`: Summe der Produkte der z-Werte (r = summeZ ÷ 7); `plus`/`minus`: Personen in den Feldern.
+ */
+export const ANFASSEN_WOLKE = {
+  personen: [
+    { name: 'A', x: 22, y: 10 }, { name: 'B', x: 28, y: 30 }, { name: 'C', x: 35, y: 15 }, { name: 'D', x: 41, y: 35 },
+    { name: 'E', x: 48, y: 20 }, { name: 'F', x: 55, y: 45 }, { name: 'G', x: 62, y: 32 }, { name: 'H', x: 69, y: 40 },
+  ],
+  mx: 45, my: 28.375, r: 0.693, rho: 0.738, summeZ: 4.85, plus: 5, minus: 3,
+};
+
+/**
+ * Aufgabe 3, letzte Stufe von „Zum Anfassen“ (offen erst nach allen Fragen der Aufgabe): ep01 (Zeilen 1 bis 5) ×
+ * zufriedenheit (umgepolt, Spalten 1 bis 6), gewichtet und auf ganze Zahlen gerundet wie in goodman_gamma().
+ * Anteile der Paare in % (eine Stelle): konkordant, diskordant, gleichauf bei mindestens einem Merkmal.
+ */
+export const EP01_ZUF = {
+  zellen: [
+    [1, 0, 3, 7, 33, 27],
+    [5, 27, 61, 141, 575, 137],
+    [36, 138, 254, 483, 838, 105],
+    [69, 133, 133, 134, 124, 23],
+    [41, 35, 16, 8, 6, 1],
+  ],
+  zeilen: ['sehr gut', 'gut', 'teils/teils', 'schlecht', 'sehr schlecht'],
+  spalten: ['sehr unzufrieden', 'ziemlich unzufrieden', 'etwas unzufrieden', 'etwas zufrieden', 'ziemlich zufrieden', 'sehr zufrieden'],
+  konkordant: 10.9, diskordant: 36.8, bindung: 52.3,
+  /** Tau-b aus dieser Tabelle (ohne Gewicht je Paar); R gewichtet jedes Paar mit √(wᵢ·wⱼ) und druckt A3.tau = −0,387. */
+  tauTabelle: -0.382,
+};
+
 /* ---------- Codevorlagen ---------- */
 
 export type Template = { title: string; code: string; tryOut?: boolean };
@@ -300,7 +348,7 @@ allbus %>%
 /* ---------- Antworten prüfen ---------- */
 
 /** `short`: Name in der Rückmeldezeile; `help`: Hilfezeile unter dem Feld, Code in `Backticks`. */
-type Extra = { short?: string; help?: string };
+type Extra = { short?: string; help?: string; wrongByOption?: Record<string, string>; specialInput?: Record<string, string> };
 const choice = (id: string, label: string, options: [string, string][], target: string, right: string, hint: string, extra: Extra = {}): Question =>
   ({ id, label, kind: 'choice', options: options.map(([value, l]) => ({ value, label: l })), target, right, hint, ...extra });
 const number = (id: string, label: string, target: number, right: string, hint: string, extra: Extra & { tolerance?: number } = {}): Question =>
@@ -358,11 +406,18 @@ export const QUESTIONS: Record<'a1' | 'a2' | 'a3' | 'a4', Question[]> = {
     { short: 'Richtung' }),
   ],
   a3: [
+    choice('a3-mass', 'Welches Maß passt zu `ep01` und `zufriedenheit`?', [['v', 'Cramér-V'], ['gamma', 'Gamma und Tau-b'], ['r', 'Pearson-r']], 'gamma',
+      'Genau: Beide Merkmale haben eine Reihenfolge, aber keine sicher gleichen Abstände; sie sind ⟪ordinal⟫. Dafür passen Gamma und Tau-b, die Paare von Befragten vergleichen.',
+      'Frag bei beiden Variablen erst nach der Reihenfolge, dann nach den Abständen. Das niedrigere Skalenniveau entscheidet.',
+      { short: 'Maß', wrongByOption: {
+        v: 'Cramér-V ginge, verschenkt aber die Reihenfolge: Es behandelt die Antworten wie Kategorien ohne Rang und hat kein Vorzeichen. Haben beide Variablen eine Reihenfolge?',
+        r: 'Pearson-r braucht gleiche Abstände. Ist der Schritt von „sehr gut“ zu „gut“ bei `ep01` sicher genauso groß wie der von „schlecht“ zu „sehr schlecht“?',
+      } }),
     number('a3-gamma', 'Wie groß ist Gamma (gewichtet)?', -0.5444,
-      'Stimmt: Gamma = −0,544.', 'Führe Schritt 2 aus und lies die erste Zahl der Ausgabe, hinter `[1]`. Achte auf das Minus. Bei 0,544 ohne Minus: Hast du `ps03` umgepolt und `zufriedenheit` verwendet? Bei −0,553: Da fehlt `weights = wghtpew`.',
+      'Stimmt: Gamma = −0,544.', 'Führe Schritt 3 aus und lies die erste Zahl der Ausgabe, hinter `[1]`. Achte auf das Minus. Bei 0,544 ohne Minus: Hast du `ps03` umgepolt und `zufriedenheit` verwendet? Bei −0,553: Da fehlt `weights = wghtpew`.',
       { tolerance: 0.005, short: 'Gamma', help: 'Mit Vorzeichen und drei Nachkommastellen, zum Beispiel −0,123.' }),
     number('a3-tau', 'Wie groß ist Tau-b (gewichtet)?', -0.387,
-      'Stimmt: Tau-b = −0,387.', 'Lies in Schritt 2 im Block „Kendall\'s Tau“ die Zahl hinter `tau =`. Bei −0,393 fehlt das Gewicht.',
+      'Stimmt: Tau-b = −0,387.', 'Lies in Schritt 3 im Block „Kendall\'s Tau“ die Zahl hinter `tau =`. Bei −0,393 fehlt das Gewicht.',
       { tolerance: 0.005, short: 'Tau-b', help: 'Mit Vorzeichen, aus der Zeile `tau = …`.' }),
     choice('a3-richtung', 'Welcher Satz beschreibt die Richtung?', [
       ['a', 'Wer die Wirtschaftslage schlechter einschätzt, ist eher unzufriedener mit der Demokratie.'],
@@ -370,7 +425,7 @@ export const QUESTIONS: Record<'a1' | 'a2' | 'a3' | 'a4', Question[]> = {
       ['c', 'Das Minus heißt: Es gibt keinen Zusammenhang.'],
     ], 'a',
     'Genau: Ein höherer Code bei `ep01` (schlechter) geht mit einem niedrigeren Code bei `zufriedenheit` (unzufriedener) einher. Das Vorzeichen hängt also an der ⟪Polung⟫ beider Variablen.',
-    'Schau aufs Bild in Schritt 2: Negativ heißt, der eine Pfeil geht hoch, der andere runter. Bei `ep01` heißt höher „schlechter“, bei `zufriedenheit` „zufriedener“.',
+    'Schau aufs Bild in Schritt 3: Negativ heißt, der eine Pfeil geht hoch, der andere runter. Bei `ep01` heißt höher „schlechter“, bei `zufriedenheit` „zufriedener“.',
     { short: 'Richtung' }),
     choice('a3-staerke', 'Wie stark ist der Zusammenhang nach der Faustregel (mit Tau-b eingeordnet)?', STRENGTH, 'mittel',
       'Ja: Der Betrag von Tau-b ist 0,387, also mittel.', 'Für die Stärke zählt der Betrag, ohne Vorzeichen: 0,387 liegt zwischen 0,3 und 0,5.',
@@ -493,9 +548,9 @@ export const HINTS: Record<'a1' | 'a2' | 'a3' | 'a4', [string, string, string]> 
     'Die Wahlabsicht ist nominal, also Cramér-V. Mindestens etwas zufrieden sind (gewichtet): Grüne 92,9 %, SPD 87,2 %, FDP 80,7 %, CDU-CSU 79,5 %, Linke 61,6 %, andere Partei 51,6 %, würde nicht wählen 50,7 %, AfD 22,8 %; alle zusammen 74,8 % (mehr als die 73,6 % aus Aufgabe 1, weil hier nur Befragte mit gültiger Wahlabsicht zählen). Cramér-V = 0,478, nach der Faustregel ein mittlerer Zusammenhang, knapp unter stark. V hat keine Richtung; dass die Zufriedenheit bei Grünen- und SPD-Wählenden hoch und bei AfD-Wählenden niedrig ist, liest du an den Zeilenprozenten ab.',
   ],
   a3: [
-    'Für die Richtung brauchst du die Codes beider Variablen: Was heißt bei `zufriedenheit` ein höherer Code, was bei `ep01`? Für die Stärke zählt nur der Betrag.',
-    'Gamma steht in der Ausgabe von Schritt 2 hinter `[1]`, Tau-b in der Zeile `tau = …`. Die Codes stehen in der Einleitung und in der Kontrolle von Schritt 1.',
-    'Gamma = −0,544, Tau-b = −0,387 (gewichtet; ohne Gewicht −0,553 und −0,393). Negativ: Wer die Wirtschaftslage schlechter einschätzt, ist eher unzufriedener mit der Demokratie. Nach Tau-b ein mittlerer Zusammenhang. Gamma ist größer, weil es die vielen Paare mit ⟪Bindung⟫ (gleichauf bei einem Merkmal) weglässt. Zum Ansehen (gewichtet): Mindestens etwas zufrieden sind 95,7 % derer, die die Lage „sehr gut“ finden, 90,1 % bei „gut“, 76,9 % bei „teils/teils“, 45,6 % bei „schlecht“ und 14,0 % bei „sehr schlecht“.',
+    'Für das Maß fragst du bei beiden Variablen nach Reihenfolge und Abständen; das niedrigere Skalenniveau entscheidet. Für die Richtung brauchst du die Codes beider Variablen: Was heißt bei `zufriedenheit` ein höherer Code, was bei `ep01`? Für die Stärke zählt nur der Betrag.',
+    'Die Wörter zu den Codes beider Variablen stehen in der Einleitung und in der Kontrolle von Schritt 1. Beide Zahlen findest du in der Ausgabe von Schritt 3: die erste hinter `[1]`, die zweite in der Zeile `tau = …`.',
+    'Beide Merkmale sind ordinal (Reihenfolge, aber keine sicher gleichen Abstände), also Gamma und Tau-b. Gamma = −0,544, Tau-b = −0,387 (gewichtet; ohne Gewicht −0,553 und −0,393). Negativ: Wer die Wirtschaftslage schlechter einschätzt, ist eher unzufriedener mit der Demokratie. Nach Tau-b ein mittlerer Zusammenhang. Gamma ist größer, weil es die vielen Paare mit ⟪Bindung⟫ (gleichauf bei einem Merkmal) weglässt. Zum Ansehen (gewichtet): Mindestens etwas zufrieden sind 95,7 % derer, die die Lage „sehr gut“ finden, 90,1 % bei „gut“, 76,9 % bei „teils/teils“, 45,6 % bei „schlecht“ und 14,0 % bei „sehr schlecht“.',
   ],
   a4: [
     'r und ρ stehen hinter `r =` und `rho =`. Für die Drittvariable rechnest du dasselbe Maß in jeder ihrer Kategorien und vergleichst mit dem Gesamtwert.',
@@ -514,7 +569,7 @@ export const ERROR_HELP: { says: Rich; why: Rich; helps: Rich }[] = [
   { says: [{ code: 'Unknown argument `weight` of `frequency()`. Did you mean `weights` instead of `weight`?' }], why: ['Das s fehlt.'], helps: [{ code: 'weights = wghtpew' }, ' schreiben, mit s.'] },
   { says: [{ code: 'Weights variable `wghtpwe` not found in data.' }], why: ['Tippfehler im Namen des Gewichts.'], helps: ['Genau ', { code: 'wghtpew' }, ' schreiben: w, g, h, t, p, e, w.'] },
   { says: [{ code: "Can't select columns that don't exist. ✖ Column `zufriedenheit` doesn't exist." }], why: ['Die neue Variable gibt es noch nicht: Der Block mit ', { code: 'mutate()' }, ' wurde nicht ausgeführt (oder der Name ist anders geschrieben).'], helps: ['Erst den Block mit ', { code: 'mutate()' }, ' ausführen, dann das Maß. In RStudio nach einem Neustart auch den ', { href: '#r1', text: 'Startblock' }, '.'] },
-  { says: [{ code: 'unexpected symbol' }, ' (deutsch: ', { code: 'unerwartetes Symbol' }, ')'], why: ['Zwischen den zwei Variablen fehlt ein Komma, z. B. ', { code: 'kendall_tau(zufriedenheit ep01)' }, '.'], helps: ['Komma setzen: ', { code: 'kendall_tau(zufriedenheit, ep01)' }, '.'] },
+  { says: [{ code: 'unexpected symbol' }, ' (deutsch: ', { code: 'unerwartetes Symbol' }, ')'], why: ['Zwischen den zwei Variablen fehlt ein Komma, z. B. ', { code: 'kendall_tau(hs01 id02)' }, '.'], helps: ['Komma setzen: ', { code: 'kendall_tau(hs01, id02)' }, '.'] },
   { says: [{ code: 'could not find function "cramers_v"' }, ' (deutsch: ', { code: 'konnte Funktion "cramers_v" nicht finden' }, ')'], why: ['mariposa ist nicht geladen.'], helps: [{ href: '#r1', text: 'Startblock' }, ' ausführen (', { code: 'library(mariposa)' }, ').'] },
   { says: ['Warnung in Rot: ', { code: '2 cells (6.7%) has expected count < 5. Chi-squared approximation may be unreliable.' }], why: ['Kein Fehler: ein Hinweis zum χ²-Test, weil einige Zellen der Tabelle sehr klein sind.'], helps: ['Nichts; die Zahl darüber gilt.'] },
   { says: ['Kein Fehler, aber eine andere Zahl als erwartet (z. B. −0,553 statt −0,544)'], why: [{ code: 'weights = wghtpew' }, ' fehlt.'], helps: ['Gewicht in die Klammer setzen.'] },
@@ -560,4 +615,355 @@ export const ALT = {
   ausreisser: 'Zahlenstrahl von −1 bis +1. r, alle Fälle: 0,003. ρ, alle Fälle: 0,24. r, bis 180 Minuten: 0,25. ρ, bis 180 Minuten: 0,27. Mit Ausreißern zeigt r fast nichts, ρ einen schwachen Zusammenhang. Ohne die Ausreißer sind beide ähnlich.',
   fuenf: 'Zahlenstrahl von −1 bis +1 mit fünf Maßen für Zufriedenheit (umgepolt) und Wirtschaftslage, gewichtet: Cramér-V 0,28; Tau-b −0,39; Spearman-ρ −0,45; Pearson-r −0,46; Gamma −0,54. Für dieselben Daten liefern die Maße verschiedene Zahlen, weil sie Verschiedenes messen.',
   punktwolke: 'Streudiagramm, x-Achse Lebenszufriedenheit 0 bis 10, y-Achse Zufriedenheit mit der Demokratie 1 bis 6. Die meisten Punkte liegen rechts oben (Lebenszufriedenheit 7 bis 9, Demokratie 4 bis 5). Links stehen wenige Punkte, sie streuen über alle Werte. Die Wolke steigt nach rechts nur leicht an.',
+};
+
+/* ---------- Lernpfad, Kursplan (26.11.2026, Plan §3.8): Kern A1 bis A3, Übungen 1 bis 5 ----------
+   Kern im Reiter „Aufgaben“: A1 Gewichtung (a1), A2 Chi-Quadrat und Cramér-V (a2), A3 Streudiagramm und Pearson-r (Aufgaben-Id a4).
+   Übungen: 1 Gamma und Tau-b (a3), 2 Spearman und Drittvariable (u2), 3 Welches Maß? (u3), 4 Landesteile (u4), 5 Parteien (u5).
+   Die Atlas-Seite nutzt diese Exporte nicht. Zahlen geprüft in content.test.ts und sitzung06-zahlen.R. */
+
+/** Fragen, die der Lernpfad im Kern zeigt (Nachbesserung: 6 Fragen); die übrigen stehen in den Übungen oder nur auf der Atlas-Seite (a1-ungewichtet, a4-staerke). */
+export const KERN_FRAGEN = {
+  a1: ['a1-gewichtet', 'a1-warum'],
+  a2: ['a2-v', 'a2-staerke', 'a2-sig'],
+  a4: ['a4-r'],
+};
+
+/** „Erst festlegen“ in Übung 2 und 5 (Aufgaben-Abgleich 28.11.2026): Die alten Aufgaben 2 und 4 begannen mit einer Festlegung (a2-p, a4-p);
+ *  die neuen Schritte heißen u5-p und u2-p (eigene Ids, weil ein alter Haken zur alten Festlegung gehört).
+ *  Ihr Gegenstand, die Stärke von V und r, steht heute im Kern; vorher festlegen lässt sich darum nur noch, was erst die Übung zeigt:
+ *  r in West und Ost (Übung 2) und die Partei mit den wenigsten Zufriedenen (Übung 5). Die Auflösung erscheint, wenn alle Fragen der Übung richtig sind. */
+export const FESTLEGUNG_LERNPFAD: Record<'u2' | 'u5', { id: string; prompt: string; options: string[]; resolution: string }> = {
+  u2: { id: 'u2-tipp', prompt: 'Was wird wohl aus dem Zusammenhang zwischen Lebenszufriedenheit und Zufriedenheit mit der Demokratie, wenn du West und Ost getrennt rechnest?', options: ['Er bleibt in beiden etwa gleich stark', 'Er wird in einem Landesteil deutlich schwächer', 'Er kehrt sich in einem Landesteil um'], resolution: 'Er bleibt: In West und Ost ist r etwa so groß wie für alle zusammen. Der Landesteil erklärt den Zusammenhang nicht.' },
+  u5: { id: 'u5-tipp', prompt: 'Bei welcher Partei sind wohl die wenigsten ihrer Wählerinnen und Wähler mindestens etwas zufrieden mit der Demokratie?', options: ['Grüne', 'SPD', 'CDU-CSU', 'Linke', 'AfD'], resolution: 'Am wenigsten zufrieden sind die, die die AfD wählen würden, am zufriedensten die, die die Grünen wählen würden.' },
+};
+
+/** Neue Fragen nur im Lernpfad (Kern A2: p deuten; seit 29.11.2026 ohne die Option „Der Zusammenhang ist stark“, weil Teil 3 und 8
+ *  von Schritt 1 sagen, dass p keine Stärke misst; dafür „Chi-Quadrat ist kleiner als 0,001“) und Fragen mit eigenem Wortlaut und eigener Antwortart im Lernpfad (Übung 2:
+ *  a4-rho fragt nicht mehr nach der Zahl, die seit 27.11.2026 schon in der Kern-Vorlage a4d steht, sondern nach ihrer Deutung;
+ *  Gegenlesung Nr. 5, Id bleibt). Die Atlas-Seite fragt weiter mit QUESTIONS.a4 nach der Zahl. */
+export const FRAGEN_KURSPLAN: Record<'a2' | 'u2', Question[]> = {
+  a2: [
+    choice('a2-sig', 'In der Zeile steht hinter Chi-Quadrat „p < 0.001“. Was heißt das?', [
+      ['a', 'In einer Welt ohne Zusammenhang käme ein mindestens so großer Abstand von den erwarteten Häufigkeiten in weniger als 1 von 1.000 Stichproben vor.'],
+      ['b', 'Mit über 99,9 % Wahrscheinlichkeit gibt es einen Zusammenhang.'],
+      ['c', 'Chi-Quadrat ist kleiner als 0,001.'],
+    ], 'a',
+    'Genau: p rechnet in der Welt ohne Zusammenhang, der ⟪Nullhypothese⟫ aus Sitzung 5. Ein so großer Abstand wäre dort sehr selten. Wie stark der Zusammenhang ist, sagt nicht p, sondern V.',
+    'Denk an das Zählen in Sitzung 5: In welcher Welt rechnet p, und was zählt es dort?',
+    { short: 'p deuten', wrongByOption: {
+      b: 'p ist nicht die Wahrscheinlichkeit, dass es einen Zusammenhang gibt. p rechnet in der Welt ohne Zusammenhang: Wie oft käme dort ein so großer Abstand vor?',
+      c: 'Chi-Quadrat steht vorn in der Zeile, hinter `chi2(7) =`. p ist eine eigene Zahl: Sie rechnet in der Welt ohne Zusammenhang und sagt, wie oft dort ein mindestens so großer Abstand vorkäme.',
+    } }),
+  ],
+  u2: [
+    choice('a4-rho', 'Spearman-ρ und Pearson-r liegen in Schritt 2 fast gleich. Was heißt das?', [
+      ['a', 'Ausreißer und ungleiche Abstände verzerren r hier kaum.'],
+      ['b', 'Der Zusammenhang ist stark.'],
+      ['c', 'ρ ist gewichtet gerechnet.'],
+    ], 'a',
+    'Genau: ρ nutzt nur die Reihenfolge der Antworten, r auch ihre Abstände. Liegen beide fast gleich, ändern ⟪Ausreißer⟫ und ungleiche Abstände an r hier wenig.',
+    'Denk daran, was ρ anders macht als r: Es ersetzt jede Antwort durch ihren Rang. Wann lägen die beiden weit auseinander?',
+    { short: 'r und ρ', wrongByOption: {
+      b: 'Wie stark ein Zusammenhang ist, sagt der Betrag, gelegt auf die Faustregel nach Cohen. Dass r und ρ fast gleich sind, sagt etwas anderes: Was macht ρ anders als r?',
+      c: '`spearman_rho()` rechnet immer ohne Gewicht, `pearson_cor()` hier mit. Dass beide fast gleich sind, liegt nicht am Gewicht.',
+    } }),
+  ],
+};
+
+/** Vorlagen nur im Lernpfad (die Engine nimmt sie zu TEMPLATES dazu); wörtlich in sitzung06.md und sitzung06-zahlen.R.
+ *  Seit 27.11.2026 (Funktionen im Kern): a2d mit cramers_v() als zweitem Weg zu V, a4d mit dem Streudiagramm (ggplot, geom_jitter)
+ *  und nach pearson_cor() Spearman-ρ, Tau-b und Gamma zum Vergleich (bis zur Gegenlesung Nr. 4 eine eigene Vorlage a4o). */
+export const TEMPLATES_KURSPLAN: Record<string, Template> = {
+  a2d: { title: 'Chi-Quadrat, p und Cramér-V, gewichtet', code: `# Zufriedenheit in zwei Gruppen (1 bis 3 zufrieden, 4 bis 6 unzufrieden)
+allbus <- allbus %>%
+  mutate(
+    zufrieden = rec(ps03, rules = "1:3=1 [zufrieden]; 4:6=0 [unzufrieden]; else=NA")
+  )
+
+# Chi-Quadrat, p und Cramér-V für Wahlabsicht und Zufriedenheit, gewichtet
+allbus %>%
+  chi_square(pv01, zufrieden, weights = wghtpew)
+
+# Ein zweiter Weg zu V: Cramér-V allein, gewichtet
+allbus %>%
+  cramers_v(pv01, zufrieden, weights = wghtpew)` },
+  a4d: { title: 'Streudiagramm, Pearson-r und drei Maße zum Vergleich', code: `# Zufriedenheit umpolen: höher heißt jetzt zufriedener
+allbus <- allbus %>%
+  mutate(
+    zufriedenheit = rec(ps03, rules = "rev")
+  )
+
+# Erst das Bild: das Streudiagramm der echten Befragten (ohne Gewicht)
+allbus %>%
+  drop_na(ls01, zufriedenheit) %>%
+  ggplot(aes(x = ls01, y = zufriedenheit)) +
+  geom_jitter(alpha = 0.2)
+
+# Pearson r für Zufriedenheit und Lebenszufriedenheit, gewichtet
+allbus %>%
+  pearson_cor(zufriedenheit, ls01, weights = wghtpew)
+
+# Zum Vergleich drei Maße, die nur die Reihenfolge der Antworten nutzen
+# Spearman rho (rechnet ohne Gewicht)
+allbus %>%
+  spearman_rho(zufriedenheit, ls01)
+
+# Tau-b, gewichtet
+allbus %>%
+  kendall_tau(zufriedenheit, ls01, weights = wghtpew)
+
+# Gamma, gewichtet
+allbus %>%
+  goodman_gamma(zufriedenheit, ls01, weights = wghtpew)` },
+};
+
+/**
+ * Kern A1 „Die Stichprobe zurechtrücken“: Anteil des Ostens unter den Befragten und in Deutschland (EASTWEST, in %),
+ * das Gewicht einer Person aus dem Osten (Regler mit Toleranz) und ein Beispiel mit runden Zahlen für Teil 2
+ * (Zufriedene in Ost und West; Gesamtanteil ohne und mit Gewicht, eine Stelle).
+ */
+export const ANFASSEN_GEWICHT = {
+  ostStichprobe: EASTWEST.east.pct, ostDeutschland: EASTWEST.east.wPct,
+  gewichtOst: 0.526, gewichtWest: 1.223,
+  regler: { von: 0.1, bis: 1.5, schritt: 0.01, start: 1 }, toleranz: 0.04,
+  beispiel: { ost: 40, west: 60, ohne: 53.6, mit: 56.6 },
+};
+
+/**
+ * Kern A2 „Wie weit weg von ‚kein Zusammenhang‘?“: konstruierte Tabelle mit 100 Befragten (Region × Konfession), Tabelle A.
+ * Teil 1: Anteil „keine“ ohne Zusammenhang (43 %); Teil 2: größter Abstand in der Spalte „keine“ (± 8,4), Chi-Quadrat 18,95.
+ * Teile 3 bis 8 seit 29.11.2026 nach dem gebilligten Prototyp „Von Chi-Quadrat zu Cramér-V“
+ * (docs/entwicklung/spezifikationen/2026-11-23-lernpfad-kapitel/prototyp/k06-cramer-v.html, Teil 4 = Variante A):
+ *  - Teil 3: Tabelle B mit 2.000 Befragten (χ² 45,15) neben A; A mit 10- und 20-mal so vielen Befragten (gleiche Anteile).
+ *  - Teil 4 und 5: Chi-Quadrat so groß wie möglich, erst zwei Gruppen (Start Tabelle A, Höchstwert n = 100), dann drei (200 = 2 × n).
+ *  - Teil 6: Cramér-V = √(χ² ÷ (n × (k − 1))) für A (0,435) zum Einsetzen, A auf dem Lineal der Faustregel.
+ *  - Übung 7 (bis 29.11.2026 Teil 7 und 8): dieselbe Formel für B (0,150), dann B nach der Faustregel einordnen (schwach).
+ * Alle Zahlen geprüft in content.test.ts und sitzung06-zahlen.R. Der frühere Teil 3 („Antworten tauschen“) ist entfallen.
+ */
+export const ANFASSEN_ABSTAND = {
+  zeilen: ['West', 'Ost'], spalten: ['evangelisch', 'katholisch', 'keine'],
+  beobachtet: [[26, 28, 26], [3, 0, 17]],
+  anteilKeine: 43, toleranz: 2,
+  chi2: 18.95, v: 0.435,
+  /** Teil 3: zweite Umfrage, gleiche Zeilen und Spalten. */
+  tabelleB: [[560, 520, 520], [90, 110, 200]],
+  chi2B: 45.15, vB: 0.150,
+  /** Teil 3, „Probier es aus“: Tabelle A mit so vielen Befragten, gleiche Anteile; Chi-Quadrat auf zwei Stellen. */
+  mal: [{ faktor: 1, chi2: 18.95 }, { faktor: 10, chi2: 189.45 }, { faktor: 20, chi2: 378.91 }],
+  /** Teil 3: Zeilenprozente „keine“ (West, Ost) und ihr Abstand in Prozentpunkten. */
+  keineA: [32.5, 85], keineB: [32.5, 50], abstandA: 52.5, abstandB: 17.5,
+  /** Teil 4 (zwei Gruppen) und Teil 5 (drei Gruppen): Regler je Gruppe für evangelisch und katholisch, „keine“ ist der Rest. */
+  hoechst: {
+    zwei: { zeilen: ['West', 'Ost'], summen: [80, 20], start: [[26, 28, 26], [3, 0, 17]], extrem: [[40, 40, 0], [0, 0, 20]], chi2: 100 },
+    drei: { zeilen: ['Nord', 'Süd', 'Ost'], summen: [30, 30, 40], start: [[10, 10, 10], [10, 10, 10], [13, 13, 14]], extrem: [[30, 0, 0], [0, 30, 0], [0, 0, 40]], chi2: 200 },
+    /** Richtig ab diesem Chi-Quadrat (Höchstwert minus Rundung). Über `mehrAls` heißt es in Teil 5 „schon über 100“. */
+    zweiAb: 99.95, dreiAb: 199.95, mehrAls: 100.5,
+  },
+  /** Teil 6 (A) und Übung 7 (B): die Plätze der Formel (χ², n, k) und der Rechenweg (Anteil am größtmöglichen Chi-Quadrat, V gerundet). */
+  formel: {
+    a: { chi2: 18.95, n: 100, k: 2, anteil: 0.1895, v: 0.44 },
+    b: { chi2: 45.15, n: 2000, k: 2, anteil: 0.0226, v: 0.15 },
+  },
+};
+
+/** Teil 3 „Warum reicht Chi-Quadrat nicht?“: Auswahl mit Rückmeldung je falscher Wahl (Lecktest in content.test.ts). */
+export const ANFASSEN_STAERKER = {
+  frage: 'In welcher Tabelle hängen Region und Konfession stärker zusammen?',
+  optionen: [
+    ['b', 'In Tabelle B: Ihr Chi-Quadrat ist mehr als doppelt so groß.'],
+    ['a', 'In Tabelle A: Ost und West unterscheiden sich dort viel stärker.'],
+    ['gleich', 'Gleich stark: In beiden ist p kleiner als 0,001.'],
+  ] as [string, string][],
+  richtig: 'a',
+  falsch: {
+    b: 'Vergleich nicht die Chi-Quadrat-Werte, sondern die lila Zeilenprozente in der Spalte „keine“: Wie weit liegen Ost und West in A auseinander, wie weit in B?',
+    gleich: 'Ein kleines p sagt, dass der Abstand mehr ist, als der Zufall der Auswahl oft schafft. Wie stark der Zusammenhang ist, sagt p nicht. Vergleich die lila Zeilenprozente in der Spalte „keine“.',
+  } as Record<string, string>,
+};
+
+/** Übung 7, Teil 2 „Wie stark ist der Zusammenhang in Tabelle B?“ (bis 29.11.2026 Teil 8 von A2): Einordnen nach der Faustregel nach Cohen. */
+export const ANFASSEN_EINORDNEN = {
+  frage: 'Wie stark ist der Zusammenhang in Tabelle B nach der Faustregel?',
+  optionen: [
+    ['kein', 'kein nennenswerter Zusammenhang (unter 0,1)'], ['schwach', 'schwach'], ['mittel', 'mittel'], ['stark', 'stark'],
+  ] as [string, string][],
+  richtig: 'schwach',
+  falsch: 'Schau, in welchem grauen Band der Punkt für B liegt. Ab 0,1 gilt ein Zusammenhang als schwach, ab 0,3 als mittel.',
+};
+
+/** Kern A3, Teil 6 („Was r nicht sieht“): Ab diesem r gilt „deutlich kleiner“ (Ausgang 0,693, eine Person verschoben). */
+export const ANFASSEN_WOLKE_KLEINER = 0.5;
+
+/**
+ * Kern A3, Teil 2 bis 5 (29.11.2026, gebilligter Prototyp „Wie Pearson-r rechnet“, neue Fassung nach Variante A,
+ * docs/entwicklung/spezifikationen/2026-11-23-lernpfad-kapitel/prototyp/k06-pearson-r.html):
+ *  - Teil 2: Abweichungen von F (55 Jahre, 45 Minuten) von den Mittelwerten, als Pfeile: 10 Jahre und 16,625 Minuten (± 1).
+ *  - Teil 3: dieselben Abweichungen in Standardabweichungen (SD mit n − 1, die Spalte SD von describe() aus Sitzung 4):
+ *    0,61 und 1,35 (± 0,06); die Regler zählen in Standardabweichungen, daneben die Umrechnung in Jahre und Minuten.
+ *  - Teil 4: Rechteck von F = (10 ÷ 16,5) × (16,6 ÷ 12,3) ≈ 0,61 × 1,35 ≈ 0,82 (Formel zum Einsetzen mit vier Plätzen).
+ *  - Teil 5: r = Summe ÷ (n − 1) = 4,85 ÷ 7 ≈ 0,69; z-Werte und Rechtecke aller acht Personen gerundet auf zwei Stellen
+ *    (die Summe der gerundeten Rechtecke ist ebenfalls 4,85; plus 5,23, minus −0,38). Mit n überall (auch in den
+ *    Standardabweichungen) käme genau dasselbe r heraus. Zweite Lesart: 0,69 Standardabweichungen der Minuten sind gut 8 Minuten.
+ * Geprüft in content.test.ts und sitzung06-zahlen.R. Die Atlas-Seite nutzt nichts davon.
+ */
+export const ANFASSEN_PEARSON = {
+  person: 'F',
+  sd: { alter: 16.50974, minuten: 12.29329 },
+  /** Teil 2: Regler in Jahren (Schritt 1) und Minuten (Schritt 0,1), je −30 bis +30. */
+  abweichung: { alter: 10, minuten: 16.625, toleranz: 1, von: -30, bis: 30, schrittAlter: 1, schrittMinuten: 0.1 },
+  /** Teil 3: Regler in Standardabweichungen (−2 bis +2, Schritt 0,05); geprüft um die genauen Werte, gezeigt gerundet. */
+  inSd: { alter: 0.6057, minuten: 1.3524, gerundet: [0.61, 1.35] as [number, number], toleranz: 0.06, von: -2, bis: 2, schritt: 0.05 },
+  /**
+   * Teil 4: die Zahlen von F zur Auswahl (Tabelle), so wie sie dastehen: Wert, Mittelwert, Abweichung, Standardabweichung.
+   * Richtig sind Abweichung oben und Standardabweichung unten, je Merkmal.
+   */
+  quellenF: {
+    alter: { wert: 55, mittel: 45, abweichung: 10, sd: 16.5 },
+    minuten: { wert: 45, mittel: 28.4, abweichung: 16.6, sd: 12.3 },
+  },
+  rechteckF: 0.82,
+  /** Teil 5, zweite Lesart: r Standardabweichungen der Minuten, in Minuten (0,6926 × 12,293 ≈ 8,5: „gut 8 Minuten“). */
+  lesartMinuten: 8.51,
+  /** z-Wert Alter, z-Wert Minuten, Rechteck (gerundet), je Person. */
+  z: {
+    A: [-1.39, -1.49, 2.07], B: [-1.03, 0.13, -0.13], C: [-0.61, -1.09, 0.66], D: [-0.24, 0.54, -0.13],
+    E: [0.18, -0.68, -0.12], F: [0.61, 1.35, 0.82], G: [1.03, 0.29, 0.30], H: [1.45, 0.95, 1.38],
+  } as Record<string, [number, number, number]>,
+  summe: 4.85, summePlus: 5.23, summeMinus: -0.38, plusFelder: 5, n: 8, r: 0.69,
+};
+
+/**
+ * Prüf dich selbst im Lernpfad (Kursplan, Nachbesserung): wie SELF_TEST, aber Frage 2 ohne die Zahlen aus Übung 4 und
+ * Frage 4 zum Kern (p gegen V) statt zu Tau-b. Die Atlas-Seite nutzt weiter SELF_TEST.
+ */
+export const SELF_TEST_LERNPFAD: typeof SELF_TEST = [
+  SELF_TEST[0],
+  { ...SELF_TEST[1], why: 'Innerhalb eines Landesteils haben alle fast dasselbe Gewicht; das Gewicht wirkt erst, wenn West und Ost zusammengezählt werden.' },
+  SELF_TEST[2],
+  { question: 'Ein Chi-Quadrat-Test mit 3.000 Befragten meldet p < 0,001 und V = 0,08. Was stimmt?',
+    options: ['Der Zusammenhang geht über den Zufall hinaus, ist aber sehr schwach.', 'Der Zusammenhang ist stark, weil p so klein ist.', 'Mit über 99,9 % Wahrscheinlichkeit gibt es einen starken Zusammenhang.'],
+    answer: 0,
+    why: 'p sagt, wie selten ein so großer Abstand in einer Welt ohne Zusammenhang wäre; bei vielen Befragten wird auch ein schwacher Zusammenhang signifikant. Wie stark, sagt V.' },
+  SELF_TEST[4],
+];
+
+/* ---------- Lernpfad, Übung 6: Wiederholung „Sitzung 1 bis 6 verknüpfen“ (28.11.2026, .superpowers/sdd/klausurnah/auftrag.md) ----------
+   Freiwillige Übung am Ende des Kapitels ohne Lernjournal und ohne ALLBUS-Datei: Kontrollfragen zwischen den Sitzungen, keine Prüfungsaufgaben.
+   Je Schritt eine Liste (Schritt-Ids u6-1 bis u6-3). Jede Rückmeldung sagt, in welcher Sitzung das gebaut wurde. Zahlen nur aus früheren
+   Kapiteln (Raw % und Valid % der Union aus Sitzung 3, nachgerechnet in sitzung06-zahlen.R) und keine Antwort einer anderen Frage dieses
+   Kapitels (Lecktest in content.test.ts über lernpfadSeite). Begriffe nur bis Sitzung 6. */
+export const FRAGEN_WIEDERHOLUNG: Record<'u6-1' | 'u6-2' | 'u6-3', Question[]> = {
+  'u6-1': [
+    choice('u6-mitte', 'Die Zufriedenheit mit der Demokratie (`ps03`) hat sechs Stufen, von „sehr zufrieden“ bis „sehr unzufrieden“. Welche Mitte kannst du angeben, ohne eine zusätzliche Annahme zu machen?', [
+      ['b', 'Den Mittelwert: Die Stufen sind als Codes 1 bis 6 gespeichert, also als Zahlen.'],
+      ['a', 'Den Median: Er braucht nur die Reihenfolge der Stufen.'],
+      ['c', 'Keine: Bei Stufen mit Wörtern gibt es nur den Modus.'],
+    ], 'a',
+    'Genau. Die sechs Stufen haben eine Reihenfolge, aber niemand weiß, ob zwischen „sehr“ und „ziemlich zufrieden“ gleich viel liegt wie zwischen „etwas zufrieden“ und „etwas unzufrieden“: Sie sind ⟪ordinal⟫. Für den ⟪Median⟫ genügt das. Ein ⟪Mittelwert⟫ setzt gleiche Abstände voraus; genau diese Annahme trifft Pearson-r in Aufgabe 3. Mehr in Sitzung 2, Aufgabe 1 (Skalenniveau) und Sitzung 3, Aufgabe 1 und Übung 3 (die Mitte einer geordneten Variable).',
+    'Frag zuerst nach dem ⟪Skalenniveau⟫: Haben die Stufen eine Reihenfolge? Und liegen sie sicher gleich weit auseinander?',
+    { short: 'Mitte bei sechs geordneten Stufen', wrongByOption: {
+      b: 'Codes sind Zahlen, aber sie stehen für Stufen. Ein Mittelwert rechnet so, als lägen alle Stufen gleich weit auseinander; bei sechs Stufen mit Wörtern ist das eine Annahme. Mehr in Sitzung 2, Aufgabe 1 und Sitzung 3, Übung 3.',
+      c: 'Den ⟪Modus⟫ gibt es bei jedem Skalenniveau. Haben die Stufen eine Reihenfolge, gibt es zusätzlich eine Mitte, die nur diese Reihenfolge braucht. Mehr in Sitzung 3, Aufgabe 1.',
+    } }),
+    choice('u6-schief', 'Bei der Dauer der Arbeitslosigkeit (Sitzung 3) waren wenige Menschen sehr lange ohne Arbeit. Welches Paar aus Mitte und Streuung beschreibt eine solche Verteilung ehrlicher?', [
+      ['b', 'Mittelwert und Standardabweichung: Sie nutzen jeden einzelnen Wert und sind darum genauer.'],
+      ['c', 'Mittelwert und Interquartilsabstand: der Schwerpunkt als Mitte, die Box als Streuung.'],
+      ['a', 'Median und Interquartilsabstand: Wenige sehr lange Zeiten verschieben beide kaum.'],
+    ], 'a',
+    'Genau. Wenige sehr hohe Werte ziehen den ⟪Mittelwert⟫ nach oben und blähen die ⟪Standardabweichung⟫ auf, weil jeder Abstand vom Mittelwert mitzählt. Ob die längste Zeit 100 oder 500 Wochen dauert, ändert am ⟪Median⟫ und an der Box, dem ⟪Interquartilsabstand⟫, nichts. Mehr in Sitzung 3, Übung 3 (Mittelwert und Median der Dauer) und Sitzung 4, Aufgabe 2 (Box und Band).',
+    'Überleg, welche Kennwerte jeden einzelnen Wert mit seinem ganzen Abstand einrechnen und welche nicht.',
+    { short: 'Mitte und Streuung bei wenigen sehr hohen Werten', wrongByOption: {
+      b: 'Jeden Wert zu nutzen, ist hier der Haken: Die wenigen sehr langen Zeiten ziehen den Mittelwert hoch und blähen die Standardabweichung auf. Mehr in Sitzung 3, Übung 3 und Sitzung 4, Aufgabe 2.',
+      c: 'Mitte und Streuung gehören zusammen: die Standardabweichung zum Mittelwert (der typische Abstand vom Mittelwert), die Box zum Median. Und der Mittelwert wandert hier zu den langen Zeiten. Mehr in Sitzung 4, Aufgabe 2.',
+    } }),
+    choice('u6-basis', 'In Sitzung 3 hast du zwischen Raw % und Valid % gewählt, in Sitzung 5 zwischen Zeilen-, Spalten- und Gesamtprozenten. Was entscheidest du in beiden Fällen?', [
+      ['a', 'Wer die 100 % sind, also durch welche Zahl geteilt wird.'],
+      ['b', 'Welche Befragten aus dem Datensatz gelöscht werden.'],
+      ['c', 'Wie viele Befragte in einer Zelle stehen.'],
+    ], 'a',
+    'Genau: In beiden Fällen wählst du die ⟪Prozentbasis⟫, den Nenner. Bei Raw % zählen alle Befragten, bei Valid % nur die mit gültiger Antwort; bei ⟪Zeilenprozenten|zeilenprozente⟫ ist jede Zeile 100 %, bei Spaltenprozenten jede Spalte. Darum gehört zu jeder Prozentzahl, wovon sie handelt. Mehr in Sitzung 3, Aufgabe 2 und Sitzung 5, Übung 2 (eine Zelle, drei Prozentbasen).',
+    'Denk an einen Bruch: Was steht oben, was unten, und was davon ändert sich, wenn du umschaltest?',
+    { short: 'Raw % und Valid %, Zeilen- und Spaltenprozente', wrongByOption: {
+      b: 'Gelöscht wird nichts: Wer keine gültige Antwort hat, bleibt im Datensatz und zählt bei Valid % nur nicht mit. Mehr in Sitzung 3, Aufgabe 2.',
+      c: 'Die Anzahl in einer Zelle bleibt, egal welche Prozente du wählst; nur die Prozentzahl darunter ändert sich. Mehr in Sitzung 5, Übung 2.',
+    } }),
+    number('u6-pp', 'Die Union kam in Sitzung 3 auf 18,83 % aller Befragten (Raw %) und auf 24,8 % der gültigen Antworten (Valid %). Um wie viele Prozentpunkte liegen die beiden Zahlen auseinander?', 5.97,
+      'Stimmt: 24,8 − 18,83 = 5,97, also knapp 6 ⟪Prozentpunkte⟫. Prozentpunkte sind der Abstand zweier Prozentzahlen. „Um 31,7 % höher“ wäre etwas anderes, nämlich das Verhältnis der beiden. Mehr in Sitzung 5, Aufgabe 2 (Gruppen in Prozentpunkten vergleichen) und Sitzung 3, Aufgabe 2.',
+      'Zieh die kleinere Prozentzahl von der größeren ab: Prozentpunkte sind der Abstand zweier Prozentzahlen.',
+      { short: 'Abstand in Prozentpunkten', tolerance: 0.1, specialInput: Object.fromEntries([
+        ...['31,7', '31.7', '32', '31,7 %', '32 %'].map(k => [k, 'Das ist der Unterschied in Prozent: 24,8 ist gut 31 % mehr als 18,83. Gefragt sind ⟪Prozentpunkte⟫, der Abstand der beiden Prozentzahlen.']),
+        ...['-5,97', '-5.97', '−5,97', '-6', '−6'].map(k => [k, 'Der Betrag stimmt. Gefragt ist nur der Abstand, ohne Vorzeichen.']),
+      ]) }),
+  ],
+  'u6-2': [
+    choice('u6-n', 'In Aufgabe 2 steht hinter `N` in der Zeile von `chi_square()` eine Zahl weit unter den 5.246 Befragten des ALLBUS. Woran liegt das vor allem?', [
+      ['b', 'Das Gewicht nimmt einen Teil der Befragten aus dem Osten heraus, weil der Osten zu stark vertreten ist.'],
+      ['a', 'Mitzählen kann nur, wer bei beiden Variablen gültig geantwortet hat, und die Frage nach der Demokratie hat nur ein Teil der Befragten bekommen.'],
+      ['c', '`chi_square()` zieht aus den Befragten eine Zufallsstichprobe, wie du sie in Sitzung 5 gezogen hast, und zählt nur diese.'],
+    ], 'a',
+    'Genau. Bei zwei Variablen zählt nur, wer bei beiden gültig geantwortet hat; jede Variable bringt ihre eigenen ⟪fehlenden Werte|fehlende-werte⟫ mit. Die Zufriedenheit mit der Demokratie bekam zudem nur ein Teil der Befragten (⟪TNZ: SPLIT|tnz⟫). Je mehr Variablen zusammenkommen, desto kleiner wird N. Mehr in Sitzung 1, Aufgabe 3 (nicht gefragt oder nicht geantwortet), Sitzung 4, Aufgabe 1 (wer zählt mit?) und Aufgabe 1 hier („Warum fehlt fast ein Drittel?“).',
+    'Denk an Sitzung 1: Wer steht bei einer Variable unter den fehlenden Werten? Und was gilt, wenn zwei Variablen zugleich gebraucht werden?',
+    { short: 'Warum N kleiner ist', wrongByOption: {
+      b: 'Das ⟪Gewicht|gewichte⟫ ändert, wie viel jede Person zählt, nicht, wer mitzählt: Im Osten zählt jede Person weniger als 1, aber alle bleiben drin. Mehr in Aufgabe 1 und Übung 4 hier.',
+      c: 'In Sitzung 5 hast du Stichproben aus einer Welt ohne Zusammenhang gezogen, um p zu zählen. Die Befragten selbst zählen bei `chi_square()` alle mit, die bei beiden Variablen gültig geantwortet haben.',
+    } }),
+    choice('u6-gewicht', 'Wann verändert das Gewicht `wghtpew` eine Zahl deutlich?', [
+      ['c', 'Nur bei Zusammenhangsmaßen wie Cramér-V; Prozente und Anteile bleiben mit Gewicht immer gleich.'],
+      ['b', 'Bei jeder Zahl, auch innerhalb eines Landesteils, weil das Gewicht die Antworten der Befragten zurechtrückt.'],
+      ['a', 'Wenn eine Zahl für ganz Deutschland gesucht ist und sich West und Ost in der Frage deutlich unterscheiden.'],
+    ], 'a',
+    'Genau. Das ⟪Gewicht|gewichte⟫ gleicht aus, dass der ALLBUS den Osten absichtlich stärker befragt, eine ⟪disproportionale Stichprobe⟫. Es wirkt, wenn West und Ost zusammengezählt werden und sich unterscheiden; innerhalb eines Landesteils haben alle fast dasselbe Gewicht. Für Aussagen über ganz Deutschland, die ⟪Grundgesamtheit⟫, rechnest du trotzdem immer gewichtet und schreibst es dazu. Mehr in Aufgabe 1 und Übung 4 hier, zu Stichprobe und Grundgesamtheit in Sitzung 1, Aufgabe 1.',
+    'Denk an das Mischpult der Gewichtung aus Aufgabe 1: Wann verschiebt sich eine Mischung, wenn ein Teil weniger zählt?',
+    { short: 'Wann das Gewicht wirkt', wrongByOption: {
+      b: 'Das Gewicht ändert keine Antwort, nur wie viel eine Person zählt. Innerhalb eines Landesteils haben alle fast dasselbe Gewicht; dort ändert es kaum etwas. Mehr in Übung 4 hier.',
+      c: 'Das Gewicht wirkt auf Prozente genauso wie auf Maße: In Aufgabe 1 hat es einen Anteil verschoben. Entscheidend ist, ob West und Ost zusammenkommen und sich unterscheiden. Mehr in Aufgabe 1 hier.',
+    } }),
+    choice('u6-polung', 'In Aufgabe 3 polt die Vorlage `ps03` um, bevor `pearson_cor()` rechnet. Was wäre ohne das Umpolen anders?', [
+      ['a', 'Nur das Vorzeichen von r: Der Zusammenhang wäre genauso stark, sähe im Bild aber fallend aus.'],
+      ['b', 'r wäre kleiner, weil die Codes nicht mehr zusammenpassen.'],
+      ['c', 'Nichts, denn r hat kein Vorzeichen.'],
+    ], 'a',
+    'Genau. Bei `ps03` heißt ein höherer ⟪Code⟫ „unzufriedener“; die ⟪Polung⟫ läuft gegen die der Lebenszufriedenheit. ⟪Umpolen⟫ dreht nur die Richtung der Codes: Die Antworten bleiben, der Betrag von r bleibt. Darum fragst du vor jedem Vorzeichen: Was heißt hier ein höherer Code? Mehr in Sitzung 2, Aufgabe 1 (Polung), Sitzung 5, Übung 4 (Gegenprobe mit einer umgedrehten Aussage) und Übung 1 hier.',
+    'Denk an die Codes von `ps03`: Wofür steht dort die 6, und wofür steht die 10 bei der Lebenszufriedenheit?',
+    { short: 'Umpolen und Vorzeichen', wrongByOption: {
+      b: 'Umpolen ändert keine Antwort und keinen Abstand zwischen den Stufen, nur ihre Richtung. Mehr in Übung 1 hier: Polt man um, kehrt sich nur das Vorzeichen um.',
+      c: 'Pearson-r reicht von −1 bis +1; das Vorzeichen zeigt, ob die Punkte im ⟪Streudiagramm⟫ steigen oder fallen. Mehr in Aufgabe 3 hier.',
+    } }),
+  ],
+  'u6-3': [
+    choice('u6-verfahren', 'Ordne zu: Welche Verfahren passen zu Paar A und zu Paar B in der Tabelle oben?', [
+      ['b', 'A: Streudiagramm und Pearson-r, weil auch `mode` Zahlen als Codes hat. B: Kreuztabelle mit Zeilenprozenten, Chi-Quadrat und Cramér-V.'],
+      ['a', 'A: Kreuztabelle mit Zeilenprozenten, Chi-Quadrat und Cramér-V. B: Streudiagramm und Pearson-r.'],
+      ['c', 'A und B: Kreuztabelle mit Zeilenprozenten, Chi-Quadrat und Cramér-V, weil V zu jedem Skalenniveau passt.'],
+    ], 'a',
+    'Genau. Paar A: Der Erhebungsweg hat keine Reihenfolge, er ist ⟪nominal⟫; also eine ⟪Kreuztabelle⟫ mit Zeilenprozenten wie in Sitzung 5 und Cramér-V wie in Aufgabe 2. Paar B: Alter und Arbeitsstunden sind ⟪metrisch⟫; also erst das ⟪Streudiagramm⟫, dann ⟪Pearson-r|pearson⟫ wie in Aufgabe 3. Es entscheidet das niedrigere ⟪Skalenniveau⟫ der beiden Variablen. Mehr in Sitzung 2, Aufgabe 1, Sitzung 5, Aufgabe 2 und Übung 3 hier.',
+    'Prüf jede Variable der beiden Paare auf Reihenfolge und gleiche Abstände; die Variable mit dem niedrigeren Skalenniveau bestimmt das Verfahren.',
+    { short: 'Verfahren zuordnen', wrongByOption: {
+      b: 'Bei `mode` sind die Codes nur Namen: Papier, online und Interview könnten auch anders nummeriert sein. Pearson-r braucht Zahlen mit gleichen Abständen; das gilt für Alter und Stunden, nicht für den Erhebungsweg. Mehr in Sitzung 2, Aufgabe 1 und Übung 3 hier.',
+      c: 'Erlaubt wäre Cramér-V bei Paar B, aber es verschenkt Information: Eine Kreuztabelle mit jedem Alter und jeder Stundenzahl hätte Hunderte Zellen. Ein Maß für ein niedrigeres Skalenniveau geht, ein passendes ist besser. Mehr in Übung 3 hier.',
+    } }),
+    choice('u6-vr', 'Cramér-V (Aufgabe 2) und Pearson-r (Aufgabe 3): Was haben sie gemeinsam, und worin unterscheiden sie sich?', [
+      ['b', 'Beide haben den Wertebereich −1 bis +1; V ist nur das Maß für kleine Tabellen, r das für große Datensätze.'],
+      ['c', 'Beide wachsen mit der Zahl der Befragten, wie Chi-Quadrat; r ist nur genauer, weil es mehr Stufen nutzt.'],
+      ['a', 'Beide sind Effektstärken, die du mit der Faustregel nach Cohen einordnest; V passt schon zu nominalen Variablen, r verlangt metrische und zeigt eine Richtung.'],
+    ], 'a',
+    'Genau. Beide sind ⟪Effektstärken|effektgroesse⟫: Sie sagen, wie stark ein Zusammenhang ist, unabhängig von der Zahl der Befragten, und du legst sie auf dieselbe ⟪Faustregel nach Cohen⟫ (bei V für Tabellen mit zwei Zeilen oder Spalten). ⟪Cramér-V|cramers-v⟫ reicht von 0 bis 1 und braucht nur Kategorien; ⟪Pearson-r|pearson⟫ reicht von −1 bis +1, braucht metrische Variablen und zeigt mit dem Vorzeichen die Richtung. Mehr in Aufgabe 2 und 3 und im Überblick („Voraussetzungen und Eigenheiten“).',
+    'Denk an die Wertebereiche beider Maße und daran, welche Skalenniveaus sie brauchen. Was hat Chi-Quadrat, was V nicht hat?',
+    { short: 'Cramér-V und Pearson-r', wrongByOption: {
+      b: 'Cramér-V reicht von 0 bis 1 und hat kein Vorzeichen; nur r reicht von −1 bis +1. V passt zu Tabellen jeder Größe. Mehr im Überblick („Voraussetzungen und Eigenheiten“).',
+      c: 'Mit der Zahl der Befragten wächst Chi-Quadrat, nicht V und nicht r. Genau dafür rechnet V Chi-Quadrat auf 0 bis 1 um. Mehr in Aufgabe 2 hier.',
+    } }),
+    choice('u6-p', 'In Sitzung 5 hast du p selbst gezählt, mit Stichproben aus einer Welt ohne Zusammenhang. In Aufgabe 2 liest du p in der Zeile von `chi_square()`. Was stimmt?', [
+      ['c', 'In Sitzung 5 sagte p, ob es einen Zusammenhang gibt; in Aufgabe 2 sagt es, wie stark er ist.'],
+      ['a', 'Beide p beantworten dieselbe Frage: Wie selten wäre ein mindestens so großer Abstand, wenn es keinen Zusammenhang gäbe?'],
+      ['b', 'R rechnet p anders, als du gezählt hast, nämlich mit einer Formel; darum heißt es auch etwas anderes.'],
+    ], 'a',
+    'Genau. Ob gezählt oder von R gerechnet: Der ⟪p-Wert⟫ fragt in der Welt ohne Zusammenhang, der ⟪Nullhypothese⟫, wie oft dort ein mindestens so großer Abstand vorkäme. Ist das dort selten, heißt das Ergebnis ⟪signifikant|signifikanzniveau⟫. Wie stark der Zusammenhang ist, sagt nicht p, sondern V. Mehr in Sitzung 5, Aufgabe 3 und Aufgabe 2 hier.',
+    'Denk an das Zählen in Sitzung 5: In welcher Welt hast du die Stichproben gezogen, und was hast du dort gezählt?',
+    { short: 'p in Sitzung 5 und 6', wrongByOption: {
+      b: 'Der Weg ist ein anderer: R rechnet mit einer Formel statt mit gezogenen Stichproben. Die Frage, auf die p antwortet, bleibt dieselbe. Mehr in Sitzung 5, Aufgabe 3.',
+      c: 'Die Stärke misst p nie, sie steht in V. Bei vielen Befragten wird auch ein schwacher Zusammenhang signifikant. Mehr in Sitzung 5, Aufgabe 3 und Aufgabe 2 hier.',
+    } }),
+  ],
 };

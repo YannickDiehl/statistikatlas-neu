@@ -1,13 +1,19 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import * as INHALT from './content';
+import { antwortLecks, antwortTokens, nennt } from '../../tasks/kit/antwortLecks';
+import { frageTexte, lernpfadSeite } from '../../tasks/kit/lernpfadSeite';
 import { rStyleProblems } from '../../tasks/kit/rStyle';
 import { judge } from '../answers';
 import { parseMarks } from '../workshop/editor';
 import { rScript } from '../../../scripts/chapter-r-export';
 import * as figures from './bilder';
 import {
-  A1_AXIS, AGE, BASIS, DW15, ERROR_HELP, FORMS, FR, FR_OPTIONS, HINTS, HS01, LAB, LAB_NAMES, LS01, PREDICTIONS, QUESTIONS,
+  A1_AXIS, AGE, AGE_BOX, BASIS, DW15, ERROR_HELP, FORMS, FR, FR_OPTIONS, HINTS, HS01, LAB, LAB_NAMES, LS01, PREDICTIONS, QUESTIONS,
   REQUIRED, RIDDLE, RIDDLE_FEATURES, RIDDLE_NAMES, SCRIPT, SELF_TEST, TEMPLATES, V2_Q, V3_Q, V4_Q, V4_Q2, WEST_EAST, XT10, ZW, ZWEI,
+  AGE_KENNWERTE, AGE_WERTE, DW19_ANZAHL, DW19_BOX, DW19_WERTE, HINTS_LERNPFAD, KERN_FRAGEN, UEBUNG_FRAGEN, NORMAL_ANTEILE, PA01, QUESTIONS_LERNPFAD,
+  XT10_STREUUNG, anteilImBandAus, kennwerteAus,
 } from './content';
 
 test('labels and help texts keep code in backticks', () => {
@@ -56,7 +62,7 @@ test('foundation examples and predictions are ported from the prototype', () => 
   assert.deepEqual(PREDICTIONS.a4.options, ['Interview (CAPI)', 'online (CAWI)', 'Papier (MAIL)']);
 });
 
-const KEYS = ['start', 'schichten', 'a1v', 'a1n', 'a2', 'a3d', 'a3o', 'a3m', 'a3n', 'a4', 'a4f', 'a4z', 'a4zf', 'frei_a1', 'frei_a2', 'frei_a3', 'frei_a4'];
+const KEYS = ['start', 'schichten', 'a1v', 'a1n', 'a2', 'a3d', 'a3o', 'a3m', 'a3n', 'a4', 'a4f', 'a4z', 'a4zf', 'a4s', 'frei_a1', 'frei_a2', 'frei_a3', 'frei_a4'];
 
 test('all templates of the prototype are there, the four free ones marked as try-out', () => {
   assert.deepEqual(Object.keys(TEMPLATES).sort(), [...KEYS].sort());
@@ -121,6 +127,18 @@ test('aggregates are internally consistent', () => {
   assert.equal(XT10.n - XT10.over180, XT10.upTo180);
   assert.equal(XT10.byMode.MAIL.n - XT10.byMode.MAIL.nUpTo180, 306);
   assert.equal(WEST_EAST.age[0].n + WEST_EAST.age[1].n, 5223);
+});
+
+test('age boxplot of all respondents follows from the age counts (Lernpfad „Zum Anfassen“)', () => {
+  const xs = AGE.flatMap((c, i) => Array<number>(c).fill(18 + i));
+  const q7 = (p: number) => { const h = (xs.length - 1) * p, lo = Math.floor(h); return xs[lo] + (h - lo) * ((xs[lo + 1] ?? xs[lo]) - xs[lo]); };
+  const q1 = q7(0.25), q3 = q7(0.75), fence = 1.5 * (q3 - q1);
+  assert.deepEqual(AGE_BOX, {
+    n: xs.length, lo: Math.min(...xs.filter(x => x >= q1 - fence)), q1, median: q7(0.5), q3, hi: Math.max(...xs.filter(x => x <= q3 + fence)),
+  });
+  assert.deepEqual(AGE_BOX, { n: 5223, lo: 18, q1: 37, median: 54, q3: 66, hi: 99 });
+  // Median 54: höchstens die Hälfte ist jünger, höchstens die Hälfte älter.
+  assert.ok(xs.filter(x => x < 54).length <= xs.length / 2 && xs.filter(x => x > 54).length <= xs.length / 2);
 });
 
 test('the riddle has four pictures, one wrong name left over', () => {
@@ -189,4 +207,142 @@ test('the R export holds every template without marks and reads the file from AL
     const body = parseMarks(t.code).code.split('\n').filter(l => l.trim() && !/^library\(|read_spss\(/.test(l));
     for (const line of body) assert.ok(r.includes(line), `${key}: ${line}`);
   }
+});
+
+/* ---------- Lernpfad, Kursplan 26.11.2026 (Plan §3.6): Box und Band, Box oder Band, SD je Erhebungsweg, Normalverteilung ---------- */
+
+const r3 = (x: number) => Math.round(x * 1000) / 1000;
+const r1 = (x: number) => Math.round(x * 10) / 10;
+
+test('Box und Band: Mittelwert, Standardabweichung und Anteil im Band folgen aus den Altershäufigkeiten', () => {
+  const k = kennwerteAus(AGE_WERTE, AGE);
+  assert.deepEqual({ n: k.n, mean: r3(k.mean), sd: r3(k.sd) }, { n: AGE_KENNWERTE.n, mean: AGE_KENNWERTE.mean, sd: AGE_KENNWERTE.sd });
+  assert.equal(r1(anteilImBandAus(AGE_WERTE, AGE, k.mean, k.sd) * 100), AGE_KENNWERTE.imBand);
+  // Prüfung im Teil „Das Band“: 58 bis 75 von 100 im Band; die Standardabweichung liegt mitten darin.
+  const anteil = (h: number) => anteilImBandAus(AGE_WERTE, AGE, k.mean, h);
+  assert.ok(anteil(16.5) < 0.58 && anteil(17) >= 0.58 && anteil(22.5) <= 0.75 && anteil(23.5) > 0.75);
+  // Mittelwert unter dem Median: „knapp unter dem Median“ im Satz nach dem Prüfen
+  assert.ok(k.mean < AGE_BOX.median && AGE_BOX.median - k.mean < 2);
+});
+
+test('Box oder Band: dw19 mit und ohne die 24 längsten, Box fast gleich, Band schrumpft', () => {
+  assert.equal(DW19_WERTE.length, DW19_ANZAHL.length);
+  const xs = DW19_WERTE.flatMap((w, i) => Array<number>(DW19_ANZAHL[i]).fill(w));
+  const q7 = (s: number[], p: number) => { const h = (s.length - 1) * p, lo = Math.floor(h); return s[lo] + (h - lo) * ((s[lo + 1] ?? s[lo]) - s[lo]); };
+  const kenn = (s: number[]) => { const k = kennwerteAus(s, s.map(() => 1)); return { n: s.length, mean: r3(k.mean), sd: r3(k.sd), q1: q7(s, 0.25), median: q7(s, 0.5), q3: q7(s, 0.75) }; };
+  const ohneBand = ({ imBand: _, ...r }: typeof DW19_BOX.alle) => r;
+  assert.deepEqual(kenn(xs), ohneBand(DW19_BOX.alle));
+  const ohne = xs.filter(x => x <= DW19_BOX.grenze);
+  assert.equal(xs.length - ohne.length, 24);
+  assert.deepEqual(kenn(ohne), ohneBand(DW19_BOX.ohne));
+  // Die Box ändert sich um eine Woche, das Band um gut 30 Wochen.
+  assert.equal((DW19_BOX.alle.q3 - DW19_BOX.alle.q1) - (DW19_BOX.ohne.q3 - DW19_BOX.ohne.q1), 1);
+  assert.equal(Math.round(DW19_BOX.alle.sd - DW19_BOX.ohne.sd), 32);
+  // Klassen von 26 Wochen (rechts geschlossen) bis 520 Wochen: alle Werte passen hinein.
+  assert.ok(Math.max(...xs) <= 520 && Math.min(...xs) > 0);
+});
+
+test('SD je Erhebungsweg: die Antworten der neuen Fragen stehen in XT10_STREUUNG', () => {
+  const qs = QUESTIONS_LERNPFAD.a4;
+  assert.deepEqual(qs.map(q => q.id), KERN_FRAGEN.a4);
+  const groesste = (k: 'median' | 'sd' | 'iqr') => Object.entries(XT10_STREUUNG).reduce((m, e) => (e[1][k] > m[1][k] ? e : m))[0];
+  assert.equal(judge(qs[0], groesste('median')), 'right');
+  assert.equal(judge(qs[1], groesste('sd')), 'right');
+  assert.equal(groesste('iqr'), 'MAIL');
+  assert.equal(judge(qs[2], 'wenige'), 'right');
+  assert.equal(XT10_STREUUNG.MAIL.median, XT10.byMode.MAIL.median);
+  assert.equal(XT10_STREUUNG.CAPI.n + XT10_STREUUNG.CAWI.n + XT10_STREUUNG.MAIL.n, XT10.n);
+  assert.match(TEMPLATES.a4s.code, /group_by\(mode\) %>%\n  describe\(xt10, show = c\("mean", "median", "sd", "iqr"\)\)$/);
+  // Kernfragen von Aufgabe 1 gibt es auf der Atlas-Seite.
+  for (const id of KERN_FRAGEN.a1) assert.ok(QUESTIONS.a1.some(q => q.id === id), id);
+});
+
+test('Übung 4: pa01 ist Rätselbild D, die Anteile im einfachen und doppelten Band stimmen', () => {
+  const k = kennwerteAus(PA01.werte, PA01.anzahl);
+  assert.deepEqual({ n: k.n, mean: r3(k.mean), sd: r3(k.sd) }, { n: PA01.n, mean: PA01.mean, sd: PA01.sd });
+  assert.equal(r1(anteilImBandAus(PA01.werte, PA01.anzahl, k.mean, k.sd) * 100), PA01.imBand1);
+  assert.equal(r1(anteilImBandAus(PA01.werte, PA01.anzahl, k.mean, 2 * k.sd) * 100), PA01.imBand2);
+  assert.deepEqual(NORMAL_ANTEILE, { band1: 68.3, band2: 95.4 });
+});
+
+test('Hilfe des Lernpfads: drei Stufen, Stufe 1 ohne Lösung', () => {
+  for (const [k, stufen] of Object.entries(HINTS_LERNPFAD)) {
+    assert.equal(stufen.length, 3, k);
+    assert.doesNotMatch(stufen[0], /MAIL|CAWI|CAPI|4\.616|75 Minuten|1,8|4,9/, k);
+  }
+  assert.match(HINTS_LERNPFAD.a4[2], /4\.616,67/);
+});
+
+test('Aufgaben-Abgleich: Übung 5 zeigt a1b (NA-Balken, 37), die Hilfe des Kerns nennt die 37 nicht', () => {
+  assert.deepEqual(UEBUNG_FRAGEN.u5, ['a1b']);
+  const a1b = QUESTIONS.a1.find(q => q.id === 'a1b');
+  assert.ok(a1b && a1b.kind === 'number' && a1b.target === 37);
+  assert.ok(!KERN_FRAGEN.a1.includes('a1b'));
+  assert.equal(HINTS.a1[1].includes('37'), false);
+  assert.match(HINTS_LERNPFAD.u5[2], /37 Personen: 32 ohne Angabe .* 5 mit einem Datenfehler/);
+  const js = readFileSync(new URL('../../../lernpfad/kapitel/k04/kapitel.js', import.meta.url), 'utf8');
+  assert.match(js, /\.replace\('Im NA-Balken stecken 37 Personen, übrig bleiben 5\.209\.', 'Übrig bleiben 5\.209\.'\)/);
+  assert.ok(HINTS.a1[2].includes('Im NA-Balken stecken 37 Personen, übrig bleiben 5.209.'), 'Atlas-Text, den der Lernpfad ersetzt');
+  // Die zweite Vorlage von Übung 5 ist die Atlas-Vorlage a1n mit beiden Lücken (alter Schritt a1-2).
+  assert.match(TEMPLATES.a1n.code, /title = "⟦Titel⟧"[\s\S]*n = ⟦Zahl⟧/);
+  assert.match(js, /const A1N_BEIDE = T\.a1n\.code;\n[\s\S]*T\.a1n\.code = T\.a1n\.code\.replace\('⟦Titel⟧'/);
+});
+
+test('Übung 2, Histogramm: die Wahl-Teile haben eine klar höchste Antwort', () => {
+  const summe = (von: number, bis: number) => AGE.reduce((s, c, i) => s + (18 + i >= von && 18 + i <= bis ? c : 0), 0);
+  // Höchste Säulen je Alter zwischen 50 und 64 (Teil 2), vollste Klasse von zehn Jahren 50 bis 59 (Teil 3), von fünf Jahren 55 bis 59 (Teil 5)
+  assert.ok(summe(50, 64) / 15 > summe(20, 34) / 15 && summe(50, 64) / 15 > summe(75, 89) / 15);
+  const zehn = [30, 50, 70].map(v => summe(v, v + 9));
+  assert.ok(zehn[1] > 1.2 * Math.max(zehn[0], zehn[2]));
+  const fuenf = [35, 55, 75].map(v => summe(v, v + 4));
+  assert.ok(fuenf[1] > 1.2 * Math.max(fuenf[0], fuenf[2]));
+  for (let v = 20; v <= 95; v += 5) if (v !== 55) assert.ok(summe(v, v + 4) < summe(55, 59), String(v));
+});
+
+test('Nachbesserung: zwei Drittel beim Alter etwas breiter als die SD, bei dw19 liegen 90 von 100 im Band', () => {
+  const k = kennwerteAus(AGE_WERTE, AGE);
+  const anteil = (h: number) => anteilImBandAus(AGE_WERTE, AGE, k.mean, h);
+  assert.ok(anteil(AGE_KENNWERTE.zweiDrittel - 0.5) < 2 / 3 && anteil(AGE_KENNWERTE.zweiDrittel) >= 2 / 3);
+  assert.ok(AGE_KENNWERTE.zweiDrittel > AGE_KENNWERTE.sd);
+  const alle = kennwerteAus(DW19_WERTE, DW19_ANZAHL);
+  assert.equal(r1(anteilImBandAus(DW19_WERTE, DW19_ANZAHL, alle.mean, alle.sd) * 100), DW19_BOX.alle.imBand);
+  const ohneAnz = DW19_WERTE.map((w, i) => (w <= DW19_BOX.grenze ? DW19_ANZAHL[i] : 0));
+  const ohne = kennwerteAus(DW19_WERTE, ohneAnz);
+  assert.equal(r1(anteilImBandAus(DW19_WERTE, ohneAnz, ohne.mean, ohne.sd) * 100), DW19_BOX.ohne.imBand);
+  // a4g und a4f: Der Stamm von a4g nennt keinen Erhebungsweg (Lösungsschutz für a4f).
+  const a4g = QUESTIONS_LERNPFAD.a4[2];
+  assert.doesNotMatch(a4g.label + JSON.stringify(a4g.kind === 'choice' ? a4g.options : []), /online|CAWI|Papier|MAIL|Interview|CAPI/i);
+});
+
+test('Endprüfung Kursplan: keine Frage, keine Rückmeldung, keine Hilfe und kein Seitentext des Lernpfads nennt die Antwort einer anderen Frage', () => {
+  // Gemeinsame Prüfung aus src/tasks/kit/antwortLecks.ts, alles im Wortlaut des Lernpfads (kapitel.js ausgewertet, Kern und Übungen).
+  const S = lernpfadSeite('k04', INHALT);
+  // Antworten, die Kategoriennamen sind (NA, „gut“, CAPI, CAWI, MAIL), stehen in jeder Aufzählung der Kategorien und als Optionen der
+  // Nachbarfragen. Als Leck zählen sie nur zusammen mit dem, wonach gefragt ist. Die Berichtsfrage a4e in Übung 3 greift das Ergebnis
+  // von Aufgabe 4 in Worten auf; solche Umschreibungen findet die Prüfung nicht (Gegenlesen).
+  const KATEGORIE: Record<string, string[]> = {
+    a1a: ['steht NA', 'heißt NA', 'Balken NA', 'Balken „NA“'],
+    a1d: ['Am häufigsten ist „gut“', 'häufigste Antwort ist „gut“', '„gut“ ist am häufigsten'],
+    a4a: ['Höchster Median: Papier', 'höchsten Median hat Papier', 'höchsten Median hat MAIL', 'MAIL hat den höchsten Median'],
+    a4f: ['Größte SD: online', 'größte SD hat online', 'größte SD hat CAWI', 'CAWI hat die größte SD'],
+    a4b: ['Mit Filter: Interview 70, Papier', 'jetzt hat CAPI', 'jetzt hat das Interview'],
+  };
+  const antwort = (x: Parameters<typeof antwortTokens>[0]) => KATEGORIE[x.id] ?? antwortTokens(x);
+  const immer: [string, string][] = [...Object.entries(S.hilfen).map(([k, h]) => [`Hilfe Stufe 1 ${k}`, h[0]] as [string, string]), ...S.texte];
+  // Ausnahme mit Grund: Die Probier-Idee von Aufgabe 1 fragt nach Menschen „ab 65“ (Jahre); das ist nicht der Median 65 Minuten aus a3a.
+  // Ausnahme mit Grund: Die Bildtexte dropNa und kette nennen n = 5.209 (a1c); beide Bilder stehen nur in Verstehen und dort hinter
+  // useAufdecken (NachFrage in inhalt.tsx), erscheinen also erst, wenn a1c richtig ist.
+  const zufall = ['kapitel.js a1.probier.idee nennt die Antwort von a3a: „65“', 'kapitel.js BILD.dropNa nennt die Antwort von a1c: „5.209“', 'kapitel.js BILD.kette nennt die Antwort von a1c: „5.209“'];
+  assert.match(readFileSync(new URL('../../../lernpfad/kapitel/k04/inhalt.tsx', import.meta.url), 'utf8'), /<NachFrage fragen=\{N_HS01\}[^>]*><AufgabenBild k="dropNa" \/><\/NachFrage>[\s\S]*<NachFrage fragen=\{N_HS01\}[^>]*><AufgabenBild k="kette" \/><\/NachFrage>[\s\S]*<NachFrage fragen=\{N_FILTER\}[^>]*><AufgabenBild k="filter180" \/><\/NachFrage>/);
+  assert.deepEqual(antwortLecks({ fragen: S.fragen, texte: frageTexte, antwort, immer }).filter(l => !zufall.includes(l)), []);
+  // Hilfe Stufe 2 und 3 ist zugeklappt, aber jederzeit offen: Sie darf nur Antworten ihrer eigenen Aufgabe nennen.
+  const fremd: string[] = [];
+  for (const [k, h] of Object.entries(S.hilfen)) for (const x of S.fragen.filter(f => f.aufgabe !== k)) for (const tok of antwort(x)) {
+    for (const [i, t] of h.entries()) if (i > 0 && nennt(t, tok)) fremd.push(`Hilfe ${k} Stufe ${i + 1} nennt ${x.id}: ${tok}`);
+  }
+  assert.deepEqual(fremd, []);
+  assert.ok(S.fragen.length >= 15 && S.texte.length > 300, `${S.fragen.length} Fragen, ${S.texte.length} Texte`);
+  // Gegenprobe: Im Wortlaut der Atlas-Seite nennt die Rückmeldung zu a4d die Antwort von a4c (306).
+  const atlas = antwortLecks({ fragen: QUESTIONS.a4, texte: frageTexte, antwort });
+  assert.ok(atlas.some(l => l.startsWith('a4d right nennt die Antwort von a4c')), 'Gegenprobe');
 });

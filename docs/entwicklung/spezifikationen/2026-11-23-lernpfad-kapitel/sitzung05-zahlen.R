@@ -129,26 +129,17 @@ allbus %>%
   ) %>%
   crosstab(sex, teilzeit, percentages = "row")'
 
-V$a1_freq <- '# Welche Codes hat pe01?
-allbus %>%
-  frequency(pe01)'
-
-V$a1_misstrauen <- '# Neue Variable misstrauen bilden und gleich prüfen
+V$a1_ct <- '# Misstrauende und übrige: Wie viele würden nicht wählen?
+# Vorbereitung: zwei Gruppen bilden (wie das geht, entscheidest du in Aufgabe 3)
 allbus %>%
   mutate(
-    misstrauen = rec(pe01, rules = "⟦1⟧=1 [misstraut]; ⟦2:4⟧=0 [misstraut nicht]; else=NA")
+    misstrauen = rec(pe01, rules = "1:2=1 [misstraut]; 3:4=0 [misstraut nicht]; else=NA"),
+    nichtwahl  = rec(pv01, rules = "91=1 [würde nicht wählen]; 1:90=0 [würde wählen]; else=NA")
   ) %>%
-  frequency(misstrauen)'
-
-V$a1_nichtwahl <- '# Neue Variable nichtwahl bilden und gleich prüfen
-allbus %>%
-  mutate(
-    nichtwahl = rec(pv01, rules = "91=1 [würde nicht wählen]; 1:90=0 [würde wählen]; else=NA")
-  ) %>%
-  frequency(nichtwahl)'
+  crosstab(misstrauen, nichtwahl, percentages = "none")'
 
 V$frei_a1 <- '# Eine Idee: pe01 nur bei denen, die bei der Wahlabsicht eine gültige Angabe haben
-# nichtwahl bilden: wie in Schritt 3
+# nichtwahl bilden: wie in Aufgabe 1
 allbus %>%
   mutate(
     nichtwahl = rec(pv01, rules = "91=1 [würde nicht wählen]; 1:90=0 [würde wählen]; else=NA")
@@ -158,7 +149,7 @@ allbus %>%
 '
 
 V$a2_ct <- '# Kreuztabelle: Welche Prozentbasis ergibt die 87 %?
-# misstrauen und nichtwahl bilden: kennst du aus Aufgabe 1
+# Vorbereitung: zwei Gruppen bilden (wie das geht, entscheidest du in Aufgabe 3)
 allbus %>%
   mutate(
     misstrauen = rec(pe01, rules = "1:2=1 [misstraut]; 3:4=0 [misstraut nicht]; else=NA"),
@@ -167,7 +158,7 @@ allbus %>%
   crosstab(misstrauen, nichtwahl, percentages = "⟦row⟧")'
 
 V$a2_all <- '# Dieselbe Tabelle mit allen drei Prozentbasen
-# misstrauen und nichtwahl bilden: kennst du aus Aufgabe 1
+# Vorbereitung: zwei Gruppen bilden (wie das geht, entscheidest du in Aufgabe 3)
 allbus %>%
   mutate(
     misstrauen = rec(pe01, rules = "1:2=1 [misstraut]; 3:4=0 [misstraut nicht]; else=NA"),
@@ -184,8 +175,26 @@ allbus %>%
   crosstab(eastwest, misstrauen, percentages = "row")
 '
 
+V$a3_freq <- '# Welche Codes hat pe01?
+allbus %>%
+  frequency(pe01)'
+
+V$a3_misstrauen <- '# Neue Variable misstrauen bilden und gleich prüfen
+allbus %>%
+  mutate(
+    misstrauen = rec(pe01, rules = "⟦1⟧=1 [misstraut]; ⟦2:4⟧=0 [misstraut nicht]; else=NA")
+  ) %>%
+  frequency(misstrauen)'
+
+V$a3_nichtwahl <- '# Neue Variable nichtwahl bilden und gleich prüfen
+allbus %>%
+  mutate(
+    nichtwahl = rec(pv01, rules = "91=1 [würde nicht wählen]; 1:90=0 [würde wählen]; else=NA")
+  ) %>%
+  frequency(nichtwahl)'
+
 V$a3_ct <- '# Misstrauende und übrige vergleichen
-# misstrauen und nichtwahl bilden: kennst du aus Aufgabe 1
+# misstrauen und nichtwahl bilden: wie oben in dieser Aufgabe
 allbus %>%
   mutate(
     misstrauen = rec(pe01, rules = "1:2=1 [misstraut]; 3:4=0 [misstraut nicht]; else=NA"),
@@ -194,7 +203,7 @@ allbus %>%
   crosstab(misstrauen, nichtwahl, percentages = "⟦col⟧")'
 
 V$frei_a3 <- '# Eine Idee: die Zeilenprozente als Balken auf 100 %
-# misstrauen und nichtwahl bilden: kennst du aus Aufgabe 1
+# misstrauen und nichtwahl bilden: wie oben in dieser Aufgabe
 allbus %>%
   mutate(
     misstrauen = rec(pe01, rules = "1:2=1 [misstraut]; 3:4=0 [misstraut nicht]; else=NA"),
@@ -223,7 +232,7 @@ allbus %>%
   ) %>%
   crosstab(misstrauen_pe05, nichtwahl, percentages = "row")'
 
-V$a4_ohne <- '# Zum Vergleich: die Regel aus Aufgabe 1 ohne Umpolen auf pe05
+V$a4_ohne <- '# Zum Vergleich: die Regel aus Aufgabe 3 ohne Umpolen auf pe05
 # nichtwahl bilden: kennst du aus Aufgabe 1
 allbus %>%
   mutate(
@@ -251,8 +260,16 @@ allbus %>%
   ) %>%
   chi_square(misstrauen, nichtwahl)'
 
-# Skript zum Mitnehmen (für RStudio): eine Datei, Variablen einmal oben gebildet und abgelegt.
-# Läuft hier als Ganzes in einer frischen Umgebung; die read_spss-Zeile ist durch den Startblock ersetzt.
+# Lernpfad, Kursplan 26.11.2026: Aufgabe 3 „Zufall oder Zusammenhang?“, Schritt 3 (content.ts: TEMPLATES.a5_chi)
+V$a5_chi <- '# Zufall oder Zusammenhang? Der Chi-Quadrat-Test für die Tabelle aus Aufgabe 2
+# misstrauen und nichtwahl bilden: wie in Aufgabe 1
+allbus %>%
+  mutate(
+    misstrauen = rec(pe01, rules = "1:2=1 [misstraut]; 3:4=0 [misstraut nicht]; else=NA"),
+    nichtwahl  = rec(pv01, rules = "91=1 [würde nicht wählen]; 1:90=0 [würde wählen]; else=NA")
+  ) %>%
+  chi_square(misstrauen, nichtwahl)'
+
 V$skript <- '# Sitzung 5: Kreuztabellen
 # Statistikatlas, Methoden Ib, ALLBUS 2023 (ZA8831 v1.3.0), ungewichtet
 # Angepasste Stellen stehen hier in ihrer gelösten Form.
@@ -264,7 +281,7 @@ library(mariposa)
 allbus <- read_spss("ZA8831_v1-3-0.sav")
 
 # ---- Alle neuen Variablen dieser Sitzung einmal bilden und ablegen ----
-# teilzeit: R lesen; misstrauen, nichtwahl: Aufgabe 1; pe05_um bis misstrauen_ohne: Aufgabe 4
+# misstrauen, nichtwahl: Aufgabe 1 (vorbereitet) und 3; pe05_um bis misstrauen_ohne: Aufgabe 4; teilzeit: R lesen
 allbus <- allbus %>%
   mutate(
     teilzeit        = rec(work, rules = "2:3=1 [Teilzeit]; 1=0 [Vollzeit]; else=NA"),
@@ -275,24 +292,9 @@ allbus <- allbus %>%
     misstrauen_ohne = rec(pe05, rules = "1:2=1 [misstraut]; 3:4=0 [misstraut nicht]; else=NA")
   )
 
-# ---- R lesen: die neue Variable prüfen ----
+# ---- Aufgabe 1: die Anzahlen ----
 allbus %>%
-  frequency(teilzeit)
-
-# ---- R lesen: eine Kreuztabelle ----
-allbus %>%
-  crosstab(sex, teilzeit, percentages = "row")
-
-# ---- Aufgabe 1: Codes von pe01 ----
-allbus %>%
-  frequency(pe01)
-
-# ---- Aufgabe 1: Gruppen prüfen ----
-allbus %>%
-  frequency(misstrauen)
-
-allbus %>%
-  frequency(nichtwahl)
+  crosstab(misstrauen, nichtwahl, percentages = "none")
 
 # ---- Aufgabe 2: Spaltenprozente, die 87 % ----
 allbus %>%
@@ -301,6 +303,17 @@ allbus %>%
 # ---- Aufgabe 2: alle drei Prozentbasen ----
 allbus %>%
   crosstab(misstrauen, nichtwahl, percentages = "all")
+
+# ---- Aufgabe 3: Codes von pe01 ----
+allbus %>%
+  frequency(pe01)
+
+# ---- Aufgabe 3: Gruppen prüfen ----
+allbus %>%
+  frequency(misstrauen)
+
+allbus %>%
+  frequency(nichtwahl)
 
 # ---- Aufgabe 3: Zeilenprozente, Gruppen vergleichen ----
 allbus %>%
@@ -318,12 +331,23 @@ allbus %>%
 allbus %>%
   crosstab(misstrauen_ohne, nichtwahl, percentages = "row")
 
+# ---- Werkzeug, R lesen: die neue Variable prüfen ----
+allbus %>%
+  frequency(teilzeit)
+
+# ---- Werkzeug, R lesen: eine Kreuztabelle ----
+allbus %>%
+  crosstab(sex, teilzeit, percentages = "row")
+
 # ---- Wiederholung: Chi-Quadrat ----
 allbus %>%
   chi_square(misstrauen, nichtwahl)
 '
 
 stopifnot(grepl("library(tidyverse)\nlibrary(mariposa)", V$start, fixed = TRUE))
+# Der Startblock lädt nur Pakete und den ALLBUS; keine abgeleiteten Variablen
+stopifnot(!grepl("mutate|rec\\(", V$start))
+
 
 # Unabhängigkeit: Keine Vorlage außer dem Skript legt etwas mit <- ab
 for (k in setdiff(names(V), c("start", "skript"))) stopifnot(!grepl("<-", V[[k]], fixed = TRUE))
@@ -339,7 +363,7 @@ mit_gruppen <- function(daten) {
 }
 
 # =============================================================================================
-abschnitt("Vorweg R lesen: rec() in mutate() und crosstab()")
+abschnitt("Werkzeug R lesen: rec() in mutate() und crosstab()")
 # =============================================================================================
 out <- laufen("r2_rec", V$r2_rec)
 ok("R2 teilzeit: Vollzeit (0) N", freq_zeile(out, "Vollzeit")[1], 2193)
@@ -377,7 +401,7 @@ ok("R3 row % Total Teilzeit", ct$pct$Total$row[2], 34.7)
 ok("R3 Teilzeit ohne Geschlechtsangabe (1.169 - 1.167)", 1169 - ct$n$Total[2], 2)
 
 # =============================================================================================
-abschnitt("Grundlage 1: Gruppen zuschneiden (work)")
+abschnitt("Grundlage 3a (bisher 1): Gruppen zuschneiden (work)")
 # =============================================================================================
 out <- capture.output(allbus %>% frequency(work))
 w <- c(
@@ -420,40 +444,19 @@ ok("G1 Kurz überlegen: else=0 -> Teilzeit-Anteil (Ziel 22,3)", freq_zeile(out, 
 rm(x)
 
 # =============================================================================================
-abschnitt("Aufgabe 1: Gruppen bilden (pe01, pv01)")
+abschnitt("Aufgabe 1: Gehen Misstrauende nicht mehr wählen? (nur Anzahlen)")
 # =============================================================================================
-out <- laufen("a1_freq", V$a1_freq)
-ok("A1 pe01 STIMME VOLL ZU", freq_zeile(out, "STIMME VOLL ZU")[1], 1144)
-ok("A1 pe01 STIMME EHER ZU", freq_zeile(out, "STIMME EHER ZU")[1], 1486)
-ok("A1 pe01 STIMME EHER NICHT ZU", freq_zeile(out, "STIMME EHER NICHT ZU")[1], 868)
-ok("A1 pe01 STIMME GAR NICHT ZU", freq_zeile(out, "STIMME GAR NICHT ZU")[1], 100)
-ok("A1 pe01 TNZ: SPLIT", freq_zeile(out, "TNZ: SPLIT")[1], 1596)
-ok("A1 pe01 Total missing", freq_zeile(out, "Total missing")[1], 1648)
-
-out <- laufen("a1_misstrauen (Platzhalter)", plain(V$a1_misstrauen))
-ok("A1 Platzhalter: misstraut N", freq_zeile(out, "misstraut")[1], 1144)
-ok("A1 Platzhalter: misstraut nicht N", freq_zeile(out, "misstraut nicht")[1], 2454)
-out <- laufen("a1_misstrauen (gelöst)", loesen(V$a1_misstrauen, c("1" = "1:2", "2:4" = "3:4")))
-ok("A1 Frage a1a: misstraut N", freq_zeile(out, "misstraut")[1], 2630)
-ok("A1 misstraut nicht N", freq_zeile(out, "misstraut nicht")[1], 968)
-ok("A1 misstraut Valid %", freq_zeile(out, "misstraut")[3], 73.10, 0.005)
-ok("A1 misstrauen: Total valid", freq_zeile(out, "Total valid")[1], 3598)
-ok("A1 misstrauen: System", freq_zeile(out, "System")[1], 1648)
-ok("A1 Frage a1d: mean im Kopf von misstrauen", freq_kopf(out, "mean"), 0.73, 0.005)
-
-out <- laufen("a1_nichtwahl", V$a1_nichtwahl)
-ok("A1 Frage a1b: würde nicht wählen N", freq_zeile(out, "würde nicht wählen")[1], 236)
-ok("A1 würde wählen N", freq_zeile(out, "würde wählen")[1], 3748)
-ok("A1 würde nicht wählen Valid %", freq_zeile(out, "würde nicht wählen")[3], 5.92, 0.005)
-ok("A1 nichtwahl: System", freq_zeile(out, "System")[1], 1262)
-ok("A1 nichtwahl: mean im Kopf", freq_kopf(out, "mean"), 0.06, 0.005)
-
-out <- laufen("a1_freq (Valid % für den Vergleich in der Probier-Werkstatt)", V$a1_freq)
-ok("A1 pe01 Valid % STIMME VOLL ZU", freq_zeile(out, "STIMME VOLL ZU")[3], 31.80, 0.005)
-ok("A1 pe01 Valid % STIMME EHER ZU", freq_zeile(out, "STIMME EHER ZU")[3], 41.30, 0.005)
-ok("A1 pe01 Valid % STIMME EHER NICHT ZU", freq_zeile(out, "STIMME EHER NICHT ZU")[3], 24.12, 0.005)
-ok("A1 pe01 Valid % STIMME GAR NICHT ZU", freq_zeile(out, "STIMME GAR NICHT ZU")[3], 2.78, 0.005)
-ok("A1 Festlegen: 73,1 % ist mehr als zwei Drittel", as.numeric(2630 / 3598 > 2 / 3), 1)
+out <- laufen("a1_ct", V$a1_ct)
+stopifnot(any(grepl("Percentages: Counts only", out, fixed = TRUE)), !any(grepl("%", out[startsWith(out, "|")], fixed = TRUE)))
+ct <- ct_lesen(out)
+ok("A1 N (valid)", ct$valid, 2785)
+ok("A1 Missing", ct$missing, 2461)
+ok("A1 Frage a1a: Misstrauende in der Tabelle (Total)", ct$n$misstraut[3], 1956)
+ok("A1 Frage a1b: misstraut / nicht wählen", ct$n$misstraut[2], 127)
+ok("A1 Frage a1c: misstraut nicht / nicht wählen", ct$n$`misstraut nicht`[2], 19)
+ok("A1 Frage a1d: übrige in der Tabelle (Total)", ct$n$`misstraut nicht`[3], 829)
+ok("A1 Auflösung der Festlegung: misstraut / würde wählen", ct$n$misstraut[1], 1829)
+ok("A1 Total nicht wählen", ct$n$Total[2], 146)
 
 out <- laufen("frei_a1", V$frei_a1)
 ok("A1 frei: Kopf total N nach drop_na(nichtwahl)", freq_kopf(out, "total N"), 3984)
@@ -463,14 +466,50 @@ ok("A1 frei: Valid % STIMME EHER ZU", freq_zeile(out, "STIMME EHER ZU")[3], 40.3
 ok("A1 frei: Valid % STIMME EHER NICHT ZU", freq_zeile(out, "STIMME EHER NICHT ZU")[3], 26.89, 0.005)
 ok("A1 frei: Valid % STIMME GAR NICHT ZU", freq_zeile(out, "STIMME GAR NICHT ZU")[3], 2.87, 0.005)
 
+# =============================================================================================
+abschnitt("Aufgabe 3, erster Teil: Gruppen bilden (pe01, pv01)")
+# =============================================================================================
+out <- laufen("a3_freq", V$a3_freq)
+ok("A3 pe01 STIMME VOLL ZU", freq_zeile(out, "STIMME VOLL ZU")[1], 1144)
+ok("A3 pe01 STIMME EHER ZU", freq_zeile(out, "STIMME EHER ZU")[1], 1486)
+ok("A3 pe01 STIMME EHER NICHT ZU", freq_zeile(out, "STIMME EHER NICHT ZU")[1], 868)
+ok("A3 pe01 STIMME GAR NICHT ZU", freq_zeile(out, "STIMME GAR NICHT ZU")[1], 100)
+ok("A3 pe01 TNZ: SPLIT", freq_zeile(out, "TNZ: SPLIT")[1], 1596)
+ok("A3 pe01 Total missing", freq_zeile(out, "Total missing")[1], 1648)
+
+out <- laufen("a3_misstrauen (Platzhalter)", plain(V$a3_misstrauen))
+ok("A3 Platzhalter: misstraut N", freq_zeile(out, "misstraut")[1], 1144)
+ok("A3 Platzhalter: misstraut nicht N", freq_zeile(out, "misstraut nicht")[1], 2454)
+out <- laufen("a3_misstrauen (gelöst)", loesen(V$a3_misstrauen, c("1" = "1:2", "2:4" = "3:4")))
+ok("A3 Frage a3a: misstraut N", freq_zeile(out, "misstraut")[1], 2630)
+ok("A3 misstraut nicht N", freq_zeile(out, "misstraut nicht")[1], 968)
+ok("A3 misstraut Valid %", freq_zeile(out, "misstraut")[3], 73.10, 0.005)
+ok("A3 misstrauen: Total valid", freq_zeile(out, "Total valid")[1], 3598)
+ok("A3 misstrauen: System", freq_zeile(out, "System")[1], 1648)
+ok("A3 Frage a3d: mean im Kopf von misstrauen", freq_kopf(out, "mean"), 0.73, 0.005)
+
+out <- laufen("a3_nichtwahl", V$a3_nichtwahl)
+ok("A3 Frage a3b: würde nicht wählen N", freq_zeile(out, "würde nicht wählen")[1], 236)
+ok("A3 würde wählen N", freq_zeile(out, "würde wählen")[1], 3748)
+ok("A3 würde nicht wählen Valid %", freq_zeile(out, "würde nicht wählen")[3], 5.92, 0.005)
+ok("A3 nichtwahl: System", freq_zeile(out, "System")[1], 1262)
+ok("A3 nichtwahl: mean im Kopf", freq_kopf(out, "mean"), 0.06, 0.005)
+
+out <- laufen("a3_freq (Valid % für den Vergleich in der Probier-Werkstatt aus Aufgabe 1)", V$a3_freq)
+ok("A3 pe01 Valid % STIMME VOLL ZU", freq_zeile(out, "STIMME VOLL ZU")[3], 31.80, 0.005)
+ok("A3 pe01 Valid % STIMME EHER ZU", freq_zeile(out, "STIMME EHER ZU")[3], 41.30, 0.005)
+ok("A3 pe01 Valid % STIMME EHER NICHT ZU", freq_zeile(out, "STIMME EHER NICHT ZU")[3], 24.12, 0.005)
+ok("A3 pe01 Valid % STIMME GAR NICHT ZU", freq_zeile(out, "STIMME GAR NICHT ZU")[3], 2.78, 0.005)
+ok("A3 Anteil misstraut 73,1 % (Rückmeldung zu mean=)", round(100 * 2630 / 3598, 1), 73.1)
+
 out <- capture.output(allbus %>% frequency(pv01))
-ok("A1 pv01 WUERDE NICHT WAEHLEN", freq_zeile(out, "WUERDE NICHT WAEHLEN")[1], 236)
-ok("A1 pv01 NICHT WAHLBERECHTIGT", freq_zeile(out, "NICHT WAHLBERECHTIGT")[1], 186)
-ok("A1 pv01 WEISS NICHT", freq_zeile(out, "WEISS NICHT")[1], 603)
-ok("A1 pv01 VERWEIGERT", freq_zeile(out, "VERWEIGERT")[1], 306)
-ok("A1 pv01 KEINE ANGABE", freq_zeile(out, "KEINE ANGABE")[1], 149)
-ok("A1 pv01 DATENFEHLER: MFN", freq_zeile(out, "DATENFEHLER: MFN")[1], 18)
-ok("A1 pv01 Total missing", freq_zeile(out, "Total missing")[1], 1262)
+ok("A3 pv01 WUERDE NICHT WAEHLEN", freq_zeile(out, "WUERDE NICHT WAEHLEN")[1], 236)
+ok("A3 pv01 NICHT WAHLBERECHTIGT", freq_zeile(out, "NICHT WAHLBERECHTIGT")[1], 186)
+ok("A3 pv01 WEISS NICHT", freq_zeile(out, "WEISS NICHT")[1], 603)
+ok("A3 pv01 VERWEIGERT", freq_zeile(out, "VERWEIGERT")[1], 306)
+ok("A3 pv01 KEINE ANGABE", freq_zeile(out, "KEINE ANGABE")[1], 149)
+ok("A3 pv01 DATENFEHLER: MFN", freq_zeile(out, "DATENFEHLER: MFN")[1], 18)
+ok("A3 pv01 Total missing", freq_zeile(out, "Total missing")[1], 1262)
 
 # =============================================================================================
 abschnitt("Grundlage 2 und 3: drei Prozentbasen (sex x teilzeit), alle Zellwerte")
@@ -546,20 +585,29 @@ ok("A2 frei: West misstraut row %", ct$pct$`ALTE BUNDESLAENDER`$row[2], 70.6)
 ok("A2 frei: Ost misstraut row %", ct$pct$`NEUE BUNDESLAENDER`$row[2], 78.3)
 
 # =============================================================================================
-abschnitt("Aufgabe 3: Gehen Misstrauende nicht mehr wählen?")
+abschnitt("Aufgabe 3, zweiter Teil: Prozentbasis, Vergleich (Leitfrage)")
 # =============================================================================================
 ct <- ct_lesen(laufen("a3_ct (Platzhalter col)", plain(V$a3_ct)))
 ok("A3 Platzhalter col: misstraut / nicht wählen", ct$pct$misstraut$col[2], 87.0)
 ok("A3 Platzhalter col: misstraut nicht / nicht wählen", ct$pct$`misstraut nicht`$col[2], 13.0)
 ct <- ct_lesen(laufen("a3_ct (gelöst row)", loesen(V$a3_ct, c("col" = "row"))))
-ok("A3 Frage a3b: row % misstraut / nicht wählen", ct$pct$misstraut$row[2], 6.5)
-ok("A3 Frage a3c: row % misstraut nicht / nicht wählen", ct$pct$`misstraut nicht`$row[2], 2.3)
+ok("A3 Frage a3f: row % misstraut / nicht wählen", ct$pct$misstraut$row[2], 6.5)
+ok("A3 Frage a3g: row % misstraut nicht / nicht wählen", ct$pct$`misstraut nicht`$row[2], 2.3)
 ok("A3 row % misstraut / würde wählen", ct$pct$misstraut$row[1], 93.5)
 ok("A3 row % misstraut nicht / würde wählen", ct$pct$`misstraut nicht`$row[1], 97.7)
 ok("A3 row % Total / würde wählen", ct$pct$Total$row[1], 94.8)
 ok("A3 row % Total / nicht wählen", ct$pct$Total$row[2], 5.2)
-ok("A3 Frage a3d: Prozentpunkte 6,5 - 2,3", ct$pct$misstraut$row[2] - ct$pct$`misstraut nicht`$row[2], 4.2, 0.001)
+ok("A3 Frage a3h: Prozentpunkte 6,5 - 2,3", ct$pct$misstraut$row[2] - ct$pct$`misstraut nicht`$row[2], 4.2, 0.001)
 ok("A3 Verhältnis 6,5 / 2,3 (gerundet)", round(6.5 / 2.3, 1), 2.8)
+ct <- ct_lesen(laufen("a3_ct mit der engeren Regel (Festlegung A3: nur stimme voll zu)",
+  sub('"1:2=1 [misstraut]; 3:4=0 [misstraut nicht]; else=NA"', '"1=1 [misstraut]; 2:4=0 [misstraut nicht]; else=NA"', loesen(V$a3_ct, c("col" = "row")), fixed = TRUE)))
+ok("A3 Festlegung: eng, misstraut / nicht wählen N", ct$n$misstraut[2], 73)
+ok("A3 Festlegung: eng, misstraut Total", ct$n$misstraut[3], 833)
+ok("A3 Festlegung: eng, misstraut nicht / nicht wählen N", ct$n$`misstraut nicht`[2], 73)
+ok("A3 Festlegung: eng, row % misstraut / nicht wählen", ct$pct$misstraut$row[2], 8.8)
+ok("A3 Festlegung: eng, row % misstraut nicht / nicht wählen", ct$pct$`misstraut nicht`$row[2], 3.7)
+ok("A3 Festlegung: Abstand eng 8,8 - 3,7 (größer als 4,2)", ct$pct$misstraut$row[2] - ct$pct$`misstraut nicht`$row[2], 5.1, 0.001)
+ok("A1 Frage a1e: erwartete misstrauende Nichtwählende bei gleichem Anteil (19 / 829 * 1.956)", round(19 / 829 * 1956), 45)
 out <- laufen("frei_a3", V$frei_a3)
 p <- eval(parse(text = V$frei_a3), envir = list2env(list(allbus = FRISCH), parent = parent.env(globalenv())))
 ok("A3 frei: Balken auf 100 % zählt 2.785 Befragte", nrow(p$data), 2785)
@@ -658,6 +706,154 @@ ok("Skript: allbus hat danach 585 Spalten (6 neue)", ncol(umgebung$allbus), 585)
 ok("Skript: Spaltenprozent 87,0 kommt vor", sum(grepl("87.0%", out, fixed = TRUE)) >= 1, 1)
 ok("Skript: Gegenprobe 6.9% kommt vor", sum(grepl("6.9%", out, fixed = TRUE)) >= 1, 1)
 stopifnot(identical(FRISCH, allbus))
+
+# =============================================================================================
+abschnitt("Lernpfad: Schritte „Zum Anfassen“ in Aufgabe 1 und 3 (seit 25.11.2026)")
+# =============================================================================================
+# Beispiel mit 16 Befragten (ANFASSEN_PERSONEN, ANFASSEN_TABELLE in content.ts), keine ALLBUS-Daten:
+# wohnort 1 Stadt, 2 Land; auto 0 nein, 1 ja, NA keine Angabe (Person 12).
+bsp <- tibble(
+  wohnort = haven::labelled(c(1, 2, 1, 1, 2, 1, 1, 2, 1, 1, 2, 1, 2, 1, 1, 1), c(Stadt = 1, Land = 2), label = "Wohnort"),
+  auto    = haven::labelled(c(0, 1, 1, 0, 1, 0, 0, 0, 1, 0, 1, NA, 1, 0, 1, 0), c(nein = 0, ja = 1), label = "Täglich Auto")
+)
+ok("Beispiel: Person 12 ohne Angabe zur Autofrage", which(is.na(bsp$auto)), 12)
+out <- capture.output(bsp %>% crosstab(wohnort, auto, percentages = "none"))
+stopifnot(any(grepl("Percentages: Counts only", out, fixed = TRUE)))
+ct <- ct_lesen(out)
+ok("Beispiel A1: N (valid)", ct$valid, 15)
+ok("Beispiel A1: Missing", ct$missing, 1)
+ok("Beispiel A1: Stadt / nein", ct$n$Stadt[1], 7)
+ok("Beispiel A1: Stadt / ja", ct$n$Stadt[2], 3)
+ok("Beispiel A1: Land / nein", ct$n$Land[1], 1)
+ok("Beispiel A1: Land / ja", ct$n$Land[2], 4)
+ok("Beispiel A1: Zeilensumme Stadt", ct$n$Stadt[3], 10)
+ok("Beispiel A1: Zeilensumme Land", ct$n$Land[3], 5)
+ok("Beispiel A1: Spaltensumme nein", ct$n$Total[1], 8)
+ok("Beispiel A1: Spaltensumme ja", ct$n$Total[2], 7)
+ct <- ct_lesen(capture.output(bsp %>% crosstab(wohnort, auto, percentages = "all")))
+ok("Beispiel A3: row % Stadt / ja", ct$pct$Stadt$row[2], 30.0)
+ok("Beispiel A3: row % Land / ja", ct$pct$Land$row[2], 80.0)
+ok("Beispiel A3: Prozentpunkte 80 - 30", ct$pct$Land$row[2] - ct$pct$Stadt$row[2], 50, 0.001)
+ok("Beispiel A3: Verhältnis 80 / 30 (gerundet)", round(80 / 30, 1), 2.7)
+ok("Beispiel A3: col % Stadt / ja (3 von 7)", ct$pct$Stadt$col[2], 42.9)
+ok("Beispiel A3: col % Land / ja (4 von 7)", ct$pct$Land$col[2], 57.1)
+ok("Beispiel A3: total % Stadt / ja (3 von 15)", ct$pct$Stadt$total[2], 20.0)
+# Rückmeldung des Dozenten (29.11.2026, content.ts: ANFASSEN_RAND, ANFASSEN_BASIS): A1 Teil 2 „Zeile, Spalte, Rand“ tippt die Zelle
+# Land/ja (4), die Zeilensumme Stadt (10), die Spaltensumme ja (7) und N (15) an; oben geprüft. A2 Teil 2 „Wer ist 100 %?“:
+ok("Beispiel A2 Teil 2, Frage 1: row % Stadt / ja (3 von 10)", ct$pct$Stadt$row[2], 30.0)
+ok("Beispiel A2 Teil 2, Frage 2: col % Stadt / ja (3 von 7)", ct$pct$Stadt$col[2], 42.9)
+ok("Beispiel A2 Teil 2, Frage 3: total % Land / ja (4 von 15)", ct$pct$Land$total[2], 26.7)
+# Gesperrte Stufe in A3 (erst nach a3e bis a3j): die echte Tabelle als Mosaik, Zahlen wie in Aufgabe 3 oben geprüft
+# (Zeilensummen 829 und 1.956, row % 2,3 und 6,5, Abstand 4,2 Prozentpunkte); hier nur die Breiten des Mosaiks.
+ok("Mosaik echt: Anteil der Misstrauenden an allen in der Tabelle (%)", round(100 * 1956 / 2785, 1), 70.2)
+ok("Mosaik echt: Anteil der übrigen an allen in der Tabelle (%)", round(100 * 829 / 2785, 1), 29.8)
+
+# =============================================================================================
+abschnitt("Lernpfad: Aufgabe 3 in R (Schritt 2), die Welt ohne Zusammenhang der echten Tabelle und Übung 5")
+# =============================================================================================
+# Konstanten NULLWELT, ZUFALL, GRUPPENGROESSE in content.ts. Seit Auftrag 2 (29.11.2026) zieht Aufgabe 3 Zufallstabellen am Beispiel
+# (Abschnitt unten); die Stichproben der echten Tabelle gibt es nicht mehr. Hier: alles, was aus den Daten folgt, und die Theorie
+# hinter der Kurve in Übung 5 (Standardfehler, Grenzen, z² = Chi-Quadrat). „Nullwelt“ heißt: Welt ohne Zusammenhang.
+out <- laufen("a5_chi", V$a5_chi)
+z <- out[grepl("chi2\\(", out)][1]
+ok("A3 Schritt 3: chi2", as.numeric(sub(".*= ([0-9.]+),.*", "\\1", z)), 20.685, 0.0005)
+stopifnot(grepl("p < 0.001 ***", z, fixed = TRUE), grepl("(negligible)", z, fixed = TRUE))
+ok("A3 Schritt 3: V", as.numeric(sub(".*V = ([0-9.]+).*", "\\1", z)), 0.086, 0.0005)
+ok("A3 Schritt 3: N", as.numeric(sub(".*N = ([0-9]+).*", "\\1", z)), 2785)
+# erwartete Häufigkeiten wie in summary(chi_square()) (FREI-Tipp in Aufgabe 3) und Teil 1 von Schritt 2
+ex <- capture.output(eval(parse(text = paste0(V$a5_chi, " %>% summary()")),
+                          envir = list2env(list(allbus = FRISCH), parent = parent.env(globalenv()))))
+i <- grep("Expected Frequencies", ex, fixed = TRUE)
+zeile_nicht <- ex[i + 3]; zeile_miss <- ex[i + 4]
+stopifnot(grepl("misstraut nicht", zeile_nicht, fixed = TRUE), grepl("misstraut", zeile_miss, fixed = TRUE))
+zahl_am_ende <- function(t) as.numeric(tail(strsplit(trimws(t), " +")[[1]], 1))
+ok("Nullwelt: erwartete Häufigkeit misstraut nicht / nicht wählen (summary)", zahl_am_ende(zeile_nicht), 43.459, 0.0005)
+ok("Nullwelt: erwartete Häufigkeit misstraut / nicht wählen (summary)", zahl_am_ende(zeile_miss), 102.541, 0.0005)
+tab <- table(mit_gruppen(allbus)$misstrauen, mit_gruppen(allbus)$nichtwahl)
+nw <- sum(tab[, 2]); n <- sum(tab); p0 <- nw / n
+ok("Nullwelt: Nichtwählende in der Tabelle", nw, 146)
+ok("Nullwelt: Anteil ohne Zusammenhang (%)", round(100 * p0, 4), 5.2424)
+ok("Nullwelt: erwartet misstraut (gerundet, Text: etwa 103)", round(sum(tab[2, ]) * nw / n), 103)
+ok("Nullwelt: erwartet misstraut nicht (gerundet, Text: etwa 43)", round(sum(tab[1, ]) * nw / n), 43)
+ok("Nullwelt: Maßstab aus Aufgabe 1 (19 / 829 * 1.956)", round(19 / 829 * 1956, 2), 44.83)
+anteile <- 100 * tab[, 2] / rowSums(tab)
+ok("Nullwelt: beobachtet misstraut nicht (%)", round(anteile[1], 4), 2.2919)
+ok("Nullwelt: beobachtet misstraut (%)", round(anteile[2], 4), 6.4928)
+ok("Nullwelt: Unterschied (Prozentpunkte)", round(anteile[2] - anteile[1], 4), 4.2009)
+se <- function(n1, n2) 100 * sqrt(p0 * (1 - p0) * (1 / n1 + 1 / n2))
+ok("Nullwelt: Standardfehler bei je 100 (Prozentpunkte)", round(se(100, 100), 4), 3.1520)
+ok("Nullwelt: 95-von-100-Grenzen bei je 100 (± 1,96 SE)", round(1.96 * se(100, 100), 3), 6.178)
+ok("Nullwelt: Standardfehler bei 829 und 1.956", round(se(829, 1956), 5), 0.92368)
+ok("Nullwelt: 95-von-100-Grenzen bei 829 und 1.956", round(1.96 * se(829, 1956), 3), 1.810)
+ok("Nullwelt: 1,96 ist das 97,5-%-Quantil (gerundet)", round(qnorm(0.975), 2), 1.96)
+zz <- (anteile[2] - anteile[1]) / se(829, 1956)
+ok("Nullwelt: Unterschied in Standardfehlern (z)", round(zz, 3), 4.548)
+ok("Nullwelt: z² = Chi-Quadrat (ohne Korrektur)", round(zz^2, 3), 20.685)
+pt <- prop.test(c(127, 19), c(1956, 829), correct = FALSE)
+ok("Nullwelt: prop.test ohne Korrektur = chi_square()", round(unname(pt$statistic), 3), 20.685)
+stopifnot(pt$p.value < 0.001)
+# Übung 5: gleich große Gruppen je n
+gg_n <- c(50, 100, 150, 200, 250, 300, 400, 500, 750, 1000)
+gg_soll <- c(8.737, 6.178, 5.044, 4.368, 3.907, 3.567, 3.089, 2.763, 2.256, 1.954)
+for (k in seq_along(gg_n)) ok(sprintf("Ü5: Grenze bei je %d", gg_n[k]), round(1.96 * se(gg_n[k], gg_n[k]), 3), gg_soll[k])
+ok("Ü5: kleinste Gruppengröße mit 4,2 Prozentpunkten draußen", gg_n[which(1.96 * se(gg_n, gg_n) < anteile[2] - anteile[1])[1]], 250)
+# Verstehen zu Aufgabe 3 (Karte kz-null): erwartete Häufigkeiten im Beispiel der 16 Befragten (7 von 15 fahren täglich Auto)
+ok("Verstehen A3: Beispiel, Anteil täglich Auto (%)", round(100 * 7 / 15, 1), 46.7)
+ok("Verstehen A3: Beispiel, erwartet Stadt (10 × 7 ÷ 15)", round(10 * 7 / 15, 1), 4.7)
+ok("Verstehen A3: Beispiel, erwartet Land (5 × 7 ÷ 15)", round(5 * 7 / 15, 1), 2.3)
+ct <- ct_lesen(capture.output(bsp %>% crosstab(wohnort, auto, percentages = "none")))
+ok("Verstehen A3: Beispiel, Spaltensumme ja", ct$n$Total[2], 7)
+
+# =============================================================================================
+abschnitt("Lernpfad, Auftrag 2 (29.11.2026): der Kern nach dem Prototyp, am Beispiel der 16 Befragten")
+# =============================================================================================
+# content.ts: ANFASSEN_BRILLEN, A3_BEISPIEL, erwartet(), chiQuadrat(), zieheBeispieltabelle(); Prototyp
+# docs/entwicklung/spezifikationen/2026-11-23-lernpfad-kapitel/prototyp/k05-kreuztabelle.html.
+bsp_tab <- table(bsp$wohnort, bsp$auto)
+# Mehrere Zahlen auf einmal: je Zahl ein ok() mit ihrer Stelle
+okv <- function(name, ist, soll, tol = 0) for (k in seq_along(soll)) ok(sprintf("%s [%d]", name, k), ist[k], soll[k], tol)
+okv("A1 Teil 2: Wohnort allein (Stadt, Land)", as.numeric(rowSums(bsp_tab)), c(10, 5))
+okv("A1 Teil 2: Autofahren allein (nicht täglich, täglich)", as.numeric(colSums(bsp_tab)), c(8, 7))
+ok("A1 Teil 2: N der Tabelle", sum(bsp_tab), 15)
+ok("A1 Teil 2: 11 wären alle aus der Stadt (mit Person 12)", sum(as.numeric(bsp$wohnort) == 1), 11)
+# A2: die drei Brillen (crosstab(percentages = "all"))
+ct <- ct_lesen(capture.output(bsp %>% crosstab(wohnort, auto, percentages = "all")))
+okv("A2 Zeilen-Brille: Stadt (nicht täglich, täglich)", ct$pct$Stadt$row[1:2], c(70.0, 30.0))
+okv("A2 Zeilen-Brille: Land (nicht täglich, täglich)", ct$pct$Land$row[1:2], c(20.0, 80.0))
+ok("A2 Zeilen-Brille: Prozentpunkte", ct$pct$Land$row[2] - ct$pct$Stadt$row[2], 50, 0.001)
+okv("A2 Spalten-Brille: Stadt (nicht täglich, täglich)", ct$pct$Stadt$col[1:2], c(87.5, 42.9))
+okv("A2 Spalten-Brille: Land (nicht täglich, täglich)", ct$pct$Land$col[1:2], c(12.5, 57.1))
+okv("A2 Gesamt-Brille: Stadt (nicht täglich, täglich)", ct$pct$Stadt$total[1:2], c(46.7, 20.0))
+okv("A2 Gesamt-Brille: Land (nicht täglich, täglich)", ct$pct$Land$total[1:2], c(6.7, 26.7))
+okv("A2 Teil 2: dieselbe Zelle Land/täglich mit drei Brillen", c(ct$pct$Land$row[2], ct$pct$Land$col[2], ct$pct$Land$total[2]), c(80.0, 57.1, 26.7))
+# A3 Teil 1: erwartete Häufigkeiten (Zeilensumme × Spaltensumme ÷ N), der Regler in Dritteln von 2 bis 7
+e_bsp <- outer(rowSums(bsp_tab), colSums(bsp_tab)) / sum(bsp_tab)
+ok("A3 Teil 1: erwartet Stadt/täglich (10 × 7 ÷ 15)", round(e_bsp[1, 2], 2), 4.67)
+ok("A3 Teil 1: erwartet Land/täglich", round(e_bsp[2, 2], 2), 2.33)
+okv("A3 Teil 1: erwartet Stadt/nicht, Land/nicht", round(c(e_bsp[1, 1], e_bsp[2, 1]), 2), c(5.33, 2.67))
+ok("A3 Teil 1: Regler-Stelle 8 trifft 4,67 genau (2 + 8/3)", 2 + 8 / 3, 14 / 3, 1e-12)
+ok("A3 Teil 1: Anteil täglich bei allen (%)", round(100 * 7 / 15, 1), 46.7)
+ok("A3 Teil 1: Verwechslung Gleichverteilung (15 ÷ 4)", 15 / 4, 3.75)
+ok("A3 Teil 1: chisq.test()$expected im Beispiel, Stadt/täglich", round(suppressWarnings(chisq.test(bsp_tab, correct = FALSE))$expected[1, 2], 2), 4.67)
+# A3 Teil 2: Vorzeichen der Abweichungen
+okv("A3 Teil 2: mehr/weniger je Zelle", as.numeric(sign(bsp_tab - e_bsp)), c(1, -1, -1, 1))
+# A3 Teil 3: Chi-Quadrat je Tabelle mit denselben Rändern (Stadt täglich a = 2 bis 7)
+mit_a <- function(a) matrix(c(10 - a, a - 2, a, 7 - a), 2)  # Spaltenweise: Stadt nicht, Land nicht, Stadt täglich, Land täglich
+chi_a <- function(a) sum((mit_a(a) - e_bsp)^2 / e_bsp)
+ok("A3 Teil 3: Chi-Quadrat der Tabelle (a = 3)", round(chi_a(3), 2), 3.35)
+ok("A3 Teil 3: wie chisq.test ohne Korrektur", round(unname(suppressWarnings(chisq.test(bsp_tab, correct = FALSE))$statistic), 3), round(chi_a(3), 3))
+okv("A3 Teil 3: Chi-Quadrat für a = 2 bis 7", round(sapply(2:7, chi_a), 2), c(8.57, 3.35, 0.54, 0.13, 2.14, 6.56))
+ok("A3 Teil 3: am kleinsten bei", (2:7)[which.min(sapply(2:7, chi_a))], 5)
+ok("A3 Teil 3: am größten bei", (2:7)[which.max(sapply(2:7, chi_a))], 2)
+# A3 Teil 4: Zufallstabellen mit denselben Rändern; Stadt täglich ist hypergeometrisch (7 täglich unter 15, 10 in der Stadt)
+weit <- (2:7)[sapply(2:7, chi_a) >= chi_a(3) - 1e-9]
+okv("A3 Teil 4: so weit oder weiter kommen a =", weit, c(2, 3, 7))
+p_exakt <- sum(dhyper(weit, 7, 8, 10))
+ok("A3 Teil 4: p genau (357 von 3.003)", p_exakt, 357 / 3003, 1e-12)
+ok("A3 Teil 4: p gerundet", round(p_exakt, 3), 0.119)
+ok("A3 Teil 4: Fisher-Test zweiseitig, dasselbe p", round(fisher.test(bsp_tab)$p.value, 3), 0.119)
+set.seed(2785)
+ok("A3 Teil 4: Simulation mit 100.000 Zufallstabellen (gerundet)", round(mean(rhyper(1e5, 7, 8, 10) %in% weit), 2), 0.12)
 
 # =============================================================================================
 abschnitt("Fehlermeldungen dieser Sitzung (Wortlaut für die Fehlerhilfe)")

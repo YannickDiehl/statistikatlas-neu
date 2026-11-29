@@ -32,6 +32,8 @@ const sitzungen = JSON.parse(execFileSync(process.execPath, ['--import', 'tsx', 
 
 fs.mkdirSync(path.join(ziel, 'engine'), { recursive: true });
 for (const f of ['stil.css', 'begriffe.js', 'engine.js', 'hilfe.js', 'tasten.js', 'umgebung.js']) fs.copyFileSync(path.join(lp, 'engine', f), path.join(ziel, 'engine', f));
+// Grafik als Tabelle (Barrierefreiheit): grafik.R läuft in webR; eingebettet als Zeichenkette, damit es ohne Nachladen da ist.
+fs.writeFileSync(path.join(ziel, 'engine', 'grafik.js'), `window.GRAFIK_R = ${JSON.stringify(fs.readFileSync(path.join(lp, 'engine', 'grafik.R'), 'utf8')).replace(/</g, '\\u003c')};\n`);
 // Fachbegriffe: ein Verzeichnis für alle Kapitel (window.BEGRIFFE).
 fs.writeFileSync(path.join(ziel, 'begriffe.js'), `window.BEGRIFFE = ${JSON.stringify(JSON.parse(fs.readFileSync(path.join(lp, 'begriffe.json'), 'utf8')))};\n`);
 // Einstieg: zum zuletzt besuchten Kapitel, sonst zum ersten.
@@ -115,7 +117,7 @@ for (const k of kapitel) {
     .replaceAll('{{LEITFRAGE}}', esc(meta.leitfrage))
     .replaceAll('{{TITEL}}', esc(meta.titel))
     .replaceAll('{{NR}}', String(nr))
-    .replaceAll('{{META}}', JSON.stringify({ nr, titel: meta.titel, kapitel: k, begriffe: meta.begriffe ?? [] }).replace(/</g, '\\u003c'))
+    .replaceAll('{{META}}', JSON.stringify({ nr, titel: meta.titel, kapitel: k, begriffe: meta.begriffe ?? [], speicher: meta.speicher ? String(meta.speicher) : undefined }).replace(/</g, '\\u003c'))
     .replaceAll('{{V}}', V);
   fs.writeFileSync(path.join(aus, 'index.html'), html);
 }

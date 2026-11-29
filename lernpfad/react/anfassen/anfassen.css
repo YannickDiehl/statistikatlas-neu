@@ -1,0 +1,222 @@
+/* Gemeinsame Gestaltung der Elemente „Zum Anfassen“ (lernpfad/react/anfassen/). Wird von Stufen.tsx importiert und landet so
+   im React-Bündel jedes Kapitels, das den Baukasten nutzt (verstehen.css). Kapitelfarben für eigene Zeichen stehen im Kapitel.
+   Farben wie die Bilder der Kapitel: Gruppe a blau, Gruppe b lila, Mittelwert rotbraun, eigene Schätzung dunkel (Dreieck).
+   Formen tragen die Bedeutung mit (Kreis/Quadrat, Strich, Band, Dreieck), damit nichts nur an der Farbe hängt. */
+
+/* Rahmen, Kopf, Text */
+.af{margin:10px 0 4px;border:2px solid var(--line);border-radius:14px;background:#fff;padding:12px 14px 14px;max-width:720px}
+.af .af-kopf{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px}
+.af .af-stufe{margin:0;font:800 16px/1.3 var(--sans);color:var(--ink)}
+.af-punkte{display:flex;gap:5px;list-style:none;margin:0;padding:0}
+.af-punkte li{width:9px;height:9px;border-radius:50%;border:2px solid #9a8f80;background:#fff;padding:0}
+.af-punkte li.f{background:#9a8f80}
+.af-punkte li.j{background:var(--ink);border-color:var(--ink)}
+.af .af-satz{margin:8px 0 0;font-size:16px;color:var(--txt);max-width:62ch}
+.af .af-zahlen{margin:6px 0 0;font-size:15px;color:var(--ink);max-width:68ch}
+.af .af-hilfe{color:var(--mute)}
+.af .af-hilfe-zeile{margin:6px 0 0;font-size:14px;color:var(--mute);max-width:68ch}
+.af .af-gesperrt{margin:8px 0 0;background:var(--gelbh);border:2px solid var(--gelb);border-radius:12px;padding:8px 12px;max-width:62ch}
+.af-bild{margin:10px 0 0;width:100%;min-width:0}
+.af-bild svg{display:block;max-width:100%;height:auto;touch-action:manipulation}
+.af-bild svg.zieht{touch-action:pan-y}
+.af .af-achse{margin:4px 0 0;font-size:13.5px;color:var(--mute)}
+.af .af-unterbild{margin:14px 0 0;font-weight:800;color:var(--ink);font-size:15px}
+.af-legende{list-style:none;padding:0;margin:6px 0 0;display:flex;flex-wrap:wrap;gap:2px 16px;font-size:13.5px;color:var(--mute)}
+.af-legende li{display:flex;align-items:center;gap:5px;padding:0;border:0}
+
+/* Aufgabe in einem Teil: Auftrag, Prüfen, Rückmeldung, Ergebnis */
+.af .af-auftrag{margin:8px 0 0;font-size:16px;color:var(--ink);max-width:62ch;font-weight:600}
+.af .af-auftrag-marke{display:inline-block;margin:0 6px 2px 0;padding:1px 9px;border-radius:999px;background:var(--gelbh);border:1.5px solid var(--gelb);font-size:12.5px;font-weight:800;vertical-align:1px}
+.af .af-pruefen{margin:2px 0 0;padding:2px 0 0;border-top:1.5px dashed var(--line)}
+.af .af-meldung{margin:6px 0 0;min-height:1.4em;font-size:15px;color:#8a3a1e;max-width:62ch}
+.af .af-meldung:empty{min-height:0;margin:0}
+.af .af-ergebnis{margin:8px 0 0;font-weight:800;font-size:15px}
+.af .af-ergebnis.richtig{color:var(--gruend)}
+.af .af-ergebnis.gezeigt{color:var(--ink);font-weight:700}
+.af .af-wahl{display:flex;flex-wrap:wrap;gap:6px 8px;margin:10px 0 0;padding:0;border:0}
+.af .af-wahl legend{font-weight:800;color:var(--ink);padding:0;margin:0 0 4px;font-size:15px}
+.af .af-wahl label{display:inline-flex;align-items:center;gap:6px;border:1.5px solid var(--line);border-radius:999px;padding:4px 12px;cursor:pointer;font-size:15px}
+.af .af-wahl label:has(input:checked){border-color:var(--ink);background:var(--gelbh)}
+.af .af-wahl input{accent-color:var(--ink)}
+
+/* Knöpfe, Regler, Tabelle */
+.af-knoepfe{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 0}
+.af-knoepfe .knopf{min-height:40px}
+.af .knopf[aria-disabled=true]{opacity:.45;cursor:not-allowed}
+.af-regler{display:grid;grid-template-columns:1fr auto;align-items:center;gap:2px 12px;margin:12px 0 0;max-width:520px}
+.af-regler label{grid-column:1 / -1;font-weight:800;color:var(--ink)}
+.af-regler input[type=range]{width:100%;min-height:36px;margin:0;accent-color:var(--blaud)}
+.af-regler output{font-weight:800;color:var(--ink);font-variant-numeric:tabular-nums;min-width:7ch;text-align:right}
+.af-werte{margin:12px 0 0;overflow-x:auto}
+.af-werte summary{cursor:pointer;font-weight:700;color:var(--blaud)}
+.af-werte table{margin:8px 0 0;font-size:14px}
+.af-werte table caption{text-align:left;font-weight:700;color:var(--ink);padding:0 0 4px}
+.af-werte th,.af-werte td{padding:3px 8px;text-align:right;font-variant-numeric:tabular-nums}
+.af-werte th[scope=row],.af-werte thead th:first-child{text-align:left}
+
+/* SVG: Text, Achsen, Hilfslinien */
+.af-svg .af-text{font-family:var(--sans);font-size:12.5px;fill:#5F6A74;paint-order:stroke;stroke:#fff;stroke-width:4px;stroke-linejoin:round}
+.af-svg .af-text.fett{font-weight:800;fill:#1E2D3C}
+.af-svg .af-text.klein{font-size:10.5px}
+.af-svg .af-gitter{stroke:#EFE6DA;stroke-width:1}
+.af-svg .af-grundlinie{stroke:#cfd5da;stroke-width:1}
+.af-svg .af-achsenlinie{stroke:#9aa4ad;stroke-width:1.5}
+.af-svg .af-fuehrung{stroke:#5F6A74;stroke-width:1.2;stroke-dasharray:4 3}
+.af-svg .af-pfeil{stroke:#1E2D3C;stroke-width:2.2}
+.af-svg .af-pfeilspitze{fill:#1E2D3C}
+.af-svg .af-null{stroke:#8a939c;stroke-width:1.5;stroke-dasharray:5 4}
+.af-mittel{stroke:#a0452f;stroke-width:3.5;pointer-events:none} /* Mittelwert-Strich ist nur Zeichen: fängt keine Klicks auf Punkte darunter ab */
+
+/* Zwei Gruppen: a (blau) und b (lila) */
+.af-punkt.a{fill:#86B9DE;stroke:#2C6CA8;stroke-width:1.3}
+.af-punkt.b{fill:#A79FE2;stroke:#5b4fb0;stroke-width:1.3}
+.af-balken.a{fill:#BFE3F7;stroke:#2C6CA8;stroke-width:1.3}
+.af-balken.b{fill:#DCD6F8;stroke:#5b4fb0;stroke-width:1.3}
+.af-band.a{fill:#EAF5FC;fill-opacity:.85;stroke:#2C6CA8;stroke-width:1.5;stroke-dasharray:5 4}
+.af-band.b{fill:#F1EFFC;fill-opacity:.85;stroke:#5b4fb0;stroke-width:1.5;stroke-dasharray:5 4}
+
+/* Marke (Marke.tsx): eigene Schätzung als Dreieck, gestrichelte Linie, Fokusring, Trefferfläche */
+.af-du{fill:#1E2D3C}
+.af-svg .af-du-linie{stroke:#1E2D3C;stroke-width:1.5;stroke-dasharray:3 3}
+.af-svg .af-fokus{fill:none;stroke:#2C6CA8;stroke-width:3}
+.af-svg .af-ziel{fill:transparent;cursor:ew-resize}
+.af-svg.zieht .af-du,.af-svg.zieht .af-du-linie{pointer-events:none}
+.af-svg .af-griff{outline:none}
+.af-svg .af-nativ{overflow:visible;pointer-events:none}
+.af-svg .af-nativ input{display:block;width:100%;height:100%;margin:0;padding:0;opacity:0;pointer-events:none;appearance:none;-webkit-appearance:none;background:none;border:0}
+
+/* Das Band (Band.tsx): eigenes Band gestrichelt dunkel; Lösung auf der Punkte-Achse gefüllt */
+.af-svg .af-dein-band{fill:none;stroke:#1E2D3C;stroke-width:2;stroke-dasharray:6 4}
+/* Die Punkte-Achse (PunkteAchse.tsx): je Stichprobe ein Punkt, der neueste dunkel mit Ring; Mitte der Punkte, Band der Lösung,
+   beobachteter Wert durchgezogen grün (die Bezugslinie ist .af-null, grau gestrichelt) */
+.af-svg .af-zug{fill:#FFD2BC;stroke:#8a4a2c;stroke-width:1.2}
+.af-svg .af-zug.neu{fill:#8a4a2c}
+.af-svg .af-zug-ring{fill:none;stroke:#1E2D3C;stroke-width:2}
+.af-svg .af-zug-mitte{stroke:#a0452f;stroke-width:2.5}
+.af-svg .af-zug-band{fill:#FFE9DD;fill-opacity:.9;stroke:#8a4a2c;stroke-width:1.5}
+.af-svg .af-beobachtet{stroke:#1f7a70;stroke-width:3}
+/* Glatte Kurve der Punkte-Achse (Lehrbuch-Bild eines Tests, K05): Linie, gefüllte Ränder außerhalb der Grenzen, Strich an den Grenzen */
+.af-svg .af-kurve{fill:none;stroke:#1E2D3C;stroke-width:2}
+.af-svg .af-kurve-rand{fill:#E9A88A;fill-opacity:.75;stroke:none}
+.af-svg .af-kurve-grenze{stroke:#1E2D3C;stroke-width:1.5;stroke-dasharray:3 3}
+.af-svg .af-zug.af-zug-blass{opacity:.35}
+.af .af-ansage{min-height:1.4em}
+
+.af-erscheint{animation:af-ein .25s ease-out}
+@keyframes af-ein{from{opacity:0}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){.af-erscheint{animation:none}}
+
+@media (max-width:520px){
+  /* Auf dem Handy reicht das Element unter die Schrittnummer, damit das Bild breiter wird. */
+  .af{padding:10px 8px 12px;margin-left:-34px}
+  .af .af-satz{font-size:15.5px}
+  .af-regler{grid-template-columns:1fr}
+  .af-regler output{text-align:left}
+}
+
+/* Erzwungene Farben (Windows-Kontrastmodus): Systemfarben, Formen tragen die Unterschiede. */
+@media (forced-colors:active){
+  .af{border-color:CanvasText}
+  .af-punkte li{border-color:CanvasText;background:Canvas}
+  .af-punkte li.f,.af-punkte li.j{background:CanvasText}
+  .af .af-gesperrt{border-color:CanvasText}
+  .af .af-auftrag-marke,.af .af-wahl label{border-color:CanvasText}
+  .af .af-meldung,.af .af-ergebnis.richtig{color:CanvasText}
+  .af-svg .af-text,.af-svg .af-text.fett{fill:CanvasText;stroke:Canvas}
+  .af-svg .af-gitter,.af-svg .af-grundlinie{stroke:GrayText}
+  .af-svg .af-achsenlinie,.af-svg .af-fuehrung,.af-svg .af-pfeil,.af-svg .af-null,.af-svg .af-du-linie{stroke:CanvasText}
+  .af-svg .af-pfeilspitze{fill:CanvasText}
+  .af-punkt.a,.af-balken.a,.af-band.a,.af-band.b{fill:Canvas;stroke:CanvasText}
+  .af-punkt.b,.af-balken.b{fill:GrayText;stroke:CanvasText}
+  .af-mittel{stroke:Highlight}
+  .af-du{fill:Highlight;stroke:CanvasText}
+  .af-svg .af-fokus{stroke:Highlight}
+  .af-svg .af-dein-band{stroke:CanvasText}
+  .af-svg .af-zug{fill:Canvas;stroke:CanvasText}
+  .af-svg .af-zug.neu{fill:CanvasText}
+  .af-svg .af-zug-ring,.af-svg .af-zug-mitte{stroke:CanvasText}
+  .af-svg .af-zug-band{fill:Canvas;stroke:Highlight}
+  .af-svg .af-beobachtet{stroke:Highlight}
+  .af-svg .af-kurve,.af-svg .af-kurve-grenze{stroke:CanvasText}
+  .af-svg .af-kurve-rand{fill:GrayText}
+}
+
+/* Touch (iPad, Handy; Stufe 2b, 28.11.2026): Knöpfe, Wahlen, Regler und „Werte als Tabelle“ mindestens 44 px hoch.
+   Gilt in allen Kapiteln; Kapitel ergänzen ihre eigenen Ziele (Zellen, Chips, Schalter) in ihrer CSS. */
+@media (pointer:coarse){
+  .af-knoepfe .knopf{min-height:44px}
+  .af .af-wahl label{min-height:44px}
+  .af-regler input[type=range]{min-height:44px}
+  .af-werte summary{padding:12px 0}
+}
+
+/* Formel zum Einsetzen (FormelEinsetzen.tsx, 29.11.2026): Plätze gestrichelt in ihrer Farbe, gefüllt hell; Quellen als Knöpfe.
+   Farbe trägt die Zuordnung zum Rechenweg; Name im Platz, Rahmenart (gestrichelt leer, durchgezogen voll) und ✗ tragen den Zustand. */
+.af-formel-karte{border:2px solid var(--line);border-radius:14px;background:#FCFAF6;padding:14px 12px 10px;margin:10px 0 0;max-width:640px}
+.af-formel{display:flex;align-items:center;justify-content:center;gap:10px;font-size:22px;color:var(--ink);flex-wrap:nowrap;padding:4px 0 8px;font-variant-numeric:tabular-nums}
+.af-f-links{font-weight:800;white-space:nowrap}
+.af-f-wurzel{display:inline-flex;align-items:stretch}
+.af-f-radix{flex:none;width:22px;height:auto;align-self:stretch;overflow:visible}
+.af-f-radix path{fill:none;stroke:var(--ink);stroke-width:2.5px;vector-effect:non-scaling-stroke;stroke-linejoin:round;stroke-linecap:round}
+.af-f-radikand{border-top:2.5px solid var(--ink);padding:8px 6px 2px;display:flex;align-items:center}
+.af-f-bruch{display:inline-flex;flex-direction:column;align-items:stretch}
+.af-f-z{border-bottom:2.5px solid var(--ink);padding:2px 8px 6px;display:flex;align-items:center;justify-content:center;gap:6px}
+.af-f-n{padding-top:6px;display:flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap}
+.af-f-gruppe{display:inline-flex;align-items:center;gap:6px}
+.af-f-op{color:var(--mute);font-weight:400}
+.af-f-klammer{font-size:1.3em;font-weight:300;color:var(--mute)}
+.af-f-hoch{font-size:.6em;align-self:flex-start;font-weight:800}
+.af .af-f-platz{position:relative;display:inline-flex;flex-direction:column;align-items:center;justify-content:center;
+  min-width:64px;min-height:52px;border:2.5px dashed var(--f);border-radius:10px;background:#fff;padding:2px 8px;line-height:1.1;color:var(--ink);font:inherit;cursor:pointer}
+.af .af-f-platz .af-f-wert{font-size:19px;font-weight:800;font-variant-numeric:tabular-nums}
+.af .af-f-platz .af-f-zeichen{font-size:11.5px;color:var(--mute);font-weight:700}
+.af .af-f-platz.voll{border-style:solid;background:var(--fh)}
+.af .af-f-platz.aktiv{outline:3px solid var(--ink);outline-offset:2px}
+.af .af-f-platz.falsch{border-color:var(--rot);background:var(--roth)}
+.af .af-f-platz[aria-disabled=true]{cursor:default}
+.af .af-f-x{position:absolute;top:-9px;right:-9px;width:20px;height:20px;border-radius:50%;background:var(--rot);color:#fff;font-size:12px;line-height:20px;text-align:center;font-weight:800}
+.af-f-lila{--f:var(--lilad);--fh:var(--lilah)}
+.af-f-blau{--f:var(--blaud);--fh:var(--blauh)}
+.af-f-gelb{--f:#8f6b0c;--fh:var(--gelbh)}
+.af-f-gruen{--f:var(--gruend);--fh:var(--gruenh)}
+.af .af-formel-worte{margin:2px 0 6px;font-size:13.5px;color:var(--mute);text-align:center}
+.af .af-formel-bedeutung{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:4px 14px;margin:6px 0 0;padding:0;list-style:none;font-size:14px}
+.af .af-formel-bedeutung li{display:flex;gap:8px;align-items:flex-start;padding:0;border:0}
+.af-f-punkt{flex:none;width:14px;height:14px;border-radius:4px;margin-top:4px;background:var(--f)}
+.af .af-formel-versuch{margin:8px 0 0;font-size:14px;color:var(--mute)}
+.af .af-formel-fuss{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin:8px 0 0}
+.af .af-formel-fuss .knopf{min-height:40px}
+.af .af-formel-ansage{margin:0;font-size:14px;color:var(--ink);min-height:1.4em;flex:1 1 14em}
+.af .af-quelle{min-width:44px;min-height:40px;border:1.5px solid transparent;border-radius:8px;background:transparent;font:inherit;font-weight:700;font-variant-numeric:tabular-nums;color:var(--ink);padding:2px 6px;cursor:pointer}
+.af .af-quelle:hover,.af .af-quelle:focus-visible{border-color:var(--ink);background:#fff}
+.af .af-quelle.chip{border:1.5px solid #9a8f80;background:#fff;border-radius:999px;padding:6px 14px;min-height:44px;font-weight:700}
+.af-quelle-fest{font-weight:700;font-variant-numeric:tabular-nums}
+.af .af-quellen{margin:10px 0 0}
+.af .af-quellen-titel{margin:0 0 2px;font-weight:800;color:var(--ink);font-size:15px}
+.af .af-quellen-liste{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 0;padding:0;list-style:none}
+.af .af-quellen-liste li{padding:0;border:0}
+.af .af-rechenweg{margin:10px 0 0;padding:0;list-style:none;max-width:68ch}
+.af .af-rechenweg li{display:grid;grid-template-columns:minmax(0,1fr);gap:2px;border-left:4px solid var(--f,var(--line));padding:6px 12px;margin:6px 0;background:#fff;border-radius:0 8px 8px 0}
+.af .af-rw-rechnung{font-variant-numeric:tabular-nums;font-weight:800;color:var(--ink);overflow-wrap:anywhere}
+.af .af-rw-warum{font-size:14.5px;color:var(--txt)}
+@media (max-width:520px){
+  .af-formel{font-size:16px;gap:5px}
+  .af .af-f-platz{min-width:46px;padding:2px 4px}
+  .af .af-f-platz .af-f-wert{font-size:16px}
+  .af-f-radix{width:16px}
+  .af-f-z,.af-f-n{gap:4px;padding-left:4px;padding-right:4px}
+  .af-f-gruppe{gap:4px}
+  .af-formel-karte{padding:12px 6px 8px}
+}
+@media (pointer:coarse){ .af .af-quelle,.af .af-formel-fuss .knopf{min-height:44px} }
+@media (forced-colors:active){
+  .af .af-f-platz,.af .af-f-platz.voll{border-color:CanvasText;background:Canvas;color:CanvasText}
+  .af .af-f-platz.aktiv{outline-color:Highlight}
+  .af .af-f-platz.falsch{border-color:Highlight}
+  .af .af-f-x{background:CanvasText;color:Canvas}
+  .af-f-radikand,.af-f-z{border-color:CanvasText}
+  .af-f-radix path{stroke:CanvasText}
+  .af-f-punkt{background:CanvasText}
+  .af .af-quelle.chip{border-color:CanvasText}
+  .af .af-rechenweg li{border-left-color:CanvasText}
+}

@@ -1,0 +1,24 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "paths": {
+      "@atlas/*": [
+        "./src/*"
+      ],
+      "@lernpfad/*": [
+        "./lernpfad/react/*"
+      ]
+    }
+  },
+  "include": [
+    "src/**/*.d.ts",
+    "lernpfad/react/**/*.ts",
+    "lernpfad/react/**/*.tsx",
+    "lernpfad/kapitel/*/*.tsx",
+    "lernpfad/kapitel/*/rechnen.ts"
+  ],
+  "exclude": [
+    "lernpfad/react/entry.tsx",
+    "lernpfad/react/mitnehmen.tsx"
+  ]
+}

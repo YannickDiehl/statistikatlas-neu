@@ -6,7 +6,60 @@ Stand: 23.11.2026. Plan nach Teil B des Rollouts (`docs/entwicklung/plaene/2026-
 - **Nachrechnen:** `sitzung02-zahlen.R` in diesem Ordner rechnet jede Zahl und führt jede Vorlage aus (`Rscript sitzung02-zahlen.R`, Ergebnis am 23.11.2026: „Alle Prüfungen bestanden.“, Exit 0).
 - **Bisherige Aufgabe:** `s02` (`src/tasks/s02-datenerfassung/`), bleibt bis zur Live-Schaltung erreichbar. Kapitelordner später `src/chapter/s02/`, Eintrag mit `live: false`.
 - **Bildsprache:** Hier wird sie eingeführt (Bauplatte = Datensatz, Turm = Variable, Stein = Wert, Aufkleber = Wertelabel, leerer gestrichelter Stein = NA, grau = fällt weg), so wie im R-Workshop, Kapitel 3 und 4 (`k03-legende`, `k04-platte`, `k04-labels`, `k04-dbl-lbl`, `k04-filter`, `k04-missing-codes`). Bilder mit Personen zeigen konstruierte Beispielwerte („zum Beispiel“).
+- **Nachtrag 25.11.2026, „Verfahren zuerst, R als Werkzeug“** (Design `2026-11-25-lernpfad-verfahren-zuerst-design.md`): Aufgabe 1 ist jetzt der Fragebogen, der zur Zeile wird (Inhalt des Titels, Vorlage fertig, keine neue R-Technik); Aufgabe 2 sind die Papierbögen, dort kommt `filter()` als Werkzeug dazu. Ids sind mitgewandert: Vorlagen `a1` (vier Variablen), `a2a`–`a2c` (Papierbögen), Probier `frei_a1` (Familienstand), `frei_a2` (online); Fragen `a1_age` … `a1_rang`, `a2_reihen` … `a2_wer`. Grundlage 1 „Vom Fragebogen zur Zeile“ (1a–1d) gehört zu Aufgabe 1, Grundlage 2 „Der ALLBUS als Datenmatrix“ (2a) zu Aufgabe 2. Ziele nach dem Schema Verstehen, Verfahren, Deuten und berichten, Voraussetzungen und Grenzen, Werkzeug in R. Im Lernpfad steht „Werkzeug: R lesen“ vor dem Überblick.
 - **Schreibweise in diesem Dokument:** ⟦…⟧ markiert anzupassende Stellen in Vorlagen (mit Beispielwert). Zahlen deutsch (5.246), R-Ausgaben wörtlich (5,246).
+
+## Kursplan (26.11.2026)
+
+Nach `docs/entwicklung/plaene/2026-11-26-begriffsaufbau-kurs.md`, §3.1, §3.2 und §3.4, und `docs/entwicklung/arbeitsregeln/regeln.md`. **Maßgeblich für den Lernpfad ist dieser Abschnitt.** Der Zeitplan in Abschnitt 1, die Ziele „Stand 25.11.2026“, Entscheidung 1 in Abschnitt 11 und die Zeiten im Abschnitt „Prüfung (Agent, 23.11.2026)“ sind für den Lernpfad **überholt** (Aufgabenfolge, Pflicht, Zeiten); sie bleiben als Herleitung und für die Atlas-Seite stehen, die unverändert bleibt (Vorlagen, Fragen, Hilfen, Selbsttest; nur der Stamm von `a4_mode` schreibt „4 [MAIL]“ jetzt in Anführungszeichen statt als Code).
+
+**Neu gebaut** im Kern (vier Begriffe; Spiralplan §3.2: Skalenniveau in K02 **B**, Mittelwert nur **W**):
+1. Kodieren mit dem Codebuch (Aufgabe 1, Teil 1: die Codes einer Beispielperson eintragen).
+2. Polung (Teil 1: `sport` läuft im Codebuch andersherum als der Bogen; angewandt in `a1_ep03`).
+3. Skalenniveau mit der Tafel der Skalenniveaus (Teil 2: sechs Variablen sortieren; Teil 3: „Was geht?“; angewandt in `a1_rang`).
+4. Fehlende Werte nach ihrem Grund, mit dem Missing-Code (Teil 1: „weiß nicht“ hat einen Code; Aufgabe 2: −11 TNZ: SPLIT an den Papierbögen).
+
+**Aufgefrischt** (Sitzung 1): Datenmatrix, Fall, Variable, Wert, Code, Wertelabel, Variablenlabel, gültige und fehlende Werte, TNZ. **Mittelwert** nur als Wort („rechnen, etwa einen Mittelwert bilden; den baust du in Sitzung 3“).
+
+**Die Tafel.** Spalten nominal, ordinal, metrisch. K02 baut die Zeilen „Was die Codes sind“ (nur Namen / eine Reihenfolge / Zahlen mit gleichen Abständen, Wortlaut wie in K03) und „Was geht“ (zählen / zählen, ordnen / zählen, ordnen, rechnen). K03 hängt „welche Mitte“ an, K04 „Streuung, Grafik“, K06 „welches Zusammenhangsmaß“.
+
+**Abweichung vom Plan (Variablen in Teil 2).** Statt Wahlabsicht, politischem Interesse, Alter, Kennnummer, Lebenszufriedenheit und Erhebungsweg sortieren die Studierenden `rd01` (Konfession) und `mstat` (Familienstand, beide nominal), `la01` (Bücher lesen) und `pd11` („In Deutschland kann man sehr gut leben“, beide ordinal), `dw15` (Arbeitsstunden) und `dh04` (Personen im Haushalt, beide metrisch). Gründe: `pv01`, `pa02a` und das Alter sind in Verstehen die Beispiele der drei Skalenniveaus, `age` ist eine Frage in Aufgabe 1, `respid` und `mode` sind Fragen in Übung 3; `ls01` (0 bis 10) liegt zwischen ordinal und metrisch und taugt nicht für eine Aufgabe mit genau einer richtigen Antwort. Daten: nur Wertelabels und Bereich der gültigen Werte (`SKALEN_KARTEN`, geprüft in `sitzung02-zahlen.R`).
+
+### Kern (Reiter „Aufgaben“), Zeit für schwache Studierende
+
+Maßstab wie in K06 bis K11: Teil mit neuem Begriff 4–6, leichter Teil 2–3, Code-Schritt 5–6, Frage 1, Einleitung 1–2. Keine Festlegung im Kern (`a1-p` entfällt: Teil 1 beantwortet sie).
+
+| Teil | Was die Studierenden tun | Min. |
+|---|---|---|
+| **Aufgabe 1** (`a1`) Einleitung | Zeile = Fall, Codes, Codebuch | 1–2 |
+| a1-z Teil 1 Codes eintragen | Ausgefüllter Beispiel-Fragebogen (Person 4, konstruiert); vier Codes in Zeile 4 der Datenmatrix eintragen, das Codebuch des Beispiels darunter. Richtig 3, 2, 5, −8 (Zahl selbst; Kreuz; Kreuz gegen die Polung; „weiß nicht“ als Missing-Code). Rückmeldung je Zelle ohne Code. Danach Kodieren, Polung; Lehrbuch-Bild: Datenmatrix mit Zeile i und Zelle x<sub>ij</sub> | 5–6 |
+| a1-z Teil 2 Name, Reihenfolge oder Zahl? | Sechs Variablen mit ihren gültigen Codes je einem Feld zuordnen (nur Namen / Reihenfolge / Zahl mit gleichen Abständen); Rückmeldung nennt die Leitfrage, an der es hakt. Danach das Wort Skalenniveau und die erste Zeile der Tafel | 4–6 |
+| a1-z Teil 3 Was geht? | Je Spalte (mit ihren Variablen aus Teil 2) ankreuzen: zählen, ordnen, rechnen, an den Variablen ausprobiert. Danach die fertige Tafel; Mittelwert als Wort; „viele Stufen wie metrisch“ als Annahme angekündigt | 3–4 |
+| a1-2 Code `a1` (Schritt 2) | Fragebogen mit vier ALLBUS-Fragen (Bild unter der Vorlage), `codebook(allbus, age, educ, ep03, id02)` | 5–6 |
+| a1-5 Fragen (Schritt 3) | `a1_age`, `a1_educ`, `a1_ep03`, `a1_rang` (Stamm und Optionen von `a1_rang` ohne den Code von `a1_educ`); `a1_id02` steht unter „Weiter, wenn du magst“ | 4–5 |
+| **Summe Aufgabe 1** | 3 Teile, 1 Code-Schritt, 4 Fragen | **22–29, typisch 26** |
+| **Aufgabe 2** (`a3`) Einleitung | drei Erhebungswege, Papierbögen werden kodiert, zwei Versionen | 1–2 |
+| a3-1 Code `a3` (Schritt 1) | fertige Vorlage: Papierbögen mit `filter()` (gelesen, nicht gebaut), `codebook(papier, pa01, st01, pt03)`; Missing values lesen | 5–6 |
+| a3-4 Fragen (Schritt 2) | `a3_st01`, `a3_pt03`, `a3_split` (Stamm ohne Zahlen) | 3–4 |
+| **Summe Aufgabe 2** | 1 Code-Schritt, 3 Fragen | **9–12, typisch 11** |
+| **Kern zusammen** | 3 Teile zum Anfassen, 2 Code-Schritte, 7 Fragen, 4 neu gebaute Begriffe | **31–41, typisch 37** |
+
+Nach der Gegenlesung (26.11.2026), mit dem Maßstab der Gegenleserin: vorher 36–46, typisch 41; jetzt typisch 41 (Teil 3 an den Variablen etwa +1 Minute, `a1_id02` in FREI etwa −1 Minute). Weitere billige Kürzung, falls nötig: Teil 3 in den Satz von Teil 2 falten.
+
+Gestrichen gegenüber der Fassung vom 25.11.: das Element mit acht Stufen zum Durchklicken (jetzt drei Aufgaben), die Festlegung `a1-p`, die Schritte `a1-1` (Fragebogen steht in `a1-2`), `a1-3` (im Text von `a1-5`), `a1-4` (jetzt Teil 2 und 3), `a3-3` (die −11 stehen in der Ausgabe von `a3-1`), Aufgabe 2 als Pflicht (jetzt Übung 1), der Vergleich mit allen Befragten (`a3-p`, `a3-2`, Fragen `a3_mfn_papier`, `a3_mfn_alle`, `a3_wo`; jetzt Übung 2), Aufgabe 4 (jetzt Übung 3).
+
+### Übungsaufgaben (`uebung: true`)
+
+| Übung | Inhalt | Min. |
+|---|---|---|
+| Übung 1 (`a2`) | Wer hat online geantwortet? Festlegung (online), `allbus` anzeigen, Code für CAWI, `filter()` mit Tausch, Fragen `a2_reihen`, `a2_code_cawi` (3), `a2_online` (1.587), `a2_was`, `a2_wer` (Wortlaut online). Die Atlas-Fragen `a2_code` und `a2_papier` stehen nicht im Lernpfad: Die Vorlage von Aufgabe 2 zeigt den Papier-Code und die Zahl der Papierbögen | 15–18 |
+| Übung 2 (`u2`) | Wo gibt es zwei Kreuze? Festlegung `a3-p`, die Vorlage aus Aufgabe 2 vor und nach dem Tausch `papier` → `allbus` (`a3-2`), Fragen `a3_mfn_papier`, `a3_mfn_alle`, `a3_wo` (Rückmeldungen ohne die 24) | 6–8 |
+| Übung 3 (`a4`) | Drei Datentypen: Festlegung, Papierbögen anzeigen, Fragen `a4_respid` … `a4_wort` | 10–12 |
+| Übung 4 (`u1`, seit 28.11.2026, Aufgaben-Abgleich) | Die vierte Frage: die Schicht. Die Vorlage aus Aufgabe 1 noch einmal (`a1-3` „Vom Wort zum Code“, alte Id), Fragen `a1_id02` (2, bisher nur unter „Weiter, wenn du magst“) und `u1_keine` (15 mit −50 KEINER DER SCHICHTEN; `UEBUNG4_FRAGEN`) | 5 |
+
+Hinweis: Die Vorlage von Aufgabe 2 zeigt `filter(mode == 4)` und „Observations: 1656“. Darum wählt Übung 1 die Online-Befragten aus (Code 3, 1.587 Fälle, 30,3 %; `UEBUNG1_FRAGEN`, `ONLINE`, geprüft in `sitzung02-zahlen.R`).
+
+Fachbegriffe (`lernpfad/begriffe.json`): `skalenniveau`, `nominal`, `ordinal`, `metrisch` zeigen jetzt auf die neue Karte `k2-tafel`; alle übrigen K02-Einträge bleiben (Kapitel 2). Neue Zahlen und Texte in `content.ts`: `ANFASSEN_PERSON`, `ANFASSEN_PERSON_CODES`, `SKALEN_KARTEN`, `SKALEN_FELDER`, `WAS_GEHT`, `WAS_GEHT_LOESUNG`, `KERN_FRAGEN`, `TEXT_LERNPFAD`, `VERWEISE_LERNPFAD`, `lernpfadText`, `VORHERSAGE_LERNPFAD`, `AUFLOESUNG_LERNPFAD`, `HINTS_LERNPFAD`, `SELF_TEST_LERNPFAD` (eine neue Frage zum Skalenniveau, ein erkennbar konstruiertes Beispiel), geprüft in `content.test.ts` und `sitzung02-zahlen.R` (Abschnitt „Lernpfad, Kursplan“).
 
 ---
 
@@ -21,14 +74,14 @@ Stand: 23.11.2026. Plan nach Teil B des Rollouts (`docs/entwicklung/plaene/2026-
 - Vier Themen – je erst die Grundlage, dann die Aufgabe; im Seminar direkt zur Aufgabe springen
 - Zum Schluss – Überblick, Wichtigstes, Selbsttest, Skript
 
-### Was du nach dieser Sitzung kannst
-- einen Datensatz als Datenmatrix lesen: Jede Zeile ist ein Fall, jede Spalte eine Variable, jede Zelle ein Wert
-- aus einem ausgefüllten Fragebogen mit dem Codebuch eine Zeile machen und erklären, wer dabei was entscheidet
-- einen Eintrag im Codebuch lesen: Variablenname, Variablenlabel, Wertelabels und die Richtung einer Skala
-- erklären, warum Codes Namen sind und nicht immer „mehr“ bedeuten, und wann man mit einer Zahl rechnen darf
-- fehlende Werte nach ihrem Grund unterscheiden: keine Angabe, weiß nicht, nicht gefragt, zwei Kreuze
-- die Datentypen in R erkennen: Zahl, Text, Zahl mit Wertelabel
-- Code lesen und anpassen: mit `<-` etwas unter einem Namen ablegen, mit `codebook()` nachschlagen, mit `%>%` und `filter()` nur bestimmte Befragte behalten, `==` von `=` unterscheiden
+### Was du nach dieser Sitzung kannst (Stand 25.11.2026)
+*Für den Lernpfad überholt: siehe „Kursplan (26.11.2026)“ oben.*
+
+- **Verstehen:** sehen, wie aus einem ausgefüllten Fragebogen eine Zeile wird, und einen Datensatz als Datenmatrix lesen: Jede Zeile ist ein Fall, jede Spalte eine Variable, jede Zelle ein Wert
+- **Verfahren:** mit dem Codebuch kodieren: Variablenname, Variablenlabel und Wertelabels lesen, die Richtung einer Skala beachten und fehlende Werte nach ihrem Grund unterscheiden (keine Angabe, weiß nicht, nicht gefragt, zwei Kreuze)
+- **Deuten und berichten:** erklären, warum Codes Namen sind und nicht immer „mehr“ bedeuten, und bei einer Auswahl von Befragten sagen, für wen ein Ergebnis gilt
+- **Voraussetzungen und Grenzen:** wissen, dass jede Zelle eine Entscheidung ist (Codebuch oder aufgeschriebene Regel), dass „fehlt“ nicht gleich „fehlt“ ist und dass man nicht mit jeder Zahl rechnen darf: Typ und Bedeutung sind zweierlei
+- **Werkzeug in R:** nachschlagen mit `codebook()`, Fälle auswählen mit `%>%` und `filter()` (`==`, nicht `=`), mit `<-` unter einem Namen ablegen, den Datentyp in der Ausgabe ablesen
 
 **Schon bekannt und hier nur kurz erinnert:** der Startblock mit Objekt und `<-`, `dim(allbus)` und die 3.037.434 Zellen, `find_var()`, das ganze Codebuch mit `codebook(allbus)` in RStudio und der erste Blick mit `frequency()`; Code, Wertelabel, Variablenlabel und die Bedeutung von TNZ (trifft nicht zu, nicht gefragt) (Sitzung 1); die Begriffe Datenmatrix, Fall, Variable, Wert und Datenreihe (Methoden Ia). Solche Stellen tragen ein graues Schild „kennst du aus Sitzung 1“ bzw. „kennst du aus Methoden Ia“. Neu ist heute der Blick von der anderen Seite: wie aus einem ausgefüllten Bogen eine Zeile wird und wer dabei was entscheidet.
 
@@ -49,13 +102,13 @@ Wie in Sitzung 4 (vier Zeilen mit Symbolen), mit einem Zusatz:
 
 | Thema | Grundlage (Variablen) | Aufgabe (Variablen, Art) |
 |---|---|---|
-| 1 Die Datenmatrix: Fall, Variable, Wert | 1a Vom Bogen zur Zeile (konstruierte Bauplatte mit `sex`, `ls01`, `rh08b`); 1b die ALLBUS-Bauplatte (5.246 × 579) | **A1 Wer hat auf Papier geantwortet?** Pflicht (`allbus` anzeigen, `mode`, `filter()`) |
-| 2 Codes und Labels | 2a „1 oder 5?“ (`pa02a`); 2b drei Beschriftungen (`pa02a`, `ls01`); 2c Codes sind Namen (`pv01`) | **A2 Ein Bogen wird zur Zeile** Pflicht (`age`, `educ`, `ep03`, `id02`) |
+| 1 Ein Fragebogen wird zur Zeile | 1a Datenmatrix (konstruierte Bauplatte mit `sex`, `ls01`, `rh08b`); 1b „1 oder 5?“ (`pa02a`); 1c drei Beschriftungen (`pa02a`, `ls01`); 1d Codes sind Namen (`pv01`) | **A1 Ein Fragebogen wird zur Zeile** Pflicht (`age`, `educ`, `ep03`, `id02`; Vorlage fertig) |
+| 2 Wer steht im Datensatz? | 2a der ALLBUS als Datenmatrix (5.246 × 579) | **A2 Wer hat auf Papier geantwortet?** Pflicht (`allbus` anzeigen, `mode`, `filter()` als Werkzeug) |
 | 3 Fehlende Werte haben Gründe | 3a Was trägst du ein? (`ls01`, `ps03`); 3b die Gründe im Codebuch (`ls01`, `ps03`, `dw15`, `rh08b`); 3c Fehler oder Konvention? | **A3 Was nur auf Papier passiert** Pflicht (`papier`: `pa01`, `st01`, `pt03`) |
 | 4 Datentypen | 4a Steine haben Farben (konstruiert: `beruf`, `alter`, `eastwest`); 4b Umwandeln, Vorgriff auf Sitzung 4 (konstruiert: `sex`) | **A4 Drei Typen auf einer Bauplatte** Zusatz (`papier` anzeigen: `respid`, `doi`, `mode`) |
 | Überblick | Was steht in einer Zeile? Zuordnen, Voraussetzungen „Bevor du rechnest“ | – |
 
-**Zeitplan Seminar (Arbeitsphase etwa 45 Minuten):** A1 etwa 11 Minuten, A2 etwa 12 Minuten, A3 etwa 15 Minuten, zusammen etwa 38 Minuten plus Lesen der Ziele; A4 nur für Schnelle (etwa 8 Minuten). Grundlagen je Thema etwa 10 bis 15 Minuten (vor oder nach dem Seminar).
+*Für den Lernpfad überholt: siehe „Kursplan (26.11.2026)“ oben.* **Zeitplan Seminar (Arbeitsphase etwa 45 Minuten):** A1 (Fragebogen) etwa 12 Minuten, A2 (Papierbögen) etwa 11 Minuten, A3 etwa 15 Minuten, zusammen etwa 38 Minuten plus Lesen der Ziele; A4 nur für Schnelle (etwa 8 Minuten). Grundlagen je Thema etwa 10 bis 15 Minuten (vor oder nach dem Seminar).
 
 ---
 
@@ -143,17 +196,17 @@ Text:
 
 **Kurz gesagt:** `codebook(daten, variable)` zeigt Variablenlabel, Codes, Wertelabels und fehlende Werte einer Variable.
 
-**Hinweis für den Umsetzenden (nicht im Kapiteltext):** In RStudio öffnet `codebook()` den Viewer, weil `view = interactive()`. In der Werkstatt muss die Ausgabe dem Text von `summary(codebook(…, view = FALSE))` entsprechen (siehe Abschnitt 11, Entscheidung 3). Alle Fragen des Kapitels nutzen nur Angaben, die in beiden Ausgaben stehen.
+**Hinweis für den Umsetzenden (nicht im Kapiteltext):** In RStudio öffnet `codebook()` den Viewer, weil `view = interactive()`. In der Werkstatt muss die Ausgabe dem Text von `summary(codebook(…, view = FALSE))` entsprechen (siehe Abschnitt 11, Entscheidung 3). Alle Fragen des Kapitels nutzen nur Angaben, die in beiden Ausgaben stehen. **(Überholt am 28.11.2026: Das Lernjournal zeigt `codebook()` jetzt als Tabelle wie der Viewer; siehe Nachtrag 28.11.2026 „codebook() als Tabelle“.)**
 
 ---
 
-## 3. Thema 1: Die Datenmatrix
+## 3. Thema 1: Ein Fragebogen wird zur Zeile
 
-### Grundlage 1 „Die Datenmatrix: Fall, Variable, Wert“
+### Grundlage 1 „Vom Fragebogen zur Zeile“
 
-Kopf: „Was steht in einem Datensatz, und wie hängt er mit dem Fragebogen zusammen? Zwei kurze Schritte, etwa 10 Minuten.“ Knopf „Schon klar? Direkt zu Aufgabe 1 ↓“.
+Kopf: „Was steht in einem Datensatz, wie wird aus einem Kreuz eine Zahl, und woher weißt du, was die Zahl bedeutet? Vier kurze Schritte, etwa 25 Minuten.“ Knopf „Schon klar? Direkt zu Aufgabe 1 ↓“. (Seit 25.11.2026: bisherige Karte 1a und Grundlage 2, Karten 2a–2c.)
 
-#### Karte 1a „Vom Bogen zur Zeile“ (Schild: „Datenmatrix: kennst du aus Methoden Ia“, Art: Im Bild)
+#### Karte 1a „Die Datenmatrix: Fall, Variable, Wert“ (bisher „Vom Bogen zur Zeile“) (Schild: „Datenmatrix: kennst du aus Methoden Ia“, Art: Im Bild)
 
 Text:
 > Drei Menschen haben einen Fragebogen ausgefüllt. Aus jedem Bogen wird eine **Zeile** im Datensatz, aus jeder Frage eine **Spalte**. Tipp auf einen Stein, um zu sehen, was er ist.
@@ -188,139 +241,7 @@ Bild und Interaktion **s2-bogen-platte** (Typ: neu, einfach; Bögen → Bauplatt
 
 → In der freien Karte: „Datenreihe“ (Link zur Begriffskarte `series`).
 
-#### Karte 1b „Die ALLBUS-Bauplatte“ (Art: Kurz überlegen)
-
-Text:
-> Der ALLBUS 2023 ist dieselbe Datenmatrix, nur größer: **5.246 Reihen**, eine für jede befragte Person, und **579 Türme**, einer für jede Variable. Die Zahlen kennst du aus Sitzung 1 (Schild „kennst du aus Sitzung 1“), ebenso die 3.037.434 Zellen, die du dort ausgerechnet hast. R zeigt die Größe als `5,246 × 579` (R schreibt Tausender mit Komma: 5,246 heißt 5.246).
-
-Kurz überlegen (choice, `g1_turm`): „Wie viele Steine hat ein einzelner Turm, etwa die Lebenszufriedenheit `ls01`?“
-- Optionen: „579“ | „5.246“ | „so viele, wie Personen geantwortet haben“
-- Ziel: „5.246“
-- Richtig: „Genau: ein Stein für jede befragte Person, also 5.246. Auch wer nicht geantwortet hat, hat in diesem Turm einen Stein, einen leeren mit Grund. Bei `ls01` sind 82 Steine leer. Darum ist ein Datensatz immer ein Rechteck.“
-- Falsch („579“): „579 ist die Zahl der Türme. Ein Turm ist eine Variable und hat einen Stein für jede Reihe, also für jede Person: 5.246.“
-- Falsch („so viele, wie Personen geantwortet haben“): „Auch wer nicht geantwortet hat, bekommt einen Stein: einen leeren, auf dem der Grund klebt (Grundlage 3). So hat jeder Turm 5.246 Steine.“
-
-Bild: keins nötig (die Zahl steht im Text). Optional kleines Schema „Bauplatte 5,246 × 579“ ohne Steine; Textfassung dann: „Schema der ALLBUS-Bauplatte: 5.246 Reihen, 579 Türme.“
-
-**Kurz gesagt:** Der ALLBUS 2023 hat 5.246 Fälle und 579 Variablen. Ein Datensatz ist rechteckig: Jeder Fall hat in jeder Variable genau einen Wert, notfalls einen fehlenden.
-
----
-
-### Aufgabe 1 „Wer hat auf Papier geantwortet?“ (Pflicht)
-
-Kopf: „A1“, Titel, Schild „Pflicht“, Link „↑ Grundlage 1 nachlesen“.
-
-**Leitfrage:** Wie viele Zeilen des ALLBUS waren einmal ein Papierbogen?
-
-**Ziel:** Am Ende kannst du in der Ausgabe von R Reihen und Türme ablesen, mit `filter()` nur die Papierbögen behalten und sagen, wie viele es sind, was mit den Variablen passiert und für wen ein Ergebnis dann gilt.
-
-**Grundlage:** Grundlage 1 „Die Datenmatrix“ und R lesen „Die Pipe mit einem Schritt“.
-
-Einleitung:
-> Der ALLBUS 2023 wurde auf drei Wegen erhoben: im persönlichen Interview, bei dem die Antworten direkt in einen Laptop getippt werden (CAPI), online (CAWI) und auf Papier, das per Post zurückkam (MAIL). Die Papierbögen musste jemand abtippen. Welche Zeilen das sind, verrät die Variable `mode`.
-
-**Erst festlegen** (choice, wird beim Prüfen von `a1_papier` zitiert): „Schätz: Welcher Teil der 5.246 Befragten hat wohl auf Papier geantwortet?“
-- Optionen: „etwa ein Zehntel“ | „etwa ein Drittel“ | „etwa die Hälfte“
-- Knopf „Tipp abgeben“.
-
-Satz davor: „Arbeite in der Code-Werkstatt direkt hier oder in RStudio. In RStudio führst du vorher den Startblock aus R lesen aus.“
-
-**Schritt 1:** „Lass dir die ganze Bauplatte anzeigen. Wenn du nur den Namen eines Objekts ausführst, zeigt R es an.“
-
-Vorlage `a1a` (Kopf: „Vorlage 1: die Bauplatte anzeigen“):
-```r
-# Die ganze Bauplatte anzeigen
-allbus
-```
-Erwartete Ausgabe (Kopf): `# A tibble: 5,246 × 579`, darunter die Namen der ersten Türme (bei Breite 80 acht: `za_nr doi version respid substudy mode splt23_1 splt23_2`), darunter ihre Typen, dann zehn Reihen; am Ende `# ℹ 5,236 more rows` und `# ℹ 571 more variables: eastwest <dbl+lbl>, german <dbl+lbl>, …` (bei breiterem Fenster mehr Türme, dann weniger „more variables“). Geprüft in `sitzung02-zahlen.R`.
-
-Hilfetext unter der Vorlage:
-> Die erste Zeile verrät die Größe: erst die Reihen, dann die Türme. Darunter stehen die Namen der ersten Türme und in spitzen Klammern ihr Typ (mehr dazu in Grundlage 4). Die Reihen zeigt R nur zum Teil, der Rest steht in den letzten Zeilen („more rows“, „more variables“). In RStudio siehst du dieselben Zahlen auch rechts oben im Environment: „5246 obs. of 579 variables“.
-
-Bild **s2-ausgabe-lesen** (Typ: neu, einfach; annotierte R-Ausgabe, Code-Schrift auf Weiß):
-- Fünf Zeilen Ausgabe in JetBrains Mono; die Zellen der Reihen sind graue Platzhalter „…“ (im Bild keine Werte einzelner Befragter):
-  1. `# A tibble: 5,246 × 579`
-  2. `   za_nr          doi   version respid substudy    mode    …`
-  3. `   <dbl+lbl>      <chr> <chr>    <dbl> <dbl+lbl>   <dbl+l> …`
-  4. ` 1 …              …     …          …   …           …       ` (grau, zwei solche Zeilen)
-  5. `# ℹ 5,236 more rows` und `# ℹ 571 more variables: eastwest <dbl+lbl>, …`
-- Beschriftungen mit dünnen Linien: an `5,246` „Reihen = Fälle“ (orange), an `579` „Türme = Variablen“ (grün), an Zeile 2 „Namen der Türme“, an Zeile 3 „Typ (Grundlage 4)“, an den grauen Zeilen „die ersten Reihen“, an `more rows`/`more variables` „nicht gezeigt“.
-- **Textfassung:** „Aufbau der Ausgabe von allbus: Die erste Zeile lautet A tibble: 5,246 × 579, also 5.246 Reihen (Fälle) mal 579 Türme (Variablen). Es folgen die Namen der ersten Türme, darunter in spitzen Klammern ihr Typ, dann die ersten Reihen. Am Ende steht, wie viele Reihen und Variablen nicht gezeigt sind.“
-
-**Schritt 2:** „Schlag nach, welcher Code in `mode` für den Papierbogen steht. MAIL heißt: Papierbogen per Post.“
-
-Vorlage `a1b` (Kopf: „Vorlage 2: nachschlagen“):
-```r
-# Welcher Code steht für den Papierbogen?
-codebook(allbus, mode)
-```
-Erwartete Ausgabe (Werkstatt, Auszug): `Label: ERHEBUNGSMODUS DER ALLBUS-HAUPTBEFRAGUNG`, `Values: 2, 3, 4`, `Value labels: 1 = PAPI, 2 = CAPI, 3 = CAWI, 4 = MAIL`.
-
-Hilfetext: „Unter `Values` steht, welche Codes wirklich vorkommen. PAPI (Code 1, ein älterer Papier-Interviewweg) steht im Codebuch, kommt 2023 aber nicht vor.“
-
-**Schritt 3:** „Die dritte Vorlage behält im Moment nur die Interviews (Code 2). Tausch die markierte 2 gegen den Code für Papierbögen aus Schritt 2 und führe sie aus. Lies in der ersten Zeile der Ausgabe ab, wie groß die neue Bauplatte ist.“
-
-Vorlage `a1c` (Kopf: „Vorlage 3: nur einen Erhebungsweg behalten“):
-```r
-# Nur die Befragten mit einem Code in mode behalten
-auswahl <- allbus %>%
-  filter(mode == ⟦2⟧)
-
-# Die neue Bauplatte anzeigen
-auswahl
-```
-Erwartete Ausgabe: unverändert `# A tibble: 2,003 × 579`; mit 4: `# A tibble: 1,656 × 579`.
-
-Hilfetext: „`auswahl` ist ein neuer Name für das Ergebnis. `allbus` bleibt dabei unverändert. Mit `==` fragt R in jeder Reihe: Steht in `mode` dieser Code?“
-
-Kein eigenes Bild in Schritt 3 (der Vorgang steht im Bild s2-filter-sex in R lesen); Verweis: „Wie `filter()` Reihen auswählt, zeigt das Bild in R lesen.“
-
-**Antwortfragen** (Knopf „Antworten prüfen“, Rückmeldung je Frage `aria-live`):
-
-| id | Art | Label | Optionen | Ziel | Toleranz | Richtig | Falsch / Hinweis | Hilfezeile |
-|---|---|---|---|---|---|---|---|---|
-| a1_reihen | number | Wie viele Reihen (Befragte) hat `allbus`? | – | 5246 | exakt | Stimmt: 5.246 Reihen, eine für jede befragte Person. R schreibt sie als 5,246. | Noch nicht. Schau in die erste Zeile der Ausgabe von Vorlage 1: Die erste Zahl nach „A tibble:“ zählt die Reihen. | Erste Zeile der Ausgabe von Vorlage 1. |
-| a1_code | number | Welcher Code steht in `mode` für den Papierbogen (MAIL)? | – | 4 | exakt | Stimmt: 4 = MAIL, der Papierbogen per Post. 2 ist das Interview (CAPI), 3 online (CAWI). | Noch nicht. Such in der Ausgabe von Vorlage 2 unter „Value labels“ das Wort MAIL. | Aus Vorlage 2, Value labels. |
-| a1_papier | number | Wie viele Reihen hat deine Auswahl mit dem Papier-Code? | – | 1656 | exakt | Stimmt: 1.656 Papierbögen, knapp ein Drittel aller Befragten (31,6 %). Jede dieser Zeilen hat jemand abgetippt. Deine Schätzung vorhin: „{Tipp}“. | Noch nicht. Hast du die markierte 2 gegen den Code für MAIL getauscht? Dann steht die Zahl in der ersten Zeile der Ausgabe. 2.003 sind die Interviews. | Erste Zeile der Ausgabe von Vorlage 3, nach dem Tausch. |
-| a1_was | choice | Was hat `filter()` mit der Bauplatte gemacht? | „Reihen weggelassen, alle 579 Türme behalten“ / „Türme weggelassen, alle 5.246 Reihen behalten“ / „die Codes in mode verändert“ | Reihen weggelassen, alle 579 Türme behalten | – | Genau. `filter()` wählt Fälle aus; jede verbliebene Person behält alle ihre Antworten. | Schau noch einmal auf die erste Zeile: Die zweite Zahl, die Türme, ist dieselbe wie bei `allbus`. Geändert hat sich nur die Zahl der Reihen. | Vergleiche die erste Zeile von Vorlage 1 und Vorlage 3. |
-| a1_wer | choice | Deuten: Du rechnest mit `auswahl` weiter, etwa wie zufrieden die Menschen mit ihrem Leben sind. Für wen gilt dein Ergebnis? | „für alle 5.246 Befragten des ALLBUS“ / „nur für die 1.656 Befragten, die auf Papier geantwortet haben“ / „für alle Menschen in Deutschland“ | nur für die 1.656 Befragten, die auf Papier geantwortet haben | – | Genau. Eine Auswahl ändert, über wen du sprichst. Wer auf Papier antwortet, kann sich von den anderen unterscheiden: Die Papier-Befragten sind im Schnitt 58 Jahre alt, die Online-Befragten 47. | `filter()` hat alle anderen Reihen weggelassen. Was du mit `auswahl` ausrechnest, beschreibt nur die Reihen, die noch da sind: die 1.656 Papierbögen. | Grundlage 1: Jede Reihe ist eine Person. Wer ist in `auswahl` noch drin? |
-
-Rückmeldung bei `a1_reihen` = 579: zusätzlicher Hinweis „579 sind die Türme. Gefragt sind die Reihen, die erste Zahl.“ Bei `a1_papier` = 2003: wie im Falsch-Text. Bei `a1_papier` = 5246: „Das ist noch der ganze ALLBUS. Hast du Vorlage 3 ausgeführt?“
-
-**Weiterdenken in der Probier-Werkstatt (für die Aufgabe nicht nötig)**, zugeklappt:
-> Für die Aufgabe reichen die Vorlagen oben. Hier ist Platz für eigene Fragen. Eine Idee: Ergeben die drei Wege zusammen wirklich alle 5.246 Befragten, oder fehlt jemand? Die Interviews (2.003) und die Papierbögen (1.656) kennst du schon. Die Probier-Werkstatt startet mit den Online-Befragten.
-```r
-# Eine Idee: nur die Online-Befragten (mode 3 = CAWI)
-online <- allbus %>%
-  filter(mode == 3)
-
-online
-```
-(Ergebnis: `# A tibble: 1,587 × 579`. 2.003 + 1.587 + 1.656 = 5.246: Jede befragte Person hat genau einen Erhebungsweg.)
-
-**Hilfe, Stufe 1: Denkanstoß:** „Eine Bauplatte hat zwei Maße: Reihen (Befragte) und Türme (Variablen). `filter()` fragt jede Reihe, ob sie bleiben darf. Was soll mit den Türmen passieren?“
-
-**Hilfe, Stufe 2: Wo schaue ich?:** „Die Größe steht immer in der ersten Zeile der Ausgabe: `A tibble: Reihen × Türme`. Den Code für MAIL findest du in Vorlage 2 unter ‚Value labels‘. In Vorlage 3 tauschst du nur die markierte Zahl.“
-
-**Hilfe, Stufe 3: Lösung:** „`allbus` hat 5.246 Reihen und 579 Türme. MAIL hat den Code 4. Mit `filter(mode == 4)` bleiben 1.656 Reihen und weiterhin 579 Türme: 1.656 Papierbögen, knapp ein Drittel. `filter()` lässt Reihen weg und behält alle Variablen. Was du mit `auswahl` ausrechnest, gilt darum nur für die 1.656 Papier-Befragten.“ Darunter die gelöste Vorlage:
-```r
-auswahl <- allbus %>%
-  filter(mode == 4)
-
-auswahl
-```
-
-**Ohne Grafik lösbar:** Alle Antworten stehen als Text in der R-Ausgabe; das Bild s2-ausgabe-lesen hat eine Textfassung.
-
----
-
-## 4. Thema 2: Codes und Labels
-
-### Grundlage 2 „Codes und Labels“
-
-Kopf: „Wie wird aus einem Kreuz eine Zahl, und woher weißt du, was die Zahl bedeutet? Drei kurze Schritte, etwa 15 Minuten.“ Knopf „Schon klar? Direkt zu Aufgabe 2 ↓“.
-
-#### Karte 2a „1 oder 5?“ (Art: Schätzen)
+#### Karte 1b „1 oder 5?“ (Art: Schätzen)
 
 Text:
 > Im ALLBUS steht die Frage: „Wie stark interessieren Sie sich für Politik?“ Angekreuzt wird eines von fünf Kästchen: sehr stark, stark, mittel, wenig, überhaupt nicht. Im Datensatz steht aber kein Wort, sondern eine Zahl. Welche Zahl bekommt „sehr stark“?
@@ -339,7 +260,7 @@ Bild **s2-pa02a** (Typ: Turm mit Aufklebern, wie R-Workshop `k04-missing-codes`,
 
 **Häufige Verwechslung:** Höher heißt nicht mehr. Bei `pa02a` heißt die höchste Zahl am wenigsten Interesse. Schau vor jeder Deutung ins Codebuch, in welche Richtung eine Skala läuft.
 
-#### Karte 2b „Drei Beschriftungen“ (Schild: „Variablenlabel und Wertelabel: kennst du aus Sitzung 1“, Art: Im Bild)
+#### Karte 1c „Drei Beschriftungen“ (Schild: „Variablenlabel und Wertelabel: kennst du aus Sitzung 1“, Art: Im Bild)
 
 Text:
 > Jede Variable trägt drei Beschriftungen. Der **Variablenname** ist kurz und für R gemacht: `pa02a`. Das **Variablenlabel** sagt in Worten, was gefragt wurde: POLITISCHES INTERESSE, BEFR. (ORDINAL). Die **Wertelabels** sagen, was jeder Code bedeutet. Im Bild kleben sie als gelbe Aufkleber an den Steinen.
@@ -378,7 +299,7 @@ Beispiel (wörtlich aus R, Werkstatt-Fassung):
 
 → In der freien Karte: „Variablen- und Wertelabels“ (Begriffskarte `labels`), „Codebuch und Variablensuche“ (`codebook`).
 
-#### Karte 2c „Codes sind Namen“ (Art: Kurz überlegen)
+#### Karte 1d „Codes sind Namen“ (Art: Kurz überlegen)
 
 Text:
 > Bei der Wahlabsicht `pv01` („Wenn am nächsten Sonntag Bundestagswahl wäre …“) hat jede Partei einen Code. Sieh dir die Codes an:
@@ -404,18 +325,18 @@ Welche Zahl eine Partei bekommt, legen die Macherinnen und Macher der Befragung 
 
 ---
 
-### Aufgabe 2 „Ein Bogen wird zur Zeile“ (Pflicht)
+### Aufgabe 1 „Ein Fragebogen wird zur Zeile“ (Pflicht)
 
-Kopf: „A2“, Titel, Schild „Pflicht“, Link „↑ Grundlage 2 nachlesen“.
+Kopf: „A1“, Titel, Schild „Pflicht“, Link „↑ Grundlage 1 nachlesen“.
 
 **Leitfrage:** Welche Zahlen stehen in der Zeile dieser Person?
 
-**Ziel:** Am Ende hast du aus einem ausgefüllten Papierbogen eine Zeile mit vier Codes gemacht und kannst begründen, warum ein höherer Code nicht immer „mehr“ bedeutet.
+**Ziel:** Am Ende hast du aus einem ausgefüllten Fragebogen mit dem Codebuch eine Zeile mit vier Codes gemacht und kannst begründen, warum ein höherer Code nicht immer „mehr“ bedeutet.
 
-**Grundlage:** Grundlage 2 „Codes und Labels“.
+**Grundlage:** Grundlage 1 „Vom Fragebogen zur Zeile“.
 
 Einleitung:
-> Vor dir liegt ein ausgefüllter Papierbogen, zum Beispiel dieser hier. Die Antworten sind ausgedacht; so einen Bogen gibt es im ALLBUS nicht. Mach daraus eine Zeile, wie sie im ALLBUS stehen würde. Welcher Code zu welchem Wertelabel gehört, steht im Codebuch.
+> Jede Zeile im ALLBUS war einmal ein ausgefüllter Fragebogen. Vor dir liegt einer, zum Beispiel dieser hier. Die Antworten sind ausgedacht; so einen Bogen gibt es im ALLBUS nicht. Mach daraus eine Zeile, wie sie im ALLBUS stehen würde. Welcher Code zu welchem Wertelabel gehört, steht im Codebuch.
 
 Bild **s2-bogen-a2** (Typ: Papierbogen, weiß, dünner grauer Rand, vier Fragen, Kreuze orange; Kopf „Fragebogen, Seite 3“ ohne Logos):
 1. „Wie alt sind Sie?“ handschriftlich eingetragen: „19 Jahre“.
@@ -426,15 +347,15 @@ Bild **s2-bogen-a2** (Typ: Papierbogen, weiß, dünner grauer Rand, vier Fragen,
 - Die Antwortkombination ist ausgedacht; `sitzung02-zahlen.R` prüft, dass keine befragte Person im ALLBUS 2023 diese vier Angaben zugleich hat (Anzahl 0).
 - **Textfassung:** „Ausgefüllter Papierbogen, ein ausgedachtes Beispiel. Frage 1 Alter (age): 19 Jahre eingetragen. Frage 2 Schulabschluss (educ): angekreuzt ‚Ich gehe noch zur Schule‘. Frage 3 eigene wirtschaftliche Lage (ep03), Antworten sehr gut, gut, teils/teils, schlecht, sehr schlecht: angekreuzt ‚schlecht‘. Frage 4 Schicht (id02), Antworten Unterschicht, Arbeiterschicht, Mittelschicht, obere Mittelschicht, Oberschicht, keiner dieser Schichten: angekreuzt ‚Arbeiterschicht‘.“
 
-**Erst festlegen** (choice, zitiert bei `a2_ep03`): „Welche Zahl bekommt ‚schlecht‘ bei der eigenen wirtschaftlichen Lage?“
+**Erst festlegen** (choice, zitiert bei `a1_ep03`): „Welche Zahl bekommt ‚schlecht‘ bei der eigenen wirtschaftlichen Lage?“
 - Optionen: „2“ | „4“ | „Das kann ich ohne Codebuch nicht wissen.“
 - Knopf „Tipp abgeben“.
 
-**Schritt 1:** „Schlag die vier Variablen im Codebuch nach. Führe die Vorlage aus.“
+**Schritt 1:** „Was sagt das Codebuch zu den vier Fragen? Führe die Vorlage aus; sie zeigt dir die vier Einträge.“
 
-Vorlage `a2` (Kopf: „Vorlage: vier Variablen nachschlagen“):
+Vorlage `a1` (Kopf: „Vorlage: vier Variablen nachschlagen“):
 ```r
-# Codes und Wertelabels für die vier Fragen des Bogens
+# Codes und Wertelabels für die vier Fragen des Fragebogens
 codebook(allbus, age, educ, ep03, id02)
 ```
 Erwartete Ausgabe (Werkstatt, Auszug):
@@ -472,7 +393,7 @@ Erwartete Ausgabe (Werkstatt, Auszug):
 | a2_id02 | number | Welcher Code gehört bei `id02` zur angekreuzten „Arbeiterschicht“? | – | 2 | exakt | Stimmt: 2 = ARBEITERSCHICHT. | Noch nicht. Such unter „Value labels“ von id02 das Wort ARBEITERSCHICHT. | Aus der Vorlage, id02, Value labels. |
 | a2_rang | choice | Jemand anderes hat bei `educ` den Code 5. Hat diese Person einen höheren Abschluss als die Person auf deinem Bogen mit der 7? | „Nein, umgekehrt: 7 ist der höchste Abschluss.“ / „Ja: 5 heißt HOCHSCHULREIFE, 7 heißt NOCH SCHUELER, also noch gar kein Abschluss.“ / „Das kann man nicht sagen.“ | Ja: 5 heißt HOCHSCHULREIFE … | – | Genau. Bei `educ` laufen die Codes 1 bis 5 von ohne Abschluss bis Hochschulreife; 6 und 7 hängen hinten an und passen in keine Rangfolge. Codes sind Namen: Ob eine Reihenfolge gilt, sagt das Wertelabel, nicht die Zahl. | Lies die Wertelabels von educ: Was heißt 5, was heißt 7? Die höhere Zahl ist hier nicht der höhere Abschluss. | Aus der Vorlage, educ, Value labels. |
 
-Bei `a2_ep03` = 2: zusätzlich „2 wäre GUT. Viele erwarten, dass die höhere Zahl ‚besser‘ heißt; hier ist es umgekehrt.“ Bei `a2_educ` = 5: „5 ist HOCHSCHULREIFE. Die Person geht aber noch zur Schule.“
+Bei `a1_ep03` = 2: zusätzlich „2 wäre GUT. Viele erwarten, dass die höhere Zahl ‚besser‘ heißt; hier ist es umgekehrt.“ Bei `a1_educ` = 5: „5 ist HOCHSCHULREIFE. Die Person geht aber noch zur Schule.“
 
 **Weiterdenken in der Probier-Werkstatt (für die Aufgabe nicht nötig)**, zugeklappt:
 > Für die Aufgabe reichen die Vorlagen oben. Eine Idee: Wie ist der Familienstand gespeichert, und gibt es dort eine Rangfolge? Die Probier-Werkstatt startet mit einem Vorschlag.
@@ -491,6 +412,138 @@ codebook(allbus, mstat)
 **Ohne Grafik lösbar:** Der Bogen hat eine Textfassung; alle Codes stehen als Text in der R-Ausgabe.
 
 **Fürs Plenum (optional):** „Hättet ihr ‚keiner dieser Schichten‘ angekreuzt, stünde dort −50, ein fehlender Wert, obwohl die Person geantwortet hat. Ist das richtig so? Bringt eine Begründung mit.“ (Verbindung zu Thema 3.)
+
+---
+
+## 4. Thema 2: Wer steht im Datensatz?
+
+### Grundlage 2 „Der ALLBUS als Datenmatrix“
+
+Kopf: „Wie groß ist der ALLBUS, und warum ist ein Datensatz immer ein Rechteck? Ein kurzer Schritt, etwa 5 Minuten.“ Knopf „Schon klar? Direkt zu Aufgabe 2 ↓“. (Seit 25.11.2026: bisherige Karte 1b.)
+
+#### Karte 2a „Der ALLBUS als Datenmatrix“ (bisher 1b „Die ALLBUS-Bauplatte“) (Art: Kurz überlegen)
+
+Text:
+> Der ALLBUS 2023 ist dieselbe Datenmatrix, nur größer: **5.246 Reihen**, eine für jede befragte Person, und **579 Türme**, einer für jede Variable. Die Zahlen kennst du aus Sitzung 1 (Schild „kennst du aus Sitzung 1“), ebenso die 3.037.434 Zellen, die du dort ausgerechnet hast. R zeigt die Größe als `5,246 × 579` (R schreibt Tausender mit Komma: 5,246 heißt 5.246).
+
+Kurz überlegen (choice, `g1_turm`): „Wie viele Steine hat ein einzelner Turm, etwa die Lebenszufriedenheit `ls01`?“
+- Optionen: „579“ | „5.246“ | „so viele, wie Personen geantwortet haben“
+- Ziel: „5.246“
+- Richtig: „Genau: ein Stein für jede befragte Person, also 5.246. Auch wer nicht geantwortet hat, hat in diesem Turm einen Stein, einen leeren mit Grund. Bei `ls01` sind 82 Steine leer. Darum ist ein Datensatz immer ein Rechteck.“
+- Falsch („579“): „579 ist die Zahl der Türme. Ein Turm ist eine Variable und hat einen Stein für jede Reihe, also für jede Person: 5.246.“
+- Falsch („so viele, wie Personen geantwortet haben“): „Auch wer nicht geantwortet hat, bekommt einen Stein: einen leeren, auf dem der Grund klebt (Grundlage 3). So hat jeder Turm 5.246 Steine.“
+
+Bild: keins nötig (die Zahl steht im Text). Optional kleines Schema „Bauplatte 5,246 × 579“ ohne Steine; Textfassung dann: „Schema der ALLBUS-Bauplatte: 5.246 Reihen, 579 Türme.“
+
+**Kurz gesagt:** Der ALLBUS 2023 hat 5.246 Fälle und 579 Variablen. Ein Datensatz ist rechteckig: Jeder Fall hat in jeder Variable genau einen Wert, notfalls einen fehlenden.
+
+---
+
+### Aufgabe 2 „Wer hat auf Papier geantwortet?“ (Pflicht)
+
+Kopf: „A2“, Titel, Schild „Pflicht“, Link „↑ Grundlage 2 nachlesen“.
+
+**Leitfrage:** Wie viele Zeilen des ALLBUS waren einmal ein Papierbogen?
+
+**Ziel:** Am Ende kannst du sagen, wie viele Fälle und Variablen der ALLBUS hat und wie viele Zeilen einmal ein Papierbogen waren, was eine Auswahl von Fällen mit dem Datensatz macht und für wen ein Ergebnis dann gilt.
+
+**Grundlage:** Grundlage 2 „Der ALLBUS als Datenmatrix“, dazu Aufgabe 1 und als Werkzeug R lesen „Die Pipe mit einem Schritt“.
+
+Einleitung:
+> Der ALLBUS 2023 wurde auf drei Wegen erhoben: im persönlichen Interview, bei dem die Antworten direkt in einen Laptop getippt werden (CAPI), online (CAWI) und auf Papier, das per Post zurückkam (MAIL). Die Papierbögen musste jemand abtippen. Welche Zeilen das sind, verrät die Variable `mode`.
+
+**Erst festlegen** (choice, wird beim Prüfen von `a2_papier` zitiert): „Schätz: Welcher Teil der 5.246 Befragten hat wohl auf Papier geantwortet?“
+- Optionen: „etwa ein Zehntel“ | „etwa ein Drittel“ | „etwa die Hälfte“
+- Knopf „Tipp abgeben“.
+
+Satz davor: „Arbeite in der Code-Werkstatt direkt hier oder in RStudio. In RStudio führst du vorher den Startblock aus R lesen aus.“
+
+**Schritt 1:** „Lass dir die ganze Bauplatte anzeigen. Wenn du nur den Namen eines Objekts ausführst, zeigt R es an.“
+
+Vorlage `a2a` (Kopf: „Vorlage 1: die Bauplatte anzeigen“):
+```r
+# Die ganze Bauplatte anzeigen
+allbus
+```
+Erwartete Ausgabe (Kopf): `# A tibble: 5,246 × 579`, darunter die Namen der ersten Türme (bei Breite 80 acht: `za_nr doi version respid substudy mode splt23_1 splt23_2`), darunter ihre Typen, dann zehn Reihen; am Ende `# ℹ 5,236 more rows` und `# ℹ 571 more variables: eastwest <dbl+lbl>, german <dbl+lbl>, …` (bei breiterem Fenster mehr Türme, dann weniger „more variables“). Geprüft in `sitzung02-zahlen.R`.
+
+Hilfetext unter der Vorlage:
+> Die erste Zeile verrät die Größe: erst die Reihen, dann die Türme. Darunter stehen die Namen der ersten Türme und in spitzen Klammern ihr Typ (mehr dazu in Grundlage 4). Die Reihen zeigt R nur zum Teil, der Rest steht in den letzten Zeilen („more rows“, „more variables“). In RStudio siehst du dieselben Zahlen auch rechts oben im Environment: „5246 obs. of 579 variables“.
+
+Bild **s2-ausgabe-lesen** (Typ: neu, einfach; annotierte R-Ausgabe, Code-Schrift auf Weiß):
+- Fünf Zeilen Ausgabe in JetBrains Mono; die Zellen der Reihen sind graue Platzhalter „…“ (im Bild keine Werte einzelner Befragter):
+  1. `# A tibble: 5,246 × 579`
+  2. `   za_nr          doi   version respid substudy    mode    …`
+  3. `   <dbl+lbl>      <chr> <chr>    <dbl> <dbl+lbl>   <dbl+l> …`
+  4. ` 1 …              …     …          …   …           …       ` (grau, zwei solche Zeilen)
+  5. `# ℹ 5,236 more rows` und `# ℹ 571 more variables: eastwest <dbl+lbl>, …`
+- Beschriftungen mit dünnen Linien: an `5,246` „Reihen = Fälle“ (orange), an `579` „Türme = Variablen“ (grün), an Zeile 2 „Namen der Türme“, an Zeile 3 „Typ (Grundlage 4)“, an den grauen Zeilen „die ersten Reihen“, an `more rows`/`more variables` „nicht gezeigt“.
+- **Textfassung:** „Aufbau der Ausgabe von allbus: Die erste Zeile lautet A tibble: 5,246 × 579, also 5.246 Reihen (Fälle) mal 579 Türme (Variablen). Es folgen die Namen der ersten Türme, darunter in spitzen Klammern ihr Typ, dann die ersten Reihen. Am Ende steht, wie viele Reihen und Variablen nicht gezeigt sind.“
+
+**Schritt 2:** „Schlag nach, welcher Code in `mode` für den Papierbogen steht. MAIL heißt: Papierbogen per Post.“
+
+Vorlage `a2b` (Kopf: „Vorlage 2: nachschlagen“):
+```r
+# Welcher Code steht für den Papierbogen?
+codebook(allbus, mode)
+```
+Erwartete Ausgabe (Werkstatt, Auszug): `Label: ERHEBUNGSMODUS DER ALLBUS-HAUPTBEFRAGUNG`, `Values: 2, 3, 4`, `Value labels: 1 = PAPI, 2 = CAPI, 3 = CAWI, 4 = MAIL`.
+
+Hilfetext: „Unter `Values` steht, welche Codes wirklich vorkommen. PAPI (Code 1, ein älterer Papier-Interviewweg) steht im Codebuch, kommt 2023 aber nicht vor.“
+
+**Schritt 3:** „Die dritte Vorlage behält im Moment nur die Interviews (Code 2). Tausch die markierte 2 gegen den Code für Papierbögen aus Schritt 2 und führe sie aus. Lies in der ersten Zeile der Ausgabe ab, wie groß die neue Bauplatte ist.“
+
+Vorlage `a2c` (Kopf: „Vorlage 3: nur einen Erhebungsweg behalten“):
+```r
+# Nur die Befragten mit einem Code in mode behalten
+auswahl <- allbus %>%
+  filter(mode == ⟦2⟧)
+
+# Die neue Bauplatte anzeigen
+auswahl
+```
+Erwartete Ausgabe: unverändert `# A tibble: 2,003 × 579`; mit 4: `# A tibble: 1,656 × 579`.
+
+Hilfetext: „`auswahl` ist ein neuer Name für das Ergebnis. `allbus` bleibt dabei unverändert. Mit `==` fragt R in jeder Reihe: Steht in `mode` dieser Code?“
+
+Kein eigenes Bild in Schritt 3 (der Vorgang steht im Bild s2-filter-sex in R lesen); Verweis: „Wie `filter()` Reihen auswählt, zeigt das Bild in R lesen.“
+
+**Antwortfragen** (Knopf „Antworten prüfen“, Rückmeldung je Frage `aria-live`):
+
+| id | Art | Label | Optionen | Ziel | Toleranz | Richtig | Falsch / Hinweis | Hilfezeile |
+|---|---|---|---|---|---|---|---|---|
+| a1_reihen | number | Wie viele Reihen (Befragte) hat `allbus`? | – | 5246 | exakt | Stimmt: 5.246 Reihen, eine für jede befragte Person. R schreibt sie als 5,246. | Noch nicht. Schau in die erste Zeile der Ausgabe von Vorlage 1: Die erste Zahl nach „A tibble:“ zählt die Reihen. | Erste Zeile der Ausgabe von Vorlage 1. |
+| a1_code | number | Welcher Code steht in `mode` für den Papierbogen (MAIL)? | – | 4 | exakt | Stimmt: 4 = MAIL, der Papierbogen per Post. 2 ist das Interview (CAPI), 3 online (CAWI). | Noch nicht. Such in der Ausgabe von Vorlage 2 unter „Value labels“ das Wort MAIL. | Aus Vorlage 2, Value labels. |
+| a1_papier | number | Wie viele Reihen hat deine Auswahl mit dem Papier-Code? | – | 1656 | exakt | Stimmt: 1.656 Papierbögen, knapp ein Drittel aller Befragten (31,6 %). Jede dieser Zeilen hat jemand abgetippt. Deine Schätzung vorhin: „{Tipp}“. | Noch nicht. Hast du die markierte 2 gegen den Code für MAIL getauscht? Dann steht die Zahl in der ersten Zeile der Ausgabe. 2.003 sind die Interviews. | Erste Zeile der Ausgabe von Vorlage 3, nach dem Tausch. |
+| a1_was | choice | Was hat `filter()` mit der Bauplatte gemacht? | „Reihen weggelassen, alle 579 Türme behalten“ / „Türme weggelassen, alle 5.246 Reihen behalten“ / „die Codes in mode verändert“ | Reihen weggelassen, alle 579 Türme behalten | – | Genau. `filter()` wählt Fälle aus; jede verbliebene Person behält alle ihre Antworten. | Schau noch einmal auf die erste Zeile: Die zweite Zahl, die Türme, ist dieselbe wie bei `allbus`. Geändert hat sich nur die Zahl der Reihen. | Vergleiche die erste Zeile von Vorlage 1 und Vorlage 3. |
+| a1_wer | choice | Deuten: Du rechnest mit `auswahl` weiter, etwa wie zufrieden die Menschen mit ihrem Leben sind. Für wen gilt dein Ergebnis? | „für alle 5.246 Befragten des ALLBUS“ / „nur für die 1.656 Befragten, die auf Papier geantwortet haben“ / „für alle Menschen in Deutschland“ | nur für die 1.656 Befragten, die auf Papier geantwortet haben | – | Genau. Eine Auswahl ändert, über wen du sprichst. Wer auf Papier antwortet, kann sich von den anderen unterscheiden: Die Papier-Befragten sind im Schnitt 58 Jahre alt, die Online-Befragten 47. | `filter()` hat alle anderen Reihen weggelassen. Was du mit `auswahl` ausrechnest, beschreibt nur die Reihen, die noch da sind: die 1.656 Papierbögen. | Grundlage 1: Jede Reihe ist eine Person. Wer ist in `auswahl` noch drin? |
+
+Rückmeldung bei `a2_reihen` = 579: zusätzlicher Hinweis „579 sind die Türme. Gefragt sind die Reihen, die erste Zahl.“ Bei `a2_papier` = 2003: wie im Falsch-Text. Bei `a2_papier` = 5246: „Das ist noch der ganze ALLBUS. Hast du Vorlage 3 ausgeführt?“
+
+**Weiterdenken in der Probier-Werkstatt (für die Aufgabe nicht nötig)**, zugeklappt:
+> Für die Aufgabe reichen die Vorlagen oben. Hier ist Platz für eigene Fragen. Eine Idee: Ergeben die drei Wege zusammen wirklich alle 5.246 Befragten, oder fehlt jemand? Die Interviews (2.003) und die Papierbögen (1.656) kennst du schon. Die Probier-Werkstatt startet mit den Online-Befragten.
+```r
+# Eine Idee: nur die Online-Befragten (mode 3 = CAWI)
+online <- allbus %>%
+  filter(mode == 3)
+
+online
+```
+(Ergebnis: `# A tibble: 1,587 × 579`. 2.003 + 1.587 + 1.656 = 5.246: Jede befragte Person hat genau einen Erhebungsweg.)
+
+**Hilfe, Stufe 1: Denkanstoß:** „Eine Bauplatte hat zwei Maße: Reihen (Befragte) und Türme (Variablen). `filter()` fragt jede Reihe, ob sie bleiben darf. Was soll mit den Türmen passieren?“
+
+**Hilfe, Stufe 2: Wo schaue ich?:** „Die Größe steht immer in der ersten Zeile der Ausgabe: `A tibble: Reihen × Türme`. Den Code für MAIL findest du in Vorlage 2 unter ‚Value labels‘. In Vorlage 3 tauschst du nur die markierte Zahl.“
+
+**Hilfe, Stufe 3: Lösung:** „`allbus` hat 5.246 Reihen und 579 Türme. MAIL hat den Code 4. Mit `filter(mode == 4)` bleiben 1.656 Reihen und weiterhin 579 Türme: 1.656 Papierbögen, knapp ein Drittel. `filter()` lässt Reihen weg und behält alle Variablen. Was du mit `auswahl` ausrechnest, gilt darum nur für die 1.656 Papier-Befragten.“ Darunter die gelöste Vorlage:
+```r
+auswahl <- allbus %>%
+  filter(mode == 4)
+
+auswahl
+```
+
+**Ohne Grafik lösbar:** Alle Antworten stehen als Text in der R-Ausgabe; das Bild s2-ausgabe-lesen hat eine Textfassung.
 
 ---
 
@@ -567,7 +620,7 @@ Kurz überlegen (drei Fälle, je Radiogruppe „Fehler gegen das Codebuch“ / �
 
 | id | Fall | Ziel | Rückmeldung |
 |---|---|---|---|
-| g3_k1 | Die Linke steht auf dem Bogen an fünfter Stelle; jemand trägt bei `pv01` die 5 ein. | Fehler | Fehler: Das Codebuch sagt eindeutig 6 = DIE LINKE (Grundlage 2c). |
+| g3_k1 | Die Linke steht auf dem Bogen an fünfter Stelle; jemand trägt bei `pv01` die 5 ein. | Fehler | Fehler: Das Codebuch sagt eindeutig 6 = DIE LINKE (Grundlage 1d). |
 | g3_k2 | Bei der Lebenszufriedenheit sitzt das Kreuz genau auf der Linie zwischen 7 und 8. | Konvention | Konvention: Das Codebuch kennt kein Kreuz auf der Linie. Jemand muss eine Regel festlegen, etwa „zählt als −42“ oder „zählt als das Kästchen, in dem der größere Teil des Kreuzes liegt“, und sie für alle Bögen gleich anwenden. |
 | g3_k3 | Eine Frage steht nicht auf dem Bogen; jemand trägt −9 KEINE ANGABE ein. | Fehler | Fehler: Die Person wurde nicht gefragt. Dafür gibt es −11 TNZ: SPLIT. |
 
@@ -583,7 +636,7 @@ Kopf: „A3“, Titel, Schild „Pflicht“, Link „↑ Grundlage 3 nachlesen�
 
 **Ziel:** Am Ende kannst du sagen, wie der ALLBUS zwei Kreuze und nicht gestellte Fragen speichert, und mit Zahlen aus R begründen, warum „fehlt“ nicht gleich „fehlt“ ist.
 
-**Grundlage:** Grundlage 3 „Fehlt ist nicht gleich fehlt“, dazu Aufgabe 1 (`filter()`).
+**Grundlage:** Grundlage 3 „Fehlt ist nicht gleich fehlt“, dazu Aufgabe 2 (`filter()`).
 
 Einleitung:
 > Einen Papierbogen füllt man anders aus als einen Online-Fragebogen oder ein Interview mit Laptop. Und auf Papier wie online gab es zwei Fragebogenversionen, A und B. Beides hinterlässt Spuren in den fehlenden Werten. Du schaust dir drei Fragen an: die Links-rechts-Einstufung `pa01` (1 = links, 10 = rechts), das Vertrauen zu Mitmenschen `st01` und das Vertrauen in den Bundestag `pt03`.
@@ -628,7 +681,7 @@ Hilfetext: „Das Codebuch zählt jetzt nur die Papierbögen: oben steht ‚Obse
 **Schritt 2:** „Vergleiche mit allen Befragten: Tausch die markierte Stelle `papier` gegen `allbus` und führe die Vorlage noch einmal aus. Wie oft steht −42 bei `pa01` jetzt?“
 Erwartete Ausgabe nach dem Tausch (Auszug): `Observations: 5246`; pa01 `-42 = DATENFEHLER: MFN (n = 24)`, `-9 = KEINE ANGABE (n = 225)`; st01 `-11 = TNZ: SPLIT (n = 1647)`; pt03 `-11 = TNZ: SPLIT (n = 1596)`.
 
-**Schritt 3:** „Zurück zu den Papierbögen (Zurücksetzen oder wieder `papier` eintragen): Wie oft steht −11 TNZ: SPLIT bei `st01`, wie oft bei `pt03`? Zähl beide zusammen und vergleiche mit der Zahl der Papierbögen aus Aufgabe 1.“
+**Schritt 3:** „Zurück zu den Papierbögen (Zurücksetzen oder wieder `papier` eintragen): Wie oft steht −11 TNZ: SPLIT bei `st01`, wie oft bei `pt03`? Zähl beide zusammen und vergleiche mit der Zahl der Papierbögen aus Aufgabe 2.“
 
 Bild **s2-split** (in Schritt 3; Typ: zwei Bögen → zwei Reihen; konstruiert, ohne Gesamtzahlen):
 - Links zwei kleine Papierbögen: „Version A“ mit den Fragen „Vertrauen in den Bundestag“ (Kreuz bei 5) und ohne „Vertrauen zu Mitmenschen“ (graue Lücke „steht nicht in Version A“); „Version B“ mit „Vertrauen zu Mitmenschen“ (Kreuz bei „kommt darauf an“) und ohne „Vertrauen in den Bundestag“ (graue Lücke).
@@ -752,7 +805,7 @@ papier
 ```
 Erwartete Ausgabe (Kopf, Breite 80): `# A tibble: 1,656 × 579`, dann Namen `za_nr doi version respid substudy mode splt23_1 splt23_2 eastwest`, darunter Typen `<dbl+lbl> <chr> <chr> <dbl> <dbl+lb> <dbl+l> …`; in der Spalte `mode` steht in jeder Reihe `4 [MAI…` (gekürzt für `4 [MAIL]`).
 
-Hilfetext: „`respid` ist die Kennnummer der befragten Person, `doi` die Internetadresse des Datensatzes, `mode` der Erhebungsweg aus Aufgabe 1. Ist dein Fenster schmal, kürzt R Typen und Wörter mit ‚…‘: `<dbl+l>` heißt `<dbl+lbl>`.“
+Hilfetext: „`respid` ist die Kennnummer der befragten Person, `doi` die Internetadresse des Datensatzes, `mode` der Erhebungsweg aus Aufgabe 2. Ist dein Fenster schmal, kürzt R Typen und Wörter mit ‚…‘: `<dbl+l>` heißt `<dbl+lbl>`.“
 
 **Antwortfragen:**
 
@@ -760,8 +813,8 @@ Hilfetext: „`respid` ist die Kennnummer der befragten Person, `doi` die Intern
 |---|---|---|---|---|---|---|---|---|
 | a4_respid | choice | Welchen Typ hat `respid`? | „`<dbl>` Zahl“ / „`<chr>` Text“ / „`<dbl+lbl>` Zahl mit Wertelabel“ | `<dbl>` Zahl | – | Stimmt: `respid` ist die einzige Variable im ALLBUS, die eine Zahl ganz ohne Aufkleber ist. | Schau in der Ausgabe unter den Namen `respid`: Dort steht `<dbl>`, ohne `+lbl`. | Zeile unter den Namen, bei respid. |
 | a4_doi | choice | Welchen Typ hat `doi`? | „`<dbl>` Zahl“ / „`<chr>` Text“ / „`<dbl+lbl>` Zahl mit Wertelabel“ | `<chr>` Text | – | Stimmt: Die Internetadresse ist Text. Mit Text kann man nicht rechnen, man kann ihn nur lesen und vergleichen. | Schau unter `doi`: Dort steht `<chr>`, character, Text. | Zeile unter den Namen, bei doi. |
-| a4_mode | choice | In der Spalte `mode` steht in jeder Reihe `4 [MAIL]` (gekürzt `4 [MAI…`). Was ist das? | „die Zahl 4 mit dem Wertelabel MAIL“ / „vier Papierbögen“ / „das Wort MAIL in Reihe 4“ | die Zahl 4 mit dem Wertelabel MAIL | – | Genau: der Code 4, und in eckigen Klammern sein Aufkleber MAIL. So zeigt R den Typ `<dbl+lbl>`. | Vor der Klammer steht der Code, in der Klammer das Wertelabel. Den Code 4 kennst du aus Aufgabe 1. | Spalte mode in der Ausgabe. |
-| a4_rechnen | choice | Ist ein Mittelwert von `respid` eine sinnvolle Aussage? | „ja, sie ist eine Zahl ohne Aufkleber“ / „nein: respid ist eine Kennnummer, sie benennt Befragte und misst nichts“ | nein: respid ist eine Kennnummer … | – | Genau. Typ und Bedeutung sind zweierlei: `<dbl>` sagt nur, dass Zahlen im Turm liegen. Ob man mit ihnen rechnen darf, hängt davon ab, was sie messen. Dein Tipp vorhin: „{Tipp}“. | Eine Kennnummer ist wie ein Name. Der Mittelwert aller Kennnummern sagt nichts über die Befragten, genauso wenig wie der Mittelwert der Partei-Codes in Grundlage 2c. | Grundlage 4a, Häufige Verwechslung. |
+| a4_mode | choice | In der Spalte `mode` steht in jeder Reihe `4 [MAIL]` (gekürzt `4 [MAI…`). Was ist das? | „die Zahl 4 mit dem Wertelabel MAIL“ / „vier Papierbögen“ / „das Wort MAIL in Reihe 4“ | die Zahl 4 mit dem Wertelabel MAIL | – | Genau: der Code 4, und in eckigen Klammern sein Aufkleber MAIL. So zeigt R den Typ `<dbl+lbl>`. | Vor der Klammer steht der Code, in der Klammer das Wertelabel. Den Code 4 kennst du aus Aufgabe 2. | Spalte mode in der Ausgabe. |
+| a4_rechnen | choice | Ist ein Mittelwert von `respid` eine sinnvolle Aussage? | „ja, sie ist eine Zahl ohne Aufkleber“ / „nein: respid ist eine Kennnummer, sie benennt Befragte und misst nichts“ | nein: respid ist eine Kennnummer … | – | Genau. Typ und Bedeutung sind zweierlei: `<dbl>` sagt nur, dass Zahlen im Turm liegen. Ob man mit ihnen rechnen darf, hängt davon ab, was sie messen. Dein Tipp vorhin: „{Tipp}“. | Eine Kennnummer ist wie ein Name. Der Mittelwert aller Kennnummern sagt nichts über die Befragten, genauso wenig wie der Mittelwert der Partei-Codes in Grundlage 1d. | Grundlage 4a, Häufige Verwechslung. |
 | a4_wort | choice | Würde man bei `mode` den Aufkleber zum Wert machen (Sitzung 4): Was stünde dann in jeder Zelle von `papier`? | „4“ / „MAIL“ / „4 [MAIL]“ | MAIL | – | Genau: das Wort MAIL, Typ `<fct>`. Die 4 wäre weg. | Schau in Grundlage 4b, Zustand „Aufkleber wird zum Wert“: Aus der Zahl mit Aufkleber wird das Wort. | Grundlage 4b. |
 
 **Weiterdenken in der Probier-Werkstatt (für die Aufgabe nicht nötig)**, zugeklappt:
@@ -843,10 +896,10 @@ Satz darunter: „Für alle gilt: Erst nachschlagen, dann deuten. Aussagen über
 | Nr | Frage | Optionen | richtig | Begründung |
 |---|---|---|---|---|
 | 1 | Was ist in einem Datensatz eine Zeile? | eine Frage / ein Fall, also eine befragte Person / eine Antwortmöglichkeit | ein Fall, also eine befragte Person | Jede Zeile ist ein Fall, jede Spalte eine Variable (Grundlage 1). |
-| 2 | Bei `pa02a` steht im Codebuch 1 = SEHR STARK … 5 = UEBERHAUPT NICHT. Jemand hat den Code 4. Wie stark interessiert er sich für Politik? | stark / wenig / sehr stark | wenig | 4 = WENIG. Die Skala läuft von stark zu schwach; höher heißt hier weniger (Grundlage 2a). |
+| 2 | Bei `pa02a` steht im Codebuch 1 = SEHR STARK … 5 = UEBERHAUPT NICHT. Jemand hat den Code 4. Wie stark interessiert er sich für Politik? | stark / wenig / sehr stark | wenig | 4 = WENIG. Die Skala läuft von stark zu schwach; höher heißt hier weniger (Grundlage 1b). |
 | 3 | Auf einem Bogen ist bei einer Frage kein Kreuz. Was speichert der ALLBUS? | 0 / nichts, die Zelle bleibt leer / −9 KEINE ANGABE | −9 KEINE ANGABE | 0 wäre eine Antwort, eine leere Zelle verliert den Grund. −9 hält fest: gefragt, nicht geantwortet (Grundlage 3a). |
-| 4 | Was macht `allbus %>% filter(mode == 3)`? | behält nur die Online-Befragten, alle Variablen bleiben / behält nur die Variable mode / setzt bei allen mode auf 3 | behält nur die Online-Befragten, alle Variablen bleiben | `filter()` wählt Reihen aus. Code 3 ist CAWI, online: 1.587 Reihen, weiterhin 579 Variablen (R lesen, Aufgabe 1). |
-| 5 | Warum ist ein „Mittelwert“ der Wahlabsicht `pv01` Unsinn? | weil zu viele Werte fehlen / weil die Codes Namen für Parteien sind, keine Mengen / weil R damit nicht rechnen kann | weil die Codes Namen für Parteien sind, keine Mengen | 42 = AfD ist eine Rückennummer. R würde rechnen (16,1), die Zahl bedeutet aber nichts (Grundlage 2c). |
+| 4 | Was macht `allbus %>% filter(mode == 3)`? | behält nur die Online-Befragten, alle Variablen bleiben / behält nur die Variable mode / setzt bei allen mode auf 3 | behält nur die Online-Befragten, alle Variablen bleiben | `filter()` wählt Reihen aus. Code 3 ist CAWI, online: 1.587 Reihen, weiterhin 579 Variablen (R lesen, Aufgabe 2). |
+| 5 | Warum ist ein „Mittelwert“ der Wahlabsicht `pv01` Unsinn? | weil zu viele Werte fehlen / weil die Codes Namen für Parteien sind, keine Mengen / weil R damit nicht rechnen kann | weil die Codes Namen für Parteien sind, keine Mengen | 42 = AfD ist eine Rückennummer. R würde rechnen (16,1), die Zahl bedeutet aber nichts (Grundlage 1d). |
 
 ### Dein Skript zum Mitnehmen
 Text: „Alle Vorlagen dieser Sitzung in einer Datei, mit Kommentaren. Öffne sie in RStudio und führe sie Block für Block aus.“ Knopf „Skript herunterladen (sitzung2.R)“, daneben „→ Nachlesen im R-Workshop, Kapitel 4“.
@@ -857,7 +910,7 @@ Kopf der Datei:
 # Statistikatlas, Methoden Ib, ALLBUS 2023 (ZA8831 v1.3.0)
 # Markierte Stellen aus dem Atlas stehen hier mit ihrem Beispielwert.
 ```
-Teile in dieser Reihenfolge (je `# ---- Titel ----`): `start` (Startblock), `rlesen` (Vorlage: nachschlagen und auswählen), `a1a`, `a1b`, `a1c` (mit Beispielwert 2 und der Kommentarzeile darüber `# Für die Papierbögen: die 2 gegen den Code für MAIL tauschen`), `a2`, `a3` (mit `papier`), `a4`. Probier-Vorschläge nicht im Skript.
+Teile in dieser Reihenfolge (je `# ---- Titel ----`): `start` (Startblock), `rlesen` (Vorlage: nachschlagen und auswählen), `a1`, `a2a`, `a2b`, `a2c` (mit Beispielwert 2 und der Kommentarzeile darüber `# Für die Papierbögen: die 2 gegen den Code für MAIL tauschen`), `a3` (mit `papier`), `a4`. Probier-Vorschläge nicht im Skript.
 
 ---
 
@@ -865,17 +918,19 @@ Teile in dieser Reihenfolge (je `# ---- Titel ----`): `start` (Startblock), `rle
 
 | Meldung (RStudio deutsch / Werkstatt englisch) | Ursache | Abhilfe |
 |---|---|---|
-| `We detected a named input. … Did you mean mode == 4?` | `filter(mode = 4)` mit einem Gleichheitszeichen | In `filter()` vergleichst du mit `==`. |
+| `We detected a named input. … Did you mean mode == 2?` | `filter(mode = 2)` mit einem Gleichheitszeichen | In `filter()` vergleichst du mit `==`. |
 | `konnte Funktion "%>%" nicht finden` / `could not find function "%>%"` | Startblock nicht ausgeführt (tidyverse fehlt) | Startblock aus R lesen ausführen, dann noch einmal. |
 | `Objekt 'papier' nicht gefunden` / `object 'papier' not found` | nur die Zeile `codebook(papier, …)` ausgeführt, die Zeile mit `papier <- …` davor nicht; oder Tippfehler im Namen | Die ganze Vorlage ausführen (in RStudio beide Zeilen markieren). Namen genau so schreiben, wie sie angelegt wurden. |
 | `Can't select columns that don't exist. ✖ Column 'Age' doesn't exist.` | Variablenname falsch geschrieben (R unterscheidet Groß- und Kleinschreibung) | Name klein und genau wie im Codebuch: `age`, `pa01`. Im Zweifel mit `find_var()` suchen (Sitzung 1). |
-| `Can't combine x <character> and y <double>.` | `filter(mode == "MAIL")`: Wort statt Code | Den Code nehmen: `filter(mode == 4)`. |
+| `Can't combine x <character> and y <double>.` | `filter(mode == "MAIL")`: Wort statt Code | Den Code nehmen, nicht das Wort, zum Beispiel `filter(mode == 2)`. (Seit 25.11.2026 mit 2 statt 4, weil die Hilfe schon in Aufgabe 1 vor der Frage nach dem MAIL-Code steht.) |
 | keine Fehlermeldung, aber `# A tibble: 0 × 579` | ein Code, der nicht vorkommt, etwa `filter(mode == 1)` (PAPI gab es 2023 nicht) | Unter `Values:` im Codebuch nachsehen, welche Codes vorkommen. |
 | `Datei existiert nicht` / `does not exist` beim Einlesen | Datei liegt nicht im Arbeitsordner | `allbus <- read_spss(file.choose())` und die Datei auswählen (Sitzung 1). |
 
 ---
 
 ## 10. Hinweise für den Umsetzenden
+
+> Ab hier Stand 23.11.2026: „A1“ meint die heutige Aufgabe 2 (Papierbögen), „A2“ die heutige Aufgabe 1 (Fragebogen), „G1b“ die heutige Grundlage 2a, „Grundlage 2a–2c“ die heutigen 1b–1d (siehe Nachtrag 25.11.2026 im Kopf).
 
 - **Werkstatt und `codebook()`:** In webR muss `codebook(...)` die Textfassung zeigen, die `summary(codebook(..., view = FALSE))` ausgibt (siehe Entscheidung 3). Vorschlag: nach `library(mariposa)` in der webR-Sitzung eine Hülle setzen, z. B. `codebook <- function(...) { x <- mariposa::codebook(..., view = FALSE); print(summary(x)); invisible(x) }`, oder `forBrowser` entsprechend erweitern. Im kopierten Code für RStudio bleibt `codebook(allbus, x)` unverändert. Vor dem Bau in webR prüfen, ob `interactive()` dort `TRUE` ist und `codebook()` sonst einen Viewer aufzurufen versucht.
 - **Werkstatt und Ausdruck einer Bauplatte:** `allbus`, `frauen`, `auswahl`, `papier`, `online` zeigen zehn Reihen aus der eigenen, lizenzierten Datei der Studierenden im Browser; das ist in Ordnung. In Texten, Bildern, Zielwerten und Tests stehen keine Einzelwerte. Ausgabebreite 80 Zeichen (dann sichtbar: bei `allbus` `za_nr` bis `splt23_2`, bei `papier` `za_nr` bis `eastwest`; die Spaltenbreite hängt von den ersten zehn Reihen ab).
@@ -890,9 +945,9 @@ Teile in dieser Reihenfolge (je `# ---- Titel ----`): `start` (Startblock), `rle
 
 ## 11. Entscheidungen (selbst getroffen, mit Begründung)
 
-1. **Vier Themen, drei Pflicht, ein Zusatz.** Datenmatrix, Codes/Labels und fehlende Werte sind der Kern der Folien (Teil 3 bis 5) und tragen die Leitfrage; Datentypen umwandeln wurde im Seminar gestrichen (Folie 15: „Heute ohne Umwandeln“) und ist laut Auftrag nur Vorgriff. Darum A4 als Zusatz. Die drei Pflichtaufgaben sind kurz (etwa 37 Minuten), weil viele die Sitzung nachholen und R noch neu ist.
+1. **Vier Themen, drei Pflicht, ein Zusatz.** *(Für den Lernpfad überholt: siehe „Kursplan (26.11.2026)“ oben.)* Datenmatrix, Codes/Labels und fehlende Werte sind der Kern der Folien (Teil 3 bis 5) und tragen die Leitfrage; Datentypen umwandeln wurde im Seminar gestrichen (Folie 15: „Heute ohne Umwandeln“) und ist laut Auftrag nur Vorgriff. Darum A4 als Zusatz. Die drei Pflichtaufgaben sind kurz (etwa 37 Minuten), weil viele die Sitzung nachholen und R noch neu ist.
 2. **`codebook(allbus, x)` mit Variablennamen** statt `codebook(allbus)` und Strg+F (Leitfaden). Grund: So stand es auf den Folien der Sitzung (Folie 4, 11, 13), und in der Werkstatt gibt es keinen Viewer mit Suchfunktion. Das ganze Codebuch bleibt in RStudio möglich (Sitzung 1). Bedenken: Das Kapitel Sitzung 1 sollte dieselbe Form zeigen.
-3. **Textfassung von `codebook()` in der Werkstatt** = `summary(codebook(…, view = FALSE))`. Grund: Nur sie zeigt Labels, Codes und fehlende Werte mit Anzahl. Weil der RStudio-Viewer zusätzlich Häufigkeiten gültiger Codes zeigt (Freq.), die Werkstatt aber nicht, fragt das Kapitel nur nach Angaben, die in beiden stehen: Codes, Wertelabels, fehlende Werte mit Anzahl, Zahl der Reihen. Nicht gefragt wird z. B. „Wie oft −8 bei st01 auf Papier?“ (Werkstatt: Zeile ohne n, Viewer: keine Zeile).
+3. **Textfassung von `codebook()` in der Werkstatt** = `summary(codebook(…, view = FALSE))`. Grund: Nur sie zeigt Labels, Codes und fehlende Werte mit Anzahl. Weil der RStudio-Viewer zusätzlich Häufigkeiten gültiger Codes zeigt (Freq.), die Werkstatt aber nicht, fragt das Kapitel nur nach Angaben, die in beiden stehen: Codes, Wertelabels, fehlende Werte mit Anzahl, Zahl der Reihen. Nicht gefragt wird z. B. „Wie oft −8 bei st01 auf Papier?“ (Werkstatt: Zeile ohne n, Viewer: keine Zeile). **(Überholt am 28.11.2026: Das Lernjournal zeigt `codebook()` jetzt als Tabelle wie der Viewer; siehe Nachtrag 28.11.2026 „codebook() als Tabelle“.)**
 4. **Pipe mit Zeilenumbruch** (`papier <- allbus %>%` ↵ `  filter(mode == 4)`) statt einer Zeile wie auf der Folie. Grund: gleiche Schreibweise wie in Sitzung 4 und allen späteren Kapiteln (rStyle-Regel 1); in R lesen ausdrücklich erklärt.
 5. **A1 mit `auswahl` und Beispielwert ⟦2⟧** statt `papier` mit 4. Grund: Die Vorlage soll ohne Änderung laufen und die Antwort (Code 4, 1.656 Reihen) nicht vorwegnehmen; der Name `papier` wäre bei Code 2 irreführend. A3 und A4 verwenden danach `papier` mit 4 wie auf den Folien.
 6. **Keine Rollen, keine Doppelerfassung mit Ben, kein Zeilencode.** Grund: Design-Nichtziel (Rollenszenarien). Der Kern der alten Aufgabe bleibt: Kreuz → Code (A2, G3a), Fehler oder Konvention (G3c, Plenum A3), −42 und −11 auf Papier (A3), Auflösung 638 / 202 / 357 (A3, Stufe 3).
@@ -971,6 +1026,8 @@ Folien: `Seminarvorbereitung/Sitzung 2/Sitzung2_Folien.pptx` (18 Folien), Live-S
 Geprüft nach `teil-b-plan-pruefung.md`, mit den Plänen von Sitzung 1 und 3 als Nachbarn und einem Hinweis des Koordinators (Sitzung 1 führt TNZ und `frequency()` ein; die Werkstatt zeigt `codebook()` über `summary()`). `Rscript sitzung02-zahlen.R`: Exit 0, „Alle Prüfungen bestanden.“ (neuer Abschnitt „Nachträge aus der Prüfung“ mit 20 weiteren Prüfungen und jeder Vorlage einzeln in einer frischen Umgebung, die nur `allbus` kennt).
 
 ### 1. Schwache Studentin ohne Vorwissen (durchgespielt, Pflicht etwa 38 Minuten: A1 11, A2 12, A3 15)
+*Für den Lernpfad überholt: siehe „Kursplan (26.11.2026)“ oben.*
+
 Befunde: Jeder Schritt ist mit Grundlage und Vorlage lösbar; die Zahl-Ziele stehen wörtlich in der Ausgabe. Gestockt hätte man (a) in G1b, weil die 3.037.434 Zellen schon in Sitzung 1 ausgerechnet wurden (Rätsel ohne Neuigkeit), (b) in R3, weil Sitzung 1 einzelne Variablen mit `frequency()` liest und `codebook(allbus, x)` dort nicht übt, (c) in A2, weil unklar war, wo man die Codes „einträgt“, und Schritt 3 keine Frage hatte.
 Geändert (4):
 - G1b: Kurz überlegen jetzt „Wie viele Steine hat ein Turm?“ (5.246, davon 82 leer bei `ls01`); 3.037.434 nur noch als Erinnerung an Sitzung 1.
@@ -1017,3 +1074,12 @@ Abweichungen vom Plan beziehungsweise Klarstellungen bei der Umsetzung:
 - „So arbeitest du“: Die Zeile „Code-Werkstatt (kennst du aus Sitzung 1)“ kommt über `howToExtra`; der Satz nach „Schon bekannt“ (graue Schilder, „Neu ist heute …“) über `knownNote`.
 - Freie-Karte-Hinweise der Grundlagen sind `MapLink` mit den Konzepten `series`, `labels`, `codebook`, `missing`, `conversion`; Beschriftung nach den Titeln der Karte („Variablen- & Wertelabels“, „Codebuch & Variablensuche“).
 - Auflösungsregel (keine Auflösung, solange eine Frage der Aufgabe offen ist): Kapitel 2 hat keinen eigenen Auflösungstext. Die Zeile „Deine Festlegung vorher war: …“ setzt der gemeinsame Baustein `Questions` schon nach dem ersten Prüfen, auch bei offenen Fragen; das lässt sich nur im Baustein ändern (hier nicht geändert).
+
+### Nachtrag 28.11.2026: codebook() als Tabelle
+
+Das Lernjournal zeigt `codebook()` jetzt als Tabelle wie der Viewer (Controller, `engine.js`/`stil.css`): Zeile „… observations | …“ unter dem Titel, Spalten ID, Name, Type, Label, Values, Value Labels, Freq.; fehlende Werte kursiv unter einem Trennstrich. Entscheidung 3 und der Hinweis zu R3 (Textfassung über `summary()`) gelten nur noch für die Atlas-Seite. Geprüft mit mariposa 0.7.4: Values zeigt nur Codes, die vorkommen (`show_unused = FALSE`; darum fehlt bei `mode` die 1 PAPI), bei mehr als zehn verschiedenen gültigen Werten nur „von - bis (n distinct)“ ohne Wertelabels (`max_values = 10`; so bei `age`, `ls01`, `dw15`); fehlende Codes stehen auch mit Freq. 0 da (−8 bei `st01` in `papier`).
+
+- Lernpfad-Texte in `kapitel.js`, `inhalt.tsx`, `content.ts` (`TEXT_LERNPFAD` für a1_age, a1_educ, a1_ep03, a1_rang, a3_st01, a3_pt03, a3_mfn_papier, a3_mfn_alle; `HINTS_LERNPFAD` a1, a3, a2, u2; `UEBUNG1_FRAGEN` a2_code_cawi) nennen Spalten statt „Value labels“, „Missing values“, „n =“, „Observations“. Atlas-`QUESTIONS`/`HINTS` unverändert.
+- `ReadR` (Karte r3) hat eine Lernpfad-Fassung (`<ReadR lernpfad />`) mit den Spalten der Tabelle; die Atlas-Fassung bleibt.
+- Zum Anfassen, Teil 1: Das Codebuch des Beispiels ist eine Tabelle (`lernpfad/kapitel/k02/codebuch.tsx`), ohne Spalte Freq. und ohne „(… distinct)“: Beide zählen Person 4 mit und würden mit den Zeilen 1 bis 3 ihre Codes verraten.
+- Verstehen „Einen Eintrag im Codebuch lesen“: pa02a als Tabelle mit Freq. (neu `PA02A.freq` = 527, 1542, 2303, 663, 190; geprüft in `sitzung02-zahlen.R` und `allbus.local.test.ts`).

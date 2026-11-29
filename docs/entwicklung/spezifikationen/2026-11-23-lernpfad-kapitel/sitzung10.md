@@ -5,10 +5,74 @@ Stand: 23.11.2026. Teil B des Rollouts (`docs/entwicklung/plaene/2026-11-23-lern
 - **Daten:** ALLBUS 2023, ZA8831 v1.3.0, **gewichtet mit `wghtpew`** (wie ab Sitzung 6 und wie die alte Aufgabe). Nur Aggregate. Steine und Punkte mit Einzelwerten sind konstruierte Beispiele („zum Beispiel …“).
 - **Zahlen:** Jede Zahl dieses Plans steht in `sitzung10-zahlen.R` (gleicher Ordner) und wird dort gegen die gedruckte Ausgabe von mariposa 0.7.4 geprüft. Das Skript führt jede Vorlage in einer frischen Umgebung aus, in der nur `allbus` existiert (wie die Code-Werkstatt, Nachtrag zum Auftrag), einmal so, wie sie dasteht, und einmal gelöst, und prüft, dass jede Vorlage wörtlich in diesem Plan steht. `Rscript sitzung10-zahlen.R` läuft ohne Fehler.
 - **Jede Vorlage läuft für sich:** Jede Vorlage bildet die Variablen, die sie braucht (`demo`, `lage`, `ost` …), in ihrer eigenen Kette mit `mutate()`. Wiederholte Schritte tragen den Kommentar „wie in Aufgabe 1“.
-- **Variablen getrennt:** Die Grundlagen nutzen Lebenszufriedenheit (ls01), Alter (age, agec), Gesundheit (hs01), Familienstand (mstat), Erwerbstätigkeit (work) und konstruierte Beispiele. Die Aufgaben nutzen Demokratiezufriedenheit (ps03), eigene und gesamtwirtschaftliche Lage (ep03, ep01, ep04), Herkunft und Wohnort (dg03), Wohngebiet (eastwest), Schulabschluss (educ) und in einer Probier-Werkstatt die Links-rechts-Einstufung (pa01). Keine Variable kommt in beiden vor.
+- **Variablen getrennt:** Die Grundlagen nutzen Lebenszufriedenheit (ls01), Alter (age, agec), Gesundheit (hs01), Familienstand (mstat), Erwerbstätigkeit (work) und konstruierte Beispiele. Die Aufgaben nutzen Demokratiezufriedenheit (ps03), eigene und gesamtwirtschaftliche Lage (ep03, ep01, ep04), Herkunft und Wohnort (dg03), Wohngebiet (eastwest), Schulabschluss (educ) und in einer Probier-Werkstatt die Links-rechts-Einstufung (pa01). Keine Variable kommt in beiden vor. Ausnahme: die Selbsttest-Frage `ls01 ~ ost` im Lernpfad (verrät keine Aufgabenzahl).
 - **Bausteine:** wie Sitzung 4 (`src/chapter/blocks/`, `src/chapter/workshop/`). Daten und Texte gehören in `src/chapter/s10/content.ts`, feste Zielwerte in `allbus.local.test.ts`.
 - **Schreibweise in diesem Plan:** Texte in „…“ oder als Absatz sind Volltext fürs Kapitel. `code` bleibt im Kapitel Code. ⟦…⟧ markiert anzupassende Stellen in Vorlagen; die Vorlage läuft auch unverändert.
 - **Zahlen in Texten:** deutsch geschrieben (0,461; 3.222). Wo die R-Ausgabe zitiert wird, steht sie in R-Schreibweise (`0.461`). Antwortfelder lesen Eingaben zuerst in R-Schreibweise („4.243“ = 4,243), dann deutsch (siehe Entscheidungen, E9).
+
+
+## Kursplan (26.11.2026)
+
+Nach `docs/entwicklung/plaene/2026-11-26-begriffsaufbau-kurs.md`, §3.1, §3.2 und §3.12, und `docs/entwicklung/arbeitsregeln/regeln.md`. **Maßgeblich für den Lernpfad ist dieser Abschnitt.** Die Zeitangaben in Abschnitt 2 („Zeit“, „Pflichtaufgaben zusammen etwa 40 Minuten“), Entscheidung E2 und die Zeiten im Abschnitt „Prüfung (Agent, 23.11.2026)“ sind für den Lernpfad **überholt** (Aufgabenfolge, Pflicht, Zeiten); sie bleiben als Herleitung und für die Atlas-Seite stehen, die unverändert bleibt.
+
+**Neu gebaut** im Kern (vier Begriffe; Spiralplan §3.2: „keine Ursache, Drittvariable“ und „Dummy (0 und 1)“ sind in K10 **B**):
+1. Kontrollieren mit der Kontrollvariable (Aufgabe 1, Teil 1): nur Personen mit gleichem Wert vergleichen; parallele Linien.
+2. Brutto- und Nettoeffekt (Aufgabe 1, Teil 1; die graue Linie für alle gibt den Bruttoeffekt vor, die eigenen Linien führen zum Nettoeffekt).
+3. Die Drittvariable mit „keine Ursache“ (Aufgabe 1, Teil 2): B ändert sich nur, wenn die Drittvariable mit beiden zusammenhängt; Pfaddiagramm brutto = direkt + Umweg; die Pfeile sind eine Annahme.
+4. Dummyvariable (0/1) und Referenzgruppe (Aufgabe 2, Teil 1; der Wechsel der Referenz in Übung 3): jeder Pfeil vom Maßstab ist das B eines Dummys, die Konstante der Mittelwert der Referenzgruppe, k − 1 Dummies; bei zwei Gruppen der Unterschied der Mittelwerte aus Sitzung 7.
+
+**Aufgefrischt:** Gerade, Steigung B, Konstante, Vorhersage und R² (Sitzung 9), der Unterschied zweier Mittelwerte, Standardfehler und Konfidenzintervall als Klammer (Sitzung 7, Aufgabe 2, Teil 2), p-Wert (Sitzung 5, nur in Übung 2), „ein Zusammenhang ist keine Ursache“ (Sitzung 5), Umpolen und Gewichtung (Sitzung 6). **In den Übungen:** Übung 1 „Was wiegt mehr, und was bleibt vom Ost-West-Unterschied?“ (bisher Aufgabe 3: B und Beta, korrigiertes R², VIF, Bericht), Übung 2 „Ist der Ost-West-Unterschied mit Abitur kleiner?“ (Interaktion, bisher Zusatzaufgabe 4), Übung 3 „Die Referenzgruppe wechseln“ (bisher A2 Schritt 3 und 4), Übung 4 „Was die Lage Deutschlands selbst beiträgt“ (B von `dlage` und R² mit beiden).
+
+### Kern (Reiter „Aufgaben“), Zeit für schwache Studierende
+
+Maßstab wie in K06 bis K09: Teil mit neuem Begriff 4–5, leichter Teil 2–3, Code-Schritt 5–6, Frage 1, Einleitung 1–2. Keine Festlegung im Kern (`a1-p`, `a2-p` entfallen: Ihre Frage beantwortet jetzt das Element). Zahlen: das konstruierte Beispiel mit 16 Personen (`ANFASSEN_BEISPIEL`, `ANFASSEN_VERSCHIEBEN`, `ANFASSEN_KURSPLAN`) und das Rechenbeispiel mit vier Gruppen (`ANFASSEN_DUMMY`), beide als „keine echten Befragten“ beschriftet; echte Zahlen nur im gesperrten Teil 4 von Aufgabe 2.
+
+| Teil | Was die Studierenden tun | Min. |
+|---|---|---|
+| **Aufgabe 1** (`a1`) Einleitung | ps03, ep03, ep01, Umpolen zu `demo`, `lage`, `dlage` | 2 |
+| a1-z Teil 1 Innerhalb der Gruppen | Die graue Linie für alle (Bruttoeffekt 0,97) steht da. Eine Marke auf dem Lineal stellt die Steigung zweier gestrichelter Linien durch die Mittelpunkte beider Gruppen ein; geprüft: 0,30 bis 0,70 (Gruppen 0,41 und 0,61, Modell 0,50; im Raster 0,05 neun Stellungen), Rückmeldung nur „steiler“ oder „flacher“. Danach die parallelen Linien des Modells, Nettoeffekt, Kontrollvariable mit „Kurz gesagt“ | 5–6 |
+| a1-z Teil 2 Wann ändert sich B? | Regler mit sechs Stellungen verschiebt die Gruppen beim Einkommen; dazu eine Wahl „Was ist bei dieser Stellung anders als im Beispiel?“ (gleich viel verdienen / gleich zufrieden / gleich groß); geprüft: die einzige Stellung mit Brutto = Netto und die Wahl „gleich viel“. Fallen die Striche zusammen, steht nur einer da. Danach Drittvariable, das Pfaddiagramm (brutto 0,97 = 0,50 direkt + 0,47 Umweg), „Die Pfeile sind eine Annahme“, keine Ursache; unter dem Pfaddiagramm der Hinweis, dass es für das Beispiel aus Teil 1 gilt | 5–6 |
+| a1-1 Code `a1` (Schritt 2) | `demo ~ lage`; B und R² notieren (der Vorlagenkommentar sagt jetzt „im zweiten Modell“, keine Erklärung zur Zählung mehr) | 5–6 |
+| a1-2 ändern (Schritt 3) | `+ dlage` im Block aus Schritt 2, erneut ausführen | 4–5 |
+| a1-4 Fragen (Schritt 4) | `a1a` B allein, `a1b` B mit `dlage`, `a1e` was das B heißt (Wortlaut ohne 0,198 und ohne 19,8 %), `a1f` warum kleiner | 4–5 |
+| **Summe Aufgabe 1** | 2 Teile, 2 Code-Schritte, 4 Fragen | **25–30, typisch 27** |
+| **Aufgabe 2** (`a2`) Einleitung | Tabelle der vier Gruppen von `dg03`, Prägung oder Ort | 2 |
+| a2-z Teil 1 Eine Gruppe als Maßstab | Maßstab wählen (Radios über dem Bild), drei Pfeilspitzen in den Zeilen der anderen Gruppen ziehen (Marke, VoiceOver 0,25); geprüft: jede Spitze höchstens 0,15 neben dem Mittelwert; Rückmeldung je Gruppe „falsche Richtung“, „zu kurz“, „zu lang“. Danach Dummy (0/1), Referenzgruppe mit „Kurz gesagt“ (nur Vergleichspunkt, nicht „besser“), Konstante, k − 1 Dummies, bei zwei Gruppen der Unterschied der Mittelwerte aus Sitzung 7 | 5–6 |
+| a2-z Teil 2 Wie sicher ist jeder Pfeil? | Maßstab „allein“, jede Spitze mit ihrer Klammer (95-%-Konfidenzintervall, B ± 1,96 Standardfehler); eine Wahl: welche Klammer über die 0 reicht und warum (die kleine Gruppe „in einer WG“; „bei den Eltern“ liegt gleich weit weg, ihre Klammer nicht). Danach eine zweite Achse in B, die 0 beim Maßstab: das Lehrbuch-Bild | 3 |
+| a2-1 Code `a2` (Schritt 2) | `to_dummy(dg03)`, Konstante, drei B und ihre Konfidenzintervalle | 6–7 |
+| a2-5 Fragen (Schritt 3) | `a2b` B der Ost-Bleibenden, `a2d` Muster, `a2e` Konfidenzintervalle (Stamm ohne die Intervallgrenzen; `a2a` steht jetzt in Übung 3 neben `a2f`) | 3–4 |
+| a2-z Teil 3 In Aufgabe 2 (gesperrt) | öffnet sich, wenn `a2b`, `a2d` und `a2e` richtig sind: dasselbe Bild mit den echten B und Klammern (Referenz West-Bleibende, ohne die Zahl der Konstante) | 0–1 |
+| **Summe Aufgabe 2** | 2 Teile und 1 gesperrter, 1 Code-Schritt, 3 Fragen | **17–22, typisch 19** |
+| **Kern zusammen** | 4 Teile zum Anfassen (dazu 1 gesperrter), 3 Code-Schritte, 7 Fragen, 4 neu gebaute Begriffe | **42–52, typisch 46** |
+
+Nach der Gegenlesung (26.11.2026) neu geschätzt, mit dem strengeren Maßstab der Gegenlesung (Aufgabe 1 dauert fast immer länger). Danach lag der Kern typisch bei 49. Nach Entscheidung des Controllers ist darum Teil 2 von Aufgabe 2 („Ein anderer Maßstab“) nach Übung 3 gewandert (Schritt `u3-z`, Baustein `AnfassenMassstab`), deren Thema genau der Wechsel der Referenz ist: typisch 46. Im Kern steht „andere Referenz, andere B, gleiche Vorhersagen“ nur noch als Verweis auf Übung 3 (A2 Teil 1, Verstehen `k2-dummies`); Mitnehmen nennt es unter den Übungen. Zweite Möglichkeit: Die Vorlage von Aufgabe 1 rechnet beide Modelle untereinander, statt `+ dlage` im Journal zu ergänzen; das spart den Notiz-Umweg, etwa 2 Minuten, nimmt aber den Code-Schritt „anpassen“.
+
+Gekürzt gegenüber der Fassung vom 25.11.: die Festlegungen `a1-p` und `a2-p`, die Lesen-Schritte `a1-3` (jetzt Übung 4) und `a2-4` (im Text von `a2-5`), die Taschenrechner-Vorhersage `a2-2` und der Referenzwechsel `a2-3` mit `a2c` und `a2f` (Übung 3), `a1c` und `a1d` (Übung 4), Aufgabe 3 ganz (Übung 1). Teil 2 (früher 3) von Aufgabe 2 fragt in einer Wahl nach Gruppe und Grund zugleich, und der Satz zur Suppression steht nur noch in Verstehen (`k1-dritt`, `k1-alter`): je etwa eine halbe Minute. Alle Fragen eines Blocks stehen gleichzeitig da; darum nennt kein Text einer Frage die Antwort einer anderen (`TEXT_LERNPFAD`, Test mit `src/tasks/kit/antwortLecks.ts` in `content.test.ts`, Kern, Übungen und Seitentexte).
+
+### Nachtrag 27.11.2026: Funktionen im Kern
+
+Auftrag `.superpowers/sdd/funktionen/auftrag.md`: `frequency()` stand in Sitzung 10 bisher nur in der Atlas-Vorlage `r_dummy` („R lesen“, `frequency(mstat_1, weights = wghtpew)`), nie in einem Kern-Schritt. Jetzt kommt es im Kern vor, als kleine zusätzliche Vorlage, nur im Lernpfad (`TEMPLATES_LERNPFAD` in `content.ts`, geprüft in `sitzung10-zahlen.R`, Abschnitt „Funktionen im Kern“; nicht als `r`-Block in diesem Plan, weil der Plan-Abgleich nur die Atlas-Vorlagen kennt). Kein neuer Schritt, kein neuer Teil zum Anfassen, kein neu gebauter Begriff, keine neue Frage.
+
+- **Aufgabe 2, Schritt 2 (`a2-1`), `a2f_lp` „Vorlage 2: einen Dummy auszählen“:** bildet `demo` wie `a2`, behält mit `drop_na(demo)` nur die Befragten mit Demokratiefrage, bildet mit `to_dummy(dg03)` die Dummies und zählt `frequency(dg03_2)` aus, gezählt, nicht gewichtet. Ausgabe: nur die Werte 0 (3.163) und 1 (91), gültig 3.254, System 367. Ein Satz im Schritttext und ein Denkschritt: Ein Dummy kennt nur 0 und 1; die 1 kommt so oft vor, wie der Aufgabentext für Ost→West nennt (91). Die Ausgabe enthält kein B, keine Konstante und kein Konfidenzintervall (Antworten von `a2b`, `a2d`, `a2e`).
+- **Verstehen:** Karte `k2-dummies` hat den Abschnitt „Und die zweite Vorlage?“ mit `<Code k="a2f_lp" />`, ohne Zahlen. `meta.json`: Ziel „Werkzeug“, „bekannt“ (`frequency()` Sitzung 1, `drop_na()` Sitzung 4).
+
+| Teil | vorher | nachher |
+|---|---|---|
+| a2-1 Code (+ `a2f_lp`, zwei Wertzeilen) | 6–7 | 7–9 |
+| **Kern zusammen** | **42–52, typisch 46** | **43–54, typisch 48** |
+
+Gespart ist nichts: Die Vorlage ist vorausgefüllt und hat keine Frage. Billige Kürzung, falls nötig: den Denkschritt zur zweiten Vorlage streichen und sie nur ausführen lassen (−0,5).
+
+### Übungsaufgaben (`uebung: true`)
+
+| Übung | Inhalt | Min. |
+|---|---|---|
+| Übung 1 (`a3`) | Was wiegt mehr, und was bleibt vom Ost-West-Unterschied? Festlegung, Zum Anfassen jetzt mit zwei Aufgaben (Abstand bei gleichem Einkommen schätzen, richtig 1,0 bis 2,0; wie viel bleibt: zwei Drittel; danach das Lehrbuch-Bild der parallelen Geraden), vier Prädiktoren, B und Beta, Brutto und Netto von `ost`, Fragen `a3a` bis `a3f` (`a3c` ohne die Beta-Zahlen von `a3b`), Bericht | 25–30 |
+| Übung 2 (`a4`) | Interaktion `ost * abitur`, unverändert bis auf den Wortlaut (`a4a` bis `a4c` ohne die Antwort von `a4a`; „Übung 1“ statt „Aufgabe 3“) | 20–25 |
+| Übung 3 (`u3`) | Zum Anfassen „ein anderer Maßstab“ (`u3-z`, bisher A2 Teil 2: vom Maßstab „allein“ aus einen anderen wählen, zwei Wahlen: was sich ändert, was das Modell vorhersagt), Vorhersage Ost→West mit R als Taschenrechner (`a2-2`), Referenz wechseln im Block aus Aufgabe 2 (`a2-3`, Schrittart `aendern` mit Knopf zum Block), Fragen `a2a` (Konstante vor dem Tausch), `a2c`, `a2f` (Konstante danach) | 14–16 |
+| Übung 4 (`u4`) | Ausgabe nach Aufgabe 1, Schritt 3 lesen (`a1-3`): B von `dlage` und R² mit beiden, Fragen `a1c`, `a1d` | 5–6 |
+
+Fachbegriffe (`lernpfad/begriffe.json`): `dummy` steht jetzt bei Kapitel 10 (Karte `k2-zwei`, bisher Kapitel 5, `k1-regel`) und `drittvariable` bei Kapitel 10 (neue Karte `k1-dritt`, bisher Kapitel 6, `k4-dritt`), weil K10 beide nach dem Spiralplan baut (Dummy: K05 W, K10 B; Drittvariable: K06 Ü, K10 B). `kontrollvariable`, `referenzgruppe`, `bruttoeffekt` und `nettoeffekt` standen schon bei Kapitel 10. Neue Zahlen und Texte in `content.ts`: `ANFASSEN_KURSPLAN`, `ANFASSEN_DUMMY`, `KERN_FRAGEN`, `TEXT_LERNPFAD`, `HINTS_LERNPFAD`, `SELF_TEST_LERNPFAD` (eine neue Frage zur 0/1-Variable mit `ls01 ~ ost`, Zahlen `SELBSTTEST_OST`), geprüft in `content.test.ts` und `sitzung10-zahlen.R` (Abschnitt „Lernpfad, Kursplan“).
 
 ---
 
@@ -23,13 +87,12 @@ Stand: 23.11.2026. Teil B des Rollouts (`docs/entwicklung/plaene/2026-11-23-lern
 - „Vier Themen“ – „je erst die Grundlage, dann die Aufgabe; im Seminar direkt zur Aufgabe springen“
 - „Zum Schluss“ – „Überblick, Wichtigstes, Selbsttest, Skript“
 
-**Was du nach dieser Sitzung kannst** (Lernziele, als Liste):
-1. eine lineare Regression mit mehreren Prädiktoren rechnen und Gruppen als Dummyvariablen mit einer Referenzgruppe ins Modell nehmen *(Verfahren)*
-2. einen Regressionskoeffizienten B in einem Modell mit mehreren Prädiktoren als „bei gleichen Werten der anderen Prädiktoren“ lesen und erklären, warum sich B ändert, wenn ein zweiter Prädiktor dazukommt *(Interpretation)*
-3. B einer Dummyvariable als Abstand zur Referenzgruppe lesen und die Konstante als Mittelwert der Referenzgruppe *(Interpretation)*
-4. Prädiktoren mit dem standardisierten Koeffizienten Beta vergleichen und R² gegen das korrigierte R² abwägen *(Interpretation)*
-5. die Voraussetzungen einer multiplen Regression nennen und prüfen: keine starke Multikollinearität (VIF), keine Dummyfalle, keine einzelnen Fälle mit großem Einfluss, ein Zusammenhang, der für alle gleich gilt oder als Interaktion ins Modell kommt; dazu, was man kontrollieren sollte und was nicht *(Voraussetzungen)*
-6. `y ~ x1 + x2` in `linear_regression()` lesen und anpassen, mit `to_dummy()` Dummies bilden, in der Ausgabe von `summary()` Model Summary, Coefficients und Collinearity Statistics finden; `*` für eine Interaktion lesen *(Code lesen)*
+**Was du nach dieser Sitzung kannst** (Lernziele, als Liste; neu gefasst nach „Verfahren zuerst, R als Werkzeug“, 25.11.2026):
+1. **Verstehen:** sehen, dass sich ein Zusammenhang ändern kann, wenn man weitere Merkmale berücksichtigt, und warum: In einem Modell mit mehreren Prädiktoren gilt jedes B bei gleichen Werten der anderen
+2. **Verfahren:** eine multiple Regression aufstellen, Gruppen als Dummyvariablen mit einer Referenzgruppe ins Modell nehmen und eine Interaktion ergänzen, wenn ein Unterschied nicht für alle gleich groß sein muss
+3. **Deuten und berichten:** Brutto- und Nettoeffekt unterscheiden, B einer Dummyvariable als Unterschied zur Referenzgruppe und die Konstante als ihren Mittelwert lesen, Prädiktoren mit Beta vergleichen und in einem Bericht sagen, was konstant gehalten wurde
+4. **Voraussetzungen und Grenzen:** korrigiertes R², Multikollinearität (VIF) und Dummyfalle prüfen, einflussreiche Fälle erkennen, wissen, was man kontrollieren sollte und was nicht, und dass auch viele Kontrollen keine Ursache beweisen
+5. **Werkzeug in R:** `linear_regression()` mit mehreren Prädiktoren (`+`) und `summary()` (Model Summary, Coefficients, Collinearity Statistics), Dummies mit `to_dummy()`, Interaktion mit `*`
 
 **Hinweis „schon bekannt“ (grau):** „Schon bekannt und hier nur kurz erinnert: der Startblock und TNZ: SPLIT (Sitzung 1), `filter()` und dass Codes oft nur Namen sind (Sitzung 2), die Standardabweichung (Sitzung 3), Ketten mit `%>%` und Ausreißer im Boxplot (Sitzung 4), AV und UV, `mutate()` mit `rec()`, `rules = "rev"` zum Umpolen und Dummyvariablen mit 0 und 1 (Sitzung 5), Gewichten mit `weights = wghtpew` und die Drittvariable (Sitzung 6), t-Test, Konfidenzintervall und p-Wert (Sitzung 7), der Index (Sitzung 8), `linear_regression()` mit `summary()`, Prädiktor, Konstante, Steigung B, Beta bei einer UV, Residuum, R², Linearität, Ausreißer und gleiche Fehlervarianz sowie die Variablen `demo` und `lage` (Sitzung 9). Solche Stellen tragen ein graues Schild „kennst du aus Sitzung …“.“
 
@@ -42,6 +105,8 @@ Stand: 23.11.2026. Teil B des Rollouts (`docs/entwicklung/plaene/2026-11-23-lern
 ---
 
 ## 2 Themen, Grundlagen, Aufgaben
+
+*Für den Lernpfad überholt (Pflicht, Zeiten): siehe „Kursplan (26.11.2026)“ oben.*
 
 | Thema | Grundlage (Variablen) | Aufgabe (Variablen) | Art | Zeit |
 |---|---|---|---|---|
@@ -313,7 +378,7 @@ Text: „Arbeite in der Code-Werkstatt direkt hier oder in RStudio. In RStudio f
 
 ```r
 # Demokratiezufriedenheit aus der eigenen wirtschaftlichen Lage
-# umgepolt, damit höher = zufriedener bzw. besser (dlage brauchst du in Schritt 2)
+# umgepolt, damit höher = zufriedener bzw. besser (dlage brauchst du im zweiten Modell)
 allbus %>%
   mutate(
     demo  = rec(ps03, rules = "rev"),
@@ -356,13 +421,13 @@ allbus %>%
 | id | Art | Label | Optionen | Ziel | Toleranz | Text richtig | Text falsch / Hinweis | Hilfezeile |
 |---|---|---|---|---|---|---|---|---|
 | a1a | number | Modell nur mit `lage`: Wie groß ist B von `lage`? | – | 0.461 | 0.005 | 0,461: Pro Stufe bessere eigene Lage sagt das Modell 0,46 Punkte mehr Demokratiezufriedenheit voraus. | Lies unter Coefficients in der Zeile `lage` die Spalte B. Sonderfall 2,5 (± 0,005): Das ist die Konstante (Intercept). Sonderfall 0,29 (± 0,005): Das ist Beta, gefragt ist B. | Aus Schritt 1, Spalte B. |
-| a1b | number | Modell mit `lage + dlage`: Wie groß ist B von `lage` jetzt? | – | 0.198 | 0.005 | 0,198: weniger als halb so viel wie allein. | Hast du `+ dlage` ergänzt? In der Zeile „Formula“ muss `demo ~ lage + dlage` stehen. Sonderfall 0,461: Das ist noch das Modell aus Schritt 1. | Aus Schritt 2, Zeile `lage`, Spalte B. |
+| a1b | number | Modell mit `lage + dlage` aus Schritt 2: Wie groß ist B von `lage` jetzt? | – | 0.198 | 0.005 | 0,198: weniger als halb so viel wie allein. | Hast du `+ dlage` ergänzt? In der Zeile „Formula“ muss `demo ~ lage + dlage` stehen. Sonderfall 0,461: Das ist noch das Modell aus Schritt 1. | Aus Schritt 2, Zeile `lage`, Spalte B. |
 | a1c | number | Modell mit `lage + dlage`: Wie groß ist B von `dlage`? | – | 0.668 | 0.005 | 0,668: Pro Stufe bessere Einschätzung der Lage Deutschlands 0,67 Punkte mehr, bei gleicher eigener Lage. | Lies die Zeile `dlage`, Spalte B. Sonderfall 0,415 (± 0,005): Das ist Beta. | – |
 | a1d | number | Wie groß ist R Square im Modell mit beiden Prädiktoren? | – | 0.228 | 0.005 | 0,228: Beide zusammen erklären knapp 23 % der Streuung, die eigene Lage allein 8,4 %. | Lies unter Model Summary die Zeile R Square. Sonderfall 0,084: Das ist das Modell aus Schritt 1. | – |
 | a1e | choice | Was heißt B = 0,198 für `lage` im Modell mit beiden? | gleich: „Bei gleicher Einschätzung der Lage Deutschlands geht eine Stufe bessere eigene Lage mit 0,2 Punkten mehr Demokratiezufriedenheit einher.“; prozent: „Die eigene Lage erklärt 19,8 % der Demokratiezufriedenheit.“; macht: „Wer seine eigene Lage um eine Stufe verbessert, wird dadurch 0,2 Punkte zufriedener mit der Demokratie.“ | gleich | – | Genau: B gilt bei gleichem Wert des anderen Prädiktors. | bei „prozent“: B ist keine Prozentzahl. Wie viel erklärt wird, sagt R², und das für das ganze Modell. Bei „macht“: Die Regression vergleicht Menschen, sie zeigt nicht, was passiert, wenn sich eine Person verändert. „Dadurch“ behauptet eine Ursache. | – |
 | a1f | choice | Warum ist B von `lage` mit `dlage` im Modell kleiner? | zusammen: „Wer die eigene Lage gut einschätzt, sieht meist auch die Lage Deutschlands besser. Ein Teil des ersten B gehörte zur Einschätzung der Lage Deutschlands.“; r2: „Weil R² größer geworden ist.“; weniger: „Weil im zweiten Modell weniger Befragte sind.“ | zusammen | – | Genau. Die beiden Einschätzungen hängen zusammen. Hält man die Lage Deutschlands gleich, bleibt für die eigene Lage nur noch 0,198. | bei „r2“: R² steigt, weil `dlage` viel erklärt. Das ändert aber nicht von selbst B von `lage`; B ändert sich, weil die beiden Prädiktoren zusammenhängen. Bei „weniger“: N sinkt nur von 3.603 auf 3.589 (gewichtet). Das erklärt keinen Sprung von 0,461 auf 0,198. | – |
 
-**Hilfe, Stufe 1: Denkanstoß:** „Im ersten Modell steckt in B von `lage` alles, was mit der eigenen Lage zusammenhängt, auch die Einschätzung des Landes, die oft mitläuft. Im zweiten Modell hat die Lage Deutschlands ihre eigene Zeile. B von `lage` gilt jetzt bei gleicher Einschätzung des Landes.“
+**Hilfe, Stufe 1: Denkanstoß:** „Vergleiche die beiden Modelle: Im ersten steht nur die eigene Lage, im zweiten hat die Lage Deutschlands ihre eigene Zeile. Frag dich, welche Menschen B von `lage` im zweiten Modell miteinander vergleicht.“
 
 **Hilfe, Stufe 2: Wo schaue ich?:** „B steht unter Coefficients in der Spalte B, in der Zeile der Variable. R Square steht unter Model Summary. Für Schritt 2 änderst du nur die Formel: `demo ~ lage + dlage`. Die Variable `dlage` bildet die Vorlage schon in `mutate()`.“
 
@@ -745,7 +810,7 @@ allbus %>%
 | a3e | choice | Was sagen die VIF-Werte (1,005 bis 1,208)? | gut: „Kein Problem: Die Prädiktoren hängen kaum untereinander zusammen.“; schlecht: „Problem: Die Werte liegen über 1, also gibt es Multikollinearität.“; avz: „Die Prädiktoren hängen kaum mit der Demokratiezufriedenheit zusammen.“ | gut | – | Genau. Der größte VIF ist 1,208 (dlage), weit unter 10. Eigene Lage und Lage Deutschlands hängen etwas zusammen, das hast du in Aufgabe 1 gesehen, aber nicht so eng, dass das Modell sie nicht trennen kann. | bei „schlecht“: 1 ist der kleinste mögliche VIF. Ein Problem meldet mariposa ab 10. Bei „avz“: Der VIF sagt nichts über den Zusammenhang mit der abhängigen Variable, nur über die Prädiktoren untereinander. | Collinearity Statistics, Spalte VIF. |
 | a3f | number | Zweite Vorlage, `ost` allein: Wie groß ist B von `ost`? | – | -0.624 | 0.005 | −0,624 ohne Kontrollen, −0,521 mit Lage und Abitur. Gut vier Fünftel der Lücke bleiben (0,521 ÷ 0,624 ≈ 0,83). Mit Unterschieden in Lage und Abitur hängt nur ein kleiner Teil des Ost-West-Unterschieds zusammen. | Lies in der Ausgabe der zweiten Vorlage die Zeile `ost`, Spalte B. Sonderfall −0,521: Das ist das B aus der ersten Vorlage, mit Kontrollen. | Aus Schritt 3. |
 
-**Hilfe, Stufe 1: Denkanstoß:** „B sagt, wie viel sich die Vorhersage pro Schritt ändert, und ein Schritt ist bei jedem Prädiktor etwas anderes. Beta rechnet alle auf dieselbe Einheit um. Für die Lücke vergleichst du B von `ost` mit und ohne die anderen Prädiktoren.“
+**Hilfe, Stufe 1: Denkanstoß:** „B sagt, wie viel sich die Vorhersage pro Schritt ändert. Überleg bei jedem Prädiktor, was ein Schritt dort bedeutet: eine Stufe auf einer Skala oder der Wechsel von einer Gruppe zur anderen. Für die Lücke vergleichst du B von `ost` mit und ohne die anderen Prädiktoren.“
 
 **Hilfe, Stufe 2: Wo schaue ich?:** „B und Beta stehen unter Coefficients, nebeneinander. Adjusted R Square steht unter Model Summary, die VIF ganz unten unter Collinearity Statistics. Das B von `ost` ohne Kontrollen steht in der Ausgabe der zweiten Vorlage.“
 
@@ -806,7 +871,7 @@ Beispiel zuerst: „Sind Erwerbstätige zufriedener mit ihrem Leben als Nicht-Er
 
 Text: „Im Modell schreibt man dafür `ls01 ~ erwerb * ab60`. R gibt vier Zeilen aus: Konstante 6,339 (nicht erwerbstätig, unter 60), `erwerb` 1,091 (Abstand der Erwerbstätigen unter 60), `ab60` 1,233 (Abstand der Älteren zu den Jüngeren, beide nicht erwerbstätig), `erwerb:ab60` −1,035 (um so viel ist der Erwerbs-Abstand ab 60 anders). Der Doppelpunkt bezeichnet die Interaktion.“
 
-**Kurz überlegen** (Zahlenfeld, „Prüfen“): „Wie groß ist der Abstand zwischen Erwerbstätigen und Nicht-Erwerbstätigen ab 60 laut Modell? Rechne B von `erwerb` plus B von `erwerb:ab60`.“
+**Kurz überlegen** (Zahlenfeld, „Prüfen“): „Wie groß ist der Abstand zwischen Erwerbstätigen und Nicht-Erwerbstätigen ab 60 laut Modell? Rechne B von `erwerb` plus B von `erwerb:ab60` (beide 0/1-Variablen bildet man mit `rec()` aus `work` und `age`).“
 - Ziel 0,056, Toleranz 0,01.
 - richtig: „0,056: 1,091 minus 1,035. Ab 60 macht die Erwerbstätigkeit fast keinen Unterschied, unter 60 einen großen (1,091).“
 - falsch: „Der Abstand ab 60 ist der Abstand unter 60 (B von `erwerb`, 1,091) plus die Interaktion (−1,035).“
@@ -843,7 +908,7 @@ Einleitung: „In Aufgabe 3 ist die Ost-West-Lücke mit Lage und Abitur im Model
 
 ```r
 # Ost-West-Unterschied und Abitur
-# demo wie in Aufgabe 1, ost und abitur wie in Aufgabe 3
+# demo wie in Aufgabe 1, ost und abitur wie in der Aufgabe mit vier Prädiktoren
 allbus %>%
   mutate(
     demo   = rec(ps03, rules = "rev"),
@@ -975,11 +1040,11 @@ Häufige Verwechslung: „„einhergehen“ ist kein umständliches Wort für �
 - „Beta vergleicht Prädiktoren in derselben Einheit. Das größte B ist nicht automatisch der stärkste Prädiktor.“
 - „R² steigt mit jedem Prädiktor; das korrigierte R² nur, wenn er mehr erklärt als Zufall.“
 - „VIF ab 10 heißt: Prädiktoren sagen fast dasselbe. Einzelne Fälle weit draußen können B kippen, vor allem in kleinen Gruppen. Gilt ein Abstand nicht für alle, gehört eine Interaktion mit `*` ins Modell.“
-- „In R: `linear_regression(y ~ x1 + x2, weights = wghtpew) %>% summary()`, Dummies mit `to_dummy()`, Interaktion mit `*`.“
+- „In R: `linear_regression(<AV> ~ <Prädiktor 1> + <Prädiktor 2>, weights = wghtpew) %>% summary()`, Dummies mit `to_dummy()`, Interaktion mit `*`.“
 
 ### Prüf dich selbst (6 Fragen, je Auswahl mit Begründung bei jeder Option)
 
-1. „Im Modell `ls01 ~ age + gesund` ist B für `age` 0,024. Was heißt das?“
+1. „Im Modell `ls01 ~ age + gesund` (mit `gesund` wie in der Vorlage aus „R lesen“) ist B für `age` 0,024. Was heißt das?“
    - „Bei gleicher Gesundheit geht ein Jahr mehr mit 0,024 Punkten mehr Lebenszufriedenheit einher.“ ✓ „Genau: B gilt bei gleichem Wert der anderen Prädiktoren.“
    - „Ältere sind insgesamt 0,024 Punkte pro Jahr zufriedener.“ ✗ „Insgesamt, ohne Gesundheit, sind es 0,008 pro Jahr. 0,024 gilt bei gleicher Gesundheit.“
    - „Das Alter erklärt 2,4 % der Lebenszufriedenheit.“ ✗ „B ist keine Prozentzahl; wie viel erklärt wird, sagt R².“
@@ -1029,7 +1094,7 @@ Inhalt von `sitzung10.R` (in dieser Reihenfolge, Vorlagen gelöst, jeweils mit e
 | `Variables not found in data: `demo` and `lage`.` | Die Variablen gibt es noch nicht: Der `mutate()`-Teil fehlt oder wurde gelöscht. Jede Werkstatt beginnt mit dem frischen `allbus`. | Die ganze Vorlage ausführen, mit `mutate()`. Mit „Zurücksetzen“ holst du sie zurück. |
 | `Variable not found in data: `dg03_5`.` | `dg03` hat nur vier Gruppen, also gibt es nur `dg03_1` bis `dg03_4`. | Nur Dummies mit vorhandenen Codes nehmen. |
 | `Variables not found in data: `dg03_1` and `dg03_2`.` | `to_dummy(dg03)` fehlt in der Kette. | Die Zeile `to_dummy(dg03) %>%` vor `linear_regression()` stehen lassen. |
-| `konnte Funktion "dlage" nicht finden` | In der Formel steht `%>%` statt `+` (`demo ~ lage %>% dlage`). | Prädiktoren in der Formel mit `+` verbinden. |
+| `konnte Funktion "dlage" nicht finden` | In der Formel steht `%>%` statt `+`, etwa zwischen `lage` und `dlage`. | Prädiktoren in der Formel mit `+` verbinden, wie in der Vorlage. |
 | `Unerwartete(s) ','` | In der Formel steht ein `+` ohne Prädiktor dahinter (`demo ~ lage + , weights = …`). | Den Prädiktor hinter `+` ergänzen oder das `+` löschen. |
 | kein Fehler, aber in „Formula“ fehlt ein Prädiktor | Komma statt Plus (`demo ~ lage, dlage`). R rechnet still nur mit `lage`. | Zeile „Formula“ prüfen; Prädiktoren mit `+` verbinden. |
 | `ℹ Excluded due to perfect collinearity (matching SPSS): `dg03_4`` | Kein Fehler: Alle vier Dummies stehen in der Formel (Dummyfalle). R wirft einen hinaus; er wird zur Referenz. | Absichtlich einen Dummy weglassen, damit du selbst wählst, wer die Referenz ist. |
@@ -1099,3 +1164,12 @@ Alle Zahlen per Rscript bestätigt; zusätzlich nachgerechnet: Abstand im Osten 
 - **A4 Festlegen:** Die Option „etwa gleich“ heißt jetzt „kaum anders“ (die Lücke ist nicht „gleich“; passt zur Rückmeldung zu `ost:abitur`).
 - **Auflösung:** Die Auflösung erscheint nur, wenn keine Frage der Aufgabe mehr offen ist (`noneOpen` in `Check.tsx`); geprüft, unverändert.
 - **Nicht umgebaut:** `MapLink`, `knownNote` und weitere neue Bausteine ersetzen hier keine lokale Notlösung, die sich ohne Umbau funktionierender Fragen-Komponenten lohnt.
+
+## Nachtrag Aufgaben-Abgleich (28.11.2026)
+
+**Übung 3 und 4 beginnen wieder mit „Erst festlegen“** (Schritt-Ids `u3-p` und `u4-p`; bis zur Nachbesserung `a2-p` und `a1-p` wie bis zum Kursplan in Aufgabe 2 und 1). Die alten Festlegungen (was mit B der eigenen Lage passiert; Prägung oder Ort) fragen heute die Kernfragen a1b/a1f und a2d; darum neue Gegenstände und neue Ids aus `FESTLEGUNG_LERNPFAD` (content.ts): `u3-tipp` „Welches Vorzeichen haben die B der drei anderen Gruppen, wenn die Ost-Bleibenden die Referenz sind?“ (alle negativ / teils, teils / alle positiv; +0,705, +0,540, +0,671), `u4-tipp` „Wie groß ist das B der Lage Deutschlands, verglichen mit dem der eigenen Lage?“ (kleiner / etwa gleich / deutlich größer; 0,668 gegen 0,198). Auflösung erst, wenn alle Fragen der Übung richtig sind; Stamm, Optionen und Auflösung nennen keine Antwort einer anderen Frage (Test in `content.test.ts`, Zahlen in `sitzung10-zahlen.R`). Alle übrigen Schritte der beiden Übungen rücken um eins (Schritttexte, `TEXT_LERNPFAD` a2c und a2f, `HINTS_LERNPFAD.u3`, Verstehen `gu3`/`gu4`, `AnfassenMassstab`). Je etwa 1 Minute mehr; der Kern bleibt unverändert.
+
+## Nachbesserung nach der Gegenlesung des Aufgaben-Abgleichs (28.11.2026)
+
+- Schritt-Ids der Festlegungen: `u3-p` statt `a2-p` (Übung 3), `u4-p` statt `a1-p` (Übung 4), Befund 3. Mitgezogen: `kapitel.js`, Verstehen `gu3`/`gu4` (Weg, Bezug-Badges der Karten `k2-wechsel` und `k1-vorhersage`), Kommentar in `content.ts`. Grund: Die Engine merkt sich „erledigt“ je Schritt-Id, die Wahl je Festlegungs-Id. Mit der alten Schritt-Id sah die neue Festlegung bei einem alten Speicherstand erledigt aus, ohne Wahl. Alte `fertig`-Einträge bleiben verwaist und zählen nicht.
+- „?“-Fenster der Festlegung von Übung 3 (Befund 5): Der Punkt „Erinner dich an deine Ausgabe aus Aufgabe 2: Wo lagen die Ost-Bleibenden …?“ ist ersetzt durch „Leg dich fest, bevor du in deinen Ausgaben nachschaust. In Schritt 4 siehst du es.“ Die Festlegung von Übung 4 (B von `dlage`, steht schon in der Kernausgabe) bleibt als bewusstes Übertragen; gemeldet an den Dozenten.

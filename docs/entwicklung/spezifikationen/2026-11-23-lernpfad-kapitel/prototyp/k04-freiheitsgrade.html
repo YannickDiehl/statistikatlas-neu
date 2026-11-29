@@ -1,0 +1,325 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prototyp K04: Freiheitsgrade</title>
+<style>
+:root{--ink:#1E2D3C;--txt:#2B3540;--paper:#FFFDF9;--side:#FFF6EC;--line:#EFE6DA;--line2:#E3D6C4;--mute:#5F6A74;
+  --blau:#86B9DE;--blaud:#2C6CA8;--blauh:#EAF5FC;--gruen:#8FCBA6;--gruend:#2f7a4f;--gruenh:#EDF8F1;--gelb:#FFE7A3;--gelbd:#7a5c0c;--gelbh:#FFF6DA;
+  --lila:#A79FE2;--lilad:#5b4fb0;--lilah:#F1EFFC;--rot:#a0452f;--roth:#fdeeea}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--txt);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:920px;margin:0 auto;padding:24px 16px 80px}
+h1{font-size:26px;color:var(--ink);margin:0 0 4px}
+h2{font-size:21px;color:var(--ink);margin:36px 0 6px;padding-top:12px;border-top:2px solid var(--line)}
+h3{font-size:17px;color:var(--ink);margin:0}
+.hinweis{background:var(--gelbh);border:1.5px solid var(--gelb);border-radius:12px;padding:10px 14px;font-size:14.5px}
+.info{background:var(--side);border-radius:12px;padding:12px 16px;margin:10px 0 14px}
+.af{border:2px solid var(--line2);border-radius:16px;padding:16px;margin:14px 0;background:#fff}
+.marke{display:inline-block;background:var(--gelb);color:var(--gelbd);font-weight:700;font-size:13px;border-radius:6px;padding:1px 8px;margin-right:6px}
+.auftrag{margin:8px 0 12px}
+.satz{background:var(--gruenh);border-left:4px solid var(--gruen);padding:8px 12px;border-radius:8px;margin-top:10px}
+.satz b{color:var(--gruend)}
+.meldung{min-height:1.4em;margin:6px 0;font-weight:600}
+.meldung.ok{color:var(--gruend)} .meldung.nein{color:var(--rot)}
+button{font:inherit;cursor:pointer}
+.knopf{background:var(--ink);color:#fff;border:0;border-radius:10px;padding:8px 16px;font-weight:600;min-height:44px}
+.knopf.hell{background:#fff;color:var(--ink);border:1.5px solid var(--line2)}
+.knoepfe{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.reihe{display:flex;gap:20px;flex-wrap:wrap;align-items:flex-start}
+table.kt{border-collapse:collapse;margin:8px 0;font-variant-numeric:tabular-nums}
+.kt caption{font-weight:700;color:var(--ink);text-align:left;padding-bottom:4px}
+.kt th,.kt td{border:1.5px solid var(--line2);padding:4px 6px;text-align:center;min-width:58px}
+.kt thead th{background:var(--side);font-size:13.5px}
+.kt th[scope=row]{background:var(--side);text-align:left}
+.kt .rand{background:#FAF6EF;font-weight:700;color:var(--mute)}
+.kt small{display:block;color:var(--lilad);font-weight:700;font-size:12.5px}
+.wahl label{display:block;padding:6px 8px;border:1.5px solid var(--line2);border-radius:10px;margin:6px 0;cursor:pointer;min-height:44px}
+.wahl input{margin-right:8px}
+.skizze{color:var(--mute);font-size:14px;font-style:italic}
+.varianten{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.varianten button{border:2px solid var(--line2);background:#fff;border-radius:10px;padding:8px 14px;font-weight:600;min-height:44px}
+.varianten button[aria-selected=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.chi-gross{font-size:20px;font-weight:700;color:var(--ink)}
+
+/* ---------- Formel zum Einsetzen ---------- */
+.formel-karte{border:2px solid var(--line2);border-radius:14px;background:#FCFAF6;padding:14px 12px 10px;margin:10px 0}
+.formel{display:flex;align-items:center;justify-content:safe center;gap:10px;font-size:22px;color:var(--ink);flex-wrap:nowrap;overflow-x:auto;padding:4px 0 8px}
+.f-lhs{font-weight:700;white-space:nowrap}
+.f-wurzel{display:inline-flex;align-items:stretch}
+.f-radix{font-size:2.3em;line-height:1;align-self:center;margin-right:-3px;font-weight:300}
+.f-radikand{border-top:2.5px solid var(--ink);padding:6px 6px 0;display:flex;align-items:center}
+.f-bruch{display:inline-flex;flex-direction:column;align-items:center}
+.f-z{border-bottom:2.5px solid var(--ink);padding:2px 8px 6px;display:flex;align-items:center;gap:6px}
+.f-n{padding-top:6px;display:flex;align-items:center;gap:6px;white-space:nowrap}
+.f-op{color:var(--mute);font-weight:400}
+.f-klammer{font-size:1.3em;font-weight:300;color:var(--mute)}
+.f-hoch{font-size:.6em;align-self:flex-start;color:var(--ink);font-weight:700}
+.slot{--f:var(--lila);--fh:var(--lilah);display:inline-flex;flex-direction:column;align-items:center;justify-content:center;min-width:64px;min-height:52px;
+  border:2.5px dashed var(--f);border-radius:10px;background:#fff;padding:2px 8px;line-height:1.1;color:var(--ink)}
+.slot .slot-wert{font-size:19px;font-weight:700;font-variant-numeric:tabular-nums}
+.slot .slot-name{font-size:11.5px;color:var(--mute);font-weight:600}
+.slot.voll{border-style:solid;background:var(--fh)}
+.slot.aktiv{outline:3px solid var(--ink);outline-offset:2px}
+.slot.falsch{border-color:var(--rot);background:var(--roth)}
+.slot.f-lila{--f:var(--lilad);--fh:var(--lilah)} .slot.f-blau{--f:var(--blaud);--fh:var(--blauh)} .slot.f-gelb{--f:#c99a1c;--fh:var(--gelbh)} .slot.f-gruen{--f:var(--gruend);--fh:var(--gruenh)}
+.bausteine{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:6px 14px;margin:6px 0 0;padding:0;list-style:none;font-size:14px}
+.bausteine li{display:flex;gap:8px;align-items:flex-start}
+.punkt{flex:none;width:14px;height:14px;border-radius:4px;margin-top:4px}
+.punkt.f-lila{background:var(--lilad)} .punkt.f-blau{background:var(--blaud)} .punkt.f-gelb{background:#c99a1c} .punkt.f-gruen{background:var(--gruend)}
+.formel-text{font-size:13.5px;color:var(--mute);text-align:center;margin:2px 0 6px}
+.quelle{min-width:44px;min-height:40px;border:1.5px solid transparent;border-radius:8px;background:transparent;font-weight:600;font-variant-numeric:tabular-nums;color:var(--ink);padding:2px 6px}
+.quelle:hover,.quelle:focus-visible{border-color:var(--ink);background:#fff}
+.quellen-chips{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0}
+.quellen-chips .quelle{border:1.5px solid var(--line2);background:#fff;border-radius:999px;padding:6px 14px;min-height:44px}
+.rechenweg{margin:10px 0 0;padding:0;list-style:none}
+.rechenweg li{display:grid;grid-template-columns:minmax(0,1fr);gap:2px;border-left:4px solid var(--line2);padding:6px 12px;margin:6px 0;background:#fff;border-radius:0 8px 8px 0}
+.rechenweg .rw-rechnung{font-variant-numeric:tabular-nums;font-weight:700;color:var(--ink)}
+.rechenweg .rw-warum{font-size:14.5px}
+.rechenweg li.f-lila{border-color:var(--lilad)} .rechenweg li.f-blau{border-color:var(--blaud)} .rechenweg li.f-gelb{border-color:#c99a1c} .rechenweg li.f-gruen{border-color:var(--gruend)}
+.mal-knoepfe button[aria-pressed=true]{background:var(--ink);color:#fff}
+.a-gruppe{border:1.5px solid var(--line2);border-radius:10px;padding:6px 10px;margin:0 0 8px;min-width:260px}
+.a-gruppe legend{font-weight:700;color:var(--ink)}
+.a-zeile{display:grid;grid-template-columns:90px 1fr 34px;gap:8px;align-items:center;min-height:44px}
+.a-zeile input{width:100%}
+.a-zeile output{font-weight:700;text-align:right;font-variant-numeric:tabular-nums}
+.a-rest{margin:2px 0 4px;font-size:14px;color:var(--mute)}
+.paar-reihe{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px}
+.paar-karte{border:1.5px solid var(--line2);border-radius:12px;padding:8px 10px}
+.paar-karte p{margin:2px 0 6px}
+.paar-spalten{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.paar-seite{display:flex;flex-direction:column;gap:6px}
+.paar-knopf{min-height:44px;border:1.5px solid var(--line2);background:#fff;border-radius:10px;padding:4px 8px;text-align:left}
+.paar-knopf.antwort{background:#FCFAF6}
+.paar-knopf.aktiv{outline:3px solid var(--ink);outline-offset:1px}
+.paar-knopf.gepaart{background:var(--lilah);border-color:var(--lilad)}
+.paar-nr{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--lilad);color:#fff;font-size:12px;font-weight:700;margin-left:4px}
+.c-wahl{font:inherit;padding:4px;border:1.5px solid var(--line2);border-radius:8px;min-height:44px;max-width:100%}
+svg text{font:12px system-ui,sans-serif;fill:var(--txt)}
+svg .klein{font-size:11px;fill:var(--mute)}
+.wippe{width:100%;max-width:660px;height:auto;display:block;margin:6px 0}
+.wippe .gewicht{stroke:#1E2D3C;stroke-width:2}.wippe .gewicht.fest{fill:#E3D6C4}.wippe .gewicht.frei{fill:#86B9DE}.wippe .gewicht.gesetzt{fill:#fff}
+.wippe .gewicht.frei{fill:#86B9DE}
+.wippe .gname{font-weight:700;font-size:12px;fill:#1E2D3C}
+.wippe .abw{font-size:12px;font-weight:700;fill:#5b4fb0}
+.regler{display:grid;gap:2px;margin:8px 0;max-width:560px}
+.regler label{font-weight:700;color:var(--ink)}
+.regler .zeile{display:grid;grid-template-columns:1fr 110px;gap:10px;align-items:center;min-height:44px}
+.regler input{width:100%}.regler output{font-weight:700;font-variant-numeric:tabular-nums}
+.regler-raster{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:0 18px}
+</style>
+</head>
+<body>
+<main>
+<h1>Prototyp Sitzung 4: Warum n − 1? Die Freiheitsgrade</h1>
+<p class="hinweis" style="border-color:#a0452f;background:#fdeeea"><b>Verworfen (29.11.2026):</b> Sitzung 4 bleibt unverändert. Varianz, Standardabweichung von Hand und Freiheitsgrade kommen in Sitzung 7, Aufgabe 1 (Prototyp <a href="k07-streuung.html">k07-streuung.html</a>).</p>
+<p class="hinweis"><b>Prototyp zum Einschätzen</b> (29.11.2026). Er zeigt drei neue Teile für Sitzung 4, vereinfacht gestaltet, ohne Lernjournal und ohne Fortschritt. Tipp nach dem 1. Fehlversuch und „Zeig es mir“ nach dem 2. funktionieren.</p>
+
+<div class="info"><b>Wo es hingehört.</b> Heute baut Aufgabe 2 („Box und Band“) die Standardabweichung nur als Band: so breit, dass etwa zwei von drei Befragten darin liegen. Wie R sie rechnet und warum durch n − 1 geteilt wird, steht nur aufklappbar in Verstehen, und der Begriff Freiheitsgrade kommt erst in Sitzung 7. Sitzung 5 und 6 lesen aber schon <code>chi2(1)</code> und <code>chi2(7)</code>, und Pearson-r teilt durch n − 1.<br>
+<b>Vorschlag:</b> Teil A und B kommen in den Kern von Aufgabe 2, direkt nach „Das Band“ (zusammen etwa 4 bis 6 Minuten). Teil C, die Standardabweichung von Hand, wird eine Übung. Der Begriff Freiheitsgrade wandert im Verzeichnis von Sitzung 7 nach Sitzung 4.</div>
+
+<!-- ---------- Teil A ---------- -->
+<section class="af" id="ta">
+  <h3>Teil A: Die Wippe ins Gleichgewicht bringen</h3>
+  <p class="auftrag"><span class="marke">Deine Aufgabe</span> Fünf Befragte sagen, wie viele Stunden sie am Tag fernsehen. Ihr <b>Mittelwert</b> ist 3 Stunden: Dort liegt der Drehpunkt der Wippe aus Sitzung 3. A, B, C und D stehen schon fest. Wo muss E stehen, damit die Wippe im Gleichgewicht ist? Stell E am Regler ein.</p>
+  <svg class="wippe" id="ta-wippe" viewBox="0 0 640 250" role="img" aria-labelledby="ta-text"></svg>
+  <p class="sr" id="ta-text" aria-live="polite"></p>
+  <div class="regler"><label for="ta-e">Person E: Stunden fernsehen am Tag</label><div class="zeile"><input type="range" id="ta-e" min="0" max="6" step="1" value="0"><output id="ta-e-out" for="ta-e"></output></div></div>
+  <table class="kt"><caption>Die fünf Befragten</caption><thead><tr><th scope="col">Person</th><th scope="col">Stunden</th><th scope="col">Abweichung vom Mittelwert 3</th></tr></thead><tbody id="ta-tab"></tbody></table>
+  <div class="knoepfe"><button class="knopf" id="ta-pruefen">Prüfen</button><button class="knopf hell" id="ta-zeig" hidden>Zeig es mir</button></div>
+  <p class="meldung" id="ta-meldung" role="status"></p>
+  <div id="ta-danach" hidden>
+    <div class="satz">E sieht 4 Stunden fern, seine <b>Abweichung</b> ist +1. Zusammen ergeben alle Abweichungen genau 0: −1 + 2 − 2 + 0 + 1 = 0. Das gilt immer, das ist gerade der Mittelwert, der Punkt, an dem die Wippe im Gleichgewicht ist. Darum musstest du nichts schätzen: Sobald vier Abweichungen feststehen, ist die fünfte <b>festgelegt</b>.</div>
+  </div>
+</section>
+
+<!-- ---------- Teil B ---------- -->
+<section class="af" id="tb">
+  <h3>Teil B: Wie viele Abweichungen sind frei?</h3>
+  <p class="auftrag"><span class="marke">Deine Aufgabe</span> Jetzt verstellst du A bis D, wie du willst. Der Mittelwert soll aber 3 bleiben, die Wippe also im Gleichgewicht. Probier es aus und beobachte E. Wie viele der fünf Abweichungen kannst du frei wählen?</p>
+  <svg class="wippe" id="tb-wippe" viewBox="0 0 640 250" role="img" aria-labelledby="tb-text"></svg>
+  <p class="sr" id="tb-text" aria-live="polite"></p>
+  <div class="regler-raster" id="tb-regler"></div>
+  <p aria-live="polite" id="tb-e" style="font-weight:700"></p>
+  <fieldset class="wahl" id="tb-wahl" style="border:0;padding:0;margin:0">
+    <legend class="sr">Wie viele der fünf Abweichungen kannst du frei wählen?</legend>
+    <label><input type="radio" name="tb" value="5">Alle fünf.</label>
+    <label><input type="radio" name="tb" value="4">Vier. Die fünfte ergibt sich.</label>
+    <label><input type="radio" name="tb" value="1">Nur eine.</label>
+  </fieldset>
+  <div class="knoepfe"><button class="knopf" id="tb-pruefen">Prüfen</button><button class="knopf hell" id="tb-zeig" hidden>Zeig es mir</button></div>
+  <p class="meldung" id="tb-meldung" role="status"></p>
+  <div id="tb-danach" hidden>
+    <div class="satz">Von fünf Abweichungen sind nur vier frei; die letzte muss alles ausgleichen, damit die Summe 0 bleibt. Die Zahl der frei wählbaren Werte heißt <b>Freiheitsgrade</b>. Kurz gesagt: wie viele Werte noch frei sind, wenn etwas schon festgelegt ist, hier der Mittelwert. Bei n Befragten sind es <b>n − 1</b>.</div>
+    <div class="satz">Darum teilt man bei der Standardabweichung durch n − 1 statt durch n: Man mittelt über die Abweichungen, die wirklich frei sind. Bei Tausenden Befragten macht das kaum einen Unterschied, bei fünf einen deutlichen.</div>
+    <p class="skizze">Ausblick, wie er in Verstehen stehen könnte: Freiheitsgrade begegnen dir wieder. In Sitzung 5 und 6 steht in <code>chi2(7)</code> die Zahl der Freiheitsgrade der Kreuztabelle: Weil die Randsummen feststehen, ist in jeder Zeile und jeder Spalte die letzte Zelle festgelegt, frei sind (Zeilen − 1) × (Spalten − 1). Pearson-r teilt in Sitzung 6 durch n − 1, und in Sitzung 7 stehen die Freiheitsgrade in Klammern hinter t und F.</p>
+  </div>
+</section>
+
+<!-- ---------- Teil C ---------- -->
+<section class="af" id="tc">
+  <h3>Teil C (Übung): Die Standardabweichung von Hand</h3>
+  <p class="skizze">Vorschlag als Übung, nicht im Kern. Dieselbe „Formel zum Einsetzen“ wie in Sitzung 6.</p>
+  <p class="auftrag"><span class="marke">Deine Aufgabe</span> R rechnet die Standardabweichung so: Jede Abweichung wird erst quadriert, damit sich plus und minus nicht aufheben. Die Quadrate werden zusammengezählt und durch die Freiheitsgrade geteilt; zum Schluss zieht man die Wurzel, damit wieder Stunden herauskommen. Setz für die fünf Befragten ein.</p>
+  <table class="kt"><caption>Abweichungen und ihre Quadrate</caption>
+    <thead><tr><th scope="col">Person</th><th scope="col">Stunden</th><th scope="col">Abweichung</th><th scope="col">Quadrat</th></tr></thead>
+    <tbody id="tc-tab"></tbody>
+    <tfoot><tr><th scope="row" class="rand">Summe</th><td class="rand">15</td><td class="rand">0</td><td class="rand">10</td></tr></tfoot></table>
+  <div id="tcf">
+    <div class="formel-karte">
+      <div class="formel"><span class="f-lhs">SD =</span><span class="f-wurzel"><span class="f-radix" aria-hidden="true">√</span><span class="f-radikand"><span class="f-bruch">
+        <span class="f-z"><button class="slot f-lila" data-slot="q"><span class="slot-wert">?</span><span class="slot-name">Quadrate</span></button></span>
+        <span class="f-n"><button class="slot f-blau" data-slot="n"><span class="slot-wert">?</span><span class="slot-name">n</span></button><span class="f-op">−</span> 1</span>
+      </span></span></span></div>
+      <p class="formel-text">In Worten: die Wurzel aus der Summe der quadrierten Abweichungen geteilt durch n − 1, die Freiheitsgrade.</p>
+      <ul class="bausteine">
+        <li><span class="punkt f-lila"></span><span><b>Quadrate</b>: die quadrierten Abweichungen, zusammengezählt</span></li>
+        <li><span class="punkt f-blau"></span><span><b>n</b>: wie viele Befragte es sind; n − 1 sind die Freiheitsgrade</span></li>
+      </ul>
+    </div>
+    <p style="margin:8px 0 2px"><b>Zahlen zur Auswahl</b></p>
+    <div class="quellen-chips">
+      <button class="quelle" data-wert="0" data-text="0">Summe der Abweichungen: 0</button>
+      <button class="quelle" data-wert="10" data-text="10">Summe der Quadrate: 10</button>
+      <button class="quelle" data-wert="15" data-text="15">Summe der Stunden: 15</button>
+      <button class="quelle" data-wert="5" data-text="5">Befragte: 5</button>
+      <button class="quelle" data-wert="3" data-text="3">Mittelwert: 3</button>
+    </div>
+    <div class="knoepfe"><button class="knopf" data-rolle="pruefen">Prüfen</button><button class="knopf hell" data-rolle="zeig" hidden>Zeig es mir</button><button class="knopf hell" data-rolle="leeren">Formel leeren</button></div>
+    <p class="meldung" data-rolle="meldung" role="status"></p>
+    <div data-rolle="danach" hidden><ol class="rechenweg" data-rolle="rechenweg"></ol>
+      <div class="satz">Die <b>Standardabweichung</b> der fünf ist 1,58 Stunden: der typische Abstand vom Mittelwert. Hätte man durch n = 5 geteilt, kämen 1,41 heraus, etwas zu klein, weil die Abweichungen vom Mittelwert derselben fünf Werte aus gemessen sind und davon nur vier frei waren.</div>
+    </div>
+  </div>
+</section>
+</main>
+<script>
+const de = (x, d = 2) => x.toLocaleString('de-DE', { minimumFractionDigits: d, maximumFractionDigits: d });
+const vz = x => (x > 0 ? '+' : x < 0 ? '−' : '±') + Math.abs(x).toLocaleString('de-DE');
+const std = v => `${v} Stunde${v === 1 || v === -1 ? '' : 'n'}`;
+const MITTEL = 3, NAMEN = ['A', 'B', 'C', 'D', 'E'];
+
+/* ---------- Wippe: Personen als Gewichte auf einem Balken von 0 bis 6 Stunden, Drehpunkt beim Mittelwert 3 ---------- */
+function wippe(svg, werte, { frei = [], fest = [] } = {}) {
+  const L = 60, R = 580, x = v => L + (v / 6) * (R - L), cx = x(MITTEL), cy = 150;
+  const summe = werte.reduce((a, v) => a + (v - MITTEL), 0);
+  const winkel = Math.max(-14, Math.min(14, summe * 3));
+  const gleich = Math.abs(summe) < 1e-9;
+  const stapel = {};
+  let s = `<g transform="rotate(${winkel} ${cx} ${cy})">`;
+  s += `<rect x="${L - 10}" y="${cy - 5}" width="${R - L + 20}" height="10" rx="4" fill="${gleich ? '#2f7a4f' : '#1E2D3C'}"/>`;
+  for (let v = 0; v <= 6; v++) s += `<line x1="${x(v)}" x2="${x(v)}" y1="${cy + 5}" y2="${cy + 12}" stroke="#5F6A74"/><text x="${x(v)}" y="${cy + 26}" text-anchor="middle" class="klein">${v} h</text>`;
+  werte.forEach((v, i) => { if (v == null) return; const k = stapel[v] = (stapel[v] || 0) + 1; const y = cy - 5 - 16 * k + 4;
+    const art = fest.includes(i) ? 'fest' : frei.includes(i) ? 'frei' : 'gesetzt';
+    s += `<circle cx="${x(v)}" cy="${y}" r="13" class="gewicht ${art}"/><text x="${x(v)}" y="${y + 4.5}" text-anchor="middle" class="gname">${NAMEN[i]}</text>`;
+    const abw = v - MITTEL; s += `<text x="${x(v)}" y="${y - 18 - 0}" text-anchor="middle" class="abw">${vz(abw)}</text>`; });
+  s += `</g><path d="M${cx - 22},${cy + 60} L${cx + 22},${cy + 60} L${cx},${cy + 8} Z" fill="#c99a1c"/>`;
+  s += `<text x="${cx}" y="${cy + 80}" text-anchor="middle" font-weight="700">Mittelwert 3 Stunden</text>`;
+  s += `<text x="20" y="24" font-weight="700" fill="${gleich ? '#2f7a4f' : '#a0452f'}">${gleich ? 'Im Gleichgewicht: Summe der Abweichungen 0' : `Die Wippe kippt: Summe der Abweichungen ${vz(summe)}`}</text>`;
+  svg.innerHTML = s;
+  return summe;
+}
+
+function aufgabe({ id, istOk, tipp, zeigen, ok }) {
+  let v = 0; const m = document.getElementById(id + '-meldung'), zk = document.getElementById(id + '-zeig'), pk = document.getElementById(id + '-pruefen');
+  const fertig = () => { pk.hidden = true; zk.hidden = true; ok(); };
+  pk.addEventListener('click', () => {
+    const r = istOk();
+    if (r === 'leer') { m.textContent = 'Stell zuerst etwas ein oder wähl eine Antwort.'; m.className = 'meldung nein'; return; }
+    if (r === true) { m.textContent = 'Richtig!'; m.className = 'meldung ok'; fertig(); return; }
+    v++; m.className = 'meldung nein'; m.textContent = 'Noch nicht. ' + tipp(r) + (v >= 2 ? ' Oder lass es dir zeigen.' : ''); if (v >= 2) zk.hidden = false;
+  });
+  zk.addEventListener('click', () => { zeigen(); m.textContent = 'So sieht es richtig aus.'; m.className = 'meldung ok'; fertig(); });
+}
+
+/* ---------- Teil A ---------- */
+(function () {
+  const fest = [2, 5, 1, 3], ie = document.getElementById('ta-e'), svg = document.getElementById('ta-wippe');
+  let bewegt = false;
+  const male = () => {
+    const e = +ie.value, werte = [...fest, e];
+    document.getElementById('ta-e-out').textContent = `${std(e)}`;
+    const summe = wippe(svg, werte, { fest: [0, 1, 2, 3], frei: [4] });
+    document.getElementById('ta-tab').innerHTML = werte.map((v, i) => `<tr><th scope="row">${NAMEN[i]}</th><td>${v}</td><td>${vz(v - MITTEL)}</td></tr>`).join('');
+    document.getElementById('ta-text').textContent = `Wippe mit Drehpunkt bei 3 Stunden. A 2, B 5, C 1, D 3, E ${e} Stunden. ${Math.abs(summe) < 1e-9 ? 'Im Gleichgewicht.' : `Die Wippe kippt nach ${summe > 0 ? 'rechts' : 'links'}.`}`;
+  };
+  ie.addEventListener('input', () => { bewegt = true; male(); }); male();
+  aufgabe({ id: 'ta',
+    istOk: () => (!bewegt ? 'leer' : +ie.value === 4 ? true : +ie.value < 4 ? 'links' : 'rechts'),
+    tipp: r => `Die Wippe kippt nach ${r}. Zähl die Abweichungen von A bis D zusammen: −1 + 2 − 2 + 0. Was muss E beitragen, damit 0 herauskommt?`,
+    zeigen: () => { ie.value = 4; male(); },
+    ok: () => { ie.disabled = true; document.getElementById('ta-danach').hidden = false; },
+  });
+})();
+
+/* ---------- Teil B ---------- */
+(function () {
+  const werte = [2, 5, 1, 3], box = document.getElementById('tb-regler'), svg = document.getElementById('tb-wippe');
+  let bewegt = false;
+  box.innerHTML = werte.map((v, i) => `<div class="regler"><label for="tb-${i}">Person ${NAMEN[i]}</label><div class="zeile"><input type="range" id="tb-${i}" min="1" max="5" step="1" value="${v}"><output id="tb-${i}-out"></output></div></div>`).join('');
+  const male = () => {
+    const w = werte.map((_, i) => +document.getElementById(`tb-${i}`).value);
+    w.forEach((v, i) => { document.getElementById(`tb-${i}-out`).textContent = `${v} h`; });
+    const e = 5 * MITTEL - w.reduce((a, b) => a + b, 0);
+    const imBild = e >= 0 && e <= 6;
+    wippe(svg, [...w, imBild ? e : null], { frei: [0, 1, 2, 3], fest: [4] });
+    document.getElementById('tb-e').textContent = imBild
+      ? `E muss jetzt ${std(e)} haben, Abweichung ${vz(e - MITTEL)}: Sonst bleibt der Mittelwert nicht 3.`
+      : `E müsste jetzt ${std(e)} haben, Abweichung ${vz(e - MITTEL)}. ${e < 0 ? 'Weniger als 0 Stunden gibt es nicht, aber rechnerisch liegt E fest.' : 'Das passt nicht mehr ins Bild, aber rechnerisch liegt E fest.'}`;
+    document.getElementById('tb-text').textContent = `Wippe mit Drehpunkt bei 3 Stunden. ${w.map((v, i) => `${NAMEN[i]} ${v}`).join(', ')}, E ${e} Stunden.`;
+  };
+  box.querySelectorAll('input').forEach(i => i.addEventListener('input', () => { bewegt = true; male(); })); male();
+  aufgabe({ id: 'tb',
+    istOk: () => { const w = document.querySelector('#tb-wahl input:checked'); if (!w) return 'leer'; return w.value === '4' ? true : w.value; },
+    tipp: r => r === '5' ? 'Verstell A bis D und schau auf E: Kannst du E noch selbst bestimmen, wenn der Mittelwert 3 bleiben soll?' : 'Du konntest A, B, C und D frei verstellen. Nur eine Person war festgelegt.',
+    zeigen: () => { document.querySelector('#tb-wahl input[value="4"]').checked = true; },
+    ok: () => { document.querySelectorAll('#tb-wahl input').forEach(i => i.disabled = true); document.getElementById('tb-danach').hidden = false; },
+  });
+})();
+
+/* ---------- Teil C: Formel zum Einsetzen ---------- */
+document.getElementById('tc-tab').innerHTML = [2, 5, 1, 3, 4].map((v, i) => `<tr><th scope="row">${NAMEN[i]}</th><td>${v}</td><td>${vz(v - 3)}</td><td>${(v - 3) ** 2}</td></tr>`).join('');
+(function formel(rootId, cfg) {
+  const root = document.getElementById(rootId);
+  const slots = [...root.querySelectorAll('.slot')], quellen = [...root.querySelectorAll('.quelle')];
+  const q = r => root.querySelector(`[data-rolle=${r}]`);
+  const meldung = q('meldung'), zeig = q('zeig'), danach = q('danach');
+  let werte = {}, aktiv = null, versuche = 0, fertig = false;
+  const sag = (t, art) => { meldung.textContent = t; meldung.className = 'meldung' + (art ? ' ' + art : ''); };
+  const naechsterFreier = ab => { const r = cfg.reihenfolge; const s = ab ? r.indexOf(ab) : -1; for (let i = 1; i <= r.length; i++) { const n = r[(s + i) % r.length]; if (!werte[n]) return n; } return null; };
+  const zeichne = () => slots.forEach(b => { const n = b.dataset.slot, w = werte[n];
+    b.querySelector('.slot-wert').textContent = w ? w.text : '?'; b.classList.toggle('voll', !!w); b.classList.toggle('aktiv', n === aktiv && !fertig);
+    b.setAttribute('aria-label', `Platz ${cfg.slots[n].label}: ${w ? w.text : 'leer'}`); });
+  slots.forEach(b => b.addEventListener('click', () => { if (fertig) return; aktiv = b.dataset.slot; slots.forEach(s => s.classList.remove('falsch')); zeichne(); sag(`Wähl jetzt die Zahl für ${cfg.slots[aktiv].label}.`); }));
+  quellen.forEach(b => b.addEventListener('click', () => { if (fertig) return;
+    const ziel = aktiv || naechsterFreier(null); if (!ziel) { sag('Alle Plätze sind voll. Tipp einen Platz an, um ihn zu ändern, oder prüf.'); return; }
+    werte[ziel] = { wert: +b.dataset.wert, text: b.dataset.text }; aktiv = naechsterFreier(ziel); slots.forEach(s => s.classList.remove('falsch')); zeichne();
+    sag(`${cfg.slots[ziel].label}: ${werte[ziel].text} eingesetzt.`); }));
+  q('leeren').addEventListener('click', () => { if (fertig) return; werte = {}; aktiv = null; zeichne(); sag(''); });
+  const fertigZeigen = () => { fertig = true; aktiv = null; zeichne(); [zeig, q('leeren'), q('pruefen')].forEach(b => b.hidden = true);
+    q('rechenweg').innerHTML = cfg.rechenweg.map(([f, r, w]) => `<li class="${f}"><span class="rw-rechnung">${r}</span><span class="rw-warum">${w}</span></li>`).join(''); danach.hidden = false; };
+  q('pruefen').addEventListener('click', () => {
+    const leer = cfg.reihenfolge.filter(n => !werte[n]); if (leer.length) { sag(`Füll zuerst alle Plätze. Es fehlt noch: ${leer.map(n => cfg.slots[n].label).join(', ')}.`, 'nein'); return; }
+    const falsch = cfg.reihenfolge.filter(n => werte[n].wert !== cfg.slots[n].richtig);
+    if (!falsch.length) { sag('Richtig!', 'ok'); fertigZeigen(); return; }
+    versuche++; slots.forEach(s => s.classList.toggle('falsch', falsch.includes(s.dataset.slot)));
+    sag(`Noch nicht. ${cfg.tipp(falsch[0], werte[falsch[0]].wert)}${versuche >= 2 ? ' Oder lass es dir zeigen.' : ''}`, 'nein'); if (versuche >= 2) zeig.hidden = false;
+  });
+  zeig.addEventListener('click', () => { cfg.reihenfolge.forEach(n => { werte[n] = { wert: cfg.slots[n].richtig, text: cfg.slots[n].text }; }); slots.forEach(s => s.classList.remove('falsch')); sag('So sieht es richtig aus.', 'ok'); fertigZeigen(); });
+  zeichne();
+})('tcf', {
+  slots: { q: { label: 'Summe der Quadrate', richtig: 10, text: '10' }, n: { label: 'n', richtig: 5, text: '5' } },
+  reihenfolge: ['q', 'n'],
+  tipp: (f, w) => f === 'q' ? (w === 0 ? 'Die Abweichungen selbst ergeben immer 0, wie auf der Wippe. Darum quadriert man sie erst: Nimm die Summe der Quadrate.' : 'Oben steht die Summe der quadrierten Abweichungen, die letzte Spalte der Tabelle.')
+    : 'n ist die Zahl der Befragten. Die − 1 steht schon in der Formel.',
+  rechenweg: [
+    ['f-blau', 'n − 1 = 5 − 1 = 4', 'Die Freiheitsgrade: Von fünf Abweichungen sind vier frei, wie in Teil B.'],
+    ['f-lila', '10 ÷ 4 = 2,5', 'Die mittlere quadrierte Abweichung, die Varianz. Sie ist in „Stunden zum Quadrat“ gemessen.'],
+    ['f-gelb', 'SD = √2,5 ≈ 1,58', 'Die Wurzel macht daraus wieder Stunden.'],
+  ],
+});
+</script>
+</body>
+</html>

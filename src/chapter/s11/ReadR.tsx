@@ -31,7 +31,7 @@ export function ReadR() {
         <ul>
           <li><code>[P(lm30 = GENANNT)]</code> sagt, wofür das Modell eine Wahrscheinlichkeit schätzt: für die 1, hier „Smartphone genannt“. Unter „Dependent Variable Encoding“ steht dasselbe als Tabelle.</li>
           <li><code>Note: labelled predictor age entered with its numeric codes</code> ist kein Fehler. R rechnet mit den Zahlen der Variable, hier den Lebensjahren. Bei Skalen wie „stimme voll zu“ bis „stimme gar nicht zu“ heißt das: R behandelt die Stufen 1, 2, 3, 4 wie gleich weit auseinander (mehr dazu in den Voraussetzungen im <a href="#ueberblick">Überblick</a>).</li>
-          <li><code>N: 4813</code> ist gewichtet, also die Summe der Gewichte. Gezählt stecken 4.777 Personen im Modell: alle Internetnutzenden mit gültiger Antwort bei <code>lm30</code> und beim Alter (<code>lm30</code> wird nur Internetnutzenden gestellt, die übrigen haben TNZ: FILTER, kennst du aus Sitzung 1). Alle Zahlen dieses Modells gelten darum nur für Menschen, die das Internet nutzen.</li>
+          <li>Die Zahl bei <code>N:</code>, hier 4813, ist gewichtet, also die Summe der Gewichte. Gezählt stecken 4.777 Personen im Modell: alle Internetnutzenden mit gültiger Antwort bei <code>lm30</code> und beim Alter (<code>lm30</code> wird nur Internetnutzenden gestellt, die übrigen haben TNZ: FILTER, kennst du aus Sitzung 1). Alle Zahlen dieses Modells gelten darum nur für Menschen, die das Internet nutzen.</li>
           <li>Mehr dazu im R-Workshop, Kapitel 9.8 (Logistische Regression).</li>
         </ul>
       </MoreDetail>

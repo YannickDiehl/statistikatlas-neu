@@ -1,0 +1,125 @@
+/* Kapitel 1, „Zum Anfassen“ (anfassen.tsx, Kursplan 26.11.2026): nur die Zeichen dieses Kapitels. Rahmen, Stufen, Knöpfe, Regler,
+   Auftrag, Legende und SVG-Text kommen aus dem Baukasten (lernpfad/react/anfassen/anfassen.css).
+   Datenmatrix als Tabelle mit Zellen zum Antippen, Codebuch als Karten, Lehrbuch-Matrix, Kästen für Stichprobe und Grundgesamtheit.
+   Gültig grün (durchgezogen), fehlend rot gepunktet, nicht gefragt (TNZ) schraffiert und gestrichelt: Die Ränder tragen die Bedeutung
+   mit, nicht nur die Farbe. Element-Regeln mit .af davor: .chapter p/fieldset/:is(button,input) haben die Spezifität (0,1,1). */
+
+/* ---------- Tabelle ---------- */
+.af .k1-matrix-rahmen{margin:6px 0 0;max-width:100%;overflow-x:auto;border-radius:6px}
+.af .k1-matrix-rahmen:focus-visible{outline:3px solid var(--blaud);outline-offset:2px}
+.af .k1-matrix{border-collapse:collapse;font-size:14.5px;margin:0;font-variant-numeric:tabular-nums}
+.af .k1-matrix caption{text-align:left;font-weight:700;color:var(--ink);padding:0 0 4px;font-size:14px;caption-side:top}
+.af .k1-matrix th,.af .k1-matrix td{border:1px solid #cfd5da;padding:2px 6px;min-width:44px;height:36px;text-align:center}
+.af .k1-matrix thead th{background:#F6F2EC;color:var(--ink);white-space:nowrap}
+.af .k1-matrix thead code{white-space:nowrap}
+.af .k1-matrix tbody th{text-align:left;font-weight:600;color:var(--ink);white-space:nowrap;padding:2px 8px}
+.af .k1-matrix .k1-neg{color:#a0452f;font-weight:700}
+.af .k1-matrix .k1-hervor{background:var(--blauh);box-shadow:inset 2px 0 0 var(--blaud),inset -2px 0 0 var(--blaud)}
+.af .k1-matrix thead th.k1-hervor{box-shadow:inset 2px 0 0 var(--blaud),inset -2px 0 0 var(--blaud),inset 0 2px 0 var(--blaud)}
+.af .k1-matrix tr.k1-zeile th,.af .k1-matrix tr.k1-zeile td{background:#FDF1DF;border-top:3px solid #E6A033;border-bottom:3px solid #E6A033}
+.af .k1-matrix td.k1-ziel{outline:3px solid var(--ink);outline-offset:-4px;font-weight:800}
+.af .k1-matrix td.k1-extra{text-align:left;padding:2px 8px;min-width:0}
+.af .k1-matrix th.k1-extra-kopf{font-size:13px}
+.af button.k1-zelle{font:inherit;font-weight:700;width:100%;min-width:38px;min-height:32px;padding:0 4px;border:2px solid transparent;border-radius:6px;background:transparent;color:var(--ink);cursor:pointer}
+.af button.k1-zelle:hover{border-color:var(--blau)}
+.af button.k1-zelle:focus-visible{outline:3px solid var(--blaud);outline-offset:1px}
+.af button.k1-zelle[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.af button.k1-zelle:disabled{cursor:default}
+.af .k1-richtig{display:inline-block;margin-left:6px;font:800 12.5px var(--sans);color:#2f7a4f;white-space:nowrap}
+
+/* ---------- Auswahl und Eingabe ---------- */
+.af .k1-wahl{border:2px solid var(--line);border-radius:12px;padding:6px 10px 8px;margin:10px 0 0;min-width:0;max-width:560px}
+.af .k1-wahl legend{font-weight:800;color:var(--ink);padding:0 4px}
+.af .k1-option{display:flex;gap:8px;align-items:center;min-height:34px;padding:2px;font-size:15px;color:var(--txt);cursor:pointer}
+.af .k1-option input{margin:0;width:18px;height:18px;flex:none;accent-color:var(--ink)}
+.af .k1-wahl:disabled .k1-option{cursor:default}
+.af .k1-eingabe-zeile{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:10px 0 0;font-weight:700;color:var(--ink)}
+.af input.k1-eingabe{width:4.5em;min-height:40px;padding:2px 6px;font:700 16px var(--mono);text-align:center;border:2px solid #9aa4ad;border-radius:6px;background:#fff;color:var(--ink)}
+.af input.k1-eingabe:focus-visible{outline:3px solid var(--blaud);outline-offset:1px}
+.af input.k1-eingabe:disabled{background:var(--blauh);opacity:1}
+.af .k1-kreuz{display:inline-flex;align-items:center;gap:6px;min-height:32px;cursor:pointer}
+.af .k1-kreuz input{width:20px;height:20px;margin:0;accent-color:var(--ink)}
+.af .k1-grund{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:3px 0}
+.af .k1-grund select{font:inherit;font-size:14.5px;min-height:36px;padding:2px 6px;border:2px solid #9aa4ad;border-radius:6px;background:#fff;color:var(--ink);max-width:100%}
+.af .k1-grund select:focus-visible{outline:3px solid var(--blaud);outline-offset:1px}
+.af .k1-grund select:disabled{background:var(--blauh);opacity:1}
+.af .k1-grund .k1-richtig{margin-left:0}
+.af .k1-klein{font-size:13px;color:var(--mute)}
+.af .k1-regler{margin:10px 0 0;max-width:560px}
+
+/* ---------- Codebuch ---------- */
+.af .k1-codebuch{margin:12px 0 0}
+.af .k1-codebuch-titel{margin:0 0 6px;font-weight:800;color:var(--ink);font-size:14.5px}
+.af .k1-cb-reihe{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px}
+.af .k1-cb{border:2px solid var(--line2);border-radius:12px;background:#FFFDF9;padding:8px 12px;font-size:14px;min-width:0}
+.af .k1-cb p{margin:0}
+.af .k1-cb-kopf{font-weight:800;color:var(--ink);font-size:13.5px}
+.af .k1-cb-frage{font-style:italic;color:var(--txt);margin-top:2px}
+.af .k1-cb-filter{margin-top:4px;padding:2px 6px;border:2px dashed var(--ink);border-radius:6px;font-weight:700;color:var(--ink)}
+.af .k1-cb-zwischen{margin-top:6px;font-size:12.5px;font-weight:700;color:var(--mute)}
+.af .k1-cb-codes{list-style:none;margin:4px 0 0;padding:0}
+.af .k1-cb-codes li{padding:1px 4px;border-radius:4px}
+.af .k1-cb-c{display:inline-block;min-width:2.6em;font-variant-numeric:tabular-nums;font-weight:700;color:var(--ink)}
+
+/* ---------- Markierungen (Aufgabe 3, auch im Codebuch) ---------- */
+.af .k1-matrix td.k1-gueltig,.af .k1-cb li.k1-gueltig{background:var(--gruenh);outline:2px solid var(--gruend);outline-offset:-3px}
+.af .k1-matrix td.k1-fehlend,.af .k1-cb li.k1-fehlend{background:var(--roth);outline:2px dotted var(--rot);outline-offset:-3px}
+.af .k1-matrix td.k1-tnz,.af .k1-cb li.k1-tnz{background:repeating-linear-gradient(135deg,var(--roth) 0 5px,#fff 5px 9px);outline:2px dashed var(--rot);outline-offset:-3px}
+
+/* ---------- Lehrbuch: Datenmatrix mit x_ij, daneben das Codebuch ---------- */
+.af .k1-lb{display:flex;flex-wrap:wrap;align-items:center;gap:8px 4px;margin:12px 0 0}
+.af .k1-lb-rahmen{max-width:100%;overflow-x:auto}
+.af .k1-lb-matrix{border-collapse:collapse;font-family:Georgia,"Times New Roman",serif;font-size:15px}
+.af .k1-lb-matrix th{font:600 12.5px/1.2 var(--sans);color:var(--mute);padding:3px 6px;white-space:nowrap}
+.af .k1-lb-matrix thead th{text-align:center}
+.af .k1-lb-matrix td{border:1.5px solid #9aa4ad;padding:4px 8px;min-width:44px;height:34px;text-align:center;font-style:italic;color:var(--ink)}
+.af .k1-lb-matrix td.k1-hervor{background:var(--blauh);border-left:2.5px solid var(--blaud);border-right:2.5px solid var(--blaud)}
+.af .k1-lb-matrix th.k1-hervor{color:var(--blaud)}
+.af .k1-lb-matrix td.k1-lb-aus{min-width:0;padding:4px 3px;color:var(--mute)}
+.af .k1-lb-pfeil{width:28px;height:2px;background:var(--blaud);position:relative;margin:0 4px}
+.af .k1-lb-pfeil::after{content:"";position:absolute;right:-2px;top:-5px;border:6px solid transparent;border-left:8px solid var(--blaud);border-right:0}
+.af .k1-lb-cb{border-color:var(--blaud);max-width:260px}
+
+/* ---------- Stichprobe in der Grundgesamtheit ---------- */
+.af-svg .k1-gg{fill:#FBF8F3;stroke:#5F6A74;stroke-width:2}
+.af-svg .k1-gg.offen{fill:#fff;stroke-dasharray:7 5}
+.af-svg .k1-sp{fill:var(--blauh);stroke:var(--blaud);stroke-width:2.5}
+.af-svg .k1-sp-zelle{fill:#fff;stroke:var(--blaud);stroke-width:1}
+.af-svg .af-text.k1-frage-zeichen{font-size:34px}
+
+/* ---------- Balken aus Kästchen (Aufgabe 3, Teil 2) ---------- */
+.af-svg .k1-teil.gueltig{fill:var(--gruenh);stroke:var(--gruend);stroke-width:2}
+.af-svg .k1-teil.ka{fill:var(--roth);stroke:var(--rot);stroke-width:2;stroke-dasharray:2 2}
+.af-svg .k1-teil.tnz{fill:#fff;stroke:var(--rot);stroke-width:2;stroke-dasharray:6 3}
+
+@media (max-width:520px){
+  .af .k1-matrix th,.af .k1-matrix td{padding:2px 3px;min-width:34px}
+  .af .k1-matrix tbody th{padding:2px 4px;font-size:13px}
+  .af button.k1-zelle{min-width:30px}
+  .af .k1-lb-pfeil{transform:rotate(90deg);margin:6px 30px}
+  .af .k1-lb-matrix th{font-size:11px;padding:2px 3px}
+  .af .k1-lb-matrix td{padding:3px 4px;min-width:30px;font-size:14px}
+  .af .k1-lb-matrix .k1-lb-aus{min-width:0;padding:2px 1px}
+}
+
+@media (forced-colors:active){
+  .af .k1-matrix .k1-hervor,.af .k1-lb-matrix td.k1-hervor{background:Canvas;box-shadow:none;border-color:Highlight}
+  .af .k1-matrix tr.k1-zeile th,.af .k1-matrix tr.k1-zeile td{background:Canvas;border-color:Highlight}
+  .af .k1-matrix td.k1-ziel{outline-color:Highlight}
+  .af button.k1-zelle[aria-pressed=true]{background:Highlight;color:HighlightText;border-color:Highlight}
+  .af .k1-matrix td.k1-gueltig,.af .k1-cb li.k1-gueltig{background:Canvas;outline:3px solid CanvasText}
+  .af .k1-matrix td.k1-fehlend,.af .k1-cb li.k1-fehlend{background:Canvas;outline:3px dotted CanvasText}
+  .af .k1-matrix td.k1-tnz,.af .k1-cb li.k1-tnz{background:Canvas;outline:3px dashed CanvasText}
+  .af .k1-lb-pfeil{background:CanvasText}
+  .af .k1-lb-pfeil::after{border-left-color:CanvasText}
+  .af-svg .k1-gg,.af-svg .k1-sp,.af-svg .k1-sp-zelle{fill:Canvas;stroke:CanvasText}
+  .af-svg .k1-teil.gueltig,.af-svg .k1-teil.ka,.af-svg .k1-teil.tnz{fill:Canvas;stroke:CanvasText}
+  .af-svg .k1-teil.gueltig{fill:GrayText}
+}
+
+/* Touch (Stufe 2b): Zellen, Antworten und Kästchen mindestens 44 px. */
+@media (pointer:coarse){
+  .af button.k1-zelle{min-width:44px;min-height:44px}
+  .af .k1-option{min-height:44px}
+  .af .k1-kreuz{min-width:44px;min-height:44px;justify-content:center}
+}

@@ -75,22 +75,22 @@ export function FileStep() {
 }
 
 export function Task1() {
-  return <TaskBlock id="a1" n={1} title="Startklar" required
-    question="Hast du den ALLBUS in R, und wie groß ist er?"
-    goal="Am Ende ist deine ALLBUS-Datei im Lernpfad gespeichert, du hast sie in der Code-Werkstatt und in RStudio eingelesen und kannst sagen, wie viele Befragte und Variablen sie hat und wie viele Zellen das sind."
+  return <TaskBlock id="a1" n={1} title="Was steckt im ALLBUS?" required
+    question="Wie groß ist der ALLBUS, und was steht in seinen Zeilen und Spalten?"
+    goal="Am Ende hast du deine ALLBUS-Datei geholt und kannst sagen, wie viele Befragte und Variablen sie hat, wie viele Werte darin stecken und wo die Daten in RStudio ankommen."
     foundationHref="#g1"
     basis={<><a href="#g1">Grundlage 1, R, RStudio und deine Datei</a> und <a href="#r2">Vorweg: Die Code-Werkstatt</a></>}>
     {predict('a1')}
     <Steps>
-      <li><b>Deine ALLBUS-Datei laden.</b> <Badge>neu</Badge>
+      <li><b>Die Daten: deine ALLBUS-Datei.</b> <Badge>neu</Badge>
         <FileStep /></li>
       <li><b>Wie groß ist der ALLBUS?</b> <Badge>neu</Badge> Jetzt deine erste Werkstatt. <code>allbus</code> ist hier schon deine Datei. <code>dim()</code> steht für <i>dimensions</i>: Die Funktion gibt zwei Zahlen aus, erst die Zeilen (Befragte), dann die Spalten (Variablen). Drück <b><span aria-hidden="true">▶</span> Ausführen</b> oder setz den Cursor in die Zeile und drück Strg/Cmd + Enter. Beim ersten Mal startet R; das dauert etwa eine halbe Minute.
         <Workshop k="a1_dim" />
         <p className="hilfe-zeile"><code>[1]</code> heißt: Hier beginnt die Ausgabe. Die Zahlen danach sind das Ergebnis.</p></li>
-      <li><b>R rechnet: Wie viele Zellen sind das?</b> Jede Befragte hat für jede Variable eine Zelle. Setz an den markierten Stellen die beiden Zahlen aus Schritt 2 ein, so wie R sie schreibt: ohne Tausenderpunkt, also <code>5246</code>, nicht <code>5.246</code>. Für R ist der Punkt ein Komma: <code>5.246</code> wäre fünf Komma zwei. Führ die Vorlage dann aus. Probier danach Zurücksetzen: Die Vorlage kommt zurück.
+      <li><b>Wie viele Werte stecken darin?</b> Jede Befragte hat für jede Variable eine Zelle. Setz an den markierten Stellen die beiden Zahlen aus Schritt 2 ein, so wie R sie schreibt: ohne Tausenderpunkt, also <code>5246</code>, nicht <code>5.246</code>. Für R ist der Punkt ein Komma: <code>5.246</code> wäre fünf Komma zwei. Führ die Vorlage dann aus. Probier danach Zurücksetzen: Die Vorlage kommt zurück.
         <Workshop k="a1_zellen" />
         <p className="hilfe-zeile">Unverändert ausgeführt meldet R ‚Objekt 'Befragte' nicht gefunden‘ (in der Werkstatt englisch: object 'Befragte' not found): Ohne Anführungszeichen liest R <code>Befragte</code> als Namen eines Objekts, und das gibt es nicht. Setz die Zahlen ein. R schreibt Kommazahlen mit Punkt: 35.15549 heißt etwa 35,2.</p></li>
-      <li><b>Dasselbe in RStudio.</b> Öffne RStudio über dein Projekt (<a href="#g1c">Grundlage 1c</a>), kopiere den Startblock in dein Skript und führ ihn Zeile für Zeile mit Strg/Cmd + Enter aus. Schau dann oben rechts ins Environment.
+      <li><b>Dieselben Daten in RStudio.</b> Öffne RStudio über dein Projekt (<a href="#g1c">Grundlage 1c</a>), kopiere den Startblock in dein Skript und führ ihn Zeile für Zeile mit Strg/Cmd + Enter aus. Schau dann, wo RStudio dir zeigt, was geladen ist.
         <Workshop k="start" id="start-a1" />
         <EnvironmentPicture caption={<>So zeigt RStudio dein Objekt <code>allbus</code>. Die Zahlen siehst du bei dir; sie sind dieselben wie bei <code>dim(allbus)</code>.</>} />
         <p className="hilfe-zeile">Läuft RStudio bei dir noch nicht, kannst du die Fragen mit der Werkstatt beantworten und die Installation mit dem Setup-Guide in ILIAS nachholen.</p></li>
@@ -151,18 +151,18 @@ export function Task2() {
 /* ---------- Aufgabe 3 ---------- */
 
 export function Task3() {
-  return <TaskBlock id="a3" n={3} title="Belegen" required
-    question="Was genau misst die Variable, und wie viele haben gültig geantwortet?"
-    goal={<>Am Ende kannst du für die Horoskop-Frage <code>rh08b</code> und die Vertrauensfrage <code>pt03</code> aus Aufgabe 2 sagen, was die Codes bedeuten, wie viele gültig geantwortet haben und wem die Frage gar nicht gestellt wurde.</>}
+  return <TaskBlock id="a3" n={3} title="Was misst die Variable genau?" required
+    question="Was bedeuten die Codes einer Variable, und wie viele haben gültig geantwortet?"
+    goal={<>Am Ende kannst du für die Horoskop-Frage <code>rh08b</code> und die Vertrauensfrage <code>pt03</code> aus Aufgabe 2 sagen, was die Codes bedeuten, wie viele gültig geantwortet haben und ob die Frage allen gestellt wurde.</>}
     foundationHref="#g3"
     basis={<a href="#g3">Grundlage 3, Codebuch und erster Blick</a>}>
     {predict('a3')}
     <Steps>
       <li><b>Im Codebuch nachschlagen (in RStudio).</b> Öffne in RStudio das ganze Codebuch und such darin mit Strg + F (Mac: Cmd + F) nach <code>rh08b</code>. Dort siehst du Variablenlabel, Codes, Wertelabels und Häufigkeiten. Die letzte Zeile der Vorlage schlägt nur <code>rh08b</code> nach. Ohne RStudio: weiter mit Schritt 2, dort steht dasselbe.
         <Workshop k="a3_codebuch" /></li>
-      <li><b>Erster Blick auf rh08b.</b> <Badge>neu: erster Blick, ausführlich in Sitzung 3</Badge> <code>frequency()</code> zählt aus, wie oft jeder Code vorkommt. Erstes Argument: der Datensatz, zweites: die Variable, ohne Anführungszeichen. Lies in der Ausgabe: Value ist der Code, Label das Wertelabel, N die Anzahl. Unter ‚Total valid‘ stehen die gültigen Antworten, darunter die fehlenden Werte.
+      <li><b>Was heißen die Codes von rh08b?</b> <Badge>neu: erster Blick, ausführlich in Sitzung 3</Badge> <code>frequency()</code> zählt aus, wie oft jeder Code vorkommt. Erstes Argument: der Datensatz, zweites: die Variable, ohne Anführungszeichen. Lies in der Ausgabe: Value ist der Code, Label das Wertelabel, N die Anzahl. Unter ‚Total valid‘ stehen die gültigen Antworten, darunter die fehlenden Werte.
         <Workshop k="a3_rh08b" /></li>
-      <li><b>Die Vertrauensfrage pt03.</b> Tausch die markierte Variable gegen <code>pt03</code> und führ die Vorlage aus. Bei den Codes 2 bis 6 steht als Wertelabel nur ‚..‘: Diese Ausprägungen liegen zwischen GAR KEIN VERTRAUEN (1) und GROSSES VERTRAUEN (7) und haben kein eigenes Wort.
+      <li><b>Die Vertrauensfrage: Codes und fehlende Werte.</b> Tausch die markierte Variable gegen <code>pt03</code> und führ die Vorlage aus. Bei den Codes 2 bis 6 steht als Wertelabel nur ‚..‘: Diese Ausprägungen liegen zwischen GAR KEIN VERTRAUEN (1) und GROSSES VERTRAUEN (7) und haben kein eigenes Wort.
         <Workshop k="a3_pt03" /></li>
     </Steps>
     <TryOut idea={<>Vertrauen die Befragten den politischen Parteien (<code>pt15</code>) weniger als dem Bundestag? Vergleiche, wie viele GAR KEIN VERTRAUEN und wie viele GROSSES VERTRAUEN haben.</>} workshop={<Workshop k="frei_a3" />} />

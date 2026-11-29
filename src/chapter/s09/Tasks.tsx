@@ -30,14 +30,17 @@ const WHERE = <>Arbeite in der Code-Werkstatt direkt hier oder in RStudio. In RS
 export function Task1() {
   return <TaskBlock id="a1" n={1} title="Vertrauen in den Bundestag und Zufriedenheit mit der Demokratie" required
     question="Wie viel zufriedener mit der Demokratie sind Menschen, die dem Bundestag mehr vertrauen?"
-    goal="Am Ende hast du die Gerade aus R abgelesen, kannst Konstante und Steigung in einem Satz deuten und hast eine Vorhersage von Hand ausgerechnet."
+    goal="Am Ende hast du im Streudiagramm gesehen, wie die Gerade verläuft, hast ihre Zahlen aus R abgelesen, kannst Konstante und Steigung in einem Satz deuten und hast eine Vorhersage von Hand ausgerechnet."
     foundationHref="#g1"
     basis={<a href="#g1">Grundlage 1, Die Gerade: Konstante und Steigung</a>}>
-    <p>Der ALLBUS fragt, wie zufrieden man mit der Demokratie in Deutschland ist (<code>ps03</code>, 1 = sehr zufrieden … 6 = sehr unzufrieden), und wie viel Vertrauen man in den Bundestag hat (<code>pt03</code>, 1 = gar kein Vertrauen … 7 = großes Vertrauen). Bei ps03 heißt eine kleine Zahl „zufrieden“. Die Vorlage polt darum um: In <code>demo</code> heißt 6 „sehr zufrieden“.</p>
+    <p>Der ALLBUS fragt, wie zufrieden man mit der Demokratie in Deutschland ist (<code>ps03</code>, 1 = sehr zufrieden … 6 = sehr unzufrieden), und wie viel Vertrauen man in den Bundestag hat (<code>pt03</code>, 1 = gar kein Vertrauen … 7 = großes Vertrauen). Bei ps03 heißt eine kleine Zahl „zufrieden“. Die Vorlagen polen darum um: In <code>demo</code> heißt 6 „sehr zufrieden“.</p>
     {predict('a1')}
     <p>{WHERE}</p>
     <Steps>
-      <li>Führe die Vorlage aus. Sie polt ps03 um und rechnet die Regression von <code>demo</code> auf pt03, gewichtet. <Known session={5} what='rec(…, rules = "rev")' /> <Known session={7} what="summary()" />
+      <li>Erst hinschauen: Steigt die Zufriedenheit mit dem Vertrauen? Die Vorlage zeichnet das Streudiagramm und legt die Gerade hinein, die R durch die Punkte legt. Wie steil steigt sie, und wie hoch liegt sie ungefähr über 1 und über 7? <Known session={6} what="Streudiagramm mit geom_jitter()" />
+        <p className="hilfe-zeile">Die Grafik zeigt alle Befragten ohne Gewicht; für einen ersten Blick reicht das.</p>
+        <Workshop k="a1p" live /></li>
+      <li>Damit du die Gerade genau beschreiben kannst, rechnet R sie aus. Die Vorlage polt ps03 um und rechnet die Regression von <code>demo</code> auf pt03, gewichtet. <Known session={5} what='rec(…, rules = "rev")' /> <Known session={7} what="summary()" />
         <Workshop k="a1" live /></li>
       <li>Such in der Tabelle Coefficients die Spalte B: die Konstante in der Zeile <code>(Intercept)</code>, die Steigung in der Zeile <code>pt03</code>. Oben unter <code>- N:</code> steht, wie viele Befragte mitrechnen.
         <p className="hilfe-zeile">ps03 und pt03 standen nur in einem Teil der Fragebögen; 1.596 Befragten wurden sie nicht gestellt (TNZ: SPLIT, kennst du aus Sitzung 1). Es rechnen nur die mit, die beide Fragen gültig beantwortet haben, gut 3.500.</p></li>
@@ -49,7 +52,7 @@ export function Task1() {
     <TryOut idea="Was passiert, wenn du die Seiten tauschst und das Vertrauen aus der Zufriedenheit vorhersagst? Ist es dieselbe Gerade, nur rückwärts gelesen?" workshop={<Workshop k="frei_a1" live />} />
     {questions('a1')}
     <Hints steps={hints('a1')} />
-    <NoGraphic>Diese Aufgabe hat keine Grafik. Alle Zahlen stehen in der Ausgabe von Schritt 1 und im Ergebnis von Schritt 3.</NoGraphic>
+    <NoGraphic>Das Streudiagramm in Schritt 1 ist nur ein erster Blick. Alle Zahlen, nach denen gefragt wird, stehen in der Ausgabe von Schritt 2 und im Ergebnis von Schritt 4.</NoGraphic>
     <ErrorHelp />
   </TaskBlock>;
 }

@@ -53,8 +53,8 @@ test('headings in the order of spec §5 (Variante B)', () => {
   const texts = headings(html).map(x => x.text);
   const order = [
     'Vorweg: R lesen', 'R Startblock und Objekt', 'R Neu heute: die Pipe mit einem Schritt', 'R Nachschlagen mit codebook()',
-    'Thema 1: Die Datenmatrix', 'Die Datenmatrix: Fall, Variable, Wert', 'Schritt 1a Vom Fragebogen zur Zeile', 'Schritt 1b Der ALLBUS als Datenmatrix', 'Aufgabe 1: Wer hat auf Papier geantwortet?',
-    'Thema 2: Codes und Labels', 'Codes und Labels', 'Schritt 2a 1 oder 5?', 'Schritt 2b Drei Beschriftungen', 'Schritt 2c Codes sind Namen', 'Aufgabe 2: Ein Fragebogen wird zur Zeile',
+    'Thema 1: Ein Fragebogen wird zur Zeile', 'Vom Fragebogen zur Zeile', 'Schritt 1a Die Datenmatrix: Fall, Variable, Wert', 'Schritt 1b 1 oder 5?', 'Schritt 1c Drei Beschriftungen', 'Schritt 1d Codes sind Namen', 'Aufgabe 1: Ein Fragebogen wird zur Zeile',
+    'Thema 2: Wer steht im Datensatz?', 'Der ALLBUS als Datenmatrix', 'Schritt 2a Der ALLBUS als Datenmatrix', 'Aufgabe 2: Wer hat auf Papier geantwortet?',
     'Thema 3: Fehlende Werte haben Gründe', 'Fehlt ist nicht gleich fehlt', 'Schritt 3a Was trägst du ein?', 'Schritt 3b Die Gründe im Codebuch', 'Schritt 3c Fehler oder Konvention?', 'Aufgabe 3: Was nur auf Papier passiert',
     'Thema 4: Datentypen', 'Datentypen', 'Schritt 4a Datentypen, im Bild als Farben', 'Schritt 4b Umwandeln: Wertelabel zum Wert machen oder entfernen', 'Aufgabe 4: Drei Datentypen in einem Datensatz',
     'Überblick: Was steht in einer Zeile?', 'Vom Kreuz zur Zelle', 'Schritt Ü1 Vom Kreuz zur Zelle', 'Schritt Ü2 Was steht in dieser Zelle?', 'Schritt Ü3 Bevor du rechnest',
@@ -77,7 +77,7 @@ test('headings without gaps below the h2 of the learning path', () => {
 });
 
 test('ids are unique; every table of contents and jump link has a target', () => {
-  for (const state of [empty, { predictions: { a1: 'etwa ein Drittel' }, answers: { g3_a: '0', g3_b: '-9', g3_c: '-42', g3_d: '-11', g2_eins: '5', a1_reihen: '5246' } }]) {
+  for (const state of [empty, { predictions: { a2: 'etwa ein Drittel' }, answers: { g3_a: '0', g3_b: '-9', g3_c: '-42', g3_d: '-11', g2_eins: '5', a2_reihen: '5246' } }]) {
     const page = render(state);
     const ids = [...page.matchAll(/\sid="([^"]+)"/g)].map(m => m[1]);
     assert.deepEqual(ids.filter((x, i) => ids.indexOf(x) !== i), []);
@@ -139,7 +139,7 @@ test('workshops: start block copy-only, every template live, marks as in the pla
     assert.equal(byTitle(t)[0].readOnly, false, t);
   }
   assert.equal(byTitle('Deine Probier-Werkstatt').length, 4);
-  assert.equal([...elementById(html, 'a1c-st').matchAll(/<li>/g)].length, 1);
+  assert.equal([...elementById(html, 'a2c-st').matchAll(/<li>/g)].length, 1);
   assert.equal([...elementById(html, 'a3-st').matchAll(/<li>/g)].length, 1);
 });
 
@@ -153,15 +153,15 @@ test('solvable without the graphics: the way to every answer is in the text, wit
     assert.match(task, /<textarea(?![^>]*readOnly)[^>]*aria-label="R-Code: Vorlage/, `${key}: a live template`);
     for (const tag of task.match(/<[^>]*\brole="img"[^>]*>/g) ?? []) assert.ok(unescape(tag.match(/aria-label="([^"]*)"/)?.[1] ?? '').length >= 40, `${key}: ${tag.slice(0, 80)}`);
   }
-  // A2: the sheet itself is graphic; its text version holds every answer that comes from the sheet
-  const a2 = withoutSolution(elementById(html, 'a2'));
-  for (const s of ['19 Jahre', 'Ich gehe noch zur Schule', '‚schlecht‘', '‚Arbeiterschicht‘']) assert.ok(unescape(a2).includes(s), s);
-  assert.ok(unescape(a2).includes(ALT.bogenA2));
+  // A1: the sheet itself is graphic; its text version holds every answer that comes from the sheet
+  const a1 = withoutSolution(elementById(html, 'a1'));
+  for (const s of ['19 Jahre', 'Ich gehe noch zur Schule', '‚schlecht‘', '‚Arbeiterschicht‘']) assert.ok(unescape(a1).includes(s), s);
+  assert.ok(unescape(a1).includes(ALT.bogenA2));
   // A3: the version picture is not needed; the answer to a3_split is in the question itself
   assert.match(textOf(withoutSolution(elementById(html, 'a3'))), /858 \+ 798 = 1\.656/);
-  // the solution of help level 3 is not the only place with the paper count of task 1
-  assert.match(textOf(withoutSolution(elementById(html, 'a1'))), /1\.656/);
-  assert.ok(HINTS.a1[2].includes('1.656'));
+  // the solution of help level 3 is not the only place with the paper count of task 2
+  assert.match(textOf(withoutSolution(elementById(html, 'a2'))), /1\.656/);
+  assert.ok(HINTS.a2[2].includes('1.656'));
 });
 
 test('every role="img" has a text version of at least 40 characters', () => {
@@ -174,18 +174,18 @@ test('every role="img" has a text version of at least 40 characters', () => {
   assert.ok(n >= 12, `${n} pictures`);
 });
 
-test('pictures: filter in R lesen, output in task 1, sheet in task 2, versions in task 3', () => {
+test('pictures: filter in R lesen, sheet in task 1, output in task 2, versions in task 3', () => {
   assert.ok(unescape(elementById(html, 'r2')).includes(ALT.filterSex));
-  assert.ok(unescape(elementById(html, 'a1')).includes(ALT.ausgabe));
+  assert.ok(unescape(elementById(html, 'a2')).includes(ALT.ausgabe));
   assert.ok(unescape(elementById(html, 'a3')).includes(ALT.split));
   assert.equal([...elementById(html, 'a4').matchAll(/class="ebild"/g)].length, 0);
 });
 
-test('plenum boxes in tasks 2 and 3; prediction quoted after checking', () => {
-  for (const id of ['a2', 'a3']) assert.match(elementById(html, id), /<h5>Fürs Plenum<\/h5>/);
-  const checked = render({ predictions: { a1: 'etwa ein Drittel' }, answers: { a1_reihen: '5246' } });
-  assert.match(elementById(checked, 'a1'), /Deine Festlegung vorher war: etwa ein Drittel\./);
-  assert.match(elementById(checked, 'a1'), /✓ Fälle von allbus: Stimmt: 5\.246 Fälle/);
+test('plenum boxes in tasks 1 and 3; prediction quoted after checking', () => {
+  for (const id of ['a1', 'a3']) assert.match(elementById(html, id), /<h5>Fürs Plenum<\/h5>/);
+  const checked = render({ predictions: { a2: 'etwa ein Drittel' }, answers: { a2_reihen: '5246' } });
+  assert.match(elementById(checked, 'a2'), /Deine Festlegung vorher war: etwa ein Drittel\./);
+  assert.match(elementById(checked, 'a2'), /✓ Fälle von allbus: Stimmt: 5\.246 Fälle/);
 });
 
 test('take-away: seven points, five self-test questions, script download and the R workshop', () => {
@@ -206,21 +206,21 @@ test('session2Status: open, running, done via the required questions of tasks 1,
   assert.ok(QUESTIONS.a4.every(q => !REQUIRED.includes(q)), 'task 4 is extra');
 });
 
-test('review: A2 plenum is marked optional; own feedback for typical wrong numbers sits in specialInput', () => {
-  assert.match(textOf(elementById(html, 'a2').match(/<div class="box-gruen plenum">[\s\S]*?<\/div>/)?.[0] ?? ''), /^Fürs Plenum Optional:/);
+test('review: A1 plenum is marked optional; own feedback for typical wrong numbers sits in specialInput', () => {
+  assert.match(textOf(elementById(html, 'a1').match(/<div class="box-gruen plenum">[\s\S]*?<\/div>/)?.[0] ?? ''), /^Fürs Plenum Optional:/);
   const q = (list: typeof QUESTIONS.a1, id: string) => list.find(x => x.id === id)!;
   const feedback = (list: typeof QUESTIONS.a1, id: string, input: string) => judgeWithFeedback(q(list, id), input).text;
-  assert.match(feedback(QUESTIONS.a1, 'a1_reihen', '579'), /^Noch nicht\. 579 sind die Variablen \(Spalten\)\. Gefragt sind die Fälle/);
-  for (const x of ['2003', '2.003', '2,003']) assert.match(feedback(QUESTIONS.a1, 'a1_papier', x), /2\.003 sind die Interviews/, x);
-  for (const x of ['5246', '5.246', '5,246']) assert.match(feedback(QUESTIONS.a1, 'a1_papier', x), /noch der ganze ALLBUS\. Hast du Vorlage 3 ausgeführt\?/, x);
-  assert.match(feedback(QUESTIONS.a2, 'a2_ep03', '2'), /2 wäre GUT/);
-  assert.match(feedback(QUESTIONS.a2, 'a2_educ', '5'), /5 ist HOCHSCHULREIFE\. Die Person geht aber noch zur Schule/);
+  assert.match(feedback(QUESTIONS.a2, 'a2_reihen', '579'), /^Noch nicht\. 579 sind die Variablen \(Spalten\)\. Gefragt sind die Fälle/);
+  for (const x of ['2003', '2.003', '2,003']) assert.match(feedback(QUESTIONS.a2, 'a2_papier', x), /2\.003 sind die Interviews/, x);
+  for (const x of ['5246', '5.246', '5,246']) assert.match(feedback(QUESTIONS.a2, 'a2_papier', x), /noch der ganze ALLBUS\. Hast du Vorlage 3 ausgeführt\?/, x);
+  assert.match(feedback(QUESTIONS.a1, 'a1_ep03', '2'), /2 wäre GUT/);
+  assert.match(feedback(QUESTIONS.a1, 'a1_educ', '5'), /5 ist HOCHSCHULREIFE\. Die Person geht aber noch zur Schule/);
   // the general hints no longer carry these per-value remarks
-  assert.doesNotMatch(q(QUESTIONS.a1, 'a1_reihen').hint, /579/);
-  assert.doesNotMatch(q(QUESTIONS.a1, 'a1_papier').hint, /2\.003|5\.246/);
-  assert.doesNotMatch(q(QUESTIONS.a2, 'a2_ep03').hint, /2 wäre GUT/);
-  assert.doesNotMatch(q(QUESTIONS.a2, 'a2_educ').hint, /HOCHSCHULREIFE/);
-  const shown = textOf(render({ predictions: {}, answers: { a1_reihen: '579' } }));
+  assert.doesNotMatch(q(QUESTIONS.a2, 'a2_reihen').hint, /579/);
+  assert.doesNotMatch(q(QUESTIONS.a2, 'a2_papier').hint, /2\.003|5\.246/);
+  assert.doesNotMatch(q(QUESTIONS.a1, 'a1_ep03').hint, /2 wäre GUT/);
+  assert.doesNotMatch(q(QUESTIONS.a1, 'a1_educ').hint, /HOCHSCHULREIFE/);
+  const shown = textOf(render({ predictions: {}, answers: { a2_reihen: '579' } }));
   assert.match(shown, /✗ Fälle von allbus: Noch nicht\. 579 sind die Variablen/);
 });
 

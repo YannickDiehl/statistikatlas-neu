@@ -1,4 +1,5 @@
-// Sitzung 8 „Index und Skala“ als Kapitel (Spec §5, Variante B): Vorweg R lesen → Thema 1–4 je Grundlage und Aufgabe → Überblick → Mitnehmen.
+// Sitzung 8 „Index und Skala“ als Kapitel (Spec §5, Variante B; „Verfahren zuerst“ 25.11.2026): Vorweg R lesen → Thema 1–4 je Grundlage und Aufgabe → Überblick → Mitnehmen.
+// Aufgabe 1 beginnt mit Mittelwert und Deutung (vorbereiteter Index), danach die Regel, wer einen Wert bekommt.
 import { workshopUrl } from '../../domain/curriculum';
 import { ChapterLayout, Part, type TocGroup } from '../blocks/ChapterLayout';
 import { TopicHeading } from '../blocks/Foundation';
@@ -21,7 +22,7 @@ const TOC: TocGroup[] = [
 const TAKE_AWAY = [
   <>Einstellungen misst man mit mehreren <b>Items</b>. Ein <b>Index</b> fasst sie zu einem Wert je Person zusammen; im Mittelwert gleichen sich zufällige Messfehler teilweise aus.</>,
   <>Ein <b>Mittelwertindex</b> ist der Mittelwert der gültigen Antworten einer Person. <code>min_valid</code> legt fest, wie viele Antworten mindestens nötig sind.</>,
-  <>Vorher müssen alle Items in dieselbe Richtung zeigen. Andersherum gefragte Items polst du mit <code>rec(x, rules = "rev")</code> um. Eine negative Trennschärfe oder ein negatives α zeigen ein falsch gepoltes Item.</>,
+  <>Vorher müssen alle Items in dieselbe Richtung zeigen. Andersherum gefragte Items polst du mit <code>rec(&lt;Variable&gt;, rules = "rev")</code> um. Eine negative Trennschärfe oder ein negatives α zeigen ein falsch gepoltes Item.</>,
   <><b>Cronbachs α</b> misst, wie stimmig die Items zusammen sind (Reliabilität). Faustregel: ab 0,7 annehmbar, ab 0,8 gut. α steigt aber auch mit der Zahl der Items und sagt nichts über die Validität.</>,
   <>Die <b>Trennschärfe</b> zeigt, wie gut ein Item zu den anderen passt; „Alpha if Deleted“, wie hoch α ohne das Item wäre. Ob ein Item bleibt, entscheidet der Inhalt.</>,
   <>Ein <b>Kombinationsindex</b> verbindet Antworten nach einer festen Regel und lässt keinen Ausgleich zu, etwa „allen zugestimmt“ oder der Inglehart-Index.</>,
@@ -45,12 +46,11 @@ export function Session8() {
       { href: '#ueberblick', title: 'Zum Schluss', note: 'Überblick, Wichtigstes, Selbsttest, Skript' },
     ]}
     goals={[
-      <>aus mehreren Fragen (Items) einen <b>Mittelwertindex</b> bilden: einen Wert je Person, und erklären, warum mehrere Fragen genauer messen als eine</>,
-      <>andersherum gefragte Items vor dem Zusammenfassen <b>umpolen</b>, damit eine hohe Zahl bei allen Items dasselbe bedeutet</>,
-      <><b>Cronbachs α</b> und die <b>Trennschärfe</b> eines Items lesen und mit den Faustregeln deuten, und sagen, wo diese Faustregeln an Grenzen stoßen</>,
-      'einen Indexwert in Worten deuten: was eine hohe oder niedrige Zahl heißt und für wen es überhaupt einen Wert gibt',
-      <>die Voraussetzungen eines Mittelwertindex prüfen (gleiche Richtung, ein gemeinsamer Begriff, genug Antworten je Person) und erklären, warum ein hohes α noch nicht heißt, dass die Fragen das Richtige messen; wissen, wann ein <b>Kombinationsindex</b> besser passt</>,
-      <>Code lesen und anpassen: <code>row_means(pick(…), min_valid = …)</code> in <code>mutate()</code>, <code>reliability()</code> mit <code>summary()</code>, <code>rec(…, rules = "rev")</code></>,
+      <><b>Verstehen:</b> erklären, warum man ein Konstrukt wie Populismus mit mehreren Fragen (Items) misst und was der Indexwert einer Person bedeutet</>,
+      <><b>Verfahren:</b> aus mehreren Items einen <b>Mittelwertindex</b> bilden: festlegen, wer einen Wert bekommt, andersherum gefragte Items <b>umpolen</b> und mit <b>Cronbachs α</b> und der <b>Trennschärfe</b> prüfen, ob die Items zusammenpassen</>,
+      <><b>Deuten und berichten:</b> einen Indexwert mit seiner Richtung in Worten deuten (wofür steht eine hohe Zahl?), α und Trennschärfe mit den Faustregeln einordnen und einen Index mit Items, Richtung, Regel, n und α berichten</>,
+      <><b>Voraussetzungen und Grenzen:</b> gleiche Richtung, ein gemeinsamer Begriff, genug Antworten je Person; erklären, warum ein hohes α noch nicht heißt, dass die Fragen das Richtige messen, und wann ein <b>Kombinationsindex</b> besser passt als ein Mittelwert</>,
+      <><b>Werkzeug in R:</b> <code>row_means(pick(…), min_valid = …)</code> in <code>mutate()</code>, <code>reliability()</code> mit <code>summary()</code>, umpolen mit <code>rec(…, rules = "rev")</code>, zählen mit <code>row_sums()</code></>,
     ]}
     known={<>der Startblock (Sitzung 1), <code>frequency()</code> und <code>describe()</code> (Sitzung 3), Ketten mit <code>%&gt;%</code> (Sitzung 4), neue Variablen mit <code>mutate()</code> und <code>rec()</code>, auch das Umpolen mit <code>rules = "rev"</code> (Sitzung 5), <code>weights = wghtpew</code> und die Korrelation r (Sitzung 6), <code>summary()</code> und die Korrelationsmatrix (Sitzung 7).</>}
     knownNote="Messfehler, Reliabilität und Validität kennst du aus der Vorlesung (Schild „Wiederholung aus der Vorlesung“)."

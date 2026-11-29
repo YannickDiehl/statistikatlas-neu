@@ -9,7 +9,7 @@ import { readFileSync } from 'node:fs';
 import { readSav, type SavFile } from '../../sandbox/readSav';
 import { chiSquare, cramersV, crosstab, gamma, pearson, phi, roundTable, spearman, tauB, validValues, type Table } from '../../tasks/kit/stats';
 import {
-  A2, A2_TRY, A3, A4, AGE_XT10, EASTWEST, EP01_SATISFIED, FIVE, HS_ID, INTERNET, KONF, KONF_ORDER, LAYER_STACK, NONE, PARTIES, PS03, WGHTPEW,
+  A2, A2_TRY, A3, A4, AGE_XT10, EASTWEST, EP01_ZUF, EP01_SATISFIED, FIVE, HS_ID, INTERNET, KONF, KONF_ORDER, LAYER_STACK, NONE, PARTIES, PS03, WGHTPEW,
 } from './content';
 
 const file = process.env.ALLBUS_SAV;
@@ -171,6 +171,11 @@ test('task 3: Gamma and Tau-b for satisfaction (reversed) and economy, weighted 
   assert.equal(r(tauB(zh, col('ep03'), wt), 3), A3.tauEp03);
   const t = table(ep, zufrieden(), wt);
   assert.deepEqual([1, 2, 3, 4, 5].map(c => r(rowPct(t, c, 1), 1)), EP01_SATISFIED.map(s => s.pct));
+  // Zum Anfassen, letzte Stufe: die gerundete gewichtete Tabelle ep01 × zufriedenheit, auf der Gamma rechnet
+  const tz = table(ep, zh, wt);
+  assert.deepEqual(tz.rows, [1, 2, 3, 4, 5]);
+  assert.deepEqual(tz.cols, [1, 2, 3, 4, 5, 6]);
+  assert.deepEqual(tz.cells, EP01_ZUF.zellen);
   // Ü3: dieselben Daten, fünf Maße
   const five = { 'Cramér-V': cramersV(zh, ep, wt), 'Tau-b': tauB(zh, ep, wt), 'Spearman-ρ': spearman(zh, ep), 'Pearson-r': pearson(zh, ep, wt), Gamma: gamma(zh, ep, wt) };
   for (const m of FIVE) assert.equal(r(five[m.label as keyof typeof five], 2), m.value, m.label);

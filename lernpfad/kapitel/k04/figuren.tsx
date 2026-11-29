@@ -20,7 +20,7 @@ const STUFEN: Stufe[] = [
   { name: 'Ein Ausreißer', werte: [0, ...BASIS.slice(1)], median: true, quart: true, kasten: true, grenze: true, neu: [0],
     text: <><b>Was passiert, wenn die Person mit 22 Stunden in Kurzarbeit null geht?</b> Sie arbeitet jetzt 0 Stunden. Der Mittelwert fällt von 37,4 auf <b>35,4</b>, der Median bleibt bei <b>40</b>: Die Person in der Mitte ist dieselbe. Die 0 liegt links der Grenze (34 − 1,5 × 9 = 20,5), darum zeichnet R sie als eigenen Punkt, als <b>Ausreißer</b>. Der Whisker endet jetzt bei 28 Stunden. Ein Ausreißer ist kein Fehler: Er wird markiert, nicht gelöscht.</> },
   { name: 'Zwei fallen weg', werte: BASIS.slice(0, 9), median: true, quart: false, kasten: false,
-    text: <><b>Und wenn die zwei Personen mit 44 und 45 Stunden aus der Auswertung fallen?</b> Neun bleiben. Die fünfte steht jetzt in der Mitte, und sie arbeitet <b>38 Stunden</b>. Der Median rutscht nach unten, weil am oberen Ende Personen fehlen. Ein einzelner Ausreißer bewegt den Median kaum, wer aber Personen weglässt, verschiebt die Mitte der Reihe. Genau das passiert in Aufgabe 4, wenn <code>filter()</code> lange Fälle hinauswirft.</> },
+    text: <><b>Und wenn die zwei Personen mit 44 und 45 Stunden aus der Auswertung fallen?</b> Neun bleiben. Die fünfte steht jetzt in der Mitte, und sie arbeitet <b>38 Stunden</b>. Der Median rutscht nach unten, weil am oberen Ende Personen fehlen. Ein einzelner Ausreißer bewegt den Median kaum, wer aber Personen weglässt, verschiebt die Mitte der Reihe. Genau das passiert in Übung 3, wenn <code>filter()</code> lange Fälle hinauswirft.</> },
 ];
 
 function Lineal({ st }: { st: Stufe }) {
@@ -184,5 +184,61 @@ export function TurmZumStapel() {
       <span className="sr-only">Anteil zufriedenstellend gleich absolute Häufigkeit, also Steine im Stapel, geteilt durch alle gültigen Werte: 4 geteilt durch 11, also etwa 36 Prozent.</span>
     </div> : null}
     <div className="erkl" aria-live="polite">{TZ_SCHRITTE[s].text}</div>
+  </>;
+}
+
+/* ---------- Abweichungen und Band, an denselben elf Personen (Verstehen zu Aufgabe 2) ---------- */
+const MW = BASIS.reduce((a, b) => a + b, 0) / BASIS.length;
+const ABW = BASIS.map(v => v - MW);
+const VAR = ABW.reduce((s, d) => s + d * d, 0) / (BASIS.length - 1);
+const SD = Math.sqrt(VAR);
+/** Kennzahlen des Beispiels für den Text der Karte (Mittelwert, Varianz, Standardabweichung, wie viele im Band). */
+export const BAND_BEISPIEL = { n: BASIS.length, mean: MW, varianz: VAR, sd: SD, imBand: BASIS.filter(v => Math.abs(v - MW) <= SD).length, quadratSumme: VAR * (BASIS.length - 1) };
+
+const BF_SCHRITTE: { name: string; text: ReactNode }[] = [
+  { name: 'Abweichungen', text: <>Die gestrichelten Linien zeigen, wie weit jede Person vom <b>Mittelwert</b> ({de(MW, 1)} Stunden) entfernt steht: ihre <b>Abweichung</b>. Die Linien links sind zusammen genauso lang wie die rechts.</> },
+  { name: 'Das Band', text: <>Die <b>Standardabweichung</b> fasst alle Abweichungen in einer Zahl: hier {de(SD, 1)} Stunden. Kurz gesagt: der typische Abstand vom Mittelwert. Das Band reicht so weit nach links und rechts; darin stehen {BAND_BEISPIEL.imBand} der {BASIS.length} Personen, gut zwei von drei.</> },
+];
+
+function BandBild({ schritt }: { schritt: number }) {
+  const w = 540, h = 230, line = 160, x = (v: number) => 22 + (v - 15) / 35 * (w - 44);
+  const s = [...BASIS].sort((a, b) => a - b), taken: { s: number; x: number }[] = [];
+  return <svg viewBox={`0 0 ${w} ${h}`} width="100%" aria-hidden="true" focusable="false">
+    {schritt >= 1 ? <rect x={x(MW - SD)} y={line + 30} width={x(MW + SD) - x(MW - SD)} height={18} rx={3} fill="#EAF5FC" stroke="#2C6CA8" strokeDasharray="5 4" strokeWidth={1.5} /> : null}
+    {schritt >= 1 ? <SvgText x={x(MW)} y={line + 64} fontSize={12} fill="#1E2D3C" fontWeight={800}>{`Mittelwert ± eine Standardabweichung: ${de(MW - SD, 1)} bis ${de(MW + SD, 1)}`}</SvgText> : null}
+    <line x1={x(MW)} x2={x(MW)} y1={18} y2={line + (schritt >= 1 ? 48 : 8)} stroke="#a0452f" strokeWidth={3.5} />
+    <SvgText x={x(MW)} y={12} fontSize={12} fill="#1E2D3C" fontWeight={800}>{`Mittelwert ${de(MW, 1)}`}</SvgText>
+    {(() => {
+      // Erst alle Linien, dann alle Kästchen: Keine Linie läuft über ein Kästchen.
+      const lage = s.map(v => {
+        let k = 1; while (taken.some(t => t.s === k && Math.abs(t.x - x(v)) < 23)) k++;
+        taken.push({ s: k, x: x(v) });
+        return { v, y: line - 6 - k * 25, drin: Math.abs(v - MW) <= SD };
+      });
+      return <>
+        {lage.map((l, i) => <line key={`l${i}`} x1={x(MW)} x2={x(l.v)} y1={l.y + 11} y2={l.y + 11} stroke="#1E2D3C" strokeWidth={1.2} strokeDasharray="3 2" />)}
+        {lage.map((l, i) => <g key={`k${i}`}>
+          <rect x={x(l.v) - 11} y={l.y} width={22} height={22} rx={5} strokeWidth={1.5} fill={schritt >= 1 && l.drin ? '#BFE3F7' : '#fff'} stroke="#2C6CA8" />
+          <SvgText x={x(l.v)} y={l.y + 15} fontSize={11} fill="#1E2D3C">{String(l.v)}</SvgText>
+        </g>)}
+      </>;
+    })()}
+    <line x1={x(15)} x2={x(50)} y1={line} y2={line} stroke="#1E2D3C" strokeWidth={1.5} />
+    {[15, 20, 25, 30, 35, 40, 45, 50].map(v => <g key={v}><line x1={x(v)} x2={x(v)} y1={line} y2={line + 6} stroke="#1E2D3C" /><SvgText x={x(v)} y={line + 20} fontSize={11.5}>{`${v}`}</SvgText></g>)}
+  </svg>;
+}
+
+/** Abweichungen und Band in zwei Schritten (nur zum Ansehen): elf Personen mit ihren Wochenarbeitsstunden wie im Lineal. */
+export function AbweichungZumBand() {
+  const [i, setI] = useState(0); const st = BF_SCHRITTE[i];
+  const text = i === 0
+    ? `Elf Personen als Kästchen auf einem Lineal von 15 bis 50 Wochenstunden: ${BASIS.join(', ')}. Ein roter Strich beim Mittelwert ${de(MW, 1)}; von jeder Person führt eine gestrichelte Linie zum Strich, ihre Abweichung.`
+    : `Dieselben elf Personen; darunter ein Band von ${de(MW - SD, 1)} bis ${de(MW + SD, 1)} Stunden, der Mittelwert plus und minus eine Standardabweichung von ${de(SD, 1)}. ${BAND_BEISPIEL.imBand} Personen stehen darin und sind blau gefüllt.`;
+  return <>
+    <ul className="schritt-nav" aria-label="Schritte von den Abweichungen zum Band">
+      {BF_SCHRITTE.map((x, k) => <li key={x.name}><button type="button" aria-current={k === i ? 'step' : 'false'} onClick={() => setI(k)}>{`${k + 1}: ${x.name}`}</button></li>)}
+    </ul>
+    <div className="grafik" role="img" aria-label={text}><BandBild schritt={i} /></div>
+    <div className="erkl" aria-live="polite">{st.text}</div>
   </>;
 }

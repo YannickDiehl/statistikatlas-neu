@@ -119,16 +119,17 @@ export function Task2() {
 export function Task3() {
   return <TaskBlock id="a3" n={3} title="Wirtschaftslage und Demokratie" required
     question="Sind Menschen, die die Wirtschaftslage in Deutschland schlechter einschätzen, unzufriedener mit der Demokratie?"
-    goal="Am Ende kannst du Gamma und Tau-b für zwei geordnete Merkmale ausrechnen, Stärke und Richtung in einem Satz sagen und erklären, warum Gamma größer ausfällt."
+    goal="Am Ende kannst du zu Wirtschaftslage und Zufriedenheit das passende Zusammenhangsmaß wählen und rechnen, Stärke und Richtung in einem Satz sagen und erklären, warum zwei verwandte Maße verschieden groß ausfallen."
     foundationHref="#g3"
-    basis={<a href="#g3">Grundlage 3, Gamma und Tau-b</a>}>
-    <p>Die Wirtschaftslage in Deutschland (<code>ep01</code>) <Badge>kennst du aus Sitzung 5, Grundlage Umpolen</Badge> hat fünf Ausprägungen: 1 sehr gut, 2 gut, 3 teils/teils, 4 schlecht, 5 sehr schlecht. Ein höherer Code heißt also: schlechter eingeschätzt. Diesmal bleibt <code>ep01</code>, wie es ist. Die Zufriedenheit mit der Demokratie (<code>ps03</code>) polst du zuerst um, damit ein höherer Code „zufriedener“ heißt. Beide Merkmale haben eine Reihenfolge, aber keine sicher gleichen Abstände: ordinal.</p>
+    basis={<a href="#g3">Grundlage 3, Paare vergleichen</a>}>
+    <p>Die Wirtschaftslage in Deutschland (<code>ep01</code>) <Badge>kennst du aus Sitzung 5, Grundlage Umpolen</Badge> hat fünf Ausprägungen: 1 sehr gut, 2 gut, 3 teils/teils, 4 schlecht, 5 sehr schlecht. Ein höherer Code heißt also: schlechter eingeschätzt. Diesmal bleibt <code>ep01</code>, wie es ist. Die Zufriedenheit mit der Demokratie (<code>ps03</code>) polst du zuerst um, damit ein höherer Code „zufriedener“ heißt.</p>
     {predict('a3')}
     {WORK_HINT}
     <Steps>
-      <li>Pole die Zufriedenheit um und prüfe es. <Known session={5} what={'rules = "rev"'} /> In der Kontrolle muss bei Code 6 jetzt SEHR ZUFRIEDEN stehen.
+      <li>Damit du die Richtung des Zusammenhangs später in Worte fassen kannst, soll ein höherer Code bei der Zufriedenheit „zufriedener“ heißen; bei <code>ps03</code> heißt er bisher „unzufriedener“. Pole die Zufriedenheit darum um und prüfe es. <Known session={5} what={'rules = "rev"'} /> In der Kontrolle muss bei Code 6 jetzt SEHR ZUFRIEDEN stehen.
         <Workshop k="a3a" live /></li>
-      <li>Rechne Gamma und Tau-b, gewichtet. <Badge>neu heute: goodman_gamma() und kendall_tau()</Badge> Jede Werkstatt beginnt mit dem frisch geladenen <code>allbus</code>; darum polt die Vorlage oben noch einmal um wie in Schritt 1. Die Ausgabe hat zwei Teile: Zuerst kommt Gamma als einzelne Zahl hinter <code>[1]</code>, darunter der Block „Kendall's Tau“ mit der Zeile <code>tau = …</code>. Bei Gamma meldet R in Rot „2 cells (6.7%) has expected count &lt; 5 …“: ein Hinweis, kein Fehler.
+      <li>Welches Maß passt zu <code>ep01</code> und <code>zufriedenheit</code>? Beantworte zuerst die Frage zum Maß unten. Frag bei beiden Variablen nach Reihenfolge und Abständen; das niedrigere Skalenniveau entscheidet.</li>
+      <li>Gamma und Tau-b vergleichen Paare von Befragten: Liegt eine Person bei beiden Merkmalen höher als die andere, ist das Paar konkordant (gleichläufig), liegt sie beim einen höher und beim anderen tiefer, diskordant (gegenläufig). Rechne Gamma und Tau-b, gewichtet. <Badge>neu heute: goodman_gamma() und kendall_tau()</Badge> Jede Werkstatt beginnt mit dem frisch geladenen <code>allbus</code>; darum polt die Vorlage oben noch einmal um wie in Schritt 1. Die Ausgabe hat zwei Teile: Zuerst kommt Gamma als einzelne Zahl hinter <code>[1]</code>, darunter der Block „Kendall's Tau“ mit der Zeile <code>tau = …</code>. Bei Gamma meldet R in Rot „2 cells (6.7%) has expected count &lt; 5 …“: ein Hinweis, kein Fehler.
         <Workshop k="a3b" live />
         <SignSchema /></li>
       <li><b>Deuten:</b> Sag in einem Satz, was das Vorzeichen bedeutet, und ordne die Stärke mit Tau-b ein (Fragen unten).</li>
@@ -137,7 +138,7 @@ export function Task3() {
     <Resolution k="a3" />
     <Plenum><p style={{ margin: '4px 0 0' }}>Für dieselben Daten gibt es −0,54 (Gamma) und −0,39 (Tau-b). Welche Zahl schreibt ihr in einen Bericht, und was muss dazu?</p></Plenum>
     <Hints steps={hints('a3')} />
-    <NoGraphic>Ja; das Bild in Schritt 2 ist auch als Text da. Gamma steht hinter <code>[1]</code>, Tau-b in der Zeile <code>tau = …</code> der Ausgabe von Schritt 2.</NoGraphic>
+    <NoGraphic>Ja; das Bild in Schritt 3 ist auch als Text da. Gamma steht hinter <code>[1]</code>, Tau-b in der Zeile <code>tau = …</code> der Ausgabe von Schritt 3.</NoGraphic>
     <TryOut idea={<>Hängt die Zufriedenheit genauso stark mit der eigenen wirtschaftlichen Lage zusammen (<code>ep03</code>, gleiche Codes wie <code>ep01</code>)?</>}
       workshop={<Workshop k="frei_a3" live />} />
     <ErrorHelp />
@@ -156,10 +157,10 @@ export function Task4() {
     {predict('a4')}
     {WORK_HINT}
     <Steps>
-      <li>Pole um (wie in Aufgabe 3) und sieh dir das Streudiagramm an. <code>geom_jitter()</code> streut die Punkte leicht, weil sie sonst bei so wenigen Ausprägungen übereinanderliegen (in Sitzung 4 im Überblick erwähnt; <code>ggplot()</code> kennst du von dort); <code>alpha = 0.2</code> macht sie durchscheinend, damit dichte Stellen dunkler wirken. Das Bild zeigt alle Befragten ohne Gewicht; für einen ersten Blick reicht das.
+      <li>Sieh dir zuerst an, wie die beiden Merkmale zusammen verteilt sind: im Streudiagramm. Die Vorlage polt dafür oben um wie in Aufgabe 3, damit ein höherer Code „zufriedener“ heißt. <code>geom_jitter()</code> streut die Punkte leicht, weil sie sonst bei so wenigen Ausprägungen übereinanderliegen (in Sitzung 4 im Überblick erwähnt; <code>ggplot()</code> kennst du von dort); <code>alpha = 0.2</code> macht sie durchscheinend, damit dichte Stellen dunkler wirken. Das Bild zeigt alle Befragten ohne Gewicht; für einen ersten Blick reicht das.
         <Workshop k="a4a" live />
         <p className="sr-only">{`Textfassung der Grafik: ${ALT.punktwolke}`}</p></li>
-      <li>Rechne Pearson-r (gewichtet) und Spearman-ρ. <Badge>neu heute: pearson_cor() und spearman_rho()</Badge> Die Vorlage polt oben wieder um, weil jede Werkstatt mit dem frisch geladenen <code>allbus</code> beginnt.
+      <li>Pearson-r misst, wie gut die Punkte einer Geraden folgen; Spearman-ρ macht dasselbe mit Rängen. Weil du beide Merkmale hier als quasi-metrisch behandelst, passt r; ρ rechnest du zur Sicherheit mit. Rechne Pearson-r (gewichtet) und Spearman-ρ. <Badge>neu heute: pearson_cor() und spearman_rho()</Badge> Die Vorlage polt oben wieder um, weil jede Werkstatt mit dem frisch geladenen <code>allbus</code> beginnt.
         <Workshop k="a4b" live /></li>
       <li>Prüfe die Drittvariable Landesteil: Rechne r einmal nur im Westen (1, wie vorgegeben) und einmal nur im Osten (tausche die markierte Stelle gegen 2).
         <Workshop k="a4c" live /></li>

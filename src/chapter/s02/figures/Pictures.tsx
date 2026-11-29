@@ -74,7 +74,7 @@ export function FilterSex({ caption }: { caption?: ReactNode }) {
   </Pic>;
 }
 
-/* ---------- Aufgabe 1: die Ausgabe lesen ---------- */
+/* ---------- Aufgabe 2: die Ausgabe lesen ---------- */
 
 const OUT = [
   '# A tibble: 5,246 × 579',
@@ -113,7 +113,7 @@ export function OutputRead({ caption }: { caption?: ReactNode }) {
   </Pic>;
 }
 
-/* ---------- Grundlage 2 ---------- */
+/* ---------- Grundlage 1 (Codes und Labels) ---------- */
 
 export function Pa02a({ caption }: { caption?: ReactNode }) {
   const labels = ['SEHR STARK', 'STARK', 'MITTEL', 'WENIG', 'UEBERHAUPT NICHT'];
@@ -220,7 +220,7 @@ export function SmallSheet({ letter, crosses, missing = false, alt }: { letter: 
   </Pic>;
 }
 
-/* ---------- Aufgabe 2: der Bogen ---------- */
+/* ---------- Aufgabe 1: der Bogen ---------- */
 
 export function BogenA2({ caption }: { caption?: ReactNode }) {
   const q = (y: number, text: string) => <T x={30} y={y} textAnchor="start" fontSize={13.5} fontWeight={800} fill={C.ink}>{text}</T>;

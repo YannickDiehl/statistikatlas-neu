@@ -20,18 +20,32 @@ const Hilfe = {
     } catch (e) { $('#h-inhalt').innerHTML = `<p class="leer">Hilfe nicht verfügbar: ${_e(e.message)}</p>`; }
   },
   schritt(ansicht) { this.verlauf.push(ansicht); $('#h-zurueck').disabled = this.verlauf.length < 2; },
-  zurueck() { if (this.verlauf.length < 2) return; this.verlauf.pop(); const a = this.verlauf.pop(); this[a.art](...a.args); },
+  /* Barrierefreiheit Stufe 4: Ein Klick in der Hilfe (Paket, Hilfeseite, Zurück) ersetzt den Inhalt samt dem geklickten Knopf.
+     Stand der Fokus in der Hilfe (oder ging er verloren, etwa weil ?name in der Konsole zum Reiter Help wechselt), kommt er auf die
+     neue Überschrift bzw. die Hilfeseite. Wer aus dem Editor mit F1 kommt, bleibt im Editor. */
+  drin() { const a = document.activeElement; return !!a && $('#h-inhalt').contains(a); },
+  fokus(drin) {
+    const a = document.activeElement, weg = !a || a === document.body || !a.isConnected || !a.getClientRects().length || !!a.closest('[hidden]');
+    if (!drin && !weg) return;
+    const z = $('#h-inhalt iframe') || $('#h-inhalt .h-titel') || $('#h-inhalt');
+    if (!z.matches('iframe') && !z.hasAttribute('tabindex')) z.tabIndex = -1;
+    z.focus({ preventScroll: true });
+  },
+  /** Reiter Help zeigen, ohne den Fokus an die (dann verborgene) Konsole zu geben. */
+  oeffnen() { Arbeitsplatz.offen(true); kTab('hilfe'); },
+  zurueck() { if (this.verlauf.length < 2) return; this.verlauf.pop(); const a = this.verlauf.pop(); this[a.art](...a.args); if (typeof Ansage !== 'undefined') Ansage.sag(`Zurück: ${a.art === 'home' ? 'Pakete' : a.art === 'paket' ? 'Paket ' + a.args[0] : a.art === 'thema' ? 'Hilfe zu ' + a.args[0] : 'Vignette ' + a.args[1]}.`); },
   home(merken = true) {
     if (merken !== false) this.schritt({ art: 'home', args: [] }); else { this.verlauf = [{ art: 'home', args: [] }]; $('#h-zurueck').disabled = true; }
     const kern = this.pakete.filter(p => this.KERN.includes(p.name) && !['stats', 'base', 'utils'].includes(p.name));
     const rest = this.pakete.filter(p => !kern.includes(p));
-    const zeile = p => `<tr><td><button type="button" class="h-link" data-paket="${_e(p.name)}">${_e(p.name)}</button></td><td>${_e(p.titel)}</td><td class="h-ver">${_e(p.version)}</td><td>${p.geladen ? '<span class="h-geladen" title="mit library() geladen">geladen</span>' : ''}</td></tr>`;
+    const zeile = p => `<tr><th scope="row" class="h-name"><button type="button" class="h-link" data-paket="${_e(p.name)}">${_e(p.name)}</button></th><td>${_e(p.titel)}</td><td class="h-ver">${_e(p.version)}</td><td>${p.geladen ? '<span class="h-geladen" title="mit library() geladen">geladen</span>' : ''}</td></tr>`;
     $('#h-inhalt').innerHTML = `<h4 class="h-titel">Pakete</h4><p class="leer">Wie der Reiter „Packages“ in RStudio. Ein Klick zeigt Hilfeseiten und Vignetten.</p>
       <table class="h-tab"><tbody>${kern.map(zeile).join('')}</tbody></table>
       <details class="h-mehr"><summary>Alle ${rest.length} weiteren Pakete</summary><table class="h-tab"><tbody>${rest.map(zeile).join('')}</tbody></table></details>`;
   },
   async paket(name) {
     this.schritt({ art: 'paket', args: [name] });
+    const drin = this.drin();
     const box = $('#h-inhalt'); box.innerHTML = '<p class="leer">Lädt …</p>';
     const vig = await rText(`v <- vignette(package = "${name}")$results; if (nrow(v)) paste(v[, "Item"], sub(" \\\\(.*\\\\)$", "", v[, "Title"]), sep = "\\t") else character(0)`);
     let themen = this.aliase.filter(a => a.pkg === name);
@@ -41,10 +55,11 @@ const Hilfe = {
       ${vig.length ? `<h5>Vignetten</h5><ul class="h-vig">${vig.map(z => { const [item, titel] = z.split('\t'); return `<li><button type="button" class="h-link" data-vig="${_e(name)}:${_e(item)}">${_e(titel)}</button></li>`; }).join('')}</ul>` : '<p class="leer">Keine Vignetten.</p>'}
       <h5>Hilfeseiten (${new Set(themen.map(t => t.datei)).size})</h5>
       <ul class="h-index">${[...new Map(themen.filter(t => !/[-.]package$/.test(t.datei) || true).map(t => [t.datei, t])).values()].sort((a, b) => a.datei.localeCompare(b.datei)).map(t => `<li><button type="button" class="h-link" data-thema="${_e(t.pkg)}:${_e(t.alias)}">${_e(t.datei)}</button></li>`).join('')}</ul>`;
+    this.fokus(drin);
   },
-  frame(html) {
+  frame(html, titel = 'Hilfeseite') {
     const box = $('#h-inhalt'); box.innerHTML = '';
-    const f = document.createElement('iframe'); f.className = 'h-frame'; f.title = 'Hilfeseite'; f.setAttribute('sandbox', 'allow-same-origin');
+    const f = document.createElement('iframe'); f.className = 'h-frame'; f.title = titel; f.setAttribute('sandbox', 'allow-same-origin');
     f.srcdoc = html; box.append(f);
     f.onload = () => {
       const d = f.contentDocument; if (!d) return;
@@ -58,21 +73,26 @@ const Hilfe = {
     };
   },
   STIL: `<style>body{font:15px/1.55 Nunito,system-ui,sans-serif;color:#2B3540;margin:12px 16px;background:#fff}h2,h3{font-family:Fredoka,Nunito,sans-serif;color:#1E2D3C;font-weight:600}h2{font-size:20px;margin:6px 0 10px}h3{font-size:16px;margin:16px 0 4px}pre,code{font-family:"JetBrains Mono",Menlo,monospace;font-size:12.5px;font-variant-ligatures:none}pre{background:#FBF6EE;border:1px solid #EFE6DA;border-radius:8px;padding:8px 10px;overflow-x:auto}table{border-collapse:collapse}td{vertical-align:top;padding:3px 8px 3px 0;border-bottom:1px solid #EFE6DA}a{color:#2C6CA8}img{max-width:100%}hr{border:0;border-top:1px solid #EFE6DA}table[role=presentation],.container table:first-child{display:none}</style>`,
-  aufraeumen(html) { return html.replace(/<script[\s\S]*?<\/script>/gi, '').replace(/<script[^>]*>/gi, '').replace(/<link[^>]*>/gi, '').replace(/<\/head>/i, this.STIL + '</head>'); },
+  // Die Hilfeseiten sind englisch: lang="en", sonst liest ein Bildschirmleser sie mit deutscher Aussprache (Stufe 4).
+  aufraeumen(html) { return html.replace(/<script[\s\S]*?<\/script>/gi, '').replace(/<script[^>]*>/gi, '').replace(/<link[^>]*>/gi, '').replace(/<\/head>/i, this.STIL + '</head>').replace(/<html(?![^>]*\blang=)([^>]*)>/i, '<html lang="en"$1>'); },
   async thema(alias, pkg) {
     this.schritt({ art: 'thema', args: [alias, pkg] }); this.aktPaket = pkg;
+    const drin = this.drin();
     const box = $('#h-inhalt'); box.innerHTML = '<p class="leer">Lädt …</p>';
     try {
       const html = (await rText(`h <- help("${alias.replace(/"/g, '')}"${pkg ? `, package = "${pkg}"` : ''}); if (!length(h)) "KEINE" else { rd <- utils:::.getHelpFile(h[1]); tf <- tempfile(); tools::Rd2HTML(rd, out = tf, package = basename(dirname(dirname(h[1]))), dynamic = TRUE); paste(readLines(tf, warn = FALSE), collapse = "\\n") }`))[0];
-      if (html === 'KEINE') { box.innerHTML = `<p class="leer">Keine Hilfeseite zu <code>${_e(alias)}</code> gefunden.</p>`; return; }
-      this.frame(this.aufraeumen(html));
+      if (html === 'KEINE') { box.innerHTML = `<p class="leer" tabindex="-1">Keine Hilfeseite zu <code>${_e(alias)}</code> gefunden.</p>`; if (typeof Ansage !== 'undefined') Ansage.sag(`Keine Hilfeseite zu ${alias} gefunden.`); this.fokus(drin); return; }
+      this.frame(this.aufraeumen(html), `Hilfeseite: ${alias}${pkg ? ` {${pkg}}` : ''}`);
+      this.fokus(drin);
     } catch (e) { box.innerHTML = `<p class="leer">Fehler: ${_e(e.message)}</p>`; }
   },
   async vignette(pkg, item) {
     this.schritt({ art: 'vignette', args: [pkg, item] }); this.aktPaket = pkg;
+    const drin = this.drin();
     const box = $('#h-inhalt'); box.innerHTML = '<p class="leer">Lädt …</p>';
     const html = (await rText(`paste(readLines(system.file("doc", "${item}.html", package = "${pkg}"), warn = FALSE), collapse = "\\n")`))[0];
-    this.frame(this.aufraeumen(html));
+    this.frame(this.aufraeumen(html), `Vignette: ${item} {${pkg}}`);
+    this.fokus(drin);
   },
   suche(q) {
     q = q.trim().toLowerCase(); const box = $('#h-inhalt');
@@ -80,18 +100,20 @@ const Hilfe = {
     const t = this.aliase.filter(a => a.alias.toLowerCase().includes(q));
     t.sort((a, b) => (b.alias.toLowerCase().startsWith(q) - a.alias.toLowerCase().startsWith(q)) || this.KERN.indexOf(a.pkg) - this.KERN.indexOf(b.pkg) || a.alias.length - b.alias.length);
     box.innerHTML = `<h4 class="h-titel">Suche „${_e(q)}“</h4>` + (t.length ? `<ul class="h-index">${t.slice(0, 40).map(a => `<li><button type="button" class="h-link" data-thema="${_e(a.pkg)}:${_e(a.alias)}">${_e(a.alias)}</button> <span class="h-ver">{${_e(a.pkg)}}</span></li>`).join('')}</ul>` : '<p class="leer">Nichts gefunden.</p>');
+    // Trefferzahl ansagen, gebündelt (nicht bei jedem Tastendruck).
+    clearTimeout(this.sucheT); this.sucheT = setTimeout(() => { if (typeof Ansage !== 'undefined') Ansage.sag(t.length ? `${Math.min(t.length, 40)} Treffer${t.length > 40 ? ` von ${t.length}` : ''}, erster: ${t[0].alias}. Enter öffnet ihn.` : 'Nichts gefunden.'); }, 700);
     return t[0];
   },
   /** Von außen: Hilfe zu einem Namen öffnen (F1, Autovervollständigung, ?name). */
   async zeige(name, pkg) {
-    Konsole.offen(); kTab('hilfe'); await this.bereitMachen();
+    this.oeffnen(); await this.bereitMachen();
     if (!pkg) { const a = this.aliase.find(x => x.alias === name); pkg = a?.pkg; }
     this.thema(name, pkg);
   },
-  async zeigeSuche(q) { Konsole.offen(); kTab('hilfe'); await this.bereitMachen(); $('#h-such').value = q; this.suche(q); },
-  async zeigePaket(p) { Konsole.offen(); kTab('hilfe'); await this.bereitMachen(); this.paket(p); },
+  async zeigeSuche(q) { this.oeffnen(); await this.bereitMachen(); $('#h-such').value = q; this.suche(q); },
+  async zeigePaket(p) { this.oeffnen(); await this.bereitMachen(); this.paket(p); },
   async zeigeVignette(name, pkg) {
-    Konsole.offen(); kTab('hilfe'); await this.bereitMachen();
+    this.oeffnen(); await this.bereitMachen();
     if (!pkg) pkg = (await rText(`vi <- tools::getVignetteInfo(); p <- vi[vi[, "Topic"] == "${name.replace(/"/g, '')}", "Package"]; if (length(p)) p[1] else ""`))[0];
     if (!pkg) { $('#h-inhalt').innerHTML = `<p class="leer">Keine Vignette „${_e(name)}“ gefunden.</p>`; return; }
     this.vignette(pkg, name);
@@ -162,14 +184,27 @@ const AC = {
     const fns = kand.filter(x => x.art === 'Funktion').sort((a, b) => (rang[a.pkg] - rang[b.pkg]) || a.name.length - b.name.length);
     this.liste = [...kand.filter(x => x.art !== 'Funktion'), ...fns].slice(0, 60);
     if (!this.liste.length || (this.liste.length === 1 && this.liste[0].name === k.wort)) { this.zu(); return; }
+    const war = this.offen && this.ta === ta;
     this.ta = ta; this.wahl = 0; this.wortLaenge = k.wort.length; this.offen = true;
     this.malen(); this.platz(ta);
+    // Barrierefreiheit Stufe 4: Beim Öffnen (mit Tab immer) kurz ansagen, dass Vorschläge da sind; Pfeiltasten sagen den gewählten.
+    // Die Bedienung nur beim ersten Mal (und immer bei Tab) nennen, sonst wird es beim Tippen zu lang.
+    if (!war || erzwingen) { this.sag(`${this.liste.length} ${this.liste.length === 1 ? 'Vorschlag' : 'Vorschläge'}, erster: ${this.vorlesen(0)}.${!this.erklaert || erzwingen ? ' Pfeiltasten wählen, Enter übernimmt, Escape schließt.' : ''}`); this.erklaert = true; }
   },
+  /** Ein Vorschlag in Worten: „frequency, Funktion aus mariposa“, „sex, Variable: GESCHLECHT“. */
+  vorlesen(i) {
+    const x = this.liste[i]; if (!x) return '';
+    return x.art === 'Funktion' ? `${x.name}, Funktion aus ${x.info}` : x.art === 'Argument' ? `${x.name}, Argument von ${x.info}` : `${x.name}, ${x.art}${x.info ? ': ' + x.info : ''}`;
+  },
+  sag(t) { if (typeof Ansage !== 'undefined') Ansage.sag(t); },
   malen() {
     const box = $('#ac'); const it = this.liste[this.wahl];
     box.innerHTML = `<ul role="listbox" id="ac-liste" aria-label="Vorschläge">${this.liste.map((x, i) => `<li role="option" id="ac-${i}" aria-selected="${i === this.wahl}" data-i="${i}"><span class="ac-n">${_e(x.name)}${x.art === 'Funktion' ? '()' : ''}</span><span class="ac-art ${x.art}">${x.art === 'Funktion' ? '{' + _e(x.info) + '}' : x.art}</span>${x.art !== 'Funktion' ? `<span class="ac-info">${_e(x.info)}</span>` : ''}</li>`).join('')}</ul><div class="ac-detail" id="ac-detail"></div>`;
     box.hidden = false;
-    this.ta.setAttribute('aria-expanded', 'true'); this.ta.setAttribute('aria-activedescendant', 'ac-' + this.wahl);
+    // Die Liste ist ein listbox mit option-Elementen (für Zeigen und Antippen, auch mit VoiceOver). Das Eingabefeld bleibt ein Textfeld:
+    // aria-expanded ist an einem Textfeld nicht erlaubt (axe, Stufe 4), aria-activedescendant lesen Bildschirmleser in Textfeldern
+    // ungleich vor. Den gewählten Vorschlag sagt darum #ansage an (sag/vorlesen).
+    this.ta.setAttribute('aria-controls', 'ac-liste'); // nur, solange es die Liste gibt (sonst verweist das Attribut ins Leere)
     box.querySelector(`#ac-${this.wahl}`)?.scrollIntoView({ block: 'nearest' });
     if (it?.art === 'Funktion') this.signatur(it.name).then(s => { if (this.liste[this.wahl] === it) $('#ac-detail').innerHTML = `<code>${_e(s)}</code><span>Tab/Enter übernehmen, F1 Hilfe</span>`; });
     else $('#ac-detail').innerHTML = `<span>Tab/Enter übernehmen, Esc schließen</span>`;
@@ -186,7 +221,7 @@ const AC = {
     if (y + h > unten - 8) y = y - h - parseFloat(cs.lineHeight) - 4;
     box.style.left = Math.max(8, Math.min(x - 8, innerWidth - wdt - 8)) + 'px'; box.style.top = Math.max(8, y + 2) + 'px';
   },
-  zu() { if (!this.offen && $('#ac').hidden) return; this.offen = false; $('#ac').hidden = true; if (this.ta) { this.ta.setAttribute('aria-expanded', 'false'); this.ta.removeAttribute('aria-activedescendant'); } },
+  zu() { if (!this.offen && $('#ac').hidden) return; this.offen = false; $('#ac').hidden = true; if (this.ta) this.ta.removeAttribute('aria-controls'); },
   nehmen(i = this.wahl) {
     const x = this.liste[i], ta = this.ta; if (!x || !ta) return;
     const a = ta.selectionStart - this.wortLaenge, b = ta.selectionStart;
@@ -197,32 +232,39 @@ const AC = {
     if (typeof Tasten !== 'undefined') Tasten.merken(ta);
     this.still = true; ta.value = ta.value.slice(0, a) + ins + ta.value.slice(b); ta.setSelectionRange(pos, pos);
     ta.dispatchEvent(new Event('input', { bubbles: true })); this.still = false; this.zu(); ta.focus();
-    if (fn) this.hinweis(ta, x.name);
+    // Eine Ansage statt zwei: bei Funktionen mit den Argumenten (hinweis), sonst nur „… übernommen“.
+    if (fn) this.hinweis(ta, x.name, `${ins.trim()} übernommen. `); else this.sag(`${ins.trim()} übernommen.`);
   },
   /** Signatur unter dem Cursor einblenden, sobald eine Klammer geöffnet wird. */
-  async hinweis(ta, fn) {
-    const s = await this.signatur(fn); if (!s) return;
+  async hinweis(ta, fn, vorne = '') {
+    const s = await this.signatur(fn); if (!s) { if (vorne) this.sag(vorne.trim()); return; }
     const box = $('#ac'); this.ta = ta; this.liste = []; this.offen = false;
     box.innerHTML = `<div class="ac-detail ac-sig"><code>${_e(s)}</code><span>F1 Hilfe zu ${_e(fn)}()</span></div>`; box.hidden = false; this.platz(ta);
+    this.sag(`${vorne}Argumente: ${s}`);
     clearTimeout(this.sigTimer); this.sigTimer = setTimeout(() => { if (!this.offen) box.hidden = true; }, 6000);
   },
   an(ta) {
-    ta.setAttribute('aria-autocomplete', 'list'); ta.setAttribute('aria-controls', 'ac-liste');
-    let timer;
+    ta.setAttribute('aria-autocomplete', 'list');
+    let timer, raus = false; // raus: nach Escape führt das nächste Tab aus dem Feld (statt Vorschläge zu zeigen)
     ta.addEventListener('keydown', ev => {
+      if (ev.ctrlKey && ev.altKey) return; // VoiceOver-Kürzel bzw. AltGr
+      if (ev.key === 'Tab' && raus) { raus = false; this.zu(); return; } // Browser verschiebt den Fokus
+      if (!['Shift', 'Escape'].includes(ev.key)) raus = false;
+      if (ev.key === 'Escape') raus = true;
       if (ev.key === 'F1' || (ev.key === 'F1' && ev.metaKey)) {
         ev.preventDefault(); ev.stopImmediatePropagation();
         const v = ta.value, p = ta.selectionStart;
         const w = ((v.slice(0, p).match(/[A-Za-z_.][A-Za-z0-9_.]*$/) || [''])[0] + (v.slice(p).match(/^[A-Za-z0-9_.]*/) || [''])[0]);
         const x = this.offen ? this.liste[this.wahl] : null;
         if (x?.art === 'Funktion') Hilfe.zeige(x.name, x.pkg); else if (w) Hilfe.zeige(w);
+        if (x?.art === 'Funktion' || w) this.sag(`Hilfe zu ${x?.art === 'Funktion' ? x.name : w} steht unten im Reiter Help. Der Fokus bleibt hier.`);
         return;
       }
       if (this.offen && this.ta === ta) {
-        if (ev.key === 'ArrowDown' || ev.key === 'ArrowUp') { ev.preventDefault(); ev.stopImmediatePropagation(); this.wahl = (this.wahl + (ev.key === 'ArrowDown' ? 1 : this.liste.length - 1)) % this.liste.length; this.malen(); return; }
+        if (ev.key === 'ArrowDown' || ev.key === 'ArrowUp') { ev.preventDefault(); ev.stopImmediatePropagation(); this.wahl = (this.wahl + (ev.key === 'ArrowDown' ? 1 : this.liste.length - 1)) % this.liste.length; this.malen(); this.sag(`${this.vorlesen(this.wahl)}, ${this.wahl + 1} von ${this.liste.length}`); return; }
         if (ev.key === 'Enter' && this.liste[this.wahl]?.name === this.kontext(ta).wort) { this.zu(); return; }
         if (ev.key === 'Enter' || ev.key === 'Tab') { ev.preventDefault(); ev.stopImmediatePropagation(); this.nehmen(); return; }
-        if (ev.key === 'Escape') { ev.preventDefault(); ev.stopImmediatePropagation(); this.zu(); return; }
+        if (ev.key === 'Escape') { ev.preventDefault(); ev.stopImmediatePropagation(); this.zu(); this.sag('Vorschläge geschlossen.'); return; }
       }
       if (ev.key === 'Tab' && !ev.shiftKey) {
         const k = this.kontext(ta);

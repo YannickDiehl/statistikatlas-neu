@@ -15,7 +15,7 @@ Quellen: `src/domain/curriculum.ts` (id 1), alte Aufgabe `src/tasks/s01-schon-ge
 
 - **Stein:** 1, Kapitelfarbe wie im Atlas für Sitzung 1.
 - **Titel:** Einstieg
-- **Begleitfigur** `hallo.svg` **mit Leitfrage:** „Wie kommt der ALLBUS in R, und wie findest du darin die Frage, die dich interessiert?“
+- **Begleitfigur** `hallo.svg` **mit Leitfrage:** „Wie kommst du an die Daten des ALLBUS, und wie findest du darin die Frage, die dich interessiert?“ (bis 25.11.2026: „Wie kommt der ALLBUS in R, …“; geändert nach „Verfahren zuerst“, R ist Werkzeug)
   (Die kurze Frage in `curriculum.ts`, „Wie kommen die Daten auf meinen Rechner?“, kann für die Sitzungsliste bleiben; siehe Entscheidung E10.)
 
 **Wegweiser** (drei Felder wie in Sitzung 4):
@@ -24,14 +24,12 @@ Quellen: `src/domain/curriculum.ts` (id 1), alte Aufgabe `src/tasks/s01-schon-ge
 3. **Zum Schluss** – „Überblick, Wichtigstes, Selbsttest, Skript“
 
 ### Was du nach dieser Sitzung kannst
-- in RStudio die vier Fenster unterscheiden: Wo schreibe ich Code, wo antwortet R, wo sehe ich meine Daten?
-- ein Projekt anlegen und die ALLBUS-Datei so ablegen, dass R sie findet
-- den Startblock lesen und ausführen: Pakete laden, die Datei einlesen und unter dem Namen `allbus` ablegen
-- eine Zeile R lesen: Objekt, Pfeil `<-`, Funktion, Argumente, Text in Anführungszeichen
-- mit `find_var()` Variablen suchen und erklären, warum „kein Treffer“ nicht „gibt es nicht“ heißt und ein Treffer noch nicht passen muss
-- mit dem Codebuch (`codebook()`) und einem ersten Blick in `frequency()` lesen, was eine Variable misst: Variablenlabel, Codes, Wertelabels, fehlende Werte
-- sagen, wem eine Frage gestellt wurde und wie viele gültig geantwortet haben
-- eine Fehlermeldung lesen und die häufigsten Fehler selbst beheben
+Stand 25.11.2026 („Verfahren zuerst, R als Werkzeug“, `docs/entwicklung/spezifikationen/2026-11-25-lernpfad-verfahren-zuerst-design.md`): vier Ziele zum Inhalt, danach eine Zeile Werkzeug.
+- **Verstehen:** den ALLBUS als Datenmatrix lesen: Jede Zeile ist eine befragte Person (ein Fall), jede Spalte eine Variable, in jeder Zelle steht ein Wert
+- **Verfahren:** von einer eigenen Idee zur passenden Variable kommen: in Variablennamen und Variablenlabels suchen, anders suchen, wenn nichts kommt, und im Codebuch nachlesen, was die Codes und Wertelabels bedeuten
+- **Deuten und berichten:** entscheiden und begründen, ob eine Variable misst, was du meinst, und in einem Satz beschreiben, was gefragt wurde, wem die Frage gestellt wurde und wie viele gültig geantwortet haben
+- **Voraussetzungen und Grenzen:** wissen, dass „kein Treffer“ nicht „gibt es nicht“ heißt und ein Treffer noch nicht passt; fehlende Werte, auch weil eine Frage nicht gestellt wurde, von gültigen Antworten unterscheiden; die Zahlen sind ungewichtet und gelten zuerst für die Befragten
+- **Werkzeug in R:** RStudio mit Projekt und Startblock (`library()`, `read_spss()`), eine Zeile lesen (Objekt, `<-`, Funktion, Argumente), `dim()`, `find_var()`, `frequency()`, `codebook()` und Fehlermeldungen lesen
 
 ### Schon bekannt
 Text: „Aus Methoden Ia kennst du Variable, Fall und Wert und hast im Sommer 30 Blobs von Hand ausgezählt. R ist neu: Alles, was du hier brauchst, wird Schritt für Schritt eingeführt. Stellen, die du aus Methoden Ia kennst, tragen ein graues Schild ‚kennst du aus Methoden Ia‘.“
@@ -49,15 +47,17 @@ Vier Zeilen mit Symbol (wie Sitzung 4), Wortlaut:
 
 ## 1 Themen, Variablen, Zeit
 
+> **Überholt für den Lernpfad (26.11.2026):** Zeitplan und Aufteilung siehe Abschnitt „Kursplan (26.11.2026)“ am Ende. Die Tabelle gilt weiter für die Atlas-Seite.
+
 | Thema | Grundlage (Variablen, Beispiele) | Aufgabe (Variablen) | Art | Zeit |
 |---|---|---|---|---|
-| 1 Startklar: R, RStudio und deine Datei | 1a Vier Fenster, 1b ALLBUS und GESIS (`eastwest`: 32 % Osten), 1c Projekt, 1d Pakete; keine Datenzahlen außer dem Ost-Anteil | A1 Startklar: Datei laden (Freischalten), `dim(allbus)`, R rechnet die Zellen, Startblock in RStudio (5.246, 579, 3.037.434, 35 Tage) | Pflicht | G 15 min, A 15 min |
+| 1 Startklar: R, RStudio und deine Datei | 1a Vier Fenster, 1b ALLBUS und GESIS (`eastwest`: 32 % Osten), 1c Projekt, 1d Pakete; keine Datenzahlen außer dem Ost-Anteil | A1 Was steckt im ALLBUS?: Zum Anfassen (kleine Befragung → Spalte → Datenmatrix), Datei laden (Freischalten), `dim(allbus)`, R rechnet die Zellen, Startblock in RStudio (5.246, 579, 3.037.434, 35 Tage) | Pflicht | G 15 min, A 15 min (Zum Anfassen 4, RStudio-Schritt 6 nach dem Seminar) |
 | 2 Variablen finden | Suchwort-Labor: `bücher`/`buecher` (la01), `handy`/`smartphone` (lm30), `tier` (vi01), `internet` (10 Treffer), `klima` (pi08), `sport`/`freizeit` | A2 Schon gefragt? Vier Ideen: `horoskop` (rh08b), `flüchtling`/`fluecht` (mi05, mp16–mp19), `politik`/`vertrauen` (pt03, pt12, pt15), `einsam`/`allein`/`freund` (dp03, xs01, li04) | Pflicht | G 10 min, A 15 min |
-| 3 Eine Variable lesen: Codebuch und erster Blick | pi08 Klimawandel (Codes, Wertelabels, TNZ: SPLIT), lm30 (TNZ: FILTER), xr19 (TNZ: MODE) | A3 Belegen: rh08b (Code 1, 178 KENNE ICH NICHT, 5.030 gültig), pt03 (1.596 TNZ: SPLIT, 3.592 gültig) | Pflicht | G 12 min, A 11 min |
+| 3 Eine Variable lesen: Codebuch und erster Blick | pi08 Klimawandel (Codes, Wertelabels, TNZ: SPLIT), lm30 (TNZ: FILTER), xr19 (TNZ: MODE) | A3 Was misst die Variable genau?: Zum Anfassen (gültig, KEINE ANGABE, TNZ: FILTER an der kleinen Befragung), rh08b (Code 1, 178 KENNE ICH NICHT, 5.030 gültig), pt03 (1.596 TNZ: SPLIT, 3.592 gültig) | Pflicht | G 12 min, A 14 min (Zum Anfassen 3, Codebuch-Schritt 3 in RStudio nach dem Seminar) |
 | 4 Wenn R sich beschwert: Fehlermeldungen | Sieben Beispielmeldungen (`codebuch`, `Allbus`, `Pi08`, `klima` ohne Anführungszeichen, fehlende Klammer, Datei fehlt, Paket fehlt) | A4 Reparieren: `frequenzy`/rh09b (248), `nachbar` (2 Treffer), `Li04` (1.534), `"kirche"` ohne Klammer (11 Treffer) | Zusatz | G 8 min, A 10 min |
 | Überblick | Welches Werkzeug für welche Frage? Weg vom Rechner zur Variable, Voraussetzungen | – | – | 5 min |
 
-Pflichtaufgaben im Seminar: A1 + A2 + A3 ≈ 41 Minuten (schwache Studentin, ohne Lesen der Grundlagen, mit Datei laden, Startzeit der Werkstatt und Schritt 4 in RStudio); das ist knapp, aber in 45 Minuten machbar. Wer in RStudio noch hängt, beantwortet A1 mit der Werkstatt und holt Schritt 4 nach; A4 als Zusatz für Schnelle oder zum Nacharbeiten. Grundlagen und Aufgaben nutzen verschiedene Variablen und Suchwörter.
+Pflichtaufgaben im Seminar: A1 + A2 + A3 ≈ 44 Minuten (schwache Studentin, ohne Lesen der Grundlagen, mit Datei laden, Startzeit der Werkstatt und den beiden Schritten „Zum Anfassen“, je 6 Teile, etwa 4 und 3 Minuten). Damit es in 45 Minuten passt, sind die beiden RStudio-Schritte (A1 Schritt 6, A3 Schritt 3) im Seminar „nach dem Seminar“: a1-env ist auch aus Verstehen lösbar, Schritt 3 in A3 lässt sich überspringen (Schritt 4 zeigt dasselbe). Wer in RStudio schon startklar ist, macht Schritt 6 gleich mit; A4 als Zusatz für Schnelle oder zum Nacharbeiten. Grundlagen und Aufgaben nutzen verschiedene Variablen und Suchwörter.
 
 Gewichtung: Alle Zahlen sind ungewichtete Zählungen. Hinweis steht in Grundlage 1b.
 
@@ -253,19 +253,19 @@ Falsch: „install.packages() brauchst du nur einmal pro Rechner. Nach dem Schli
 
 **Häufige Verwechslung:** „Bei `install.packages("mariposa")` stehen Anführungszeichen, bei `library(mariposa)` braucht es keine. Beides funktioniert nur so, wie es in der Vorlage steht.“
 
-### Aufgabe 1: Startklar (Pflicht)
-Kopf: „A1“, „Aufgabe 1: Startklar“, Schild „Pflicht“. Link „↑ Grundlage 1 nachlesen“.
+### Aufgabe 1: Was steckt im ALLBUS? (Pflicht)
+Kopf: „A1“, „Aufgabe 1: Was steckt im ALLBUS?“ (bis 25.11.2026: „Startklar“), Schild „Pflicht“. Link „↑ Grundlage 1 nachlesen“.
 
-**Leitfrage:** „Hast du den ALLBUS in R, und wie groß ist er?“
+**Leitfrage:** „Wie groß ist der ALLBUS, und was steht in seinen Zeilen und Spalten?“
 
-**Ziel:** „Am Ende ist deine ALLBUS-Datei im Lernpfad gespeichert, du hast sie in der Code-Werkstatt und in RStudio eingelesen und kannst sagen, wie viele Befragte und Variablen sie hat und wie viele Zellen das sind.“ Grundlage: „Grundlage 1, R, RStudio und deine Datei“ und „Vorweg: Die Code-Werkstatt“.
+**Ziel:** „Am Ende hast du deine ALLBUS-Datei geholt und kannst sagen, wie viele Befragte und Variablen sie hat, wie viele Werte darin stecken und wo die Daten in RStudio ankommen.“ Grundlage: „Grundlage 1, R, RStudio und deine Datei“ und „Vorweg: Die Code-Werkstatt“.
 
 **Erst festlegen** (Radios, id `a1-fest`): „**Erst festlegen:** Wie viele Menschen hat der ALLBUS 2023 befragt, was schätzt du?“
 Optionen: „etwa 500“, „etwa 5.000“, „etwa 50.000“, „etwa 500.000“. Knopf „Tipp abgeben“. Rückmeldung: „Festgelegt: … Die Auflösung bekommst du, wenn du am Ende der Aufgabe deine Antworten prüfst.“ Wird beim Prüfen zitiert („Deine Festlegung vorher war: …“).
 
 **Schritte:**
 
-1. **Deine ALLBUS-Datei laden.** Schild „neu“.
+1. **Die Daten: deine ALLBUS-Datei.** (bis 25.11.2026: „Deine ALLBUS-Datei laden.“) Schild „neu“.
    Text vor der Zone: „Die Code-Werkstatt rechnet mit deiner eigenen ALLBUS-Datei. Du lädst sie hier **einmal**. Danach gilt sie für alle Sitzungen des Lernpfads, auch wenn du die Seite neu lädst oder den Browser schließt. Die Datei bleibt in deinem Browser auf deinem Rechner gespeichert, bis du sie entfernst. **Hochgeladen wird nichts**: Die Datei verlässt deinen Rechner nicht.“
    **[UI-Baustein: bestehende Datei-Zone `DataDrop`, erscheint, solange keine Datei gespeichert ist.]** Ihr eigener Text bleibt: „ALLBUS-Datei hierher ziehen oder auswählen“, „ZA8831_v1-3-0.sav, bleibt auf deinem Rechner“, „Noch keine Datei? Den ALLBUScompact 2023 (ZA8831) gibt es nach kostenloser Registrierung bei GESIS. Die Datei bleibt in deinem Browser gespeichert, bis du sie entfernst. Hochgeladen wird nichts.“
    **Zustand „Datei schon gespeichert“** (statt der Zone, `role="status"`): „✓ Deine ALLBUS-Datei ist gespeichert. Du kannst direkt mit Schritt 2 weitermachen.“
@@ -283,7 +283,7 @@ Optionen: „etwa 500“, „etwa 5.000“, „etwa 50.000“, „etwa 500.000�
    ```
    Ausgabe (geprüft): `[1] 5246  579`. Text darunter: „`[1]` heißt: Hier beginnt die Ausgabe. Die Zahlen danach sind das Ergebnis.“
 
-3. **R rechnet: Wie viele Zellen sind das?** Text: „Jede Befragte hat für jede Variable eine Zelle. Setz an den markierten Stellen die beiden Zahlen aus Schritt 2 ein, so wie R sie schreibt: ohne Tausenderpunkt, also `5246`, nicht `5.246`. Für R ist der Punkt ein Komma: `5.246` wäre fünf Komma zwei. Führ die Vorlage dann aus. Probier danach Zurücksetzen: Die Vorlage kommt zurück.“
+3. **Wie viele Werte stecken darin?** (bis 25.11.2026: „R rechnet: Wie viele Zellen sind das?“) Text: „Jede Befragte hat für jede Variable eine Zelle. Setz an den markierten Stellen die beiden Zahlen aus Schritt 2 ein, so wie R sie schreibt: ohne Tausenderpunkt, also `5246`, nicht `5.246`. Für R ist der Punkt ein Komma: `5.246` wäre fünf Komma zwei. Führ die Vorlage dann aus. Probier danach Zurücksetzen: Die Vorlage kommt zurück.“
    **Vorlage `a1_zellen`** (live, Titel „Vorlage: Zellen zählen“):
    ```r
    # Zellen zählen: Befragte mal Variablen, unter dem Namen zellen ablegen
@@ -298,7 +298,7 @@ Optionen: „etwa 500“, „etwa 5.000“, „etwa 50.000“, „etwa 500.000�
    Ausgabe mit 5246 und 579 (geprüft): `[1] 3037434` und `[1] 35.15549`.
    Text: „Unverändert ausgeführt meldet R ‚Objekt 'Befragte' nicht gefunden‘ (in der Werkstatt englisch: object 'Befragte' not found): Ohne Anführungszeichen liest R `Befragte` als Namen eines Objekts, und das gibt es nicht. Setz die Zahlen ein. R schreibt Kommazahlen mit Punkt: 35.15549 heißt etwa 35,2.“
 
-4. **Dasselbe in RStudio.** Text: „Öffne RStudio über dein Projekt (Grundlage 1c), kopiere den Startblock in dein Skript und führ ihn Zeile für Zeile mit Strg/Cmd + Enter aus. Schau dann oben rechts ins Environment.“
+4. **Dieselben Daten in RStudio.** (bis 25.11.2026: „Dasselbe in RStudio.“) Text: „Öffne RStudio über dein Projekt (Grundlage 1c), kopiere den Startblock in dein Skript und führ ihn Zeile für Zeile mit Strg/Cmd + Enter aus. Schau dann, wo RStudio dir zeigt, was geladen ist.“ (bis 25.11.2026: „Schau dann oben rechts ins Environment.“)
    **Vorlage `start`** (copy-only, wie in R1).
    **Bild `s1-environment` (SVG, etwa 640 × 150).** Ausschnitt des Environment-Fensters: Kopfzeile „Environment“ mit Reitern, darunter „Data“, eine Zeile mit blauem Tabellensymbol, Name `allbus`, rechts daneben `⟨Zahl⟩ obs. of ⟨Zahl⟩ variables`, wobei die beiden Zahlen als graue Platzhalterkästen gezeichnet sind. Zwei Beschriftungspfeile von unten: unter dem ersten Kasten „obs. = Befragte (Zeilen)“, unter dem zweiten „variables = Variablen (Spalten)“.
    Bildunterschrift: „So zeigt RStudio dein Objekt `allbus`. Die Zahlen siehst du bei dir; sie sind dieselben wie bei `dim(allbus)`.“
@@ -551,12 +551,14 @@ Falsch: „Zieh nur die Zeile −11 TNZ: SPLIT von allen 5.246 ab. Wer KEINE ANG
 
 **Häufige Verwechslung:** „Total und Total valid. Die letzte Zeile ‚Total 5246‘ sind alle Befragten, nicht alle Antworten. Wie viele geantwortet haben, steht in ‚Total valid‘.“
 
-### Aufgabe 3: Belegen (Pflicht)
-Kopf: „A3“, „Aufgabe 3: Belegen“, Schild „Pflicht“. Link „↑ Grundlage 3 nachlesen“.
+### Aufgabe 3: Was misst die Variable genau? (Pflicht)
+Kopf: „A3“, „Aufgabe 3: Was misst die Variable genau?“ (bis 25.11.2026: „Belegen“), Schild „Pflicht“. Link „↑ Grundlage 3 nachlesen“.
 
-**Leitfrage:** „Was genau misst die Variable, und wie viele haben gültig geantwortet?“
+**Leitfrage:** „Was bedeuten die Codes einer Variable, und wie viele haben gültig geantwortet?“
 
-**Ziel:** „Am Ende kannst du für die Horoskop-Frage `rh08b` und die Vertrauensfrage `pt03` aus Aufgabe 2 sagen, was die Codes bedeuten, wie viele gültig geantwortet haben und wem die Frage gar nicht gestellt wurde.“ Grundlage: „Grundlage 3, Codebuch und erster Blick“.
+Im Lernpfad (`lernpfad/kapitel/k01/kapitel.js`) folgt nach „Ergebnis festhalten“ ein Journal-Schritt (`art: 'journal'`) „Die Variable beschreiben“: ein Satz für einen Bericht zu `pt03` (was gefragt wurde, wem die Frage gestellt wurde, wie viele gültig geantwortet haben); Verstehen-Karte `k3-bericht` mit dem Beispiel `pi08`. Keine neuen Zahlen.
+
+**Ziel:** „Am Ende kannst du für die Horoskop-Frage `rh08b` und die Vertrauensfrage `pt03` aus Aufgabe 2 sagen, was die Codes bedeuten, wie viele gültig geantwortet haben und ob die Frage allen gestellt wurde.“ (bis 25.11.2026: „… und wem die Frage gar nicht gestellt wurde.“) Grundlage: „Grundlage 3, Codebuch und erster Blick“.
 
 **Erst festlegen** (Radios, id `a3-fest`): „**Erst festlegen:** Wie vielen Befragten wurde die Frage nach dem Vertrauen in den Bundestag (pt03) gestellt?“
 Optionen: „allen“, „etwa zwei Dritteln“, „etwa der Hälfte“.
@@ -574,7 +576,7 @@ Optionen: „allen“, „etwa zwei Dritteln“, „etwa der Hälfte“.
    codebook(allbus, rh08b)
    ```
 
-2. **Erster Blick auf rh08b.** Schild „neu: erster Blick, ausführlich in Sitzung 3“. Text: „`frequency()` zählt aus, wie oft jeder Code vorkommt. Erstes Argument: der Datensatz, zweites: die Variable, ohne Anführungszeichen. Lies in der Ausgabe: Value ist der Code, Label das Wertelabel, N die Anzahl. Unter ‚Total valid‘ stehen die gültigen Antworten, darunter die fehlenden Werte.“
+2. **Was heißen die Codes von rh08b?** (bis 25.11.2026: „Erster Blick auf rh08b.“) Schild „neu: erster Blick, ausführlich in Sitzung 3“. Text: „`frequency()` zählt aus, wie oft jeder Code vorkommt. Erstes Argument: der Datensatz, zweites: die Variable, ohne Anführungszeichen. Lies in der Ausgabe: Value ist der Code, Label das Wertelabel, N die Anzahl. Unter ‚Total valid‘ stehen die gültigen Antworten, darunter die fehlenden Werte.“
    **Vorlage `a3_rh08b`** (live, Titel „Vorlage: Horoskope auszählen“):
    ```r
    # Codes, Wertelabels und Anzahlen der Horoskop-Frage
@@ -582,7 +584,7 @@ Optionen: „allen“, „etwa zwei Dritteln“, „etwa der Hälfte“.
    ```
    Ausgabe (geprüft): 1 VIEL 169, 2 ETWAS 1321, 3 GAR NICHTS 3540, Total valid 5030; −42 DATENFEHLER: MFN 4, −9 KEINE ANGABE 34, −6 KENNE ICH NICHT 178, Total missing 216, Total 5246.
 
-3. **Die Vertrauensfrage pt03.** Text: „Tausch die markierte Variable gegen `pt03` und führ die Vorlage aus. Bei den Codes 2 bis 6 steht als Wertelabel nur ‚..‘: Das sind Zwischenstufen zwischen GAR KEIN VERTRAUEN (1) und GROSSES VERTRAUEN (7) ohne eigenes Wort.“
+3. **Die Vertrauensfrage: Codes und fehlende Werte.** (bis 25.11.2026: „Die Vertrauensfrage pt03.“) Text: „Tausch die markierte Variable gegen `pt03` und führ die Vorlage aus. Bei den Codes 2 bis 6 steht als Wertelabel nur ‚..‘: Das sind Zwischenstufen zwischen GAR KEIN VERTRAUEN (1) und GROSSES VERTRAUEN (7) ohne eigenes Wort.“
    **Vorlage `a3_pt03`** (live, Titel „Vorlage: eine Variable auszählen“):
    ```r
    # Codes, Wertelabels und Anzahlen einer Variable
@@ -608,7 +610,7 @@ frequency(allbus, pt15)
 | a3-gueltig-rh | number | rh08b: Wie viele gültige Antworten gibt es? | – | 5030 | 0 | 5.030 gültige Antworten: alle 5.246 minus 216 fehlende Werte. | Gesucht ist ‚Total valid‘, nicht ‚Total‘. Total sind alle Befragten. | Schritt 2, Zeile Total valid. |
 | a3-split | number | pt03: Wie vielen Befragten wurde die Frage gar nicht gestellt? | – | 1596 | 0 | 1.596 Befragte mit −11 TNZ: SPLIT. Gefragt wurden also 3.650, gut zwei Drittel (knapp 70 %). | Gesucht ist die Zeile mit TNZ (trifft nicht zu). KEINE ANGABE heißt: gefragt, aber nicht geantwortet. Hast du in Schritt 3 `pt03` eingesetzt? | Schritt 3, Zeile −11. |
 | a3-gueltig-pt | number | pt03: Wie viele gültige Antworten gibt es? | – | 3592 | 0 | 3.592 gültige Antworten. Für Aussagen zum Vertrauen in den Bundestag zählen nur sie. | Lies in Schritt 3 die Zeile ‚Total valid‘. Steht dort 5030, hast du noch rh08b ausgezählt: Tausch die markierte Stelle gegen `pt03`. | Schritt 3, Zeile Total valid. |
-| a3-tnz | choice | Was heißt TNZ: SPLIT bei pt03? | `wollte` Die Person wollte nicht antworten.; `split` Die Frage stand nicht in ihrer Fassung des Fragebogens; sie wurde ihr gar nicht gestellt.; `verloren` Die Antwort ist verloren gegangen. | `split` | – | Genau: Der ALLBUS hat mehrere Fassungen des Fragebogens. Wer nicht antworten wollte, hat KEINE ANGABE (−9). | TNZ heißt ‚trifft nicht zu‘: Die Frage kam bei dieser Person gar nicht vor. Nicht antworten wollen ist KEINE ANGABE (−9), verlorene Antworten sind DATENFEHLER (−42). | Grundlage 3b. |
+| a3-tnz | choice | Was heißt TNZ: SPLIT bei pt03? | `wollte` Die Person wollte nicht antworten.; `filter` Die Frage passte nicht zu einer früheren Antwort (Filter); darum wurde sie ihr nicht gestellt.; `split` Die Frage stand nicht in ihrer Fassung des Fragebogens; sie wurde ihr gar nicht gestellt.; `verloren` Die Antwort ist verloren gegangen. | `split` | – | Genau: Der ALLBUS hat mehrere Fassungen des Fragebogens. Ein Filter hätte den Code TNZ: FILTER (−10); wer nicht antworten wollte, hat KEINE ANGABE (−9). | TNZ heißt ‚trifft nicht zu‘: Die Frage kam bei dieser Person gar nicht vor. Warum, sagt das Wort nach dem Doppelpunkt; ein Filter hätte den Code TNZ: FILTER (−10). Nicht antworten wollen ist KEINE ANGABE (−9), verlorene Antworten sind DATENFEHLER (−42). | Grundlage 3b. |
 
 Nach dem Prüfen: „Deine Festlegung vorher war: …“.
 
@@ -888,12 +890,14 @@ Tabelle mit `caption` „Was R sagt und was du tust“:
 
 ## 12 Selbstprüfung (schwache Studentin ohne Vorwissen, Pflichtaufgaben)
 
+> **Überholt für den Lernpfad (26.11.2026):** Die Zeiten unten gelten für die Atlas-Seite. Für den Lernpfad siehe „Kursplan (26.11.2026)“ am Ende.
+
 - **Jede Vorlage läuft für sich:** Alle Werkstatt-Vorlagen (a1_dim, a1_zellen, frei_a1, a2_idee1–4, frei_a2, a3_codebuch, a3_rh08b, a3_pt03, frei_a3, a4_1–4 in reparierter Form, frei_a4) brauchen nur `allbus`; keine nutzt Objekte aus einer anderen Werkstatt (`zellen` entsteht in derselben Vorlage). Geprüft in `sitzung01-zahlen.R`, Abschnitt „Vorlagen einzeln“: jede in einer frischen Umgebung, die nur `allbus` enthält. Die kaputten A4-Vorlagen und a1_zellen ohne eingesetzte Zahlen werfen genau die beschriebenen Fehler.
 
-- **A1 (etwa 15 min):** Datei laden braucht nur die .sav aus dem Seminar; ohne Datei sagt der Text, wo es sie gibt. Erster Lauf etwa 30–40 s Wartezeit, steht im Text. `dim()` ist erklärt (Zeilen, Spalten). Schritt 3: Wer die Marken nicht ersetzt, bekommt „object 'Befragte' not found“; der Text unter der Vorlage erklärt genau diese Meldung. Die Kommazahl 35.15549 ist im Text erklärt, Frage als Auswahl. Frage a1-env ist auch ohne RStudio aus Grundlage 1a lösbar. Zielwerte = Ausgabe: 5246, 579 (geprüft).
+- **A1 (etwa 15 min, davon 4 min Zum Anfassen; RStudio-Schritt 6 nach dem Seminar):** Datei laden braucht nur die .sav aus dem Seminar; ohne Datei sagt der Text, wo es sie gibt. Erster Lauf etwa 30–40 s Wartezeit, steht im Text. `dim()` ist erklärt (Zeilen, Spalten). Schritt 3: Wer die Marken nicht ersetzt, bekommt „object 'Befragte' not found“; der Text unter der Vorlage erklärt genau diese Meldung. Die Kommazahl 35.15549 ist im Text erklärt, Frage als Auswahl. Frage a1-env ist auch ohne RStudio aus Grundlage 1a lösbar. Zielwerte = Ausgabe: 5246, 579 (geprüft).
 - **A2 (etwa 15 min):** Jede Vorlage startet mit einem Wort, das scheitert oder in die Irre führt; der Schritttext sagt, was zu tun ist („so ändern, wie in Grundlage 2 gelernt“, „Wortanfang“, „welches Wort stünde im Label“, „allein“, „freund“). Stolperstelle „fluechtling“ (nur 1 Treffer) ist im Schritttext („kurzer Wortanfang“) und in der Rückmeldung abgefangen. Zielwert 5 = Zeilen der Ausgabe von `"fluecht"` (geprüft). Auswahlfragen sind aus den Labels lesbar.
-- **A3 (etwa 11 min):** `frequency()`-Ausgabe ist im Schritttext Spalte für Spalte erklärt; „..“ als Wertelabel ist erklärt. Typischer Fehler: Marke nicht getauscht → 5030 statt 3592; die Rückmeldung zu a3-gueltig-pt fängt das ab. Zielwerte = Spalte N der Ausgabe (178, 5030, 1596, 3592; geprüft).
-- **Summe Pflicht:** etwa 41 Minuten (nach der Prüfung vom 23.11. angehoben), knapp unter 45. Wer RStudio noch nicht hat, kann alle Pflichtfragen mit der Werkstatt lösen.
+- **A3 (etwa 14 min, davon 3 min Zum Anfassen; Codebuch in RStudio nach dem Seminar):** `frequency()`-Ausgabe ist im Schritttext Spalte für Spalte erklärt; „..“ als Wertelabel ist erklärt. Typischer Fehler: Marke nicht getauscht → 5030 statt 3592; die Rückmeldung zu a3-gueltig-pt fängt das ab. Zielwerte = Spalte N der Ausgabe (178, 5030, 1596, 3592; geprüft).
+- **Summe Pflicht:** etwa 44 Minuten (seit 25.11. mit den beiden Schritten „Zum Anfassen“), knapp unter 45, wenn die RStudio-Schritte nach dem Seminar kommen. Reicht es nicht: Idee 4 in A2 ebenfalls nach dem Seminar (spart etwa 3 min). Wer RStudio noch nicht hat, kann alle Pflichtfragen mit der Werkstatt lösen.
 - **Barrierefreiheit:** Keine Aufgabe braucht eine Grafik; alle R-Ausgaben sind Text. Bilder: s1-zeile, s1-werkstatt, s1-rstudio, s1-projekt, s1-find-var, s1-environment, s1-fehler, s1-weg mit Textfassung; s1-pi08 und die Formel sind HTML-Text. Interaktionen (Fensterwahl, Suchwort-Labor, Tabellen-Hervorhebung, Sortierer, Zuordnen) haben Knöpfe/Selects mit Labels und `aria-live`-Rückmeldung, Hervorhebung nie nur über Farbe.
 
 ## 13 Offene Punkte für den Bau (Bedenken)
@@ -963,3 +967,109 @@ Geändert (6):
 - **Bild „Fehlermeldung“:** Schrift mindestens 12 im viewBox; viewBox von 520 auf 420 Breite verkleinert, die zwei langen Zeilen (✖-Zeile, Fußnote) umbrochen.
 - **Gemeinsame Bausteine:** Methoden-Ia-Hinweis über `known`/`knownNote` des `ChapterLayout`, Schilder über `Known`; der freie-Karte-Hinweis in Grundlage 2 ist ein `MapLink` (Konzept `codebook`). `scriptNote`/`howToExtra` waren in Sitzung 1 nicht nötig (Standardtexte passen).
 - **Auflösungsregel:** Sitzung 1 hat keine Auflösung, die vor den offenen Fragen erscheint („Alles richtig“-Satz in Aufgabe 2 erst, wenn alles richtig ist); keine Änderung nötig.
+
+
+## Zum Anfassen (Lernpfad, 25.11.2026)
+
+> **Überholt (26.11.2026):** Beide Elemente waren Diashows mit „Weiter“. Ersetzt durch die Aufgaben im Abschnitt „Kursplan (26.11.2026)“; übernommen sind die kleine Befragung `MINI`, die Tabelle, die Codebuch-Karte, die Lehrbuch-Matrix und der Balken.
+
+Design: `2026-11-25-lernpfad-anfassen-design.md`. Ein Element (`lernpfad/kapitel/k01/anfassen.tsx`), zwei Einsätze, beide mit einer kleinen, konstruierten Befragung (`MINI` in `src/chapter/s01/content.ts`: acht Personen, fünf Fragen v01 bis v05; keine ALLBUS-Daten):
+
+- **Aufgabe 1, Schritt 2 „Zum Anfassen: von der Idee zur Spalte der Datenmatrix“** (`a1-z`): 6 Teile: Idee wählen (drei Ideen; für „gesund leben“ passt keine Frage), im Codebuch-Auszug die passende Frage wählen, mit der Marke einschätzen, wie gut sie passt (passt nicht / teilweise / passt genau) → Spalte (Variable; Personen antippen) → Datenmatrix 8 × 5 = 40 Zellen (Codes/Wertelabels) → Vergleichen (Validität, ‚ein Vorschlag zum Vergleich‘) → Lehrbuch (n Fälle × k Variablen, Spalte j mit ihrem Codebuch-Eintrag; n = 8, k = 5) → Im ALLBUS (5.246 × 579 = 3.037.434 Zellen), gesperrt bis a1-befragte, a1-variablen, a1-tage richtig sind.
+- **Aufgabe 3, Schritt 2 „Zum Anfassen: gültige Antworten und wer nicht gefragt wurde“** (`a3-z`): 6 Teile: Schätzen (Regler: wie vielen wurde v02 gestellt?) → gültig oder fehlend (5 und 3; NA im Lehrbuch) → −9 KEINE ANGABE (gefragt) → −10 TNZ: FILTER (nicht gefragt, v01 = 2) → Vergleichen (gefragt 6) → Im ALLBUS: pt03 (gefragt 3.650, 58 ohne gültige Antwort, 1.596 TNZ: SPLIT, 3.592 gültig), gesperrt bis alle Fragen von Aufgabe 3 richtig sind.
+- Schrittnummern in A1 und A3 rücken um eins (Fragen und Hilfen aus content.ts: `VERSATZ` in kapitel.js). Geprüft in `content.test.ts` und im neuen Abschnitt von `sitzung01-zahlen.R`.
+- a3-tnz hat seit 25.11. die Ablenkung `filter` „Die Frage passte nicht zu einer früheren Antwort (Filter); darum wurde sie ihr nicht gestellt.“; Rückmeldungen nennen TNZ: FILTER (−10) als Unterschied.
+- Arbeitsteilung mit K02: K01 zeigt Spalte und Matrix als Ganzes, K02 Zeile und Zelle; Schreibweise n Fälle × k Variablen, Zelle x_ij.
+
+
+## Kursplan (26.11.2026)
+
+Grundlage: Plan `docs/entwicklung/plaene/2026-11-26-begriffsaufbau-kurs.md` §3.3 und §5 Schritt 12; Regeln `docs/entwicklung/arbeitsregeln/regeln.md`. Gilt nur für den Lernpfad; die Atlas-Seite bleibt, wie sie ist.
+
+**Kern, neu gebaut:** Datenmatrix (Fall, Variable, Wert), Code und Wertelabel, gültige und fehlende Werte, nicht gefragt (TNZ). **Als Wort mit Schätzfrage:** Stichprobe und Grundgesamtheit (gebaut in K05). **Als Wort:** Validität (Rückmeldung von a2-angst, Karte k2-passt).
+
+### Zeit je Teil (schwache Studentin, Maßstab des Kursplans: Teil 3, neuer Begriff 4, Code-Schritt 5, Frage 1, Festlegen 1)
+
+| Teil | Was die Studierenden tun | Min. |
+|---|---|---|
+| A1 a1-p | Festlegen: Wie viele Menschen hat der ALLBUS befragt? | 1 |
+| A1 a1-z Teil 1 „Wo steht die Antwort?“ | In der Tabelle der kleinen Befragung (8 Personen, 5 Fragen, Codes) die Zelle von Person 6 bei der Wohnung antippen und ihre Antwort wählen (Wertelabel oder „Vier Personen …“). Danach Fall, Code, Wertelabel. | 3–4 |
+| A1 a1-z Teil 2 „Was steht in einer Spalte?“ | Zählen, wie vielen die Gesundheit sehr wichtig ist (v04, Code 4: 3). Danach Variable, Wert, Lehrbuch-Bild n × k mit Spalte j. | 3 |
+| A1 a1-1 | ALLBUS-Datei wählen, laden (Datei vorher bei GESIS geholt) | 2–3 |
+| A1 a1-2 | `dim(allbus)` im Journal (erstes → Journal, erstes Ausführen) | 5–6 |
+| A1 a1-5 | a1-befragte, a1-variablen | 2 |
+| A1 a1-g „Für wen stehen die Befragten?“ | Regler: Wie viele Erwachsene? (richtig 70 Millionen; gesperrt bis a1-befragte). Danach Stichprobe, Grundgesamtheit, „gut 13.000 je Befragte“, Bild: kleiner Kasten im großen. | 2–3 |
+| **Summe A1** | 3 Teile, 1 Code-Schritt, 2 Fragen | **19–22** |
+| A2 a2-p | Festlegen: Was heißt „kein Treffer“? | 1 |
+| A2 a2-2 | Idee 2 mit `find_var()`: erst „flüchtling“, dann ändern (Tipp: sieben Buchstaben) | 6–7 |
+| A2 a2-5 | a2-fluecht, a2-angst | 2 |
+| **Summe A2** | 1 Code-Schritt, 2 Fragen | **9–11** |
+| A3 a3-z Teil 1 „Mit welchen Zellen rechnest du?“ | In v02 die Personen ankreuzen, mit deren Wert man rechnen kann (1, 3, 4, 7, 8). Danach gültige Antworten, fehlende Werte. | 2–3 |
+| A3 a3-z Teil 2 „Gefragt oder nicht gefragt?“ | Für Person 2, 5, 6 wählen: gefragt oder nicht gefragt (Filter in v01). Danach TNZ: FILTER gegen KEINE ANGABE, Balken mit der Klammer „gefragt: 6 von 8“. | 2–3 |
+| A3 a3-3 | `frequency(allbus, pt03)`, fertige Vorlage `a3_pt03_lp` (in kapitel.js) | 5 |
+| A3 a3-4 | a3-split, a3-gueltig-pt, a3-tnz | 3 |
+| **Summe A3** (ohne Festlegung, Gegenlesung Nr. 6) | 2 Teile, 1 Code-Schritt, 3 Fragen | **12–14** |
+| **Kern** | 5 Teile zum Anfassen, 3 Code-Schritte, 7 Fragen, 4 neu gebaute Begriffe | **40–47, typisch 44** |
+
+Nachbesserung (27.11., Gegenlesung Nr. 6): a3-p ist gestrichen, Aufgabe 3 beginnt mit dem Element (Schritt 1 bis 3); a2-2 nennt „Sieben Buchstaben reichen“. Mit dem strengeren Maßstab der Gegenleserin (48–49 vorher) jetzt etwa 46, zügig 42.
+
+**Vor der Sitzung (Dozent und Studierende):** Die ALLBUS-Datei vorher bei GESIS holen; Registrieren und Herunterladen dauern ein paar Minuten. Wer das erst in der Sitzung tut, verliert leicht 10 Minuten. Der Hinweis steht im Text von a1-1 und gehört auch in die Ankündigung in ILIAS.
+
+**Übungsaufgaben (`uebung: true`, freiwillig):**
+
+| Übung | Inhalt | Min. |
+|---|---|---|
+| Ü1 (u1) Mit R rechnen, in RStudio arbeiten | a1-3 Zellen zählen, a1-4 Startblock in RStudio; a1-tage, a1-env | 15–20 (mit Einrichtung) |
+| Ü2 (u2) Zwei weitere Ideen | a2-3 Idee 3, a2-4 Idee 4; a2-regierung (neu), a2-einsam | 10–12 |
+| Ü3 (u3) Die Horoskop-Frage lesen und beschreiben | u3-p Festlegung „Wem wurde die Frage gestellt?“ (u3-fest, seit 28.11.), a2-1 Idee 1, a3-1 Codebuch in RStudio, a3-2 rh08b; a2-horoskop (Lernpfad-Fassung: was die Variable fragt, seit 28.11.), a3-code1, a3-kenne, a3-gueltig-rh; a3-5 Satz für den Bericht | 14–17 |
+| Ü4 (a4) Reparieren | wie bisher (bisher Zusatz) | 10 |
+
+**Ids:** Alle Schritt- und Fragen-Ids bleiben, außer a3-p (seit 27.11. gestrichen). Neu: Aufgaben u1, u2, u3; Schritte a1-g, u1-f, u2-f, u3-f; Frage a2-regierung (Bundesregierung, pt12, statt a2-bundestag, weil der Kern pt03 liest); Karten k1-matrix, k1-stichprobe, ku1-ergebnis, ku2-ideen, ku2-ergebnis, ku3-horoskop, ku3-ergebnis. Nur noch auf der Atlas-Seite: a2-bundestag. **Aufgaben-Abgleich (28.11.2026):** a2-horoskop steht wieder im Lernpfad (Übung 3), in einer Fassung aus `UEBUNG_FRAGEN`, die nach dem Label fragt statt nach dem Namen (gleiche Id, gleicher Zielwert rh08b); die alte Festlegung von Aufgabe 3 steht als Schritt u3-p (bis zur Nachbesserung a3-p) in Übung 3, für die Horoskop-Frage (Festlegung u3-fest, Auflösung „allen“, geprüft in `sitzung01-zahlen.R`).
+
+**Wortlaut:** `TEXT_LERNPFAD` (Schrittnummern, Verstehen statt Grundlagen, keine fremden Antworten), `HINTS_LERNPFAD`, `SELF_TEST_LERNPFAD` (Frage 3 jetzt TNZ: FILTER bei lm30, Frage 4 ohne Scheintreffer von Idee 4, neu Frage 6 zur Stichprobe), `AUFLOESUNG_LERNPFAD`, `KERN_FRAGEN`, `UEBUNG_FRAGEN` in `src/chapter/s01/content.ts`.
+
+**Zahlen (geprüft in `sitzung01-zahlen.R`, Abschnitt „Lernpfad, Kursplan“, und `content.test.ts`):** kleine Befragung (konstruiert): Person 6/v05 = 4 EHER ZUFRIEDEN, v04 = 4 dreimal, v02 gültig 5, KEINE ANGABE 1, TNZ: FILTER 2, gefragt 6. Schätzfrage: 70 Millionen als Setzung (Größenordnung, Statistisches Bundesamt; keine ALLBUS-Zahl), 70.000.000 / 5.246 ≈ 13.343 („gut 13.000“), jüngste Befragte 18 (`age`, gültig 18 bis 99). pt12 = VERTRAUEN: BUNDESREGIERUNG (mit „vertrauen“ gefunden, nicht mit „politik“). pi08 gefragt 3.599 (Verstehen). lm30 TNZ: FILTER 436 (Selbsttest).
+
+**Lösungsschutz (Nachbesserung 27.11.):** Alles in Verstehen, was die Zahl der Befragten zeigt oder ausrechenbar macht (das Bild der Klimafrage mit der Zeile Total, die pi08-Zahlen 3.507/1.739 und 3.599, der Beispielsatz für den Bericht), steht hinter `NachBefragten` (`useAufdecken(a1-befragte)`), auch im „?“-Fenster von a3-3 (`FrequencyTableGesperrt`). Die drei Arten von TNZ und der Beispielsatz stehen hinter `NachTnz` (`useAufdecken(a3-tnz)`). Die Größe der Grundgesamtheit steht in Verstehen gar nicht mehr. Leck-Test mit `antwortLecks` über Kern, Übungen, Hilfen Stufe 1, Selbsttest und alle Seitentexte; Test „kein offener Text nennt eine Lösung der Teile zum Anfassen“.
+
+**a3-tnz auch auf der Atlas-Seite:** a3-tnz hat auch auf der Atlas-Seite die Ablenkung FILTER und die erweiterten Rückmeldungen.
+
+### Nachtrag 27.11.2026: Größe im Environment statt `dim()`
+
+Auf Wunsch des Dozenten (so lief es auch im Seminar) liest Aufgabe 1, Schritt 4 (`a1-2`) die Größe des ALLBUS im **Environment** ab, nicht mit `dim()`.
+
+- Der Schritt ist jetzt `art: 'bild'` mit Haken „Im Environment nachgesehen“ und Knopf „Environment öffnen“. Der Knopf öffnet „Lernjournal und Konsole“ und dort den Reiter Environment.
+- Dort steht `allbus` mit „5246 obs. of 579 variables“. Im Kern neu gebaut: **Objekt** und **Environment**. **Funktion** kommt jetzt in Aufgabe 2 mit `find_var()`.
+- `dim(allbus)` steht nur noch unter „Geht das auch mit Code?“ (Weiter, wenn du magst), etwa für Screenreader, und zum Aufklappen in Verstehen.
+- Die Verstehen-Karte heißt jetzt `k1-groesse` statt `k1-dim` und zeigt das Bild des Environments ohne Zahlen. Der Eintrag `environment` in `begriffe.json` verweist auf diese Karte.
+- Hinweise und Hilfen im Lernpfad wurden über `TEXT_LERNPFAD` und `HINTS_LERNPFAD` angepasst. Die Atlas-Seite und ihre `QUESTIONS` bleiben unverändert.
+- Übung 1 holt die Zahlen für die Zellen-Rechnung aus dem Environment.
+
+### Nachtrag 27.11.2026: `codebook()` im Kern
+
+Auftrag `.superpowers/sdd/funktionen/auftrag.md`: `codebook()` stand nur in Übung 3 (`a3-1`). Jetzt steht es auch im Kern, in Aufgabe 3, Schritt 2 (`a3-3`), als zweite Journal-Vorlage `a3_pt03_cb_lp` (`codebook(allbus, pt03)`, Vorlage in `kapitel.js`) nach der Vorlage `frequency(allbus, pt03)`. Der Schritttext sagt, was der Eintrag zeigt (Label, Values und Value labels, Missing values mit Anzahl) und dass dieselbe Zeile in RStudio den Viewer öffnet.
+
+- **Überholt (Gegenlesung Nr. 13):** Zuerst stand die Zeile nur als `rsCode` für RStudio, weil das Journal bei `codebook()` nur die Kopfzeile druckte. Seit die Engine `print.codebook` mit `registerS3method` registriert (`lernpfad/engine/engine.js`), druckt das Journal den Text von `summary(codebook(…))`: Label, Values, Value labels, Missing values mit Anzahl (headless mit der .sav-Datei geprüft am 27.11.2026, auch Sitzung 2 `a1`/`a3` und Sitzung 3 `a5`). Rscript ohne diese Methode druckt weiterhin nur die Kopfzeile. **(Überholt am 28.11.2026: Das Lernjournal zeigt `codebook()` jetzt als Tabelle wie der Viewer; siehe Nachtrag 28.11.2026 „codebook() als Tabelle“.)**
+- Der Eintrag nennt bei −11 TNZ: SPLIT die Anzahl 1596; dieselbe Zahl steht in der Ausgabe von `frequency()` im selben Schritt, also kein neues Leck für `a3-split`. Die Zahl der gültigen Antworten (`a3-gueltig-pt`) steht im Codebuch nicht.
+- Übung 3 bleibt: `a3-1` öffnet jetzt ausdrücklich das ganze Codebuch; der Text verweist für die einzelne Variable auf `codebook(allbus, pt03)` aus Aufgabe 3. Verstehen: Karte `k3-codes` zeigt die Zeile und erklärt sie, `k3-codebuch` verweist auf Aufgabe 3.
+- Sitzung 2 (`a1-2`, `meta.json` „bekannt“) sagt jetzt „codebook() für eine Variable aus Sitzung 1“ statt „codebook() ist hier neu“.
+
+Zeit: a3-3 5 → 5,5–6 Minuten (ein Satz und zwei Zeilen lesen; in RStudio ausführen ist im Kern nicht nötig, weil RStudio erst in Übung 1 eingerichtet wird). Kern 40–47 → 41–48, typisch etwa 44–45. Nichts gespart, weil der Zuwachs unter einer Minute liegt.
+
+Nachbesserung (Gegenlesung Nr. 13): Die zweite Vorlage wird jetzt im Journal geholt und ausgeführt, und ihr Eintrag wird gelesen. a3-3 5,5–6 → 6–7 Minuten; Kern 41–48 → 42–49, typisch etwa 45–46. Weiterhin im Budget, nichts gespart.
+
+### Nachtrag 28.11.2026: Startblock im Kern
+
+Abgleich mit allen früheren Lernpfad-Ständen: `library()` und `read_spss()` standen bisher nur in Übung 1 (RStudio). Aufgabe 1, Schritt 4 (`a1-2`) erklärt jetzt in einem Satz, dass der Startblock oben im Lernjournal mit `library(mariposa)` ein ⟪Paket⟫ lädt und mit `read_spss()` die Datei unter `allbus` ablegt. Zeit: +0,5 min.
+
+### Nachtrag 28.11.2026: codebook() als Tabelle
+
+Das Lernjournal (Journal, Vorschau, Konsole) zeigt `codebook()` jetzt wie der Viewer von RStudio: Titel „Codebook: allbus“, darunter „5246 observations | … variables | …“, dann eine Zeile je Variable mit den Spalten ID, Name, Type, Label, Values, Value Labels, Freq.; die fehlenden Werte stehen kursiv unter einem Trennstrich (`lernpfad/engine/engine.js`, `ausgabeHtml`; Controller). Überschriften wie „Label:“, „Missing values:“ und „n =“ gibt es nicht mehr. Die Atlas-Seite (Werkstatt) bleibt bei der Textausgabe.
+
+- `kapitel.js`: Kommentar zu `a3_pt03_cb_lp`; `a3-3` beschreibt die Tabelle (Spalte Label, Values, Value Labels, Freq., unter dem Trennstrich die fehlenden Codes). Übung 3 (`a3-1`, „Warum in RStudio?“): Das Journal zeigt eine einzelne Variable als dieselbe Tabelle; RStudio bleibt für das Durchsuchen des ganzen Codebuchs.
+- `inhalt.tsx`: `k3-codes` (zweite Vorlage), `k3-codebuch` (Antwort und Kurz gesagt), Überblick „Welches Werkzeug?“: Frage und Begründung zu `frequency()` im Lernpfad über `FRAGE_LP`/`WERKZEUG_LP` (die Begründung „Viewer nur in RStudio“ trägt im Journal nicht mehr). Atlas-`TOOL_QUESTIONS` unverändert.
+- E1, E7 und die Tabellenzeile 3 im Überblick (oben) gelten weiter für die Atlas-Seite.
+
+## Nachbesserung nach der Gegenlesung des Aufgaben-Abgleichs (28.11.2026)
+
+Der Festlegungs-Schritt von Übung 3 heißt `u3-p` statt `a3-p` (Gegenlesung Befund 3; die alte Id gehörte zur Festlegung zu pt03). Mitgezogen: `kapitel.js`, Verstehen `gu3` (Weg, Bezug-Badge der Karte `ku3-horoskop`), Kommentar in `content.ts`. Grund: Die Engine merkt sich „erledigt“ je Schritt-Id, die Wahl je Festlegungs-Id. Mit der alten Schritt-Id sah die neue Festlegung bei einem alten Speicherstand erledigt aus, ohne Wahl. Alte `fertig`-Einträge bleiben verwaist und zählen nicht.

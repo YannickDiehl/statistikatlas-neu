@@ -62,10 +62,10 @@ export function Foundation1() {
       <p className="absatz"><b>So legst du das Projekt an:</b></p>
       <ol className="s1-liste">
         <li>In RStudio: File → New Project … → New Directory → New Project.</li>
-        <li>Gib einen Namen (zum Beispiel <code>methoden-ib</code>) und einen Ort an, den du wiederfindest. Create Project.</li>
+        <li>Gib einen Namen (zum Beispiel „methoden-ib“) und einen Ort an, den du wiederfindest. Create Project.</li>
         <li>Verschieb die heruntergeladene Datei <code>ZA8831_v1-3-0.sav</code> in diesen Ordner. Unten rechts unter Files siehst du sie dann.</li>
         <li>Leg ein Skript an (File → New File → R Script) und speichere es im selben Ordner, etwa als <code>sitzung1.R</code>.</li>
-        <li>Ab jetzt öffnest du RStudio über dein Projekt: Doppelklick auf <code>methoden-ib.Rproj</code> oder in RStudio über File → Open Project.</li>
+        <li>Ab jetzt öffnest du RStudio über dein Projekt: Doppelklick auf „methoden-ib.Rproj“ oder in RStudio über File → Open Project.</li>
       </ol>
       <div className="kurzueberlegen">
         <p>Kurz überlegen</p>

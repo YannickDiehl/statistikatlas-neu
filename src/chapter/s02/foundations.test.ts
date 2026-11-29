@@ -38,7 +38,7 @@ test('no R workshops in the foundations', () => {
 });
 
 test('foundation blocks with ids, skip links and step labels as in the plan', () => {
-  const steps: Record<string, string[]> = { Foundation1: ['1a', '1b'], Foundation2: ['2a', '2b', '2c'], Foundation3: ['3a', '3b', '3c'], Foundation4: ['4a', '4b'], Overview: ['Ü1', 'Ü2', 'Ü3'] };
+  const steps: Record<string, string[]> = { Foundation1: ['1a', '1b', '1c', '1d'], Foundation2: ['2a'], Foundation3: ['3a', '3b', '3c'], Foundation4: ['4a', '4b'], Overview: ['Ü1', 'Ü2', 'Ü3'] };
   ALL.forEach(([name, C], i) => {
     const html = render(C);
     const n = i + 1;
@@ -54,9 +54,10 @@ test('1a: nine stones are buttons in reading order with a live explanation and a
   const html = render(Foundation1);
   const buttons = [...html.matchAll(/<button type="button" class="s2-stein[^"]*" aria-pressed="false" aria-label="([^"]+)"/g)].map(m => m[1]);
   assert.deepEqual(buttons, [
-    'Zeile 1, Variable sex: 2 FRAU', 'Zeile 1, Variable ls01: 8', 'Zeile 1, Variable rh08b: 3 GAR NICHTS',
-    'Zeile 2, Variable sex: 1 MANN', 'Zeile 2, Variable ls01: 0 GANZ UNZUFRIEDEN', 'Zeile 2, Variable rh08b: 2 ETWAS',
-    'Zeile 3, Variable sex: 2 FRAU', 'Zeile 3, Variable ls01: 7', 'Zeile 3, Variable rh08b: fehlt, Wertelabel KEINE ANGABE',
+    // Der zugängliche Name beginnt mit dem sichtbaren Text des Steins (WCAG 2.5.3), danach Zeile und Variable.
+    '2 FRAU – Zeile 1, Variable sex', '8 – Zeile 1, Variable ls01', '3 GAR NICHTS – Zeile 1, Variable rh08b',
+    '1 MANN – Zeile 2, Variable sex', '0 GANZ UNZUFRIEDEN – Zeile 2, Variable ls01', '2 ETWAS – Zeile 2, Variable rh08b',
+    '2 FRAU – Zeile 3, Variable sex', '7 – Zeile 3, Variable ls01', 'fehlt, Wertelabel KEINE ANGABE – Zeile 3, Variable rh08b',
   ]);
   assert.match(html, /<p class="erkl s2-erkl" aria-live="polite">Wähl einen Wert aus, im Bild einen Stein\.<\/p>/);
   const table = textOf(html.match(/<table class="daten"><caption>Drei Fragebögen als Datenmatrix[\s\S]*?<\/table>/)?.[0] ?? '');
@@ -64,21 +65,21 @@ test('1a: nine stones are buttons in reading order with a live explanation and a
   assert.match(textOf(html), /Jede Zeile ist ein Fall, jede Spalte eine Variable, jede Zelle ein Wert\. Die Fragebögen sind ein Beispiel mit drei Personen\./);
 });
 
-test('1b: the tower question with feedback per wrong option', () => {
-  for (const [v, text] of Object.entries(G1_TURM_WRONG)) assert.ok(unescape(render(Foundation1, { g1_turm: v })).includes(text), v);
-  assert.match(textOf(render(Foundation1, { g1_turm: '5246' })), /Richtig\. Einen Wert für jede befragte Person, also 5\.246/);
+test('2a: the tower question with feedback per wrong option', () => {
+  for (const [v, text] of Object.entries(G1_TURM_WRONG)) assert.ok(unescape(render(Foundation2, { g1_turm: v })).includes(text), v);
+  assert.match(textOf(render(Foundation2, { g1_turm: '5246' })), /Richtig\. Einen Wert für jede befragte Person, also 5\.246/);
 });
 
-test('2a: the pa02a picture appears only after „1 oder 5?“ is answered', () => {
-  assert.doesNotMatch(render(Foundation2), /fehlende Werte/);
-  const five = render(Foundation2, { g2_eins: '5' });
+test('1b: the pa02a picture appears only after „1 oder 5?“ is answered', () => {
+  assert.doesNotMatch(render(Foundation1), /fehlende Werte/);
+  const five = render(Foundation1, { g2_eins: '5' });
   assert.ok(unescape(five).includes(G2_EINS.hint));
   assert.ok(imageNames(five).includes(ALT.pa02a));
-  assert.ok(imageNames(render(Foundation2, { g2_eins: '1' })).includes(ALT.pa02a));
+  assert.ok(imageNames(render(Foundation1, { g2_eins: '1' })).includes(ALT.pa02a));
 });
 
-test('2b and 2c: three labels, the codes of pv01 and the codebook entry as text', () => {
-  const html = render(Foundation2);
+test('1c and 1d: three labels, the codes of pv01 and the codebook entry as text', () => {
+  const html = render(Foundation1);
   assert.ok(imageNames(html).includes(ALT.dreiBeschriftungen));
   assert.ok(imageNames(html).includes(ALT.pv01));
   assert.match(unescape(html), /\[239\] pa02a \(haven_labelled<double>\)/);

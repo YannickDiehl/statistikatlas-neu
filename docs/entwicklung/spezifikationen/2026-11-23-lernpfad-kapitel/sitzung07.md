@@ -7,6 +7,102 @@ Curriculum: `id: 7`, Sitzungsplan 6, bisherige Aufgabe `s06` (`src/tasks/s06-let
 
 **Schreibweise in diesem Plan:** Zahlen im Fließtext deutsch (7,99; 1.530). Code und R-Ausgaben so, wie R sie druckt (7.988; 1530). `⟦…⟧` markiert die Stelle, die Studierende in einer Vorlage anpassen. In Kopfzeilen, Optionslisten und Reglerstufen trennt „·“ nur die Bauteile für den Umsetzenden; auf der Seite erscheint es nicht (Kopfzeilen sind getrennte Elemente wie in Sitzung 4, Optionen getrennte Knöpfe). Jeder ```r-Block dieses Plans wird vom Zahlen-Skript wörtlich mit den geprüften Vorlagen abgeglichen.
 
+## Kursplan (26.11.2026)
+
+Nach `docs/entwicklung/plaene/2026-11-26-begriffsaufbau-kurs.md`, §4, und `docs/entwicklung/arbeitsregeln/regeln.md`. **Maßgeblich ist dieser Abschnitt.** Die Abschnitte „Kern und Übungen“ und „Zum Anfassen“ darunter sind für den Kern überholt (Teile, Zeiten, Sperren); sie bleiben als Herleitung stehen.
+
+**Neu gebaut** werden nur Standardfehler, t-Wert und Konfidenzintervall. **Aufgefrischt:** Mittelwert als Wippe (Sitzung 3), Standardabweichung als Band mit „etwa zwei von drei“ (Sitzung 4), Punkte-Achse, Welt ohne Zusammenhang (Nullhypothese), p-Wert, Signifikanz und die 95-von-100-Grenzen (Sitzung 5). Die **Normalverteilung** bekommt im Kern ihr Wort mit „Kurz gesagt“ (Bild nach A1 Teil 3), weil Sitzung 4 sie nur in einer Übung zeigt. Die **Varianz** steht als Halbsatz im Haupttext von A2 Schritt 4.
+
+### Kern (Reiter „Aufgaben“), Zeit für schwache Studierende
+
+Stand nach der Gegenlesung (Nachbesserung 26.11.2026): Die Festlegung `a2-p` entfällt (die Id bleibt in `PREDICTIONS` für die Atlas-Seite), die A2-Schritte rücken um eins. Im Kern von A1 stehen nur `KERN_FRAGEN.a1` (a1a bis a1c); a1d bleibt für die Atlas-Seite. Der Text nach A1 Teil 3 ist gekürzt, die Normalverteilung steht in der Bildunterschrift des Lehrbuch-Bilds. Zeiten nach dem Maßstab der Gegenlesung.
+
+| Teil | Was die Studierenden tun | Min. |
+|---|---|---|
+| **Aufgabe 1** a1-p Erst festlegen | Festlegung | 1 |
+| a1-z Teil 1 Die Mittelwerte | zwei Marken auf den Schwerpunkt („Wippe aus Sitzung 3“), Toleranz 0,25 | 2–3 |
+| a1-z Teil 2 Der Unterschied | Pfeil auf die roten Striche, Größe am Regler (1,7) | 2 |
+| a1-z Teil 3 Miss den Unterschied in Bändern | Bänder stehen da (Sitzung 4); Pfeil fester Länge an den Mittelwert von A legen (Toleranz 0,15), dann „etwa eine Standardabweichung“ wählen (1,7 ÷ 1,49 = 1,14; 1,7 ÷ 1,35 = 1,26; gemeinsam 1,20; `ANFASSEN_IN_BAENDERN`). Danach Effektstärke als Wort; darunter das Lehrbuch-Bild, in der Bildunterschrift die Normalverteilung mit „Kurz gesagt“ | 4–5 |
+| a1-1 Code `a1_mittel` (Schritt 3) | zwei `describe()`, Mean, SD, N lesen | 5–6 |
+| a1-3 Fragen a1a–a1c (Schritt 4; der Lesen-Schritt a1-2 ist hineingefaltet) | Vergleich, Unterschied, Streuung | 3–4 |
+| **Summe Aufgabe 1** | 3 Teile, 1 Code-Schritt, 3 Fragen | **17–21** |
+| **Aufgabe 2** a2-z Teil 1 Stichproben ziehen (Schritt 1) | Mittelwerte, Pfeil und Bänder stehen da; 50 Stichproben zu je 25 je Gruppe auf der Punkte-Achse aus Sitzung 5, Band um zwei von drei ziehen; danach der Name Standardfehler (0,445) | 4–5 |
+| a2-z Teil 2 Der Standardfehler | n-Regler ganz nach links und rechts, Wahl „der graue Balken wird kürzer“; nur ein Standardfehler im Bild (das Rauschen) | 2 |
+| a2-z Teil 3 Der t-Wert | Regler steht auf 100; Auswahl „Wo lägen die Punkte ohne Unterschied?“ (Nullhypothese aus Sitzung 5), dann t schätzen (2,97 ± 0,5) | 3–4 |
+| a2-z Teil 4 Das Intervall | Regler steht auf 100; Klammer ± 1 Standardfehler; Enden ziehen (0,221 bis 1,099, Toleranz 0,04); „Das Band beim Stichprobenziehen lag um die Mitte der Punkte, … die wahre Mitte. Das Intervall liegt um dein eigenes Ergebnis“, Anschluss an die 95-von-100-Grenzen aus Sitzung 5 | 3–4 |
+| a2-1 Code `a2_kurz` (Schritt 2) | Kontrolle mit `age`, Tausch gegen `pt03` | 5–6 |
+| a2-2 Code `a2_tabelle` (Schritt 3) | `summary()` lesen; Varianz als Halbsatz | 4–5 |
+| a2-3 Fragen a2a–a2d (Schritt 4) | Standardfehler, t und p, Intervall (Rückmeldung mit „nicht signifikant ≠ gleich“ und Verweis auf Übung 6), Hedges' g | 4–5 |
+| **Summe Aufgabe 2** | 4 Teile, 2 Code-Schritte, 4 Fragen | **25–31** |
+| **Kern zusammen** | 7 Teile zum Anfassen, 3 Code-Schritte, 7 Fragen, 3 neue Begriffe (+ Normalverteilung als Wort) | **42–52, typisch 45** (nicht jeder Teil dauert zugleich am längsten; Maßstab der Gegenlesung: vorher typisch 48, minus a2-p, minus kürzerer Lesestoff in A1 Teil 3 und A2 Teil 4, minus a1d) |
+
+Sperren: A2 Schritt 1 („Zum Anfassen“) öffnet sich nach den Fragen a1a bis a1c von A1. Kein Kern-Teil zeigt eine Zahl der echten Stichprobe aus a2a–a2c.
+
+### Nachtrag 27.11.2026: Funktionen im Kern
+
+Auftrag `.superpowers/sdd/funktionen/auftrag.md`: `oneway_anova()`, `tukey_test()` und `pearson_cor()` kommen in Aufgabe 2 vor, je als kleine zusätzliche Vorlage, nur im Lernpfad (`TEMPLATES_LERNPFAD` in `content.ts`, geprüft in `sitzung07-zahlen.R`; sie stehen nicht als `r`-Block in diesem Plan, weil der Plan-Abgleich nur die Atlas-Vorlagen kennt). Kein neuer Schritt, kein neuer Teil zum Anfassen, kein neu gebauter Begriff, keine neue Frage.
+
+- **Aufgabe 2, Schritt 2 (`a2-1`), `a2_alter_lp`:** `pearson_cor(pt03, age, weights = wghtpew)`, also r = 0,076***, N = 3.577. Anlass ist die Kontrolle mit `age` im selben Schritt („mit Abitur jünger“) und die Plenumsfrage nach dem Alter als Drittvariable. Der Text deutet r nicht: Übung 4, `a5c`, fragt genau nach der Deutung dieser Zahl (der Stamm nennt sie).
+- **Aufgabe 2, Schritt 3 (`a2-2`), `a2_anova_lp`:** derselbe Vergleich als `oneway_anova(pt03, group = abitur, weights = wghtpew)` (F(1, 3502) = 153,648, p < 0,001, η² = 0,042) und mit `tukey_test()` („1 comparison, 1 significant“). Ein Satz: Bei zwei Gruppen kommt die ANOVA zum selben Schluss, F ist etwa t zum Quadrat (12,4² ≈ 154; die Welch-Zeile der ANOVA, 154,544, ist bis auf Rundung genau 12,432²), Tukey hat nur ein Paar. F wird hier nicht gebaut; das bleibt Übung 3.
+- **Übungen:** Übung 3 `a4-1` und `a4-2` tragen „oneway_anova() bzw. tukey_test() aus Aufgabe 2“ (ANOVA und Tukey bleiben dort „neu“ als Verfahren); Übung 4 `a5-1` „pearson_cor() aus Sitzung 6 und Aufgabe 2“. Die Plenumsfrage von Aufgabe 2 verweist auf die Vorlage zum Alter.
+- Der Satz „der Kommentar ‚wie in Vorlage 1‘ meint …“ in `a2-2` ist auf eine Klammer gekürzt.
+
+| Teil | vorher | nachher |
+|---|---|---|
+| `a2-1` Code `a2_kurz` + `a2_alter_lp` | 5–6 | 6–7 |
+| `a2-2` Code `a2_tabelle` + `a2_anova_lp` | 4–5 | 6–7 |
+| **Kern zusammen** | **42–52, typisch 45** | **45–55, typisch 48** |
+
+Nachbesserung (Gegenlesung Nr. 10): In `a2-1` heißt `a2_alter_lp` jetzt „die Vorlage zum Alter“ (auch im Denkschritt), in `a2-2` steht „Vorlage 2“ wie im Titel, und „wie in Vorlage 1“ meint ausdrücklich die Vorlage zum t-Test aus Schritt 2. Die ANOVA heißt „die Varianzanalyse, der Test für mehr als zwei Gruppen (mehr dazu in Übung 3)“ statt „aus Übung 3“: Kein Kern baut auf einer Übung auf. Verstehen „Vorlage 2 rechnet denselben Test“. Zeit unverändert, typisch 48.
+
+### Übungsaufgaben (`uebung: true`)
+
+| Übung | Inhalt | Min. |
+|---|---|---|
+| Übung 1 (`u1`) | Bericht-Satz; jetzt mit einheitlicher Richtung „mit minus ohne“: Welch-t = 12,43, Hedges' g = 0,42 (auch `A2_MODEL`) | 5–8 |
+| Übung 2 (`a3`) | signifikant oder groß; Bedienfehler behoben: In Teil 3 zählt die Ausgangsstellung des Reglers als besucht; ohne die schmalen Kurven (wie im Kern nur ein Standardfehler) | 15 |
+| Übung 3 (`a4`) | ANOVA, Tukey | 20 |
+| Übung 4 (`a5`) | Korrelationsmatrix | 10 |
+| Übung 5 (`u5`, neu) | „Wer passt wohin?“ (bisher A1 Teil 4): 6 von 22 Personen antippen (A 2, B 4; `ANFASSEN_KREUZ`) | 3 |
+| Übung 6 (`u6`, neu) | „Wann fällt die 0 hinein?“ (bisher A2 Teil 6): erst schätzen, dann kleinste Gruppengröße mit der 0 außerhalb (50; genau ab 45); danach die echte Stichprobe; öffnet sich nach den Fragen von A2 (Schritt 4) | 4 |
+
+Gestrichen: A1 Teil 5 „Als Kurven“ (Zuordnen; das Lehrbuch-Bild erscheint jetzt nach Teil 3), A2 Teil 1 „Mittelwerte auf die echten Balken“ (die Marken stehen da), die Festlegung zur Gruppengröße in A2 (jetzt in Übung 6), die schmalen Kurven in A2.
+
+**Ids:** Alle Aufgaben-, Schritt- und Frage-Ids bleiben; entfallen sind nur der Lesen-Schritt `a1-2` und der Schritt `a2-p` (die Festlegung `a2-tipp` bleibt in `PREDICTIONS` für die Atlas-Seite). Neu: `u5`, `u5-z`, `u6`, `u6-z`, Bausteine `AnfassenKreuz` und `AnfassenNull`, Verstehen `gu5`/`ku5-kreuz` und `gu6`/`ku6-null`.
+
+**Baukasten:** `.af-mittel` hat `pointer-events:none` (Bedienfehler aus dem Testbericht: Der Mittelwert-Strich fing Klicks auf Personen ab).
+
+---
+
+## Umbau „Verfahren zuerst“ (25.11.2026)
+
+Nach `docs/entwicklung/spezifikationen/2026-11-25-lernpfad-verfahren-zuerst-design.md`: Aufgabe 1 führt intuitiv zum Inhalt des Titels, ohne neue R-Technik. Bisher begann Aufgabe 1 mit „Gruppen bilden und testen“, also mit `rec()` und dem t-Test.
+
+| neu | Inhalt | woher |
+|---|---|---|
+| A1 Wer vertraut dem Bundestag mehr? (Pflicht) | Mittelwerte von `pt03` ohne und mit Abitur mit `filter()` und `describe()`; Unterschied in Punkten, neben der Standardabweichung, Stichprobe | neu (Zahlen aus der Gruppentabelle der bisherigen A1) |
+| A2 Mehr als Zufall? (Pflicht) | t-Test: Kurzfassung (`age` → `pt03`), ganze Tabelle, t, p, KI, Hedges' g, Bericht; `rec()` als Werkzeug, weil der Test beide Gruppen in einer Variable braucht | bisherige A1 ohne `a1a` |
+| A3 Macht Abitur zufriedener? (Zusatz) | signifikant oder groß, Welch | bisherige A2 |
+| A4 Links, rechts und der Wohnort (Pflicht) | ANOVA, η², Tukey | bisherige A3 |
+| A5 Vertrauen in Institutionen (Zusatz) | Korrelationsmatrix | bisherige A4 |
+
+Ids: Vorlagen `a1_kurz` → `a2_kurz`, `a1_tabelle` → `a2_tabelle`, `frei_a1` → `frei_a2`, `a2_*` → `a3_*`, `a3_*` → `a4_*`, `a4_matrix` → `a5_matrix`, `frei_a4` → `frei_a5`; neu `a1_mittel` und `frei_a1`. Fragen: `a1b a1d a1e a1f` → `a2a` bis `a2d`, `a2a` bis `a2d` → `a3a` bis `a3d`, `a3a a3b a3d a3e a3f` → `a4a` bis `a4e`, `a4a` bis `a4d` → `a5a` bis `a5d`; `a1a` bleibt in A1, dazu `a1b` bis `a1d` neu. Festlegungen `aN-tipp` rücken mit, `a2-tipp` ist neu (Optionen: leicht Zufall, nur knapp, kaum Zufall). Nachbesserung: `a2a` fragt jetzt den Standardfehler des Unterschieds (SE Diff., Welch-Zeile, 0.053, Toleranz 0.005) statt Mean Diff., weil der Betrag aus Aufgabe 1 bekannt ist. Pflicht: A1, A2, A4. Die Grundlagen behalten ihre Nummern 1 bis 4 und gehören jetzt zu Aufgabe 2 bis 5. Die Abschnitte unten sind der Stand vom 23.11.2026 mit nachgezogenen Vorlagennamen; maßgeblich für Wortlaut und Ids ist `src/chapter/s07/content.ts`.
+
+## Kern und Übungen (26.11.2026) – für den Kern überholt, siehe „Kursplan (26.11.2026)“
+
+Nach `docs/entwicklung/spezifikationen/2026-11-26-lernpfad-kern-uebungen-design.md`: Im Reiter „Aufgaben“ steht nur der Kern der Sitzung, **A1 und A2 (Schritt 1 bis 5)**. Alles Weitere steht im neuen Reiter **„Übungsaufgaben“** zum Üben daheim: Übung 1 „Das Ergebnis in einem Satz berichten“ (der Bericht-Baukasten, Schritt `a2-b`, Aufgabe `u1`), Übung 2 = A3 (signifikant oder groß), Übung 3 = A4 (ANOVA, Tukey), Übung 4 = A5 (Korrelationsmatrix). Ids bleiben (`a3` … `a5`, Fragen `a3a` …), im Lernpfad heißen sie „Übung 2“ usw. Die Engine kennt dafür `uebung: true`. In A2 „Zum Anfassen“ ersetzt der Teil **„Stichproben ziehen“** den Teil „Über Kreuz“: Der Standardfehler wird jetzt aus vielen kleinen Stichproben selbst erarbeitet, statt vorausgesetzt (Standardfehler, Konfidenzintervall, Varianz und Nullhypothese kommen in K01 bis K06 nicht vor). Die Varianz führt Übung 3 mit „Kurz gesagt“ ein. Die alte Atlas-Seite behält ihre Nummern.
+
+## Zum Anfassen (25.11.2026) – für A1 und A2 überholt, siehe „Kursplan (26.11.2026)“
+
+Nach `docs/entwicklung/spezifikationen/2026-11-25-lernpfad-anfassen-design.md` (Mischform). Nur im Lernpfad (`lernpfad/kapitel/k07/bausteine.tsx`), je ein neuer Schritt 2 direkt nach „Erst festlegen“; die übrigen Schritte von A1 und A2 rücken um eins nach.
+
+- **A1 Schritt 2 „Zum Anfassen: zwei Gruppen im Mittel vergleichen“** (Baustein `AnfassenBeispiel`): ein Beispiel mit zwei kleinen Gruppen, Vertrauen 1 bis 7 (`ANFASSEN_BEISPIEL`: A 1, 2, 2, 3, 3, 3, 4, 4, 5, 6; B 3, 3, 4, 4, 5, 5, 5, 5, 6, 6, 7, 7; Mittelwerte 3,3 und 5,0, SD 1,49 und 1,35, Unterschied 1,7, Bänder überlappen von 3,65 bis 4,79). Jeder Teil ist eine Aufgabe mit Prüfen, Tipp und „Zeig es mir“: Mittelwerte setzen → Unterschied als Pfeil einzeichnen und benennen → Bänder auf eine Standardabweichung ziehen → Personen „über Kreuz“ antippen (6 von 22) → als Kurven: die Kurve von Gruppe B zuordnen (zwei Normalverteilungen mit Mittelwert und SD je Gruppe, nach Anteil gewichtet, grau ihre Summe: beide Gruppen zusammen; Modell-Hinweis).
+- **A2 Schritt 2 „Zum Anfassen: Unterschied, Standardfehler und t-Wert“** (Baustein `AnfassenSignal`, Stand Schlüssigkeits-Durchgang 1): echte Aggregate von `pt03` nach `abitur` (`PT03_ABITUR_STUFEN`, gewichtete Prozent je Stufe: ohne 13,6 13,0 16,4 23,4 19,6 9,9 4,2; mit 4,7 7,5 13,8 23,9 27,4 17,7 5,0; Mittelwerte, SD, n aus `PT03_ABITUR`). Alle Teile zeigen Antworten von Aufgabe 1 und öffnen sich erst, wenn `a1a` bis `a1d` richtig sind. Teile: Mittelwerte nach Augenmaß auf die echten Balken (Toleranz 0,25; danach Pfeil und Bänder ohne eigene Aufgabe) → Stichproben ziehen (je Stichprobe 25 Befragte pro Gruppe aus `PT03_ABITUR_STUFEN`, umgekehrte Verteilungsfunktion, Zufallsgenerator mulberry32 mit festem Startwert 1864, `ANFASSEN_STICHPROBEN`, `stichprobenZiehen`; der Unterschied der Mittelwerte, mit minus ohne, wird ein Punkt auf einer Achse mit der gestrichelten 0 „kein Unterschied“; erst einzeln, ab 10 auch „40 auf einmal“, höchstens 50. Aufgabe: ein Band um die Mitte der Punkte so breit ziehen, dass etwa zwei von drei darin liegen; geprüft am Anteil, 55 bis 80 % von mindestens 50; Tipp: wie das Band in Aufgabe 1, nur für Unterschiede statt Personen; „Zeig es mir“: Band ± 1 Standardfehler. Danach der Begriff Standardfehler: bei 25 je Gruppe √(1,667² ÷ 25 + 1,474² ÷ 25) = 0,445 Punkte; mit dem festen Startwert liegen 34 von 50 Unterschieden im Band ± 0,445 und 3 unter 0, „darum braucht es einen Test“) → Standardfehler (die Balken sind zu Kurven geglättet; zuerst die Festlegung „ab wie vielen Befragten je Gruppe kaum noch Zufall?“ ohne Prüfung, dann n-Regler 10 bis 1.000 je Gruppe, `ANFASSEN_N`, beginnt bei 25 wie beim Ziehen; mehr Befragte: die Unterschiede wackeln weniger, schmale Kurven und Band werden schmaler) → t-Wert (bei 100 je Gruppe schätzen) → Das Intervall (bei 100 je Gruppe die Enden ziehen: etwa ± 2 Standardfehler, doppelt so breit wie das Band beim Ziehen, fängt etwa 95 von 100 Unterschieden; R rechnet mit dem t-Quantil 1,97: 0,22 bis 1,10, Toleranz 0,04) → Wann fällt die 0 hinein? (kleinste Gruppengröße im Regler mit der 0 außerhalb des 95-%-KI: 50; löst die Festlegung auf, genau ab 45 je Gruppe signifikant, `ANFASSEN_N_MIN`; danach ganz rechts die echte Stichprobe: SE 0,053, t = −12,43, p < 0,001, KI 0,56 bis 0,76). Der letzte Teil öffnet sich erst, wenn `a2a` bis `a2d` richtig sind; das Intervall (gedachte Gruppen) ist seit 26.11.2026 schon nach Aufgabe 1 offen, damit es vor der Frage `a2c` selbst gebaut ist. Der Teil „Stichproben ziehen“ führt auch die Nullhypothese ein (gestrichelte 0), der t-Wert-Teil verbindet t mit dem p-Wert aus Sitzung 5. Intervallgrenzen je n (`ANFASSEN_N` lo/hi, Welch-Freiheitsgrade, t-Quantil 0,975): 10: −0,820 bis 2,140; 25: −0,235 bis 1,555; 50: 0,035 bis 1,285; 100: 0,221 bis 1,099; 250: 0,383 bis 0,937; 500: 0,465 bis 0,855; 1.000: 0,522 bis 0,798.
+- **A2 Schritt 6 „Zum Anfassen: das Ergebnis in einem Satz berichten“** (Baustein `AnfassenBericht`, Durchgang 2, nach Gegenlesen gekürzt): Bericht-Satz mit vorgegebenen Mittelwerten und Quelle und drei Lücken (Unterschied mit Intervall; Test mit p; Effektstärke), je ein richtiger Baustein und zwei typische Fehlbausteine („0,42 Punkte“, Intervall mit dem Vorzeichen aus R „−0,76 bis −0,56“; „beweist, dass das Abitur …“, „p = 0,000“; „und darum auch groß“, „mittel, denn 0,66 Punkte …“). Kein Fehlbaustein wiederholt eine Antwortoption von `a2a` bis `a2d`. Je Lücke geprüft, Tipp mit Verweis auf Verstehen (k1c, kue2, k1d). Zahlen wie in `A2_MODEL` (`ANFASSEN_BERICHT`). Öffnet sich erst, wenn `a2a` bis `a2d` richtig sind; danach die Musterformulierung zum Vergleich (sie steht nicht mehr als „verrät die Lösung“ in Schritt 5). Im Schritttext als gut für die Nacharbeit gekennzeichnet.
+- **A3 Schritt 2 „Zum Anfassen: signifikant oder groß?“** (Baustein `AnfassenGroesse`): konstruiertes Beispiel, zwei Gruppen mit Standardabweichung 2 Punkte; Regler Effektstärke d (0 bis 1,2, Unterschied in Standardabweichungen) und Befragte je Gruppe (5 bis 5.000). Oben die Befragten als breite Kurven mit Pfeil und schmalen Kurven (Maßstab Standardabweichung), unten Signal, Rauschen und die Grenze t-Quantil × Standardfehler (p < 0,05). Teile: signifikant, aber vernachlässigbar einstellen (0 < d < 0,2, p < 0,05) → groß, aber nicht signifikant (d ≥ 0,8, p ≥ 0,05) → nur die Befragten schieben: d bleibt, t wächst (Auswahl). `ANFASSEN_GROESSE`: Standardfehler 2 × √(2 ÷ n), t-Quantil (2n − 2 Freiheitsgrade) und p je d und n. Kontrolle mit `t_test()`: d = 0,8 bei 10 je Gruppe ergibt t(18) = −1,789, p = 0,090, Hedges' g = −0,766 (darum heißt der Regler d). Keine Zahl von `ls01`.
+- **A4 Schritt 2 „Zum Anfassen: zwischen den Gruppen gegen innerhalb“** (Baustein `AnfassenF`): das F-Labor (`F_LAB`, drei konstruierte Gruppen zu je sechs) als Aufgabe. F als Verhältnis gezeichnet: die Streuung innerhalb (je Freiheitsgrad) hintereinander, bis sie die Streuung zwischen erreicht, wie das Rauschen beim t-Wert. Teile: verschieden, aber nicht signifikant einstellen (Abstand > 0, p ≥ 0,05; Start Streuung klein, Abstand 1, F = 12, damit Teil 1 nicht die Lösung von Teil 2 zeigt) → von Streuung klein, Abstand 1 (F = 12) die Streuung verdoppeln und den Abstand so wählen, dass F gleich bleibt (Abstand 2; F erst nach dem Prüfen) → größtes F einstellen und „F wird groß, wenn …“ wählen. η² erscheint erst, wenn `a4c` richtig ist. Keine Zahl von `pa01`.
+- Geprüft in `sitzung07-zahlen.R` (Abschnitt „Lernpfad: Schritte Zum Anfassen“), `content.test.ts` und `allbus.local.test.ts`.
+
 ---
 
 ## 1. Kopf
@@ -31,7 +127,7 @@ Text unter den Lernzielen (wie Sitzung 4): „Schon bekannt und hier nur kurz er
 
 „So arbeitest du mit dieser Seite“: unverändert aus Sitzung 4 übernehmen.
 
-Sprungknöpfe fürs Seminar: Aufgabe 1 (Pflicht) · Aufgabe 2 (Zusatz) · Aufgabe 3 (Pflicht) · Aufgabe 4 (Zusatz).
+Sprungknöpfe fürs Seminar: Aufgabe 1 (Pflicht) · Aufgabe 2 (Pflicht) · Aufgabe 3 (Zusatz) · Aufgabe 4 (Pflicht) · Aufgabe 5 (Zusatz) (seit 25.11.2026, siehe „Umbau Verfahren zuerst“).
 
 ---
 
@@ -48,7 +144,12 @@ Sprungknöpfe fürs Seminar: Aufgabe 1 (Pflicht) · Aufgabe 2 (Zusatz) · Aufgab
 
 Grundlagen und Aufgaben teilen außer dem Gewicht `wghtpew` zwei Variablen, beide ohne etwas zu verraten: `age` (in Grundlage 3 als abhängige Variable, in A2 nur zum Filtern, in A4 als fünfte Spalte der Matrix) und `ls01` (in Grundlage 1 nach Geschlecht, in Grundlage 4 in der Matrix; in der Zusatzaufgabe A2 nach Abitur). Die Grundlagen zeigen kein Ergebnis, das in einer Aufgabe gefragt wird. Begründung: Entscheidungen, Nr. 18.
 
-**Zeit im Seminar (Arbeitsphase 45 Minuten, gemessen am Durchspielen als schwache Studentin):** A1 etwa 17 Minuten (mit Lesen von R2 in „R lesen“ etwa 22), A3 etwa 19 Minuten; zusammen 36 bis 41 Minuten, Rest als Puffer für den ersten Start der Code-Werkstatt und Nachlesen. Wer schneller ist, macht A2 (etwa 10 Minuten) oder A4 (etwa 8 Minuten). Grundlagen beim Vor- und Nacharbeiten: 1 etwa 15, 2 etwa 10, 3 etwa 15, 4 etwa 8 Minuten.
+**Zeit im Seminar (Arbeitsphase 45 Minuten; Stand 25.11.2026 mit den Schritten „Zum Anfassen“, geschätzt für eine schwache Studentin, noch nicht gemessen):** Pflicht sind A1, A2 und A4.
+- A1 etwa 20 Minuten (Festlegen 1, Zum Anfassen mit fünf Teilen etwa 8, Vorlage ausführen und lesen etwa 5, Vergleich 2, Fragen etwa 4).
+- A2 Schritt 1 bis 5 etwa 25 Minuten (Zum Anfassen Teil 1 bis 4 etwa 8, Kurzfassung und Tabelle etwa 8, Fragen etwa 6); danach Teil 5 und 6 von Schritt 2 etwa 3 und der Bericht-Baukasten (Schritt 6, drei Lücken) etwa 4 Minuten.
+- A4 etwa 23 Minuten (Zum Anfassen mit drei Teilen etwa 6, ANOVA-Vorlage etwa 6, Tukey etwa 4, Fragen etwa 6).
+- Zusammen etwa 75 Minuten: Die Pflicht passte nicht in eine Arbeitsphase von 45 Minuten. **Entschieden 26.11.2026 (siehe „Kern und Übungen“):** In der Sitzung nur A1 und A2 bis Schritt 5 (etwa 45 Minuten; „Stichproben ziehen“ ersetzt „Über Kreuz“ etwa zeitgleich). Der Bericht-Baukasten (Übung 1) und A4 (Übung 3) sind Übungsaufgaben für daheim.
+- Zusatz: A3 (mit Zum Anfassen etwa 25 Minuten) und A5 (etwa 8 Minuten). Grundlagen beim Vor- und Nacharbeiten: 1 etwa 15, 2 etwa 10, 3 etwa 15, 4 etwa 8 Minuten.
 
 ---
 
@@ -333,7 +434,49 @@ Textfassung: „Lineal von 0 bis 1 Standardabweichung. Unter 0,2 vernachlässigb
 
 **Häufige Verwechslung:** Effektstärke und Unterschied in der Einheit. 7,99 Stunden ist ein Unterschied in Stunden, 0,85 eine Effektstärke ohne Einheit. Die Effektstärke erlaubt Vergleiche zwischen Variablen mit verschiedenen Skalen.
 
-### Aufgabe 1: Vertrauen in den Bundestag (Pflicht)
+### Aufgabe 1: Wer vertraut dem Bundestag mehr? (Pflicht) – neu seit 25.11.2026
+
+Verfahren zuerst: Die Aufgabe vergleicht die Mittelwerte der beiden Gruppen, bevor ein Test vorkommt. Keine neue R-Technik: `filter()` (Sitzung 2), `describe()` (Sitzung 3), Gewicht (Sitzung 6). Die Zahlen sind dieselben wie in der Gruppentabelle von Aufgabe 2.
+
+- **Leitfrage:** Vertrauen Menschen mit Abitur dem Bundestag im Mittel mehr als Menschen ohne Abitur?
+- **Ziel:** Am Ende hast du die Mittelwerte zweier Gruppen verglichen, den Unterschied in Punkten der Skala eingeordnet, ihn neben die Streuung in den Gruppen gelegt und einen ersten Eindruck festgehalten.
+- **Erst festlegen:** `a1-tipp` wie bisher (Optionen ohne Abitur, mit Abitur, beide etwa gleich); Vergleich bei „etwa gleich“ neu: „Dein Tipp: etwa gleich. Mit Abitur liegt das Vertrauen im Mittel 0,66 Punkte höher (4,35 gegen 3,69). Ob das über den Zufall hinausgeht, prüfst du in Aufgabe 2.“
+- **Schritte:** 1 Die beiden Gruppen im Mittel (Vorlage `a1_mittel`), 2 Wie weit liegen die Gruppen auseinander? (lesen: Unterschied, Skala, SD, Stichprobe), 3 Deuten.
+
+Vorlage `a1_mittel`:
+```r
+# Vertrauen in den Bundestag im Mittel: ohne Abitur (educ 1 bis 3), gewichtet
+allbus %>%
+  filter(educ <= 3) %>%
+  describe(pt03, weights = wghtpew)
+
+# Dasselbe mit Abitur (educ 4 und 5)
+allbus %>%
+  filter(educ >= 4, educ <= 5) %>%
+  describe(pt03, weights = wghtpew)
+```
+Erwartete Ausgabe (Auszug): `pt03  3.688  4.000  1.667  6.000  3.000  -0.027  1793  782` und `pt03  4.348  5.000  1.474  6.000  2.000  -0.400  1712  799`.
+
+Vorlage `frei_a1` (tryOut):
+```r
+# Eine Idee: Vertrauen in die Polizei (pt14), erst ohne, dann mit Abitur
+allbus %>%
+  filter(educ <= 3) %>%
+  describe(pt14, weights = wghtpew)
+
+allbus %>%
+  filter(educ >= 4, educ <= 5) %>%
+  describe(pt14, weights = wghtpew)
+```
+(Ergebnis zum Nachlesen: ohne Abitur 4,930, SD 1,467, N 1816; mit Abitur 5,062, SD 1,318, N 1722.)
+
+**Antwortfragen A1:** `a1a` welche Gruppe höher (`mit`, wie bisher; Rückmeldung ohne Zahlen, damit sie `a1b` nicht vorrechnet), `a1b` number „Um wie viele Punkte liegt die Gruppe mit Abitur im Mittel höher?“ 0.660, Toleranz 0.005, `a1c` choice Unterschied neben SD (`ueberlappen`), `a1d` choice Stichprobe (`schwankt`). Wortlaut, Hilfe in drei Stufen und „Ohne Grafik“ (Textausgabe von `describe()`) stehen in `content.ts`.
+
+### Aufgabe 2: Mehr als Zufall? (Pflicht) – bis 25.11.2026 Teil von Aufgabe 1
+
+Ab hier der bisherige t-Test-Teil von Aufgabe 1 (Schritte, Vorlagen, Fragen `a1b`, `a1d`, `a1e`, `a1f` heißen jetzt `a2a` bis `a2d`). Neu: eigene Festlegung `a2-tipp` („Kann ein Unterschied wie der aus Aufgabe 1 bei gut 3.500 Befragten auch durch Zufall entstehen?“), Schritttitel „Der t-Test in einer Zeile“ und „Unterschied, Intervall und Effektstärke“, Leitfrage „Geht der Unterschied im Vertrauen in den Bundestag zwischen Menschen mit und ohne Abitur über den Zufall hinaus, und wie groß ist er?“. Der folgende Abschnitt ist der Stand vom 23.11.2026; Vorlagennamen und Kommentare sind nachgezogen.
+
+#### (Stand 23.11.2026) Aufgabe 1: Vertrauen in den Bundestag (Pflicht)
 
 - Kopf: „A1 · Aufgabe 1: Vertrauen in den Bundestag · Pflicht · ↑ Grundlage 1 nachlesen“
 - **Leitfrage:** Vertrauen Menschen mit Abitur dem Bundestag mehr als Menschen ohne Abitur?
@@ -354,7 +497,7 @@ Hinweis vor den Schritten (wie Sitzung 4): „Arbeite in der Code-Werkstatt dire
 **Schritt 1: Gruppen bilden und testen (Kurzfassung).**
 > Die Vorlage bildet mit `rec()` die Variable `abitur` (kennst du aus Sitzung 5): `1:3=0` heißt, die Codes 1 bis 3 werden zu 0 „ohne Abitur“, `4:5=1` macht aus 4 und 5 die 1 „mit Abitur“, alles andere fehlt. Dann rechnet sie gleich einen t-Test. Führe sie einmal aus, wie sie ist: Sie vergleicht das Alter. Tausch dann die markierte Stelle `age` gegen `pt03` und führe sie noch einmal aus. Lies die Zeile, die mit `t(` beginnt: t, p und g kennst du aus Grundlage 1.
 
-Vorlage `a1_kurz`:
+Vorlage `a2_kurz`:
 ```r
 # t-Test: Unterschied zwischen ohne und mit Abitur, gewichtet
 allbus %>%
@@ -371,10 +514,10 @@ Bild zu Schritt 1: keins (die Lesehilfe ist Bild R2).
 **Schritt 2: die ganze Tabelle.**
 > Für die Mittelwerte und das Konfidenzintervall hängst du `summary()` an. Die zweite Vorlage ist schon fertig. Führe sie aus und lies sie mit der Lesehilfe aus „R lesen“: zuerst die Gruppen, dann die Zeile „Equal variances not assumed“, dann die Effektstärke.
 
-Vorlage `a1_tabelle`:
+Vorlage `a2_tabelle`:
 ```r
 # Dieselbe Rechnung mit der ganzen Tabelle
-# abitur bilden: wie in Schritt 1
+# abitur bilden: wie in Vorlage 1
 allbus %>%
   mutate(
     abitur = rec(educ, rules = "1:3=0 [ohne Abitur]; 4:5=1 [mit Abitur]; else=NA")
@@ -399,10 +542,10 @@ Musterformulierung (erscheint erst in Hilfe Stufe 3): „Befragte mit Abitur ver
 **Weiterdenken in der Probier-Werkstatt (für die Aufgabe nicht nötig)** – zugeklappt.
 > Für die Aufgabe reichen die Vorlagen oben. Hier ist Platz für eigene Fragen. Eine Idee: Gilt der Unterschied auch beim Vertrauen in die Polizei (`pt14`)? Die Probier-Werkstatt startet mit einem Vorschlag.
 
-Vorlage `frei_a1` (tryOut):
+Vorlage `frei_a2` (tryOut):
 ```r
 # Eine Idee: Vertrauen in die Polizei (pt14) mit und ohne Abitur
-# abitur bilden: wie in Schritt 1
+# abitur bilden: wie in Vorlage 1
 allbus %>%
   mutate(
     abitur = rec(educ, rules = "1:3=0 [ohne Abitur]; 4:5=1 [mit Abitur]; else=NA")
@@ -422,7 +565,7 @@ allbus %>%
 | a1f | choice | Wie groß ist der Unterschied nach Hedges' g? | `vernachl` vernachlässigbar (unter 0,2) · `klein` klein (0,2 bis unter 0,5) · `mittel` mittel (0,5 bis unter 0,8) · `gross` groß (ab 0,8) | `klein` | – | g = −0,42: ein kleiner Effekt, mariposa schreibt „small“. Etwa zwei Fünftel einer Standardabweichung. | Lies die Spalte Hedges' g unter „Effect Sizes“ (−0,419) und lass das Minus weg; es zeigt nur die Richtung. Vergleiche mit dem Lineal in Karte 1d. | Unter „Effect Sizes“, Spalte Hedges' g. |
 
 Hilfe in drei Stufen:
-1. **Denkanstoß:** „Der t-Test vergleicht zwei Mittelwerte und fragt, ob der Unterschied größer ist als der Zufall. Du brauchst aus der Ausgabe: beide Mittelwerte, den Unterschied, t, p und das Intervall aus der Welch-Zeile und Hedges' g.“
+1. **Denkanstoß:** „Der t-Test vergleicht zwei Mittelwerte: Er fragt, ob das Signal, der Unterschied, deutlich größer ist als das Rauschen, sein Standardfehler. Du brauchst aus der Ausgabe: beide Mittelwerte, den Unterschied, t, p und das Intervall aus der Welch-Zeile und Hedges' g.“
 2. **Wo schaue ich?:** „Mittelwerte: Tabelle „Weighted Group Statistics“, Spalte Mean. Unterschied, t, p und Intervall: Zeile „Equal variances not assumed“. Effektstärke: „Effect Sizes“, Spalte Hedges' g. Steht bei dir noch `age` in der ersten Vorlage, tausche es gegen `pt03`.“
 3. **Lösung:** „Ohne Abitur 3,69, mit Abitur 4,35. Unterschied −0,660 (das Minus heißt: mit Abitur liegt höher), t = −12,432, p < 0,001, 95-%-KI −0,764 bis −0,556, Hedges' g = −0,42 (klein). Als Satz: Befragte mit Abitur vertrauen dem Bundestag im Mittel etwas mehr (4,35 gegen 3,69 auf der Skala von 1 bis 7). Der Unterschied ist signifikant, aber klein.“
 
@@ -517,7 +660,7 @@ Text:
 
 **Häufige Verwechslung:** „Equal variances not assumed“ heißt nicht, dass die Streuungen ungleich **sind**. Es heißt nur, dass der Test es nicht **voraussetzt**.
 
-### Aufgabe 2: Macht Abitur zufriedener? (Zusatz)
+### Aufgabe 3: Macht Abitur zufriedener? (Zusatz) – bis 25.11.2026 Aufgabe 2
 
 - Kopf: „A2 · Aufgabe 2: Macht Abitur zufriedener? · Zusatz · ↑ Grundlage 2 nachlesen“
 - **Leitfrage:** Wie groß ist der Unterschied in der Lebenszufriedenheit zwischen Menschen mit und ohne Abitur, und hängt die Antwort davon ab, wen man fragt?
@@ -525,17 +668,17 @@ Text:
 - **Grundlage:** Grundlage 2.
 
 Einleitung:
-> Du vergleichst die Lebenszufriedenheit (`ls01`, 0 bis 10) zwischen ohne und mit Abitur, einmal bei allen Befragten und einmal nur bei den unter 30-Jährigen. Die Gruppen bildest du wie in Aufgabe 1.
+> Du vergleichst die Lebenszufriedenheit (`ls01`, 0 bis 10) zwischen ohne und mit Abitur, einmal bei allen Befragten und einmal nur bei den unter 30-Jährigen. Die Gruppen bildest du wie in Aufgabe 2 (bis 25.11.2026: Aufgabe 1).
 
 **Erst festlegen** (`a2-tipp`, choice): „Bei wem ist der Unterschied zwischen ohne und mit Abitur größer?“ Optionen: `alle` „bei allen Befragten“ · `jung` „bei den unter 30-Jährigen“ · `gleich` „etwa gleich“.
 Vergleich: `jung`: „Dein Tipp: bei den Jüngeren. Stimmt: fast ein Punkt (0,99) gegen 0,34 bei allen.“ `alle`: „Dein Tipp: bei allen. Die Daten zeigen das Gegenteil: Bei den unter 30-Jährigen ist der Unterschied fast dreimal so groß (0,99 gegen 0,34).“ `gleich`: „Dein Tipp: etwa gleich. Bei den unter 30-Jährigen sind es 0,99 Punkte, bei allen 0,34.“
 
 **Schritt 1: alle Befragten.** „Führe die Vorlage aus. Lies Unterschied, p und Hedges' g.“
 
-Vorlage `a2_alle`:
+Vorlage `a3_alle`:
 ```r
 # Lebenszufriedenheit ohne und mit Abitur, alle Befragten
-# abitur bilden: wie in Aufgabe 1
+# abitur bilden: wie in Aufgabe 2
 allbus %>%
   mutate(
     abitur = rec(educ, rules = "1:3=0 [ohne Abitur]; 4:5=1 [mit Abitur]; else=NA")
@@ -547,10 +690,10 @@ Erwartet: ohne 2539 / 7.239 / SD 2.117; mit 2487 / 7.582 / SD 1.682; Welch t −
 
 **Schritt 2: nur die unter 30-Jährigen.** „Die Vorlage hat eine Zeile mehr: `filter(age < 30)` (kennst du aus Sitzung 2). Vergleiche die beiden Zeilen „Equal variances assumed“ und „not assumed“: Wo ist das Intervall breiter?“
 
-Vorlage `a2_jung`:
+Vorlage `a3_jung`:
 ```r
 # Dasselbe nur für Befragte unter 30 Jahren
-# abitur bilden: wie in Aufgabe 1
+# abitur bilden: wie in Aufgabe 2
 allbus %>%
   filter(age < 30) %>%
   mutate(
@@ -563,10 +706,10 @@ Erwartet: ohne 178 / 6.449 / SD 2.433; mit 491 / 7.435 / SD 1.596; Student t −
 
 **Weiterdenken (zugeklappt, für die Aufgabe nicht nötig):** „Eine Idee: Wie sieht es bei den Befragten ab 65 aus?“
 
-Vorlage `frei_a2` (tryOut):
+Vorlage `frei_a3` (tryOut):
 ```r
 # Eine Idee: Befragte ab 65 Jahren
-# abitur bilden: wie in Aufgabe 1
+# abitur bilden: wie in Aufgabe 2
 allbus %>%
   filter(age >= 65) %>%
   mutate(
@@ -702,7 +845,7 @@ Text unter den Bildern:
 
 **Häufige Verwechslung:** „ANOVA signifikant = alle Gruppen unterscheiden sich.“ Nein: Es reicht, dass sich eine Gruppe von einer anderen unterscheidet. Welche, sagt erst Tukey, und oft sind es nicht alle Paare.
 
-### Aufgabe 3: Links, rechts und der Wohnort (Pflicht)
+### Aufgabe 4: Links, rechts und der Wohnort (Pflicht) – bis 25.11.2026 Aufgabe 3
 
 - Kopf: „A3 · Aufgabe 3: Links, rechts und der Wohnort · Pflicht · ↑ Grundlage 3 nachlesen“
 - **Leitfrage:** Stehen Menschen in der Großstadt politisch weiter links als in Kleinstadt und Dorf?
@@ -718,7 +861,7 @@ Vergleich: `1`: „Dein Tipp: Großstadt. Stimmt: 4,45, alle anderen liegen zwis
 **Schritt 1: die ANOVA.**
 > Führe die Vorlage aus, wie sie ist: Sie rechnet das Alter nach Erhebungsweg aus Grundlage 3; du solltest F = 160.989 wiederfinden. Tausch dann `age` gegen `pa01` und `mode` gegen `gs01` und führe sie noch einmal aus.
 
-Vorlage `a3_anova`:
+Vorlage `a4_anova`:
 ```r
 # ANOVA: Mittelwerte von mehr als zwei Gruppen vergleichen, gewichtet
 allbus %>%
@@ -748,7 +891,7 @@ Legende/Textfassung: ① Gruppen mit N, Mittelwert (rot), Standardabweichung (St
 **Schritt 2: welche Wohnorte genau?**
 > Hänge `tukey_test()` direkt hinter die ANOVA, `summary()` ans Ende. Die Vorlage ist fertig. Die Kurzfassung ohne `summary()` würde nur zählen, wie viele Paare signifikant sind; mit `summary()` siehst du alle zehn.
 
-Vorlage `a3_tukey`:
+Vorlage `a4_tukey`:
 ```r
 # Tukey: Welche Paare unterscheiden sich?
 allbus %>%
@@ -786,7 +929,7 @@ Kurzfassung von `tukey_test()`: `pa01: 10 comparisons, 4 significant (p < .05)`.
 
 **Weiterdenken (zugeklappt, für die Aufgabe nicht nötig):** „Eine Idee: Sind Verheiratete zufriedener mit ihrem Leben als Ledige, Geschiedene oder Verwitwete? Und wäre das eine Wirkung der Ehe?“
 
-Vorlage `frei_a3` (tryOut):
+Vorlage `frei_a4` (tryOut):
 ```r
 # Eine Idee: Lebenszufriedenheit nach Familienstand
 allbus %>%
@@ -853,7 +996,7 @@ Text:
 
 **Häufige Verwechslung:** Ein Minus heißt nicht „schlecht“ oder „kein Zusammenhang“. Es sagt nur die Richtung: Steigt die eine Zahl, sinkt die andere. Was das inhaltlich heißt, hängt davon ab, wie die Variablen kodiert sind.
 
-### Aufgabe 4: Wem vertrauen die, die dem Bundestag vertrauen? (Zusatz)
+### Aufgabe 5: Wem vertrauen die, die dem Bundestag vertrauen? (Zusatz) – bis 25.11.2026 Aufgabe 4
 
 - Kopf: „A4 · Aufgabe 4: Vertrauen in Institutionen · Zusatz · ↑ Grundlage 4 nachlesen“
 - **Leitfrage:** Hängt das Vertrauen in verschiedene Institutionen zusammen, und spielt das Alter dabei eine Rolle?
@@ -868,7 +1011,7 @@ Vergleich: richtig `pt03-pt12`: „Dein Tipp stimmt: r = 0,79.“ Sonst: „Dein
 
 **Schritt 1: die Matrix.** „Führe die Vorlage aus. Lies zuerst die „Correlation Matrix“, dann die „Sample Size Matrix“.“
 
-Vorlage `a4_matrix`:
+Vorlage `a5_matrix`:
 ```r
 # Korrelationsmatrix: Vertrauen in vier Institutionen und Alter, gewichtet
 allbus %>%
@@ -890,7 +1033,7 @@ Kurzfassung (ohne `summary()`): „9/10 pairs significant (p < .05), N = 3492-36
 
 **Weiterdenken (zugeklappt):** „Eine Idee: neun Vertrauensfragen auf einmal. Wie viele Paare sind das, und wie viele bekommen Sterne?“
 
-Vorlage `frei_a4` (tryOut):
+Vorlage `frei_a5` (tryOut):
 ```r
 # Eine Idee: neun Vertrauensfragen auf einmal
 allbus %>%
@@ -997,13 +1140,13 @@ Aufbau (Reihenfolge; Vorlagen so, wie sie auf der Seite starten; bei markierten 
 1. Kopfkommentar: „# Sitzung 7: Mittelwerte vergleichen. ALLBUS 2023, gewichtet mit wghtpew.“
 2. Startblock.
 3. `r_ttest` (Kommentar „# R lesen: ein t-Test, Zeile für Zeile“).
-4. `a1_kurz` mit Kommentarzeile davor: „# Aufgabe 1: Tausche age gegen pt03 (Vertrauen in den Bundestag)“.
-5. `a1_tabelle`.
-6. `a2_alle`, `a2_jung`.
-7. `a3_anova` mit Kommentarzeile: „# Aufgabe 3: Tausche age gegen pa01 und mode gegen gs01“.
-8. `a3_tukey`.
-9. `a4_matrix`.
-10. Probier-Ideen als Kommentarblock „# Ideen zum Weiterdenken“ mit `frei_a1` bis `frei_a4`.
+4. `a2_kurz` mit Kommentarzeile davor: „# Aufgabe 1: Tausche age gegen pt03 (Vertrauen in den Bundestag)“.
+5. `a2_tabelle`.
+6. `a3_alle`, `a3_jung`.
+7. `a4_anova` mit Kommentarzeile: „# Aufgabe 3: Tausche age gegen pa01 und mode gegen gs01“.
+8. `a4_tukey`.
+9. `a5_matrix`.
+10. Probier-Ideen als Kommentarblock „# Ideen zum Weiterdenken“ mit `frei_a2` bis `frei_a5`.
 
 Jeder Block ist im Zahlen-Skript ausgeführt, zusätzlich im Wortlaut dieses Plans je für sich in einer frischen Umgebung nur mit `allbus` (Abschnitt „Jede Vorlage für sich“). Der Startblock läuft dort mit dem Pfad aus `ALLBUS_SAV`.
 
@@ -1038,8 +1181,8 @@ Jeder Block ist im Zahlen-Skript ausgeführt, zusätzlich im Wortlaut dieses Pla
 8. **Kein Normalverteilungstest.** Die Voraussetzung wird über die Gruppengröße (zentraler Grenzwertsatz, in 1a sichtbar) erklärt; `normality_test()` steht nicht in der Funktionstabelle.
 9. **p-Wert wird hier vollständig eingeführt.** Sitzung 6 übergeht p-Werte und Sterne ausdrücklich („kommt in Sitzung 7“), Sitzung 5 nennt beim χ²-Test nur „kaum durch Zufall zu erklären“. Karte 1c führt darum Nullhypothese, p-Wert, Signifikanzniveau α, Konfidenzintervall und Fehler 1. Art vollständig ein und knüpft mit grauem Schild an Sitzung 5 und 6 an.
 10. **Zahlen mit Vorzeichen so, wie R sie druckt.** Die Antwortprüfung kennt nur ein Ziel je Feld. Gefragt wird deshalb mit Vorzeichen (Hilfezeile „so, wie R es druckt“), Rückmeldungen erklären das Minus. Wer es weglässt, bekommt den Hinweis.
-11. **Jede Vorlage läuft für sich** (bindender Nachtrag zum Auftrag: die Werkstatt setzt `allbus` vor jedem Ausführen zurück). Jede Vorlage bildet `abitur` bzw. `geschlecht` in ihrer eigenen Kette; Wiederholungen tragen den Kommentar „# abitur bilden: wie in Schritt 1“ bzw. „wie in Aufgabe 1“. Keine Vorlage speichert etwas mit `<-`. Das Zahlen-Skript führt jede Vorlage im Wortlaut dieses Plans in einer frischen Umgebung aus, in der nur `allbus` existiert (Abschnitt „Jede Vorlage für sich“). Die Fehlerhilfe deckt den Fall ab, dass in RStudio nur die letzte Zeile ausgeführt wird.
-12. **Platzhalter, die Bekanntes zeigen.** `a1_kurz` startet mit `age` (ein echtes, harmloses Ergebnis), `a3_anova` mit `age`/`mode`, also genau den Zahlen aus Grundlage 3. So prüfen Studierende zuerst, dass die Vorlage läuft, und sehen beim Tausch, was sich ändert. Antwort-Hinweise erkennen die Platzhalter-Zahlen (160.989, „Hast du age noch drin?“).
+11. **Jede Vorlage läuft für sich** (bindender Nachtrag zum Auftrag: die Werkstatt setzt `allbus` vor jedem Ausführen zurück). Jede Vorlage bildet `abitur` bzw. `geschlecht` in ihrer eigenen Kette; Wiederholungen tragen den Kommentar „# abitur bilden: wie in Vorlage 1“ bzw. „wie in Aufgabe 2“ (bis 25.11.2026: „wie in Schritt 1“ bzw. „wie in Aufgabe 1“). Keine Vorlage speichert etwas mit `<-`. Das Zahlen-Skript führt jede Vorlage im Wortlaut dieses Plans in einer frischen Umgebung aus, in der nur `allbus` existiert (Abschnitt „Jede Vorlage für sich“). Die Fehlerhilfe deckt den Fall ab, dass in RStudio nur die letzte Zeile ausgeführt wird.
+12. **Platzhalter, die Bekanntes zeigen.** `a2_kurz` startet mit `age` (ein echtes, harmloses Ergebnis), `a4_anova` mit `age`/`mode`, also genau den Zahlen aus Grundlage 3. So prüfen Studierende zuerst, dass die Vorlage läuft, und sehen beim Tausch, was sich ändert. Antwort-Hinweise erkennen die Platzhalter-Zahlen (160.989, „Hast du age noch drin?“).
 13. **Siebener- und Zehnerskalen als metrisch.** `pt03` (1–7), `pa01` (1–10), `ls01` (0–10) werden wie in der Praxis als metrisch behandelt; Karte 2b sagt ausdrücklich, dass das eine Annahme ist.
 14. **Effektstärke-Grenzen wie mariposa:** g 0,2/0,5/0,8; η² 0,01/0,06/0,14 (Cohen). „negligible“ heißt im Kapitel „vernachlässigbar“.
 15. **Konstruierte Beispiele** (n-Regler, Welch-Beispiel, F-Labor) tragen „zum Beispiel“, nie „(fiktiv)“; jede Zahl ist im Skript nachgerechnet.
@@ -1063,6 +1206,7 @@ Für Sitzung 7 gibt es noch keine Folien (`Seminarvorbereitung/` enthält nur Si
 - dieselbe Schreibweise: `t_test(y, group = g, weights = wghtpew)`, `%>% summary()` in eigener Zeile, `oneway_anova() %>% tukey_test() %>% summary()`;
 - im Input andere Variablen als die Aufgaben nehmen (nicht `pt03` × `abitur`, nicht `pa01` × `gs01`, nicht `ls01` × `abitur`, nicht die vier Vertrauensfragen); geeignet sind die Grundlagen-Beispiele (`dw15`/`ls01` × Geschlecht, `age` × `mode`) oder eigene;
 - „Welch-Zeile lesen“ als feste Regel;
+- Zeit: Die Schritte „Zum Anfassen“ übernehmen Teile des Inputs (Mittelwert und Streuung, Standardfehler und t, Signifikanz gegen Effektstärke, F als Verhältnis). Der Input kann dort kurz bleiben; die Arbeitsphase reicht trotzdem nur für A1 und A2 bis Schritt 5 (siehe Abschnitt 2, Zeit). A4 und der Bericht-Baukasten (A2 Schritt 6) sind Nacharbeit, wenn der Dozent nicht kürzt;
 - Normalverteilung als Wiederholung über die Stichprobenverteilung (Glocke der Mittelwerte), nicht über Normalverteilungstests.
 
 ---
@@ -1127,3 +1271,69 @@ Sprache, R-Stil und Daten geprüft ohne weiteren Befund: Du-Form, keine Witze, k
 - **Bild 4a:** Hilfezeile nennt die p-Werte ohne Stern: „Ohne Stern: p = .051, .180, .087“.
 - **Rückport in den Plan:** „zwei Drittel“ für `pt03`; „≈ 7,988“ in Bild 1b mit Hinweis auf die ungerundeten Mittelwerte; neutrale Zahlen in den Hilfezeilen von `a1b`, `a3b`, `a4a` (Beispielzahl statt der Lösung).
 - **Freie Karte:** Hinweise als `MapLink` mit Begriffs-Kennung: `sd` (Karte 1a), `ss` (Karte 3b), `pearson` (Karte 4a).
+
+## Nachtrag Aufgaben-Abgleich (28.11.2026)
+
+**Übung 5 `u5` „Wer passt wohin?“ hat einen zweiten Teil „Über Kreuz“** (bis zum Kursplan Aufgabe 2, Teil 2, Stand `cf7d91a`): die echten Anteile von `pt03` nach Abitur; die Balken ohne Abitur rechts vom Mittelwert mit Abitur (Stufe 5 bis 7) antippen und ihren Anteil schätzen (33,6 %, ±5; `ANFASSEN_UEBER_KREUZ`, Lernpfad-Konstante, geprüft in `content.test.ts`, `allbus.local.test.ts` und `sitzung07-zahlen.R`). Teil 2 zeigt die Mittelwerte aus Aufgabe 1 und bleibt gesperrt, bis die Kernfragen a1a–a1c richtig sind. Schritttext, „?“-Fenster und Verstehen `gu5` nennen keine Richtung und keine Zahl. Übung 5 dauert damit etwa 6 statt 3 Minuten; der Kern bleibt unverändert. Bewusst nicht wieder eingebaut: Teil „Als Kurven“ (Zuordnung der Glockenkurve; das Lehrbuch-Bild wächst seit dem Kursplan nach Teil 3 von Aufgabe 1), „Die Streuung“ (Band ziehen; K04 baut das Band), die Festlegung `a2-p` (steckt als Schätzung in Übung 6), Frage `a1d` (Stichprobe; Aufgabe 2, Teil „Stichproben ziehen“).
+
+## Nachbesserung nach der Gegenlesung des Aufgaben-Abgleichs (28.11.2026)
+
+Die Idee unter Übung 5 (`FREI.u5`, Befund 2) ist neutral formuliert: „Wie viele Befragte der Gruppe mit dem kleineren Mittelwert liegen über dem Mittelwert der anderen Gruppe?“ Die alte Fassung setzte voraus, dass die Gruppe mit Abitur höher liegt, und löste damit Kernfrage a1a und die Festlegung a1-p auf.
+
+## Nachtrag Übung 7 „Das Band von Hand“ (29.11.2026)
+
+Gebaut nach dem gebilligten Prototyp `prototyp/k07-streuung.html` (Variante A der Gegenprüfung `.superpowers/sdd/s6-s7-gegenpruefung/bericht.md`): Der Kern bleibt im gebauten Stand; Freiheitsgrade, Varianz und die Standardabweichung als Seite stehen in einer freiwilligen Übung. Kein Kern baut darauf auf.
+
+**Kern: vier Sätze mehr**
+- Aufgabe 1, Teil 3 (nach dem Prüfen): „Einen Abstand in Standardabweichungen kennst du vom z-Wert aus Sitzung 6. Hier misst du so den Unterschied zweier Mittelwerte.“ (`bausteine.tsx`)
+- Aufgabe 1, Schritt 3 (`a1-1`), nach „SD die halbe Breite des Bands“: Die Rechnung der SD kann man in Übung 7 von Hand nachbauen; nötig ist sie für den Test nicht. (`kapitel.js`)
+- Aufgabe 2, Schritt 2 (`a2-1`), „?“-Fenster, Punkt „Lies die Zeile, die mit t( beginnt“: Freiheitsgrade, kurz gesagt, und „bei zwei Gruppen etwa die Zahl der Befragten minus 2“. (`kapitel.js`)
+- Aufgabe 2, Teil 4 (nach dem Prüfen), nach „R rechnet genau mit 1,97“: „Die 1,97 hängt an den Freiheitsgraden: Je mehr es sind, desto näher rückt sie an 1,96. Warum, zeigt Übung 7.“ (`bausteine.tsx`)
+
+**Übung 7 (`u7`, Schritt `u7-z`, Baustein `AnfassenBandVonHand` in `bandvonhand.tsx`)**, am Ende des Reiters, damit sich keine Nummer verschiebt; ohne Sperre, ohne Lernjournal, ohne ALLBUS-Datei. Gruppe B aus Aufgabe 1 (Reihenfolge 4, 6, 3, 5, 7, 5, 4, 3, 6, 5, 5, 7):
+1. Eine Person ist verdeckt: Koordinatensystem, Person 12 am Regler mit − und +; richtig 7; danach Freiheitsgrade n − 1 und Lehrbuch-Kasten.
+2. Die Varianz: Personen antippen (Bild oder Knöpfe 1 bis 12), 8 Quadrate, Live-Zeile „Quadrate gebildet, Kästchen bisher“; Prüfen erst mit allen Quadraten; Formel zum Einsetzen Varianz = 20 ÷ 11 ≈ 1,82; Bild „20 Kästchen ÷ 11“; Lehrbuch-Kasten.
+3. Die Standardabweichung: Seite am Regler, bis die Fläche 1,82 ± 0,05 ist (Seite 1,33 bis 1,36); Band 5 ± 1,35 (8 von 12 darin); durch 12 wären es 1,29; Lehrbuch-Kasten mit Wurzel.
+4. Zwei Gruppen und die Zahl hinter t: df = (10 − 1) + (12 − 1) = 20 (Formel zum Einsetzen); Tabelle 2,09 (df 20), 1,97 (df 195), 1,96 (df 3.482); Welch 18,4 statt 20, echte Stichprobe 3.482,2 statt 3.503; Lehrbuch-Kasten df = n₁ + n₂ − 2.
+
+Verstehen: Abschnitt `gu7` mit Karte `ku7-band` (ohne Lösungen der Teile). Mitnehmen: ein Eintrag mehr. Verzeichnis: „Freiheitsgrade“ bleibt bei Kapitel 7 (Karte `k1b`, `kurz` neu mit „wie viele Werte noch frei sind“), „Varianz“ bleibt bei Kapitel 9. K09, Karte `kv-varianz`, „Warum n − 1?“ verweist jetzt auf Übung 7.
+
+Zahlen: `ANFASSEN_BAND_VON_HAND` in `src/chapter/s07/content.ts` (Lernpfad-Konstante; Atlas-Seite unverändert), geprüft in `content.test.ts` und in diesem Zahlen-Skript (Quadratsumme 20, Varianz 1,818, SD 1,348, durch 12: 1,667 und 1,291, 8 von 12 im Band, df 20, Welch 18,42, qt(0,975; 20) = 2,086, qt bei 195 und 3.482,2).
+
+| Teil | Was die Studierenden tun | Min. |
+|---|---|---|
+| **Kern zusammen** (unverändert: 7 Teile, 3 Code-Schritte, 7 Fragen, 3 neu gebaute Begriffe; dazu die vier Sätze, etwa eine halbe Minute) | | 45–56, typisch etwa 48 |
+| Übung 7, Teil 1 Eine Person ist verdeckt | Regler einstellen, Freiheitsgrade lesen | 2–3 |
+| Übung 7, Teil 2 Die Varianz | 8 Quadrate antippen, Formel einsetzen | 3–4 |
+| Übung 7, Teil 3 Die Standardabweichung | Seite am Regler suchen | 2–3 |
+| Übung 7, Teil 4 Zwei Gruppen und t(df) | Formel einsetzen, Tabelle lesen | 2–3 |
+| **Übung 7 zusammen** | ohne Lernjournal und ALLBUS-Datei | 9–13 |
+
+## Nachtrag Band in Aufgabe 1 (29.11.2026)
+
+Anlass: Der Dozent fand den zentralen Begriff im Kern zu dünn; Varianz, Standardabweichung von Hand und Freiheitsgrade standen nur in Übung 7. Gebilligt („Ja, so einbauen“, Auftrag `.superpowers/sdd/s7-band-in-a1/auftrag.md`): Teil 1 bis 3 von Übung 7 wandern in Aufgabe 1 „Zum Anfassen“ (`a1-z`), ohne neuen Prototyp.
+
+**Aufgabe 1, Zum Anfassen (`a1-z`, Baustein `AnfassenBeispiel`), sechs Teile**
+1. Die Mittelwerte (wie gebaut).
+2. Der Unterschied (1,7 Punkte); nach dem Prüfen neu: „Ob 1,7 Punkte viel sind, hängt davon ab, wie weit die Antworten streuen. Dafür baust du jetzt den Maßstab, das Band von Gruppe B.“
+3. Eine Person ist verdeckt (bisher Übung 7, Teil 1): Person 12 am Regler, richtig 7; Freiheitsgrade n − 1, Lehrbuch-Kasten.
+4. Die Varianz, das Durchschnittsquadrat (bisher Teil 2): 8 Quadrate antippen, Formel 20 ÷ 11 ≈ 1,82, Bild „20 Kästchen ÷ 11“, Lehrbuch-Kasten.
+5. Die Standardabweichung, die Seite des Quadrats (bisher Teil 3): Seite 1,33 bis 1,36, Band 5 ± 1,35, Lehrbuch-Kasten.
+6. Miss den Unterschied in Bändern (bisher Teil 3 von A1): Der Auftrag knüpft an Teil 5 an („Das Band von Gruppe B hast du eben gebaut; Gruppe A hat genauso eines.“); Brücke zum z-Wert und Lehrbuch-Bild bleiben.
+
+Technik: `useBandVonHand(status, ab)` in `bandvonhand.tsx` liefert Teil 3 bis 5 (Stufen, Bild, Inhalt darunter, „Von vorn“, Stand); `Beispiel()` setzt sie zwischen Teil 2 und 6. „Werte als Tabelle“ steht nur bei Teil 1, 2 und 6 (in Teil 3 verriete die Liste von Gruppe B die verdeckte Person). Die Werte von Gruppe B (3, 3, 4, 4, 5, 5, 5, 5, 6, 6, 7, 7; Mittelwert 5, SD 1,35) sind dieselben wie in `ANFASSEN_BEISPIEL` (geprüft in `content.test.ts`).
+
+**Übung 7 „Die Zahl hinter t“** (`u7`, Id und Nummer bleiben): nur der bisherige Teil 4, df = (10 − 1) + (12 − 1) = 20, Tabelle 2,09 / 1,97 / 1,96, Welch, Lehrbuch-Kasten; Auftrag mit einem Satz Rückbezug auf Aufgabe 1, Teil 3. Verstehen `gu7` mit Karte `ku7-df`; die bisherige Karte `ku7-band` steht ohne den Teil zur Zahl hinter t als `k1-band` in Verstehen zu Aufgabe 1.
+
+**Mitgezogen:** `a1-1` (die SD hast du in Schritt 2, Teil 3 bis 5 nachgebaut), „?“-Fenster von `a1-z` (sechs Teile) und `a2-1` (Rückbezug auf Aufgabe 1, Teil 3), Infotexte von `a2-2` und Übung 3 (Varianz aus Aufgabe 1, Teil 4), Erweitern-Idee von Übung 7. Verzeichnis: „Varianz“ von Kapitel 9 nach 7 (Karte `k1-band`), „Freiheitsgrade“ bleibt bei 7. K09: „kennst du aus Sitzung 7“ in `kv-varianz`, im Satz von Teil 1 der Güte, im Ziel von Aufgabe 2 und in „bekannt“; „Warum n − 1?“ verweist auf Sitzung 7, Aufgabe 1. Der Spiralplan (§3.2: Varianz „Wort in K04, Bild in K09“) ist damit für die Varianz überholt: gebaut in K07, Bild wieder in K09.
+
+| Teil | Was die Studierenden tun | Min. |
+|---|---|---|
+| Kern bisher (Stand „Nachtrag Übung 7“: 7 Teile, 3 Code-Schritte, 7 Fragen) | unverändert | 45–56, typisch etwa 48 |
+| A1 Zum Anfassen, Teil 3 Eine Person ist verdeckt | Regler einstellen, Freiheitsgrade lesen | 2–3 |
+| A1 Zum Anfassen, Teil 4 Die Varianz | 8 Quadrate antippen, Formel einsetzen | 3–4 |
+| A1 Zum Anfassen, Teil 5 Die Standardabweichung | Seite am Regler suchen | 2–3 |
+| **Kern zusammen** (10 Teile zum Anfassen, 3 Code-Schritte, 7 Fragen; neu gebaut: Varianz und Freiheitsgrade, dazu Standardfehler, t-Wert, Konfidenzintervall) | | 52–66, typisch etwa 56 |
+| **Übung 7 „Die Zahl hinter t“** | Formel einsetzen, Tabelle lesen | 2–3, typisch etwa 3 |
+
+Der Kern liegt damit über der Arbeitsphase von 45 Minuten und über den Budgets der Regeln (höchstens 8 Teile, 3–4 neue Begriffe); der Dozent hat den Umbau so gebilligt. Zeigen Testläufe deutlich mehr, ließe sich zuerst die Vorlage zum Alter in `a2-1` ins Plenum verlegen.

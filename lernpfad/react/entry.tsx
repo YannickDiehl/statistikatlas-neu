@@ -8,6 +8,7 @@ import { THEMEN } from '@kapitel/inhalt';
 import * as Inhalt from '@kapitel/inhalt';
 import * as Bausteine from '@kapitel/bausteine';
 import { Mitnehmen } from './mitnehmen';
+import { TeileFertigAnbieter } from './anfassen';
 import { judgeWithFeedback } from '@atlas/chapter/answers';
 
 // Antwortprüfung des Atlas für die Fragen in den Aufgaben (Engine).
@@ -61,7 +62,16 @@ function Verstehen() {
     const el = ziel.id ? document.getElementById(ziel.id) : null;
     if (el) { el.scrollIntoView({ block: 'start' }); blitz(el); }
     else { const kopf = document.querySelector('.kapitel'); (kopf || panel).scrollIntoView({ block: 'start' }); }
-  }, [ziel, panel]);
+    // Barrierefreiheit Stufe 4: Nach „Weiter: …“, „←“, einem Verweis oder der rechten Leiste steht der Fokus sonst unten auf dem Knopf
+    // bzw. im verborgenen alten Thema. Er geht auf die angesteuerte Karte bzw. die erste Überschrift des neuen Themas.
+    // Wer oben in der Themenleiste wählt, bleibt dort (wie bei Reitern).
+    const a = document.activeElement as HTMLElement | null;
+    if (a?.closest('.v-themen')) return;
+    const z = (el ?? panel.querySelector<HTMLElement>(`[data-thema="${stand.thema}"] h1, [data-thema="${stand.thema}"] h2, [data-thema="${stand.thema}"] h3, [data-thema="${stand.thema}"] h4`)) as HTMLElement | null;
+    if (!z || panel.hidden) return;
+    if (!z.hasAttribute('tabindex')) z.tabIndex = -1;
+    z.focus({ preventScroll: true });
+  }, [ziel, panel]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => { springen = ziel => waehlen(themaVon(ziel) ?? stand.thema, ziel); }, [waehlen, stand.thema]);
 
@@ -110,7 +120,7 @@ function Verstehen() {
       <ol>{THEMEN.map(t => {
         const f = fertig(t), alle = f === t.karten.length;
         return <li key={t.id}><button type="button" aria-current={t.id === stand.thema ? 'step' : undefined} onClick={() => waehlen(t.id)}>
-          <span className="st s c7" aria-hidden="true">{t.n}</span><span>{t.kurz}</span>{alle ? <span className="v-haken" aria-label="angeschaut">✓</span> : null}
+          <span className="st s c7" aria-hidden="true">{t.n}</span><span>{t.kurz}</span>{alle ? <><span className="v-haken" aria-hidden="true">✓</span><span className="sr-only">, angeschaut</span></> : null}
         </button></li>;
       })}</ol>
     </nav>
@@ -121,19 +131,19 @@ function Verstehen() {
 
     <nav className="v-weiter" aria-label="Weiterblättern">
       {vor ? <button type="button" className="v-zurueck" onClick={() => waehlen(vor.id)}>← {vor.kurz}</button> : <span />}
-      {akt.aufgabe ? <a className="v-zur-aufgabe" href={`#a${akt.aufgabe}`}>Zur Aufgabe {akt.aufgabe} →</a> : null}
+      {akt.zu ? <a className="v-zur-aufgabe" href={akt.zu[0]}>Zur {akt.zu[1]} →</a> : akt.aufgabe ? <a className="v-zur-aufgabe" href={`#a${akt.aufgabe}`}>Zur Aufgabe {akt.aufgabe} →</a> : null}
       {nach ? <button type="button" className="v-vor" onClick={() => waehlen(nach.id)}>Weiter: {nach.kurz} →</button> : <a className="v-vor" href="#p-mitnehmen" data-tab="mitnehmen">Weiter: Mitnehmen →</a>}
     </nav>
 
     {rail ? createPortal(<>
       <h2>Verstehen</h2>
-      <div className="balken" role="progressbar" aria-label="Angeschaute Karten" aria-valuemin={0} aria-valuemax={ALLE_KARTEN.length} aria-valuenow={gesehenZahl}><div style={{ width: `${gesehenZahl / ALLE_KARTEN.length * 100}%` }} /></div>
+      <div className="balken" role="progressbar" aria-label="Angeschaute Karten" aria-valuemin={0} aria-valuemax={ALLE_KARTEN.length} aria-valuenow={gesehenZahl} aria-valuetext={`${gesehenZahl} von ${ALLE_KARTEN.length} Karten`}><div style={{ width: `${gesehenZahl / ALLE_KARTEN.length * 100}%` }} /></div>
       <p className="f-zahl">{gesehenZahl} von {ALLE_KARTEN.length} Karten angeschaut</p>
       <ol className="r-liste">{THEMEN.map(t => {
         const f = fertig(t), alle = f === t.karten.length, an = t.id === stand.thema;
         return <li key={t.id} className={`r-aufgabe${an ? ' aktiv' : ''}${alle ? ' komplett' : ''}`}>
           <a href={`#${t.id}`} aria-current={an ? 'location' : undefined} onClick={e => { e.preventDefault(); waehlen(t.id); }}>
-            <span className="st c7" aria-hidden="true">{t.n}</span><span>{t.titel}</span><small>{alle ? '✓' : `${t.minuten} min`}</small>
+            <span className="st c7" aria-hidden="true">{t.n}</span><span>{t.titel}</span><small aria-hidden="true">{alle ? '✓' : `${t.minuten} min`}</small><span className="sr-only">{alle ? ', alle Karten angeschaut' : `, etwa ${t.minuten} Minuten`}</span>
             <span className="punkte" aria-hidden="true">{t.karten.map(([id]) => <span key={id} className={stand.gesehen[id] ? 'f' : ''} />)}</span>
           </a>
           {an ? <ol className="r-schritte">{t.karten.map(([id, titel]) => <li key={id} className={`${stand.gesehen[id] ? 'f' : ''}${id === jetzt ? ' jetzt' : ''}`}>
@@ -154,7 +164,9 @@ type Fertig = { K4Vorlage?: { fertig(id: string): void } };
 document.querySelectorAll<HTMLElement>('[data-baustein]').forEach(el => {
   const B = BAUSTEINE[el.dataset.baustein!]; if (!B) return;
   const id = el.dataset.schritt!;
-  createRoot(el).render(<ChapterStateProvider sessionId={NR}><div className="chapter v-wurzel baustein-wurzel"><B fertig={() => (window as unknown as Fertig).K4Vorlage?.fertig(id)} /></div></ChapterStateProvider>);
+  const fertig = () => (window as unknown as Fertig).K4Vorlage?.fertig(id);
+  // Teile zum Anfassen (Stufen) haken den Schritt selbst ab, sobald jeder Teil gelöst oder gezeigt ist.
+  createRoot(el).render(<ChapterStateProvider sessionId={NR}><TeileFertigAnbieter fertig={fertig}><div className="chapter v-wurzel baustein-wurzel"><B fertig={fertig} /></div></TeileFertigAnbieter></ChapterStateProvider>);
 });
 
 /* Bilder aus „Verstehen“ für die ausgebauten „?“-Fenster der Aufgaben: inhalt.tsx exportiert optional BILDER = { Name: Komponente }.

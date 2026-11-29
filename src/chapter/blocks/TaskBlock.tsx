@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { Heading, HeadingLevel, useHeadingLevel } from './level';
 
 /** A task (h4) with guiding question, goal and link back to its foundation. Headings inside are h5. */
-export function TaskBlock({ id, n, title, required, kind = 'adapt', question, goal, foundationHref, basis, children }: {
+export function TaskBlock({ id, n, title, required, kind = 'adapt', question, goal, foundationHref, foundationLabel, basis, children }: {
   id: string;
   n: number;
   title: ReactNode;
@@ -12,6 +12,8 @@ export function TaskBlock({ id, n, title, required, kind = 'adapt', question, go
   question: ReactNode;
   goal: ReactNode;
   foundationHref: string;
+  /** Text of the link back to the foundation; default „↑ Grundlage n nachlesen“ (for tasks whose basis is not „Grundlage n“). */
+  foundationLabel?: string;
   /** Optional line under the goal: „Grundlage: …“ with links. */
   basis?: ReactNode;
   children?: ReactNode;
@@ -22,7 +24,7 @@ export function TaskBlock({ id, n, title, required, kind = 'adapt', question, go
       <h4 id={`${id}-h`}>{`Aufgabe ${n}: `}{title}</h4>
       <span className={`art ${kind === 'interpret' ? 'deuten' : 'anpassen'}`}>{required ? 'Pflicht' : 'Zusatz'}</span>
     </div>
-    <a className="zur-grund" href={foundationHref}>{`↑ Grundlage ${n} nachlesen`}</a>
+    <a className="zur-grund" href={foundationHref}>{foundationLabel ?? `↑ Grundlage ${n} nachlesen`}</a>
     <p className="leitfrage">{question}</p>
     <div className="ziel">
       <span className="st s c7" aria-hidden="true"></span>

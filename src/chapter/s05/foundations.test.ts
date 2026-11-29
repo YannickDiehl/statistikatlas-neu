@@ -5,10 +5,12 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { ChapterStateProvider } from '../ChapterContext';
 import type { ChapterState } from '../state';
 import { CUTS, WORK, type Group } from './content';
-import { Foundation1, Foundation2, Foundation3, Foundation4, Overview } from './Foundations';
+import { Foundation2, Foundation3, Foundation4, Overview } from './Foundations';
 import { baseSentence, cutResult, ruleInWords } from './figures/Interactive';
 
-const ALL: [string, ComponentType][] = [['Foundation1', Foundation1], ['Foundation2', Foundation2], ['Foundation3', Foundation3], ['Foundation4', Foundation4], ['Overview', Overview]];
+/** Task 1 (the guiding question with counts) has no foundation of its own; foundations 2 to 4 belong to tasks 2 to 4. */
+const ALL: [string, ComponentType][] = [['Foundation2', Foundation2], ['Foundation3', Foundation3], ['Foundation4', Foundation4], ['Overview', Overview]];
+const N: Record<string, number | '✓'> = { Foundation2: 2, Foundation3: 3, Foundation4: 4, Overview: '✓' };
 
 function render(C: ComponentType, answers: Record<string, string> = {}) {
   const initial: ChapterState = { predictions: {}, answers };
@@ -28,27 +30,28 @@ test('every role="img" has a text version of at least 40 characters', () => {
   assert.ok(count >= 3, 'three bases, reading direction, umpolen');
 });
 
-test('no R workshop in foundations 1 to 4; the overview has the chi-square template to copy', () => {
-  for (const [name, C] of ALL.slice(0, 4)) assert.doesNotMatch(render(C), /class="workshop"/, name);
-  assert.doesNotMatch(render(Foundation1), /<code>/, 'Grundlage 1 ohne R-Code');
+test('no R workshop in foundations 2 to 4; the overview has the chi-square template to copy', () => {
+  for (const [name, C] of ALL.slice(0, 3)) assert.doesNotMatch(render(C), /class="workshop"/, name);
+  const cut = render(Foundation3);
+  assert.doesNotMatch(cut.slice(cut.indexOf('id="v1"'), cut.indexOf('id="v3"')), /<code>/, 'Grundlage 3a (Kategorien zusammenfassen) ohne R-Code');
   const o = render(Overview);
   assert.equal([...o.matchAll(/class="workshop"/g)].length, 1);
   assert.match(o, /readOnly|readonly/);
 });
 
 test('foundation blocks with ids, skip links and step labels', () => {
-  const steps: Record<string, string[]> = { Foundation1: ['1a'], Foundation2: ['2a'], Foundation3: ['3a'], Foundation4: ['4a', '4b'], Overview: ['Ü1', 'Ü2', 'Ü3'] };
-  ALL.forEach(([name, C], i) => {
-    const html = render(C), n = i + 1;
-    assert.match(html, new RegExp(`<section class="grund-block" id="g${n}"`), name);
-    if (n <= 4) assert.match(html, new RegExp(`<a class="zur" href="#a${n}">Schon klar\\? Direkt zu Aufgabe ${n} ↓</a>`), name);
+  const steps: Record<string, string[]> = { Foundation2: ['2a'], Foundation3: ['3a', '3b'], Foundation4: ['4a', '4b'], Overview: ['Ü1', 'Ü2', 'Ü3'] };
+  ALL.forEach(([name, C]) => {
+    const html = render(C), n = N[name];
+    assert.match(html, new RegExp(`<section class="grund-block" id="g${n === '✓' ? 5 : n}"`), name);
+    if (n !== '✓') assert.match(html, new RegExp(`<a class="zur" href="#a${n}">Schon klar\\? Direkt zu Aufgabe ${n} ↓</a>`), name);
     const found = [...html.matchAll(/<span class="g-schritt"><span class="sr-only">Schritt <\/span>([^<]+)<\/span>/g)].map(m => m[1]);
     assert.deepEqual(found, steps[name], name);
   });
 });
 
 test('each foundation has Kurz gesagt, Genauer erklärt and Häufige Verwechslung', () => {
-  for (const [name, C] of ALL.slice(0, 4)) {
+  for (const [name, C] of ALL.slice(0, 3)) {
     const t = textOf(render(C));
     for (const s of ['Kurz gesagt:', 'Genauer erklärt:', 'Häufige Verwechslung:', 'Kurz überlegen']) assert.ok(t.includes(s), `${name}: ${s}`);
   }
@@ -57,7 +60,7 @@ test('each foundation has Kurz gesagt, Genauer erklärt and Häufige Verwechslun
 /* ---------- Kategorien zusammenfassen ---------- */
 
 test('cutting groups: all rows start open, no share and no feedback yet', () => {
-  const html = render(Foundation1);
+  const html = render(Foundation3);
   assert.doesNotMatch(html, /type="radio"[^>]*checked/);
   assert.equal([...html.matchAll(/name="s5-zuschnitt-/g)].length, WORK.length * 3);
   assert.match(textOf(html), /noch offen: 5\.246/);
@@ -113,7 +116,7 @@ test('overview: who is 100 %, prerequisites table and chi-square numbers', () =>
   assert.equal([...html.matchAll(/<select id="u1-\d"/g)].length, 4);
   assert.match(t, /Voraussetzungen der Kreuztabelle/);
   assert.match(t, /chi2\(1\) = 20\.685, p < 0\.001 \*\*\*/);
-  assert.match(t, /V = 0\.086 \(negligible\)/);
+  assert.match(t, /V = 0\.086, dahinter in Klammern das englische Wort „negligible“/);
   const solved = textOf(render(Overview, { 'u1-1': '0', 'u1-2': '1', 'u1-3': '2', 'u1-4': '3' }));
   assert.match(solved, /Alle vier richtig\. In R gibt crosstab\(eastwest, misstrauen, percentages = "row"\) die Antwort/);
   assert.match(textOf(render(Overview, { 'u1-1': '1', 'u1-2': '1', 'u1-3': '2', 'u1-4': '3' })), /3 von 4 richtig/);

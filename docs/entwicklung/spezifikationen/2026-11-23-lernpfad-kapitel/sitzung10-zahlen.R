@@ -235,7 +235,7 @@ ok("Gesundheit 36-mal so groß (gerundet)", round(0.861 / 0.024), 36)
 abschnitt("Aufgabe 1: demo ~ lage (+ dlage)")
 # =============================================================================================
 a1 <- vorlage("a1", '# Demokratiezufriedenheit aus der eigenen wirtschaftlichen Lage
-# umgepolt, damit höher = zufriedener bzw. besser (dlage brauchst du in Schritt 2)
+# umgepolt, damit höher = zufriedener bzw. besser (dlage brauchst du im zweiten Modell)
 allbus %>%
   mutate(
     demo  = rec(ps03, rules = "rev"),
@@ -539,7 +539,7 @@ ok("B14 ab 60, erwerbstätig", zellen$m[4], 7.63)
 abschnitt("Aufgabe 4 (Zusatz): demo ~ ost * abitur")
 # =============================================================================================
 a4 <- vorlage("a4", '# Ost-West-Unterschied und Abitur
-# demo wie in Aufgabe 1, ost und abitur wie in Aufgabe 3
+# demo wie in Aufgabe 1, ost und abitur wie in der Aufgabe mit vier Prädiktoren
 allbus %>%
   mutate(
     demo   = rec(ps03, rules = "rev"),
@@ -674,6 +674,135 @@ cat("  ok  ohne weights: Kopf ohne „Weighted“\n")
 # =============================================================================================
 abschnitt("Skript zum Mitnehmen (sitzung10.R) am Stück")
 # =============================================================================================
+abschnitt("Lernpfad: Schritte „Zum Anfassen“ in Aufgabe 1 und 3 (seit 25.11.2026)")
+# Konstruiertes Beispiel (ANFASSEN_BEISPIEL in content.ts): Einkommen in 1.000 Euro, Lebenszufriedenheit 0 bis 10,
+# je acht nicht erwerbstätig (Referenz) und erwerbstätig. Keine ALLBUS-Daten.
+bsp <- tibble(
+  x = c(0.5, 1, 1, 1.5, 2, 2.5, 2.5, 3,  2, 2.5, 3, 3, 3.5, 3.5, 4, 4.5),
+  y = c(3, 5, 6, 5, 4, 5, 6, 5,          6, 7, 7, 8, 7, 6, 8, 8),
+  z = rep(0:1, each = 8)
+)
+stopifnot(!any(duplicated(bsp[, c("x", "y")])))
+brutto <- coef(lm(y ~ x, bsp))[["x"]]
+netto  <- coef(lm(y ~ x + z, bsp))
+ok("Beispiel: Bruttoeffekt des Einkommens (y ~ x)", round(brutto, 2), 0.97)
+ok("Beispiel: Steigung nicht erwerbstätig", round(coef(lm(y ~ x, filter(bsp, z == 0)))[["x"]], 2), 0.41)
+ok("Beispiel: Steigung erwerbstätig", round(coef(lm(y ~ x, filter(bsp, z == 1)))[["x"]], 2), 0.61)
+ok("Beispiel: Konstante (y ~ x + z)", round(netto[["(Intercept)"]], 2), 4.00)
+ok("Beispiel: Nettoeffekt des Einkommens (y ~ x + z)", round(netto[["x"]], 2), 0.50)
+ok("Beispiel: B des Dummys, Nettounterschied (y ~ x + z)", round(netto[["z"]], 2), 1.50)
+ok("Beispiel: Bruttounterschied der Gruppen (y ~ z)", round(coef(lm(y ~ z, bsp))[["z"]], 2), 2.25)
+ok("Beispiel: mittleres Einkommen, nicht erwerbstätig", mean(bsp$x[bsp$z == 0]), 1.75)
+ok("Beispiel: mittleres Einkommen, erwerbstätig", mean(bsp$x[bsp$z == 1]), 3.25)
+ok("Beispiel: mittlere Zufriedenheit, nicht erwerbstätig", mean(bsp$y[bsp$z == 0]), 4.875)
+ok("Beispiel: mittlere Zufriedenheit, erwerbstätig", mean(bsp$y[bsp$z == 1]), 7.125)
+band <- filter(bsp, x >= 2, x <= 3)
+ok("Beispiel: 2.000 bis 3.000 Euro, Zufriedenheit nicht erwerbstätig", mean(band$y[band$z == 0]), 5)
+ok("Beispiel: 2.000 bis 3.000 Euro, Zufriedenheit erwerbstätig", mean(band$y[band$z == 1]), 7)
+ok("Beispiel: B von z ~ x", round(coef(lm(z ~ x, bsp))[["x"]], 3), 0.316)
+ok("Beispiel: Umweg = Brutto minus Netto", round(brutto - netto[["x"]], 2), 0.47)
+ok("Beispiel: Brutto = Netto + B(Dummy) * B(z ~ x)", round(netto[["x"]] + netto[["z"]] * coef(lm(z ~ x, bsp))[["x"]] - brutto, 9), 0)
+ok("Beispiel: Anteil, der vom Bruttoeffekt bleibt", round(netto[["x"]] / brutto, 2), 0.51)
+ok("Beispiel: Anteil, der vom Bruttounterschied bleibt", round(netto[["z"]] / 2.25, 2), 0.67)
+# Regler „Verschieben“ (ANFASSEN_VERSCHIEBEN): beide Gruppen rücken je zur Hälfte entlang ihrer Modelllinie
+verschieben <- tibble(abstand = c(-1, -0.5, 0, 0.5, 1, 1.5)) %>%
+  rowwise() %>%
+  mutate(
+    d = (1.5 - abstand) / 2,
+    brutto = round(coef(lm(I(y + 0.5 * d * (1 - 2 * z)) ~ I(x + d * (1 - 2 * z)), bsp))[[2]], 2),
+    netto = round(coef(lm(I(y + 0.5 * d * (1 - 2 * z)) ~ I(x + d * (1 - 2 * z)) + z, bsp))[[2]], 2),
+    dummy = round(coef(lm(I(y + 0.5 * d * (1 - 2 * z)) ~ I(x + d * (1 - 2 * z)) + z, bsp))[[3]], 2),
+    luecke = round(coef(lm(I(y + 0.5 * d * (1 - 2 * z)) ~ z, bsp))[[2]], 2)
+  ) %>%
+  ungroup()
+print(as.data.frame(verschieben))
+stopifnot(all(verschieben$brutto == c(0.07, 0.23, 0.50, 0.77, 0.93, 0.97)))
+stopifnot(all(verschieben$luecke == c(1.00, 1.25, 1.50, 1.75, 2.00, 2.25)))
+stopifnot(all(verschieben$netto == 0.5), all(verschieben$dummy == 1.5))
+cat("  ok  Verschieben: Nettoeffekt 0,50 und Dummy 1,50 bleiben, Bruttoeffekt und -unterschied wie in content.ts\n")
+# Anteil, der vom Ost-West-Unterschied bleibt (Rückmeldung zu a3f; die echten Zahlen sind oben geprüft)
+ok("Übung 1: Anteil, der vom Ost-West-Unterschied bleibt (-0,521 / -0,624)", round(-0.521 / -0.624, 2), 0.83)
+
+# =============================================================================================
+abschnitt("Lernpfad, Kursplan (26.11.2026): Prüfungen der Teile „Zum Anfassen“ und neue Zahlen")
+# =============================================================================================
+# Vektoren Stück für Stück prüfen
+okv <- function(name, ist, soll, tol = 0) {
+  if (length(ist) != length(soll) || any(is.na(ist)) || any(abs(ist - soll) > tol + 1e-9)) {
+    stop(sprintf("%s: ist %s, soll %s", name, paste(ist, collapse = "/"), paste(soll, collapse = "/")))
+  }
+  cat(sprintf("  ok  %-72s %s\n", name, paste(format(soll, decimal.mark = ","), collapse = " | ")))
+}
+# Aufgabe 1, Teil 1 (ANFASSEN_KURSPLAN.steigungTol = 0,2): richtig 0,30 bis 0,70, die Steigungen je Gruppe darin, brutto nicht.
+ok("A1 Teil 1: Steigung nicht erwerbstätig im richtigen Bereich", as.numeric(abs(0.41 - 0.50) <= 0.2), 1)
+ok("A1 Teil 1: Steigung erwerbstätig im richtigen Bereich", as.numeric(abs(0.61 - 0.50) <= 0.2), 1)
+ok("A1 Teil 1: Bruttoeffekt außerhalb", as.numeric(abs(0.97 - 0.50) > 0.2), 1)
+ok("A1 Teil 1: richtige Stellungen im Raster 0,05 (0 bis 1,2)", sum(abs(seq(0, 1.2, by = 0.05) - 0.5) <= 0.2 + 1e-9), 9)
+# Aufgabe 1, Teil 2 (gleichIndex = 3. Stellung): nur bei gleichem mittleren Einkommen ist der Bruttoeffekt gleich dem Nettoeffekt
+ok("A1 Teil 2: genau eine Stellung mit Brutto = Netto", sum(verschieben$brutto == 0.5), 1)
+ok("A1 Teil 2: diese Stellung heißt „gleich viel“ (Abstand 0)", verschieben$abstand[verschieben$brutto == 0.5], 0)
+ok("A1 Teil 2: Umweg im Pfaddiagramm 0,97 = 0,50 + 0,47", 0.50 + 0.47, 0.97)
+# Übung 1, Teil 1 (abstandTol = 0,5): Netto 1,5 und das Band (2,0) richtig, brutto 2,25 nicht; Teil 2: zwei Drittel
+ok("Ü1 Teil 1: Band 2.000 bis 3.000 Euro im richtigen Bereich", as.numeric(abs((7 - 5) - 1.5) <= 0.5), 1)
+ok("Ü1 Teil 1: Bruttounterschied außerhalb", as.numeric(abs(2.25 - 1.5) > 0.5), 1)
+# Aufgabe 2 (ANFASSEN_DUMMY): Rechenbeispiel mit vier Gruppen, keine echten Befragten. SD 2 in jeder Gruppe, Maßstab „allein“.
+dum <- tibble(gruppe = c("allein", "mit Partner oder Partnerin", "in einer WG", "bei den Eltern"),
+              mittel = c(6.5, 7.5, 7, 6), n = c(200, 400, 25, 150))
+dum <- dum %>% mutate(b = mittel - mittel[1], se = 2 * sqrt(1 / n + 1 / n[1]),
+                      lo = round(b - 1.96 * se, 2), hi = round(b + 1.96 * se, 2))
+print(as.data.frame(dum))
+okv("A2: B der drei Dummies (Maßstab allein)", dum$b[2:4], c(1, 0.5, -0.5))
+okv("A2: Standardfehler", round(dum$se[2:4], 3), c(0.173, 0.424, 0.216))
+okv("A2: Konfidenzintervall Partner", c(dum$lo[2], dum$hi[2]), c(0.66, 1.34))
+okv("A2: Konfidenzintervall WG", c(dum$lo[3], dum$hi[3]), c(-0.33, 1.33))
+okv("A2: Konfidenzintervall Eltern", c(dum$lo[4], dum$hi[4]), c(-0.92, -0.08))
+ok("A2: nur die Klammer von „in einer WG“ reicht über die 0", which(dum$lo[2:4] < 0 & dum$hi[2:4] > 0) + 1, 3)
+# Nachrechnung als Regression: dieselben B und Standardfehler aus Gruppen mit genau diesen Mittelwerten und SD 2
+set.seed(10)
+roh <- dum %>% rowwise() %>% reframe(gruppe = gruppe, y = { z <- rnorm(n); mittel + 2 * (z - mean(z)) / sd(z) }) %>%
+  mutate(gruppe = factor(gruppe, levels = dum$gruppe))
+fit <- summary(lm(y ~ gruppe, roh))$coefficients
+okv("A2: B aus lm wie konstruiert", round(unname(fit[2:4, 1]), 3), c(1, 0.5, -0.5))
+okv("A2: Standardfehler aus lm (Gruppen-SD 2, gepoolt)", round(unname(fit[2:4, 2]), 3), c(0.173, 0.424, 0.216))
+# Gesperrter Teil 4: dg03 mit Referenz West-Bleibende (oben in Aufgabe 2 geprüft); die Klammern der Umzugsgruppen reichen über 0
+okv("A2 Teil 4: Klammern über 0 (Ost-Bleibende, Ost→West, West→Ost)", as.numeric(c(-0.824, -0.404, -0.385) < 0 & c(-0.587, 0.072, 0.317) > 0), c(0, 1, 1))
+# Selbsttest im Lernpfad (SELBSTTEST_OST): ls01 ~ ost, gewichtet
+txt <- ausgabe(.za %>% mutate(ost = rec(eastwest, rules = "1=0 [West]; 2=1 [Ost]")), ls01 ~ ost)
+zeile(txt, "(Intercept)", "7.446")
+zeile(txt, "ost", "-0.281")
+ok("Selbsttest: Mittelwert Osten = 7,446 − 0,281", 7.446 - 0.281, 7.165)
+# Verstehen, Karte k3-beta: die Rundungsrechnung mit vier Stellen
+ok("k3-beta: 0,024 × 18,212 ÷ 1,919 (4 Stellen)", round(0.024 * 18.212 / 1.919, 4), 0.2278)
+
+# =============================================================================================
+abschnitt("Lernpfad, Funktionen im Kern (27.11.2026): TEMPLATES_LERNPFAD in content.ts, wörtlich")
+# =============================================================================================
+# Sie stehen nicht im Plan (sitzung10.md): Der Plan-Abgleich oben kennt nur die Atlas-Vorlagen.
+LP <- list()
+LP$a2f_lp <- r"(# Kontrolle: Was hat to_dummy() gebildet? Den Dummy für Ost→West (dg03_2) auszählen
+# nur Befragte mit Demokratiefrage (demo wie in Aufgabe 1), gezählt, nicht gewichtet
+allbus %>%
+  mutate(
+    demo = rec(ps03, rules = "rev")
+  ) %>%
+  drop_na(demo) %>%
+  to_dummy(dg03) %>%
+  frequency(dg03_2))"
+out <- laufen("a2f_lp", LP$a2f_lp)
+ja <- function(name, bed) { if (!isTRUE(bed)) stop(name); cat(sprintf("  ok  %s\n", name)) }
+ja("Kern A2 Vorlage 2: ungewichtet (keine Weighted-Kopfzeile)", !any(grepl("Weighted", out)))
+zeile(out, "valid N=3254")
+zeile(out, "0", "3163")
+zeile(out, "1", "91")
+zeile(out, "Total valid", "3254")
+# Nur die Werte 0 und 1 (plus System): genau zwei Wertzeilen
+werte <- grep("^\\|\\s+[0-9]+\\s+\\|", out, value = TRUE)
+ja("Kern A2 Vorlage 2: genau zwei gültige Werte (0 und 1)", length(werte) == 2)
+# Dieselben Zahlen wie im Aufgabentext (91 Ost→West, gezählt) und im Hinweis zu N (3.254 gezählt)
+im_plan("91 von Ost nach West")
+# Lösungsschutz: keine Konstante, kein B, kein Konfidenzintervall (a2b −0,705; a2d; a2e)
+ja("Kern A2 Vorlage 2: kein B, keine Konstante, kein CI in der Ausgabe", !any(grepl("Intercept|-0\\.705|CI", out)))
+
 skript <- paste(
   "# Sitzung 10: Regression vertiefen\n# ALLBUS 2023, gewichtet mit wghtpew",
   start,
@@ -702,5 +831,21 @@ lang <- strsplit(skript, "\n")[[1]]
 lang <- lang[nchar(lang) > 100 & !grepl("rules =", lang)]
 if (length(lang)) stop("Zeilen über 100 Zeichen: ", paste(lang, collapse = "\n"))
 cat("  ok  alle Zeilen höchstens 100 Zeichen\n")
+
+# =============================================================================================
+abschnitt("Lernpfad, Aufgaben-Abgleich (28.11.2026): Festlegungen in Übung 3 und 4 (FESTLEGUNG_LERNPFAD)")
+# =============================================================================================
+# Übung 3 (u3-tipp): Mit den Ost-Bleibenden als Referenz sind alle drei B positiv („alle positiv“).
+m_ost <- linear_regression(.za %>% mutate(demo = rec(ps03, rules = "rev")) %>% to_dummy(dg03),
+  demo ~ dg03_4 + dg03_2 + dg03_3, weights = wghtpew)
+b_ost <- koef(m_ost, c("dg03_4", "dg03_2", "dg03_3"))
+for (i in 1:3) ok(sprintf("Übung 3 Festlegung: B von %s mit Referenz Ost-Bleibende", c("dg03_4", "dg03_2", "dg03_3")[i]), round(b_ost[[i]], 3), c(0.705, 0.540, 0.671)[i])
+ok("Übung 3 Festlegung: alle drei B positiv", as.numeric(all(b_ost > 0)), 1)
+# Übung 4 (u4-tipp): B von dlage mehr als doppelt so groß wie B von lage („deutlich größer“), beide 1 bis 5.
+m_beide <- linear_regression(d_a1, demo ~ lage + dlage, weights = wghtpew)
+ok("Übung 4 Festlegung: B von dlage", round(koef(m_beide, "dlage"), 3), 0.668)
+ok("Übung 4 Festlegung: B von lage", round(koef(m_beide, "lage"), 3), 0.198)
+ok("Übung 4 Festlegung: B von dlage > 2 × B von lage", as.numeric(koef(m_beide, "dlage") > 2 * koef(m_beide, "lage")), 1)
+ok("Übung 4 Festlegung: lage und dlage reichen von 1 bis 5", as.numeric(identical(c(range(num(d_a1$lage), na.rm = TRUE), range(num(d_a1$dlage), na.rm = TRUE)), c(1, 5, 1, 5))), 1)
 
 cat("\nAlle Prüfungen bestanden.\n")

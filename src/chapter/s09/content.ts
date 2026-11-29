@@ -130,6 +130,23 @@ export const SLOPES = Array.from({ length: 17 }, (_, i) => -1 + i * 0.25);
 export const SSE_BY_SLOPE = [54, 42.75, 33, 24.75, 18, 12.75, 9, 6.75, 6, 6.75, 9, 12.75, 18, 24.75, 33, 42.75, 54];
 export const SSE_MAX = 54;
 
+/**
+ * Lernpfad, Schritte „Zum Anfassen“ (Aufgabe 1: eigene Gerade, Aufgabe 2: R²), mit denselben acht Befragten (EIGHT).
+ * Geprüft in content.test.ts und sitzung09-zahlen.R.
+ */
+export const ANFASSEN_GERADE = {
+  /** Die eigene Gerade zu Beginn: Höhe 5 bei Lage 1 und bei Lage 5 (waagerecht), und ihre Quadratsumme der Residuen. */
+  start: [5, 5] as [number, number],
+  startSse: 50,
+  /** Residuen der besten Geraden 4 + 1 × Lage und der Mittelwert-Geraden 7, in der Reihenfolge von EIGHT. */
+  residualsLine: [-1, 0, 1, -1, 1, 0, 1, -1],
+  residualsMean: [-3, -1, 0, -1, 1, 1, 2, 1],
+  /** Was die Gerade gegenüber dem Mittelwert an Quadratsumme spart: 18 − 6, zugleich Σ (ŷ − ȳ)². */
+  sseExplained: 12,
+  /** Lehrbuch-Bild zu R²: Person (1 | 4); Abstand zum Mittelwert = erklärt (ŷ − ȳ) + Residuum (y − ŷ). */
+  split: { index: 0, total: -3, explained: -2, residual: -1 },
+};
+
 /* ---------- Aufgaben: ALLBUS-Zahlen ---------- */
 
 /** Aufgabe 1 und 2: demo ~ pt03, gewichtet. */
@@ -196,6 +213,16 @@ allbus %>%
   ) %>%
   linear_regression(ls01 ~ lage, weights = wghtpew) %>%
   summary()` },
+  a1p: { title: 'Aufgabe 1: Punktwolke mit Gerade', code: `# Erst hinschauen: Vertrauen in den Bundestag und Zufriedenheit mit der Demokratie
+# (ps03 umpolen: hohe Zahl = zufrieden), als Punktwolke mit Gerade
+allbus %>%
+  mutate(
+    demo = rec(ps03, rules = "rev")
+  ) %>%
+  drop_na(demo, pt03) %>%
+  ggplot(aes(x = pt03, y = demo)) +
+  geom_jitter(alpha = 0.2) +
+  geom_smooth(method = "lm")` },
   a1: { title: 'Aufgabe 1: Zufriedenheit mit der Demokratie aus dem Vertrauen', code: `# Zufriedenheit mit der Demokratie umpolen (hohe Zahl = zufrieden),
 # dann aus dem Vertrauen in den Bundestag vorhersagen
 allbus %>%
@@ -287,6 +314,26 @@ allbus %>%
 ` },
 };
 
+/** Lernpfad, Funktionen im Kern (27.11.2026, .superpowers/sdd/funktionen/auftrag.md): Vorlage nur im Lernpfad; kapitel.js nimmt sie zu
+ *  TEMPLATES dazu, die Atlas-Seite nutzt sie nicht. Geprüft in sitzung09-zahlen.R (Abschnitt „Funktionen im Kern“).
+ *  a2b_lp (Aufgabe 2, Schritt 2): Boxplots mit dem Mittelwert je Stufe für das durchgehende Beispiel aus Verstehen (Lebenszufriedenheit
+ *  nach der Lage), nicht für demo und pt03: Boxen je Stufe von pt03 nähmen die kleinste Streuung (Übung 1, a3a) vorweg. */
+export const TEMPLATES_LERNPFAD: Record<string, Template> = {
+  a2b_lp: { title: 'Vorlage 2: Mittelwert und Streuung je Stufe im Bild', code: `# Beispiel aus Verstehen: Lebenszufriedenheit je Stufe der wirtschaftlichen Lage
+# (ep03 umpolen: hohe Zahl = gute Lage), ohne Gewicht
+# Je Stufe ein Boxplot, der rote Punkt ist der Mittelwert
+allbus %>%
+  mutate(
+    lage = rec(ep03, rules = "rev")
+  ) %>%
+  drop_na(ls01, lage) %>%
+  to_label(lage) %>%
+  ggplot(aes(x = lage, y = ls01)) +
+  geom_boxplot() +
+  stat_summary(fun = mean, geom = "point", colour = "red", size = 3) +
+  labs(x = "wirtschaftliche Lage", y = "Lebenszufriedenheit")` },
+};
+
 /* ---------- Fragen mit Sonderfällen ---------- */
 
 /** Eine falsche Zahl, die einen eigenen Hinweis bekommt (Toleranz wie die Frage, wenn nicht angegeben). */
@@ -326,8 +373,8 @@ export const QUESTIONS: Record<'a1' | 'a2' | 'a3' | 'a4', S9Question[]> = {
       ] }),
     number('a1c', 'Welche Zufriedenheit sagt die Gerade für Menschen mit großem Vertrauen (pt03 = 7) vorher?', 5.543,
       '5,543: 2,288 + 0,465 × 7. Auf der Skala bis 6 ist das „ziemlich“ bis „sehr zufrieden“.',
-      'Setz in Schritt 3 Konstante, Steigung und 7 ein.',
-      { tolerance: 0.005, short: 'Vorhersage für pt03 = 7', help: 'Ergebnis aus Schritt 3.', special: [
+      'Setz in Schritt 4 Konstante, Steigung und 7 ein.',
+      { tolerance: 0.005, short: 'Vorhersage für pt03 = 7', help: 'Ergebnis aus Schritt 4.', special: [
         sp(7.862, 'Das ist noch das Beispiel aus Grundlage 1. Tausch alle drei markierten Zahlen.'),
         sp(2.753, 'Das ist die Vorhersage für pt03 = 1. Gefragt ist großes Vertrauen, 7.'),
         sp(2.79, 'Das ist der Unterschied zwischen 1 und 7. Gefragt ist die Vorhersage selbst.'),
@@ -583,8 +630,8 @@ export const PREDICTIONS: Record<'a1' | 'a2' | 'a3' | 'a4', { id: string; prompt
 export const HINTS: Record<'a1' | 'a2' | 'a3' | 'a4', [string, string, string]> = {
   a1: [
     'Die Gerade braucht zwei Zahlen: ihre Höhe bei 0 (Konstante) und wie stark sie pro Stufe steigt (Steigung). Beide stehen in derselben Spalte der Ausgabe. Die Vorhersage ist Konstante plus Steigung mal Wert.',
-    'In der Ausgabe von Schritt 1, Abschnitt Coefficients, Spalte B: Zeile `(Intercept)` ist die Konstante, Zeile `pt03` die Steigung. Nicht Beta, nicht Std. Error. N steht oben unter `- N:`. In Schritt 3 tauschst du alle drei markierten Zahlen.',
-    'Konstante 2,288, Steigung 0,465, N = 3.575. In Schritt 3: `2.288 + 0.465 * 7` ergibt 5.543. Die Steigung heißt: Mit jeder Stufe mehr Vertrauen liegt die vorhergesagte Zufriedenheit um knapp einen halben Punkt höher. Die Konstante ist die Höhe bei Vertrauen 0, das es nicht gibt; man deutet sie hier nicht. Von 1 bis 7 unterscheidet sich die Vorhersage um 6 × 0,465 = 2,79 Punkte.',
+    'In der Ausgabe von Schritt 2, Abschnitt Coefficients, Spalte B: Zeile `(Intercept)` ist die Konstante, Zeile `pt03` die Steigung. Nicht Beta, nicht Std. Error. N steht oben unter `- N:`. In Schritt 4 tauschst du alle drei markierten Zahlen.',
+    'Konstante 2,288, Steigung 0,465, N = 3.575. In Schritt 4: `2.288 + 0.465 * 7` ergibt 5.543. Die Steigung heißt: Mit jeder Stufe mehr Vertrauen liegt die vorhergesagte Zufriedenheit um knapp einen halben Punkt höher. Die Konstante ist die Höhe bei Vertrauen 0, das es nicht gibt; man deutet sie hier nicht. Von 1 bis 7 unterscheidet sich die Vorhersage um 6 × 0,465 = 2,79 Punkte.',
   ],
   a2: [
     'R² vergleicht die quadrierten Residuen der Geraden mit denen des Mittelwerts. Frag dich bei jeder Zahl, was sie misst: wie stark sich die Vorhersage ändert, oder wie nah die Befragten an ihr liegen.',
@@ -612,7 +659,7 @@ export const ERROR_HELP_CAPTION = 'Was R sagt und was du tust';
 export const ERROR_HELP: { says: Rich; helps: Rich }[] = [
   { says: [{ code: 'Variable not found in data: `demo`' }], helps: [{ code: 'demo' }, ' gibt es nur, wenn ps03 vorher umgepolt wurde. Führe die ganze Vorlage aus, mit dem ', { code: 'mutate()' }, '-Block. In der Code-Werkstatt startet jede Vorlage frisch; das Umpolen muss in jeder Vorlage stehen, die ', { code: 'demo' }, ' braucht.'] },
   { says: [{ code: 'Variable not found in data: `pt3`' }], helps: ['Der Variablenname ist vertippt. Prüf ihn Zeichen für Zeichen: pt03 mit Null, id02, pa01.'] },
-  { says: [{ code: '`formula` must be a formula object (e.g., `y ~ x1 + x2`)' }], helps: ['Zwischen AV und UV steht die Tilde: ', { code: 'demo ~ pt03' }, ', kein Komma. Die Tilde tippst du auf dem Mac mit Alt + N (danach Leertaste), unter Windows mit AltGr + ', { code: '+' }, '.'] },
+  { says: [{ code: '`formula` must be a formula object' }], helps: ['Zwischen AV und UV steht die Tilde: ', { code: 'demo ~ pt03' }, ', kein Komma. Die Tilde tippst du auf dem Mac mit Alt + N (danach Leertaste), unter Windows mit AltGr + ', { code: '+' }, '.'] },
   { says: [{ code: 'Unknown argument `weight` of `linear_regression()`' }], helps: ['Das Argument heißt ', { code: 'weights' }, ', mit s.'] },
   { says: [{ code: '`group` is required for Levene\'s test' }], helps: [{ code: 'levene_test()' }, ' braucht die Gruppe: ', { code: 'levene_test(residuum, group = pt03, weights = wghtpew)' }, '.'] },
   { says: [{ code: "Unerwartete(s) ','" }, ' (englisch: ', { code: "unexpected ','" }, ')'], helps: ['Kommazahlen schreibst du in R mit Punkt: ', { code: '2.288 + 0.465 * 7' }, '.'] },
@@ -642,10 +689,157 @@ export const SELF_TEST: { question: string; options: string[]; answer: number; w
     answer: 1, why: 'R² misst nur den ⟪linearen|linear⟫ Teil eines Zusammenhangs, wie r in Sitzung 6. Ob ein ⟪nichtlinearer Zusammenhang|nichtlinear⟫ dahintersteckt, etwa eine Kurve, zeigen die Mittelwerte je Stufe (Grundlage 4).' },
 ];
 
+/* ---------- Lernpfad, Kursplan (26.11.2026) ----------
+   docs/entwicklung/plaene/2026-11-26-begriffsaufbau-kurs.md §3.11, Regeln docs/entwicklung/arbeitsregeln/regeln.md.
+   Kern: Aufgabe 1 (Gerade, kleinste Quadrate, Steigung und Konstante) und Aufgabe 2 (Varianz als Bild, R², das Band um die Gerade).
+   Übungen: Übung 1 = a3, Übung 2 = a4, Übung 3 = u3 (sehen und von Hand vorhersagen), Übung 4 = u4 (Vertrauen oder Schicht).
+   Die Atlas-Seite nutzt weiter QUESTIONS, HINTS, PREDICTIONS und SELF_TEST unverändert. */
+
+/**
+ * „Zum Anfassen“ im Kern, mit den acht Befragten (EIGHT, beste Gerade 4 + 1 × Lage). Geprüft in content.test.ts und
+ * sitzung09-zahlen.R (Abschnitt „Lernpfad, Kursplan“).
+ */
+export const ANFASSEN_KURSPLAN = {
+  /** Aufgabe 1, Teil 1: Eine passende Gerade hat höchstens diese Quadratsumme (doppelt so viel wie die beste, 6). */
+  passtSse: 12,
+  /** Aufgabe 1, Teil 2: So klein soll die Quadratsumme der eigenen Geraden werden (die kleinste ist 6; mit VoiceOver-Schritten von 0,5 nur bei 5 und 9). */
+  zielSse: 6.5,
+  /** Aufgabe 1, Teil 3: abgelesene Steigung und Konstante der besten Geraden, mit den Auswahlmöglichkeiten. */
+  steigung: 1, konstante: 4,
+  steigungOptionen: [0.5, 1, 4, 5], konstanteOptionen: [0, 4, 5, 6],
+  /** Aufgabe 2, Teil 1: die waagerechte Linie startet bei 5 und gilt als richtig, wenn sie höchstens 0,25 neben dem Mittelwert 7 liegt. */
+  linieStart: 5, linieTol: 0.25,
+  /** Quadratsumme um den Mittelwert, Varianz (÷ n − 1 = 7) und Standardabweichung (Seite des Durchschnittsquadrats). */
+  sq: 18, varianz: 2.571, sd: 1.604,
+  /** Quadratsumme der Residuen der Geraden, ÷ n − 2 = 6, und der typische Fehler (Seite, Standardfehler der Schätzung). */
+  sqGerade: 6, fehlerVarianz: 1, fehler: 1,
+  /** Aufgabe 2, Teil 2: R² in Prozent (12 von 18) und die Toleranz der Schätzung in Prozentpunkten (Regler in Schritten von 5). */
+  r2Prozent: 67, r2Tol: 10,
+  /** Pearsons r der acht (Sitzung 6): √(12/18) ≈ 0,816; r² = R². */
+  r: 0.816,
+  /** Im Band ± 1,60 um den Mittelwert liegen 6 der 8; im Band ± 1 um die Gerade alle 8, davon 6 genau auf dem Rand. */
+  imBandMittel: 6, imBandGerade: 8, aufRandGerade: 6,
+};
+
+/** Lernpfad-Frage zum Auffrischen von p-Wert (Sitzung 5) und Konfidenzintervall (Sitzung 7) an der Steigung (Plan §3.11, „eine Frage“). */
+export const QUESTIONS_LERNPFAD: Record<'a1', S9Question[]> = {
+  a1: [
+    choice('a1g', 'In der Zeile `pt03` stehen auch Sig. und das 95%-Konfidenzintervall (95% CI Lower und Upper). Was sagen sie über die Steigung?', [
+      ['a', 'Gäbe es in der Bevölkerung keinen Zusammenhang (Steigung 0), wäre eine mindestens so steile Gerade in einer Stichprobe dieser Größe sehr selten; die plausiblen Werte der Steigung liegen eng beisammen, alle über 0.'],
+      ['b', 'Die Gerade stimmt mit einer Wahrscheinlichkeit von über 99,9 %.'],
+      ['c', '95 % der Befragten liegen zwischen den beiden Grenzen des Intervalls.'],
+    ], 'a', 'Genau. Sig. ist der ⟪p-Wert⟫ aus Sitzung 5, die beiden Grenzen sind das ⟪Konfidenzintervall⟫ aus Sitzung 7, hier für die Steigung. Das Intervall reicht nicht bis 0: Eine steigende Gerade ist auch für die Bevölkerung plausibel.',
+    'Sig. ist der p-Wert aus Sitzung 5, die beiden Grenzen sind das Konfidenzintervall aus Sitzung 7, beide hier für die Steigung.',
+    { short: 'Sig. und Konfidenzintervall', wrong: {
+      b: 'p ist nicht die Wahrscheinlichkeit, dass die Gerade stimmt. p sagt: In einer Welt ohne Zusammenhang wäre eine mindestens so steile Gerade selten.',
+      c: 'Das Intervall gilt für die Steigung, nicht für die Befragten. Wie weit die Befragten um die Gerade streuen, zeigt Aufgabe 2.',
+    } }),
+  ],
+};
+
+/** Fragen je Abschnitt im Lernpfad. Übung 1 und 2 nehmen alle Fragen von a3 und a4. */
+export const KERN_FRAGEN = {
+  a1: ['a1a', 'a1b', 'a1d', 'a1g'], a2: ['a2a', 'a2b', 'a2c'], u3: ['a1c', 'a1e', 'a1f'], u4: ['a2d', 'a2e', 'a2f'],
+} as const;
+
+/**
+ * Lernpfad: Wortlaut je Frage, Ersetzung für Ersetzung (Stamm, Optionen, Hilfe, Hinweis, Rückmeldungen; lernpfad/kapitel/k09/kapitel.js).
+ * Gründe: Die Texte zählen die Schritte der Atlas-Seite, und im Lernpfad stehen die Fragen eines Blocks gleichzeitig da. Darum nennt
+ * kein Text die Antwort einer anderen Frage (Test in content.test.ts mit src/tasks/kit/antwortLecks.ts). Für a3 und a4 (Übung 1
+ * und 2) zählen die Schritte hier wie auf der Atlas-Seite; kapitel.js rückt sie danach um eins nach.
+ */
+export const TEXT_LERNPFAD: Record<string, [string, string][]> = {
+  a1d: [['Was bedeutet die Steigung 0,465?', 'Was bedeutet die Steigung, die du in der Zeile `pt03` abgelesen hast?'],
+    ['um knapp einen halben Punkt höher', 'um den Wert von B höher'], ['um 0,465 Punkte zufriedener', 'um den Wert von B zufriedener'],
+    ['46,5 % der Befragten sind mit der Demokratie zufrieden.', 'B gibt an, wie viel Prozent der Befragten mit der Demokratie zufrieden sind.']],
+  a1e: [['Für Stufe 1 sagt die Gerade 2,288 + 0,465 = 2,753 vorher.', 'Für Stufe 1 sagt die Gerade Konstante plus einmal die Steigung vorher, also mehr als die Konstante.']],
+  a1c: [['Setz in Schritt 4 Konstante, Steigung und 7 ein.', 'Setz in Schritt 3 Konstante, Steigung und 7 ein.'], ['Ergebnis aus Schritt 4.', 'Ergebnis aus Schritt 3.'],
+    ['5,543: 2,288 + 0,465 × 7.', '5,543: Konstante plus Steigung mal 7.'],
+    ['Das ist noch das Beispiel aus Grundlage 1.', 'Das ist noch das Beispiel der Vorlage (Lage 4).'],
+    ['(2,288 + 0,465) × 7 ist zu viel. In R rechnet `2.288 + 0.465 * 7` richtig.', '(Konstante + Steigung) × 7 ist zu viel. R rechnet von selbst erst mal, dann plus, wenn du die Klammern weglässt.']],
+  a1f: [['Lies oben die Zeile `- N:`.', 'Lies in der Ausgabe von Aufgabe 1, Schritt 2, oben die Zeile `- N:`.']],
+  a2a: [['Aus Schritt 1, Model Summary.', 'Aus Schritt 2, Model Summary.']],
+  a2b: [['Was heißt R² = 0,346?', 'Was heißt das R², das du abgelesen hast?'],
+    ['Mit dem Vertrauen sind die quadrierten Residuen zusammen gut ein Drittel kleiner als ohne UV.', 'Mit dem Vertrauen ist die Quadratsumme der Residuen um diesen Anteil kleiner als mit dem Mittelwert allein.'],
+    ['34,6 % der Befragten sind mit der Demokratie zufrieden.', 'R² ist der Anteil der Befragten, die mit der Demokratie zufrieden sind.'],
+    ['Die Vorhersage stimmt bei 34,6 % der Befragten genau.', 'R² ist der Anteil der Befragten, bei denen die Vorhersage genau stimmt.'],
+    ['Gut ein Drittel der Streuung der Zufriedenheit hängt mit dem Vertrauen zusammen.', 'Wie in Teil 2 von Schritt 1: der Anteil der Quadratfläche, den die Gerade spart.']],
+  a2c: [['Aus Schritt 1, Model Summary.', 'Aus Schritt 2, Model Summary.']],
+  a2e: [[', fast so viel wie pro Stufe Vertrauen (0,465).', ', fast so viel wie pro Stufe Vertrauen.'], ['um 0,41 Punkte höher', 'um diesen Betrag höher']],
+  a2f: [['zeigt es auch: 1,233 bei der Schicht gegen 1,031 beim Vertrauen.', 'zeigt es auch: Bei der Schicht ist er größer als beim Vertrauen.'],
+    ['Vergleiche Std. Error of the Estimate: 1,233 bei der Schicht, 1,031 beim Vertrauen.', 'Vergleiche den Std. Error of the Estimate der beiden Ausgaben.'],
+    ['Beide Rechnungen haben N = 3.575.', 'Beide Rechnungen haben dasselbe N.']],
+  a3a: [['Stufe 1 hat die größte SD, 1,325.', 'Stufe 1 hat die größte SD.']],
+  a3b: [['1,325, fast doppelt so viel wie in Stufe 6 (0,713) und mehr als der ⟪Standardfehler der Schätzung⟫ insgesamt (1,031).',
+    '1,325: In Stufe 1 streut das Residuum stärker als in jeder anderen Stufe und stärker als der ⟪Standardfehler der Schätzung⟫ für alle zusammen.']],
+  a3c: [[' (5,54 statt 5,14)', ''],
+    ['Das ist mit den Zahlen aus Grundlage 1 gerechnet. Tausch in Schritt 1 die markierten Zahlen gegen 2.288 und 0.465.', 'Das ist mit den Zahlen der Vorlage (Lebenszufriedenheit nach Lage) gerechnet. Tausch in Schritt 1 die markierten Zahlen gegen Konstante und Steigung aus Aufgabe 1.']],
+  a3d: [['Die Größe zeigen die SD-Werte: 1,325 zu 0,713 ist das 1,86-Fache,', 'Die Größe zeigen die SD-Werte: Die größte ist das 1,86-Fache der kleinsten,']],
+  a3e: [['ungenauer vorher (Streuung der Residuen 1,33) als für Menschen mit viel Vertrauen (0,71 in Stufe 6).', 'ungenauer vorher als für Menschen mit viel Vertrauen: Die Residuen streuen bei ihnen fast doppelt so stark.'],
+    ['denn R² ist 0,35.', 'denn ihr R² ist ordentlich.']],
+  a4c: [['3,864, fast einen Punkt (0,85) weniger, als die Gerade vorhersagt.', '3,864, fast einen Punkt weniger, als die Gerade vorhersagt.']],
+  a4d: [['Genau: von 3,86 links über 4,55 in Stufe 3 bis 2,54 rechts. Die Mittelwerte steigen erst und fallen dann; rechts liegen sie am tiefsten.', 'Genau: Bis Stufe 3 steigen die Mittelwerte, danach fallen sie, ganz rechts am tiefsten.']],
+  a4e: [['Den ganz Linken sagt sie den höchsten Wert vorher, obwohl sie unzufriedener sind als die Mitte.', 'Wo die Mittelwerte von ihr abweichen, sagt sie ganzen Stufen zu viel oder zu wenig vorher.'],
+    ['Der Zusammenhang ist ⟪nichtlinear⟫: Die Mittelwerte bilden eine Kurve. Damit ist', 'Folgen die Mittelwerte je Stufe keiner Geraden, ist der Zusammenhang ⟪nichtlinear⟫, und damit ist'],
+    ['weil eine Gerade diese Kurve nicht abbilden kann.', 'weil eine Gerade diese Form nicht abbilden kann.']],
+  a4b: [['4,717: 4,857 − 0,140 × 1.', '4,717: Konstante plus Steigung mal 1, mit dem Minus der Steigung.'],
+    ['Schritt 2: Konstante 4.857, Steigung −0.140, Wert 1.', 'Schritt 2: Konstante, Steigung mit ihrem Vorzeichen und den Wert 1.'],
+    ['Das ist noch das Beispiel aus Grundlage 1.', 'Das ist noch das Beispiel der Vorlage (Lage 4).'],
+    ['Die Steigung ist negativ: 4.857 - 0.140 * 1.', 'Die Steigung ist negativ: Konstante minus Steigung mal 1.']],
+};
+
+/** Lernpfad: Hilfe in drei Stufen je Abschnitt. Stufe 1 ohne Lösung; keine Stufe nennt in einer Übung die Antworten des Kerns. */
+export const HINTS_LERNPFAD: Record<'a1' | 'a2' | 'a3' | 'a4' | 'u3' | 'u4', [string, string, string]> = {
+  a1: [
+    'Im Beispiel in Schritt 1 hast du eine Gerade mit zwei Zahlen beschrieben: ihrem Anstieg je Stufe und ihrer Höhe bei 0. R gibt dieselben zwei Zahlen für die echten Befragten aus, dazu Sig. und das Konfidenzintervall der Steigung.',
+    'In der Ausgabe von Schritt 2, Abschnitt Coefficients, Spalte B: Zeile `(Intercept)` ist die Konstante, Zeile `pt03` die Steigung. Nicht Beta, nicht Std. Error. In derselben Zeile stehen Sig. und die Grenzen 95% CI Lower und Upper.',
+    'Konstante 2,288, Steigung 0,465 (Sig. < .001, 95%-Konfidenzintervall 0,444 bis 0,486). Mit jeder Stufe mehr Vertrauen liegt die vorhergesagte Zufriedenheit um knapp einen halben Punkt höher; „dadurch“ wäre eine Ursache, die die Regression nicht zeigt. Wäre die Steigung in der Bevölkerung 0, wäre eine so steile Gerade sehr selten, und das Intervall reicht nicht bis 0.',
+  ],
+  a2: [
+    'Denk an die zwei Balken aus Schritt 1, Teil 2 und an die zwei Bänder aus Teil 3: Was wurde dort jeweils verglichen?',
+    'R Square und Std. Error of the Estimate stehen in der Ausgabe von Schritt 2 im Abschnitt Model Summary. Die Standardabweichung von demo in Descriptive Statistics ist das Band um den Mittelwert.',
+    'R² = 0,346: Mit dem Vertrauen ist die Quadratsumme der Residuen gut ein Drittel kleiner als mit dem Mittelwert allein. Std. Error of the Estimate 1,031: So weit liegt die Vorhersage typischerweise daneben; nur mit dem Mittelwert wären es 1,274 (Standardabweichung von demo).',
+  ],
+  a3: [
+    'Das Residuum ist, wie weit eine Person von der Geraden entfernt ist. Wenn es in einer Gruppe stark streut, liegt die Gerade dort oft weit daneben. group_by() rechnet das für jede Stufe getrennt.',
+    'Sieben Tabellen, in der Reihenfolge 1 bis 7. Die Streuung steht in der Spalte SD, der mittlere Abstand in Mean. Der Levene-Test steht ganz unten. Für Mean brauchst du in Schritt 2 Konstante und Steigung aus Aufgabe 1.',
+    'Mit Konstante und Steigung aus Aufgabe 1: SD je Stufe 1,325; 1,250; 1,165; 0,988; 0,853; 0,713; 0,952. Am kleinsten in Stufe 6, am größten in Stufe 1. Mean in Stufe 7: −0,405. Levene: F(6; 3.567,9) = 74,86, p < 0,001, die Streuungen sind ungleich. Größe: 1,325 zu 0,713 ist das 1,86-Fache, knapp unter der Faustregel „mehr als doppelt“. Für den Bericht: Ganz ohne Vertrauen liegt die Gerade fast doppelt so weit daneben wie in Stufe 6.',
+  ],
+  a4: HINTS.a4,
+  u3: [
+    'Die Vorhersage ist Konstante plus Steigung mal Wert, wie die Gerade in Aufgabe 1, Teil 3 von Schritt 1. Die Konstante ist dort die Höhe bei 0. N sagt, wie viele Befragte mitrechnen.',
+    'Konstante und Steigung stehen in der Ausgabe von Aufgabe 1, Schritt 2, Spalte B. Tausch in Schritt 3 alle drei markierten Zahlen. N steht ganz oben in derselben Ausgabe, Zeile `- N:`.',
+    'Mit Konstante 2,288 und Steigung 0,465: `2.288 + 0.465 * 7` ergibt 5,543. Von 1 bis 7 unterscheidet sich die Vorhersage um 6 × 0,465 = 2,79 Punkte. Die Konstante ist die Höhe bei Vertrauen 0, das es auf der Skala von 1 bis 7 nicht gibt; man deutet sie hier nicht. N = 3.575: alle, die beide Fragen gültig beantwortet haben.',
+  ],
+  u4: [
+    'Mit derselben AV und einer anderen UV vergleichst du, welche UV besser vorhersagt. Frag dich bei jeder Zahl, was sie misst: wie stark sich die Vorhersage ändert oder wie nah die Befragten an der Geraden liegen.',
+    'Tausch im Block aus Aufgabe 2, Schritt 2 die markierte Stelle pt03 gegen id02. R Square steht in Model Summary, B in Coefficients in der Zeile id02.',
+    'Schicht: R² = 0,060, B = 0,412, Std. Error of the Estimate 1,233. Die Steigungen sind fast gleich, aber bei der Schicht streuen die Befragten viel weiter um die Gerade, und die Schicht streut selbst wenig (Standardabweichung 0,76). Das Vertrauen sagt die Zufriedenheit fast sechsmal so gut vorher.',
+  ],
+};
+
+/** Festlegungen der Übungen 3 und 4 mit einer Auflösung, die keine Antwort des Kerns nennt. */
+export const PREDICTIONS_LERNPFAD: Record<'a1' | 'a2', { id: string; prompt: string; options: string[]; resolution: string }> = {
+  a1: { ...PREDICTIONS.a1, resolution: 'Von 1 bis 7 sind es sechs Stufen: sechsmal die Steigung, 2,79 Punkte, also etwa 3 Punkte auf einer Skala von 1 bis 6.' },
+  a2: { ...PREDICTIONS.a2, resolution: 'Das Vertrauen: Mit ihm ist R² fast sechsmal so groß wie mit der Schicht, obwohl die beiden Steigungen fast gleich sind.' },
+};
+
+/** Prüf dich selbst im Lernpfad: Verweise auf Aufgaben und Übungen statt auf Grundlagen, dazu eine Frage zur Varianz als Bild. */
+export const SELF_TEST_LERNPFAD: typeof SELF_TEST = [
+  { ...SELF_TEST[0], why: 'B ist die Änderung der Vorhersage pro Einheit der UV, in Punkten der AV. „Dadurch“ wäre eine Ursache, die die Regression nicht zeigt (Verstehen zu Aufgabe 1).' },
+  { ...SELF_TEST[1], why: 'Residuum = beobachtet minus vorhergesagt. Unter der Geraden ist es negativ. Quadriert wäre es 4 (Aufgabe 1, Schritt 1).' },
+  { ...SELF_TEST[2], why: 'Wie gut eine Gerade vorhersagt, sagt R², nicht die Steigung (Aufgabe 2 und Übung 4).' },
+  { ...SELF_TEST[3], why: 'Ein Fächer im ⟪Streudiagramm⟫ heißt ⟪Heteroskedastizität|gleiche-fehlervarianz⟫: Die Residuen streuen nicht überall gleich stark (Übung 1).' },
+  { ...SELF_TEST[4], why: 'R² misst nur den ⟪linearen|linear⟫ Teil eines Zusammenhangs, wie r in Sitzung 6. Ob ein ⟪nichtlinearer Zusammenhang|nichtlinear⟫ dahintersteckt, etwa eine Kurve, zeigen die Mittelwerte je Stufe (Übung 2).' },
+  { question: 'Vier Personen liegen −2, −1, +1 und +2 Punkte vom Mittelwert entfernt. Wie groß ist die Varianz, wenn man wie R durch n − 1 teilt?',
+    options: ['10 ÷ 3 ≈ 3,33', '0, weil sich die Abweichungen aufheben', '6 ÷ 4 = 1,5'],
+    answer: 0, why: 'Die Quadrate sind 4, 1, 1 und 4, zusammen 10; geteilt durch n − 1 = 3 ergibt das 3,33, die Fläche des Durchschnittsquadrats. Die Abweichungen selbst ergeben zusammen 0, darum quadriert man (Aufgabe 2, Schritt 1, Teil 1).' },
+];
+
 /* ---------- Skript zum Mitnehmen ---------- */
 
 export const SCRIPT_FILE = 'sitzung9.R';
-export const SCRIPT_PARTS = ['start', 'r_kurz', 'r_summary', 'a1', 'a1r', 'a2', 'a3', 'a4', 'a4r'];
+export const SCRIPT_PARTS = ['start', 'r_kurz', 'r_summary', 'a1p', 'a1', 'a1r', 'a2', 'a3', 'a4', 'a4r'];
 const SCRIPT_NOTES: Record<string, string> = { a3: '# Tausch 3.570 und 1.073 gegen Konstante und Steigung aus Aufgabe 1.\n' };
 /** Skript sitzung9.R: alle Vorlagen ohne Probier-Werkstätten, Marken stehen mit ihrem Beispielwert. */
 export const SCRIPT = '# Sitzung 9: Lineare Regression\n# Statistikatlas, Methoden Ib, ALLBUS 2023 (ZA8831 v1.3.0), gewichtet mit wghtpew\n# Markierte Stellen aus dem Atlas stehen hier mit ihrem Beispielwert.\n\n'

@@ -8,7 +8,7 @@ import { readFileSync } from 'node:fs';
 import { readSav, type SavFile } from '../../sandbox/readSav';
 import { chiSquare, crosstab, roundTable, validValues, type Table } from '../../tasks/kit/stats';
 import {
-  ALLBUS_DIM, CHI, CUTS, EAST_WEST, EP01, MISSTRAUEN, MISS_NW, NICHTWAHL, PA35, PE01, PE01_WITH_VOTE, PE05_NW, PE05_UM, SEX_TEILZEIT,
+  ALLBUS_DIM, CHI, CUTS, EAST_WEST, EP01, MISSTRAUEN, MISS_NW, MISS_NW_VOLL, NICHTWAHL, PA35, PE01, PE01_WITH_VOTE, PE05_NW, PE05_UM, SEX_TEILZEIT,
   TEILZEIT, WEIGHTED, WORK,
 } from './content';
 
@@ -126,6 +126,14 @@ test('misstrauen × nichtwahl: cells, missing, chi-square, Cramér V, smallest e
   // crosstab(…, weights = wghtpew) rundet die gewichteten Zellen erst auf ganze Zahlen (123 von 142); ungerundet wären es 86,5.
   assert.equal(colPct(roundTable(w), 1, 1), WEIGHTED.col87);
   assert.equal(colPct(w, 1, 1), 86.5);
+});
+
+test('misstrauen nach der engeren Regel (nur „stimme voll zu“) × nichtwahl: Zellen und Zeilenprozente der Festlegung in Aufgabe 3', { skip }, () => {
+  const eng = rec(col('pe01'), [[is(1), 1], [between(2, 4), 0]]);
+  const t = crosstab(eng, nichtwahl());
+  assert.deepEqual(t.cells, MISS_NW_VOLL.cells);
+  assert.equal(ALLBUS_DIM.rows - t.n, MISS_NW_VOLL.missing);
+  assert.deepEqual([rowPct(t, 1, 1), rowPct(t, 0, 1)], [8.8, 3.7]);
 });
 
 test('ep01 and pe05: counts, mean before and after reversing, labels after rev', { skip }, () => {

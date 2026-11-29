@@ -14,9 +14,9 @@ export function ReadR() {
       <p className="hilfe-zeile">Rote Zeilen beim Laden, etwa „Attaching core tidyverse packages“, sind normal und kein Fehler. Öffne RStudio über dein Projekt. Findet R die Datei nicht, nimm wie in Sitzung 1 <code>allbus &lt;- read_spss(file.choose())</code>.</p>
       <p style={{ margin: '16px 0 0' }}>In Sitzung 5 hast du mit <code>mutate()</code> und <code>rec()</code> neue Variablen gebaut. Eine Regel davon brauchst du heute oft: <code>rules = "rev"</code> dreht eine Skala um. Aus der kleinsten Zahl wird die größte und umgekehrt; die Wörter wandern mit. Führe die Vorlage aus: Bei Code 1 steht jetzt STIMME GAR NICHT ZU.</p>
       <Workshop k="r_rev" live />
-      <p className="hilfe-zeile">Ausgabe zur Kontrolle (Auszug): Code 1 STIMME GAR NICHT ZU 1098; Code 4 STIMME VOLL ZU 366 (vorher Code 1). Das Variablenlabel trägt den Zusatz <code>(recoded)</code>.</p>
+      <p className="hilfe-zeile">Ausgabe zur Kontrolle (Auszug): Code 1 STIMME GAR NICHT ZU 1098; Code 4 STIMME VOLL ZU 366 (vorher Code 1). Das Variablenlabel trägt den Zusatz „(recoded)“.</p>
       <p style={{ margin: '16px 0 0' }}>Wie in Sitzung 5 steht <code>mutate()</code> direkt in der Kette: Es baut die neue Variable, und die nächste Zeile benutzt sie sofort. So läuft jede Vorlage für sich. In RStudio bleibt die neue Variable danach nicht im Datensatz. Willst du sie behalten, legst du das Ergebnis wie in Sitzung 5 wieder unter <code>allbus</code> ab: <code>allbus &lt;- allbus %&gt;% mutate(…)</code>.</p>
-      <InShort><code>mutate()</code> fügt dem Datensatz neue Variablen hinzu, <code>rec(x, rules = "rev")</code> baut eine umgepolte Variable. In einer Kette benutzt die nächste Zeile sie gleich weiter.</InShort>
+      <InShort><code>mutate()</code> fügt dem Datensatz neue Variablen hinzu, <code>rec(&lt;Variable&gt;, rules = "rev")</code> baut eine umgepolte Variable. In einer Kette benutzt die nächste Zeile sie gleich weiter.</InShort>
       <Mixup>Umpolen ändert nicht die Meinung der Befragten, nur die Zahl, die für sie steht. Aus STIMME VOLL ZU wird nicht „stimme nicht zu“; das Wort bleibt, nur sein Code wechselt von 1 auf 4.</Mixup>
     </Card>
 

@@ -144,6 +144,66 @@ export const TNZ = { lm30Filter: 436, xr19Mode: 1587 };
 export const RH09B_UNKNOWN = 248;
 export const LI04 = { code7: 1534, valid: 5218 };
 
+/* ---------- Lernpfad, „Zum Anfassen“ (Aufgabe 1 und 3): eine kleine Befragung, konstruiert, keine ALLBUS-Daten ---------- */
+
+/** Ein Eintrag im Auszug aus dem Codebuch: Name, Variablenlabel, Frage, Codes mit Wertelabels (negativ = fehlende Werte), Filter. */
+export type MiniEintrag = { name: string; label: string; frage: string; codes: [number, string][]; filter?: string };
+
+const ZUFRIEDEN: [number, string][] = [[1, 'SEHR UNZUFRIEDEN'], [2, 'EHER UNZUFRIEDEN'], [3, 'TEILS/TEILS'], [4, 'EHER ZUFRIEDEN'], [5, 'SEHR ZUFRIEDEN']];
+/**
+ * Eine kleine Befragung mit acht Personen und fünf Fragen (Kursplan 26.11.2026; Aufbau aus der Teilarbeit vom 25.11. übernommen).
+ * v02 wird nur gestellt, wer bei v01 JA (1) sagt: Die zwei mit NEIN (2) haben dort −10 TNZ: FILTER, eine Person hat −9 KEINE ANGABE.
+ * Bei v03 fehlt eine Antwort (−9). Geprüft in content.test.ts und sitzung01-zahlen.R; keine Zahl ist eine Antwort einer Frage.
+ */
+export const MINI: { personen: number; codebuch: MiniEintrag[]; daten: number[][] } = {
+  personen: 8,
+  codebuch: [
+    { name: 'v01', label: 'ERWERBSTAETIG?', frage: 'Sind Sie zurzeit erwerbstätig?', codes: [[1, 'JA'], [2, 'NEIN']] },
+    { name: 'v02', label: 'ZUFRIEDENHEIT: ARBEIT', frage: 'Wie zufrieden sind Sie mit Ihrer Arbeit?', codes: [...ZUFRIEDEN, [-9, 'KEINE ANGABE'], [-10, 'TNZ: FILTER']], filter: 'nur an Personen mit v01 = 1 (JA)' },
+    { name: 'v03', label: 'HAEUFIGKEIT: SPAZIERGANG', frage: 'Wie oft gehen Sie spazieren?', codes: [[1, 'NIE'], [2, 'SELTENER'], [3, 'JEDE WOCHE'], [4, 'TAEGLICH'], [-9, 'KEINE ANGABE']] },
+    { name: 'v04', label: 'WICHTIGKEIT: GESUNDHEIT', frage: 'Wie wichtig ist Ihnen Ihre Gesundheit?', codes: [[1, 'UNWICHTIG'], [2, 'WENIGER WICHTIG'], [3, 'WICHTIG'], [4, 'SEHR WICHTIG']] },
+    { name: 'v05', label: 'ZUFRIEDENHEIT: WOHNUNG', frage: 'Wie zufrieden sind Sie mit Ihrer Wohnung?', codes: ZUFRIEDEN },
+  ],
+  /** Codes je Person (Zeile) in der Reihenfolge v01 bis v05. */
+  daten: [
+    [1, 4, 3, 3, 4],
+    [2, -10, 4, 4, 5],
+    [1, 2, 1, 2, 3],
+    [1, 5, 2, 4, 4],
+    [1, -9, 3, 3, 2],
+    [2, -10, 4, 3, 4],
+    [1, 3, -9, 4, 5],
+    [1, 4, 2, 3, 3],
+  ],
+};
+
+/**
+ * Aufgabe 1, Schritt 2, Teil 1 „Wo steht die Antwort?“: die Zelle von Person 6 bei der Frage nach der Wohnung und was ihr Code heißt
+ * (Code 4, EHER ZUFRIEDEN; die Antwortmöglichkeit `anzahl` liest den Code als Anzahl). Teil 2 „Was steht in einer Spalte?“: Wie vielen
+ * der acht ist ihre Gesundheit sehr wichtig? (v04, Code 4, dreimal). Werte abgeleitet in anfassen.tsx, geprüft in content.test.ts und R.
+ */
+export const ANFASSEN_ZELLE = { person: 6, variable: 'v05', anzahl: 'Vier Personen sind mit ihrer Wohnung zufrieden.' };
+export const ANFASSEN_SPALTE = { variable: 'v04', wertelabel: 'SEHR WICHTIG' };
+
+/**
+ * Aufgabe 1, Schritt 6 „Für wen stehen die Befragten?“ (Plan §3.3, Schätzfrage zur Stichprobe): die Größenordnung der Grundgesamtheit.
+ * Keine ALLBUS-Zahl: Erwachsene in Privathaushalten in Deutschland, rund 70 Millionen (Statistisches Bundesamt, Bevölkerung ab 18 Jahren,
+ * Stand 31.12.2023, knapp 70 Mio.; in Privathaushalten etwas weniger). Im ALLBUS sind die jüngsten Befragten 18 (age, gültige Werte 18 bis 99). 70 Millionen / 5.246 ≈ 13.343,
+ * „gut 13.000“. Alles in sitzung01-zahlen.R nachgerechnet.
+ */
+export const GRUNDGESAMTHEIT = { erwachsene: 70_000_000, jeBefragte: 13_000, alterMin: 18 };
+/** Stufen des Reglers mit Rückmeldung; richtig ist die Stufe mit `wert === GRUNDGESAMTHEIT.erwachsene`. */
+export const SCHAETZ_STUFEN: { wert: number; text: string; rueck: string }[] = [
+  { wert: DIM.rows, text: 'so viele, wie befragt wurden', rueck: 'Das sind nur die Befragten selbst. Für wie viele Menschen sollen sie sprechen?' },
+  ...[[50_000, '50.000'], [500_000, '500.000'], [5_000_000, '5 Millionen']].map(([wert, text]) => ({ wert: wert as number, text: text as string,
+    rueck: 'Zu wenig: Der ALLBUS soll für die Erwachsenen in ganz Deutschland sprechen, nicht für eine Stadt oder ein Bundesland.' })),
+  ...[[20_000_000, '20 Millionen'], [40_000_000, '40 Millionen']].map(([wert, text]) => ({ wert: wert as number, text: text as string,
+    rueck: 'Noch zu wenig: In Deutschland leben gut 80 Millionen Menschen, und die meisten davon sind erwachsen.' })),
+  { wert: 70_000_000, text: '70 Millionen', rueck: '' },
+  { wert: 85_000_000, text: '85 Millionen', rueck: 'Das sind ungefähr alle Menschen in Deutschland, auch Kinder und Jugendliche. Die jüngsten Befragten im ALLBUS sind 18.' },
+  { wert: 1_000_000_000, text: '1 Milliarde', rueck: 'So viele Menschen leben gar nicht in Deutschland.' },
+];
+
 /** Gültige Antworten, fehlende Werte und alle Befragten einer Tabelle. */
 export function freqTotals(f: Freq) {
   const valid = f.rows.filter(r => r.value >= 0).reduce((s, r) => s + r.n, 0);
@@ -337,11 +397,12 @@ export const QUESTIONS: Record<'a1' | 'a2' | 'a3' | 'a4', Question[]> = {
       { short: 'gültige Antworten pt03', help: 'Schritt 3, Zeile Total valid.' }),
     choice('a3-tnz', 'Was heißt TNZ: SPLIT bei pt03?', [
       ['wollte', 'Die Person wollte nicht antworten.'],
+      ['filter', 'Die Frage passte nicht zu einer früheren Antwort (Filter); darum wurde sie ihr nicht gestellt.'],
       ['split', 'Die Frage stand nicht in ihrer Fassung des Fragebogens; sie wurde ihr gar nicht gestellt.'],
       ['verloren', 'Die Antwort ist verloren gegangen.'],
     ], 'split',
-    'Genau: Der ALLBUS hat mehrere Fassungen des Fragebogens. Wer nicht antworten wollte, hat KEINE ANGABE (−9).',
-    'TNZ heißt ‚trifft nicht zu‘: Die Frage kam bei dieser Person gar nicht vor. Nicht antworten wollen ist KEINE ANGABE (−9), verlorene Antworten sind DATENFEHLER (−42).',
+    'Genau: Der ALLBUS hat mehrere Fassungen des Fragebogens. Ein Filter hätte den Code TNZ: FILTER (−10); wer nicht antworten wollte, hat KEINE ANGABE (−9).',
+    'TNZ heißt ‚trifft nicht zu‘: Die Frage kam bei dieser Person gar nicht vor. Warum, sagt das Wort nach dem Doppelpunkt; ein Filter hätte den Code TNZ: FILTER (−10). Nicht antworten wollen ist KEINE ANGABE (−9), verlorene Antworten sind DATENFEHLER (−42).',
     { short: 'TNZ: SPLIT', help: 'Grundlage 3b.' }),
   ],
   a4: [
@@ -556,4 +617,156 @@ export const PANES: { id: 'skript' | 'konsole' | 'env' | 'files'; button: string
   { id: 'konsole', button: 'Konsole', name: 'Konsole', where: 'unten links', text: 'Hier führt R den Code aus und antwortet, auch mit Fehlermeldungen. Was du direkt hier tippst, ist nach dem Schließen weg.' },
   { id: 'env', button: 'Environment', name: 'Environment', where: 'oben rechts', text: 'Zeigt alle Objekte, die R gerade kennt. Nach dem Einlesen steht hier `allbus`, dahinter, wie viele Befragte (obs.) und Variablen (variables) der Datensatz hat.' },
   { id: 'files', button: 'Files und Viewer', name: 'Files, Plots, Viewer, Help', where: 'unten rechts', text: 'Files zeigt die Dateien in deinem Projektordner, Plots deine Grafiken, Viewer das Codebuch aus `codebook()`, Help die Hilfeseiten.' },
+];
+
+/* =============================================================================================
+   Lernpfad, Kursplan (26.11.2026; Plan docs/entwicklung/plaene/2026-11-26-begriffsaufbau-kurs.md §3.3, Regeln
+   docs/entwicklung/arbeitsregeln/regeln.md). Kern im Reiter „Aufgaben“, der Rest im Reiter „Übungsaufgaben“. Die Atlas-Seite bleibt, wie sie ist.
+   ============================================================================================= */
+
+/**
+ * Übung 2, Idee 3 im Lernpfad: die Bundesregierung statt des Bundestags. Den Bundestag (pt03) liest der Kern in Aufgabe 3; mit der
+ * Atlas-Frage a2-bundestag wäre die Übung nach dem Kern abgeschrieben. Neue Id, weil sich der Zielwert ändert. Labels geprüft in R.
+ */
+export const UEBUNG_FRAGEN: Question[] = [
+  choice('a2-regierung', 'Idee 3: Mit ‚der Politik‘ ist die Bundesregierung gemeint. Welche Variable nimmst du?', [['pe01', 'pe01'], ['pt03', 'pt03'], ['pt12', 'pt12'], ['st01', 'st01']], 'pt12',
+    'pt12, VERTRAUEN: BUNDESREGIERUNG. Gefunden erst mit ‚vertrauen‘; die Suche nach ‚politik‘ findet keine Vertrauensfrage. pt03 ist der Bundestag aus Aufgabe 3.',
+    'pe01 fand die Suche nach ‚politik‘, misst aber kein Vertrauen. Such mit `"vertrauen"` und lies die Labels der Treffer: Welches nennt die Bundesregierung?',
+    { short: 'Idee 3', help: 'Schritt 1, Suchwort `"vertrauen"`.' }),
+  /* Übung 3, Idee 1 (Aufgaben-Abgleich 28.11.2026): Die Atlas-Frage a2-horoskop fragt nach dem Namen der Variable; den zeigen im Lernpfad
+     die Vorlagen von Übung 3. Hier fragt sie, was die gefundene Variable misst, gelesen am Variablenlabel wie a2-angst. Id und Zielwert
+     bleiben (rh08b), damit gespeicherte Antworten passen; die Optionen beschreiben Fragen statt Namen. Labels geprüft in R (LABELS). */
+  choice('a2-horoskop', 'Idee 1: Was fragt die Variable, die `find_var()` mit dem Suchwort ‚horoskop‘ findet?', [
+    ['rh09b', 'Was die Befragten von Tarot-Karten und Wahrsagen halten.'],
+    ['la01', 'Wie viel die Befragten über Astrologie und Horoskope wissen.'],
+    ['rh08b', 'Was die Befragten von Astrologie und Horoskopen halten.'],
+  ], 'rh08b',
+    'Das Variablenlabel heißt HALTE VON: ASTROLOGIE, HOROSKOPE. Es fragt nach einer Meinung, genau nach dem, was Idee 1 wissen will. Ein Treffer, und er passt.',
+    'Lies das Variablenlabel in der Ausgabe von Schritt 2 Wort für Wort: Fragt es, was die Befragten wissen, oder, was sie von etwas halten? Und wovon ist die Rede?',
+    { short: 'Idee 1', help: 'Schritt 2, Spalte label.' }),
+];
+
+/**
+ * Fragen je Abschnitt im Lernpfad (Task-Id → Frage-Ids). Kern: a1, a2, a3 (7 Fragen). Übungen: u1 (Rechnen, RStudio), u2 (Idee 3 und 4),
+ * u3 (die Horoskop-Frage), a4 (Reparieren). a2-bundestag steht nur auf der Atlas-Seite (den Bundestag liest der Kern). a2-horoskop steht seit
+ * dem Aufgaben-Abgleich (28.11.2026) in Übung 3, in der Fassung aus UEBUNG_FRAGEN.
+ */
+export const KERN_FRAGEN = {
+  a1: ['a1-befragte', 'a1-variablen'], a2: ['a2-fluecht', 'a2-angst'], a3: ['a3-split', 'a3-gueltig-pt', 'a3-tnz'],
+  u1: ['a1-tage', 'a1-env'], u2: ['a2-regierung', 'a2-einsam'], u3: ['a2-horoskop', 'a3-code1', 'a3-kenne', 'a3-gueltig-rh'],
+  a4: ['a4-tarot', 'a4-nachbar', 'a4-freunde', 'a4-kirche', 'a4-plus'],
+} as const;
+
+/**
+ * Wortlaut je Frage im Lernpfad, Ersetzung für Ersetzung: Schrittnummern der neuen Abschnitte, Verweise auf Verstehen statt auf die
+ * Grundlagen, und kein Text nennt die Antwort einer anderen Frage (Test mit src/tasks/kit/antwortLecks.ts). kapitel.js wendet dieselben
+ * Ersetzungen an.
+ */
+export const TEXT_LERNPFAD: Record<string, [string, string][]> = {
+  // Aufgabe 1 (27.11.2026): Die Größe steht im Environment (Schritt 4), nicht in der Ausgabe von dim().
+  'a1-befragte': [['Führe in Schritt 2 `dim(allbus)` aus. Die erste Zahl nach `[1]` sind die Zeilen, also die Befragten.', 'Öffne in Schritt 4 das Environment. Die Zahl vor „obs.“ in der Zeile von `allbus` sind die Zeilen, also die Befragten.'],
+    ['Aus Schritt 2, erste Zahl.', 'Schritt 4, Environment, die Zahl vor „obs.“.']],
+  // Aufgabe 2 (Gegenlesung K01, Nr. 9): Stamm und Hilfe nennen das gefundene Suchwort und die Treffer nicht; die Rückmeldungen dürfen es.
+  'a2-fluecht': [['Idee 2: Wie viele Treffer findet `find_var()` mit dem Suchwort `"fluecht"`?', 'Idee 2: Wie viele Treffer findet `find_var()` bei deiner dritten Suche, mit den ersten sieben Buchstaben von ‚fluechtling‘?'],
+    ['Schritt 2, Suchwort `"fluecht"`.', 'Schritt 2, deine dritte Suche.']],
+  // Idee 2 (27.11.2026): Die Zuzug-Option nennt nur, was im Label von mi05 steht; „begrenzen“ stünde erst in den Wertelabels.
+  'a2-angst': [['Idee 2: Messen mp16 bis mp19 die Angst vor Geflüchteten?', 'Idee 2: Messen die Variablen aus deiner dritten Suche die Angst vor Geflüchteten?'],
+    ['Nein, sie fragen, ob man den Zuzug begrenzen will.', 'Nein, sie fragen nur nach dem Zuzug von Kriegsflüchtlingen.'], ['Schritt 2, Labels der Treffer.', 'Schritt 2, Labels der Treffer deiner dritten Suche.']],
+  'a1-variablen': [['Die zweite Zahl nach `[1]` in Schritt 2 sind die Spalten, also die Variablen.', 'Die Zahl vor „variables“ im Environment (Schritt 4) sind die Spalten, also die Variablen.'],
+    ['Aus Schritt 2, zweite Zahl.', 'Schritt 4, Environment, die Zahl vor „variables“.']],
+  // Übung 1: ohne die Antworten von a1-befragte und a1-variablen.
+  'a1-tage': [['Setz in Schritt 3 beide Zahlen aus `dim(allbus)` ein, ohne Tausenderpunkt (`5246`), und lies die letzte Ausgabe.', 'Setz in Schritt 1 beide Zahlen aus dem Environment (Aufgabe 1, Schritt 4) ein, ohne Tausenderpunkt, und lies die letzte Ausgabe.'],
+    ['hast du `5.246` geschrieben.', 'hast du die Zahl der Befragten mit Tausenderpunkt geschrieben.'], ['Aus Schritt 3, letzte Zeile der Ausgabe.', 'Aus Schritt 1, letzte Zeile der Ausgabe.']],
+  'a1-env': [['„5246 obs. of 579 variables“', '„… obs. of … variables“'], ['(Grundlage 1a)', '(Verstehen zu Übung 1, „Vier Fenster“)'], ['Grundlage 1a, Fenster „Environment“.', 'Verstehen zu Übung 1, „Vier Fenster“.']],
+  // Übung 2: Idee 4 ist dort Schritt 2.
+  'a2-einsam': [['Schritt 4, Labels lesen.', 'Schritt 2, Labels lesen.']],
+  // Übung 3: Schritt 1 ist die Festlegung (28.11.2026), die Auszählung der Horoskop-Frage Schritt 4; ohne die Zahl aller Befragten.
+  // a3-code1: Die Rückmeldung umschreibt nicht, was die Variable fragt (das fragt a2-horoskop im selben Schritt).
+  'a3-code1': [['Schritt 2, Spalte Label.', 'Schritt 4, Spalte Label.'], ['Code 1 heißt VIEL: 169 Befragte halten viel von Horoskopen.', 'Code 1 heißt VIEL; diesen Code haben 169 Befragte.']],
+  'a3-kenne': [['Such in Schritt 2 unter', 'Such in Schritt 4 unter'], ['Schritt 2, unter Total valid.', 'Schritt 4, unter Total valid.']],
+  'a3-gueltig-rh': [['alle 5.246 minus 216', 'alle Befragten minus 216'], ['Schritt 2, Zeile Total valid.', 'Schritt 4, Zeile Total valid.']],
+  // Aufgabe 3 (ohne Festlegung): Die Vorlage in Schritt 2 zählt pt03 schon aus; es gibt nichts zu tauschen.
+  'a3-split': [[' Hast du in Schritt 3 `pt03` eingesetzt?', ' Die Zeilen stehen in Schritt 2 unter ‚Total valid‘.'], ['Schritt 3, Zeile −11.', 'Schritt 2, Zeile −11.']],
+  'a3-gueltig-pt': [['Lies in Schritt 3 die Zeile ‚Total valid‘. Steht dort 5030, hast du noch rh08b ausgezählt: Tausch die markierte Stelle gegen `pt03`.', 'Lies in Schritt 2 die Zeile ‚Total valid‘, nicht ‚Total‘: Total sind alle Befragten.'], ['Schritt 3, Zeile Total valid.', 'Schritt 2, Zeile Total valid.']],
+  'a3-tnz': [['Grundlage 3b.', 'Verstehen zu Aufgabe 3, „Fehlende Werte“.']],
+  // Übung 4: „Erst festlegen“ ist Schritt 1, die vier Reparaturen sind Schritt 2 bis 5.
+  'a4-tarot': [['Schritt 1, Zeile −6.', 'Schritt 2, Zeile −6.']],
+  'a4-nachbar': [['Schritt 2.', 'Schritt 3.']],
+  'a4-freunde': [['Schritt 3, Value 7.', 'Schritt 4, Value 7.']],
+  'a4-kirche': [['Schritt 4.', 'Schritt 5.']],
+  'a4-plus': [['(Grundlage 4b)', '(Verstehen zu Übung 4, „Die häufigsten Meldungen“)'], ['Grundlage 4b, „Wenn die Konsole + zeigt“.', 'Verstehen zu Übung 4, „Wenn die Konsole + zeigt“.']],
+};
+const ersetzenLP = (t: string, paare: [string, string][] = []) => paare.reduce((s, [a, b]) => s.split(a).join(b), t);
+/** Ein Text einer Frage im Wortlaut des Lernpfads (wie kapitel.js). */
+export const lernpfadText = (id: string, t: string) => ersetzenLP(t, TEXT_LERNPFAD[id]);
+
+/** Festlegungen im Lernpfad (Ids wie PREDICTIONS) und ihre Auflösung; sie erscheint, wenn alle Fragen des Abschnitts richtig sind.
+ *  Aufgabe 3 hat im Lernpfad keine Festlegung mehr (Gegenlesung K01, Nr. 6). Die alte Festlegung „Wem wurde die Frage gestellt?“ steht seit
+ *  dem Aufgaben-Abgleich (28.11.2026) in Übung 3, für die Horoskop-Frage (Schritt u3-p, eigene Id u3-fest: andere Variable als a3-fest; eigene Schritt-Id seit der Nachbesserung
+ *  vom 28.11., weil ein alter Haken bei a3-p zur Festlegung zu pt03 gehört). */
+export const VORHERSAGE_LERNPFAD: Record<'a1' | 'a2' | 'a3' | 'a4' | 'u3', { id: string; prompt: string; options: string[] }> = {
+  ...PREDICTIONS,
+  u3: { id: 'u3-fest', prompt: 'Wie vielen Befragten wurde die Frage gestellt, was sie von Horoskopen halten?', options: PREDICTIONS.a3.options },
+};
+export const AUFLOESUNG_LERNPFAD: Record<'a1' | 'a2' | 'a4' | 'u3', string> = {
+  a1: 'Der ALLBUS 2023 hat 5.246 Menschen befragt, also etwa 5.000.',
+  a2: A2_ALL_RIGHT,
+  a4: 'Eine Fehlermeldung ist eine Auskunft: Lies, wo und was, und schau auf den Namen in Anführungszeichen.',
+  u3: 'Allen: Bei der Horoskop-Frage steht unter ‚Total valid‘ keine Zeile mit TNZ. Wer dort fehlt, wurde gefragt und hat keine gültige Antwort gegeben, etwa weil er Horoskope nicht kennt. Gefragt und gültig geantwortet sind zweierlei.',
+};
+
+/** Hilfe in drei Stufen je Abschnitt. Stufe 1 ohne Lösung; Stufe 2 und 3 nennen nur Antworten des eigenen Abschnitts. */
+export const HINTS_LERNPFAD: Record<keyof typeof KERN_FRAGEN, [string, string, string]> = {
+  a1: [
+    'Eine Zeile ist eine befragte Person, eine Spalte eine Variable. Das Environment in Schritt 4 zeigt, wie viele es von beidem gibt.',
+    'Beide Zahlen stehen im Environment in der Zeile von `allbus`: vor „obs.“ die Zeilen, vor „variables“ die Spalten. Tipp sie so ein, wie sie dort stehen.',
+    'Im Environment steht `allbus` mit „5246 obs. of 579 variables“: 5.246 Befragte (Zeilen) und 579 Variablen (Spalten).',
+  ],
+  a2: [
+    HINTS.a2[0],
+    'Verstehen zu Aufgabe 2, „Kein Treffer? Anders suchen“: ‚bücher‘ gegen ‚buecher‘, dazu ein kurzer Wortanfang. In der Ausgabe steht rechts das Variablenlabel; lies es Wort für Wort.',
+    '`"flüchtling"` findet nichts, `"fluecht"` findet 5 Treffer: mi05 (Zuzug begrenzen) und mp16 bis mp19 (Chance oder Risiko). Angst misst keine davon genau; ob du sie trotzdem nimmst, begründest du mit den Labels.',
+  ],
+  a3: [
+    'In der Ausgabe stehen oben die Antworten, dann ‚Total valid‘, darunter die fehlenden Werte mit negativen Codes. Welche Zeile sagt ‚nicht gefragt‘, welche ‚gefragt, aber nicht geantwortet‘? Das hast du in Schritt 1 an der kleinen Befragung geübt.',
+    'Alles steht in der Ausgabe von Schritt 2: die Zeile mit TNZ unter ‚Total valid‘, die gültigen Antworten in ‚Total valid‘ selbst. Das Wort nach dem Doppelpunkt von TNZ sagt, warum die Frage nicht gestellt wurde.',
+    '1.596 Befragten wurde die Frage nicht gestellt (−11 TNZ: SPLIT), gefragt wurden also 3.650, gut zwei Drittel; gültig geantwortet haben 3.592. TNZ: SPLIT heißt: Die Frage stand nicht in ihrer Fassung des Fragebogens.',
+  ],
+  u1: [
+    'R rechnet wie ein Taschenrechner, und mit `<-` merkt es sich ein Ergebnis unter einem Namen. Welches Fenster in RStudio zeigt alle Namen, die R sich gemerkt hat?',
+    'Setz in Schritt 1 die beiden Zahlen aus dem Environment (Aufgabe 1, Schritt 4) ein, ohne Tausenderpunkt: Für R ist der Punkt ein Komma. Die letzte Zeile der Ausgabe sind die Tage. Zu RStudio: Verstehen zu Übung 1, „Vier Fenster“.',
+    'R antwortet mit 3037434 Zellen und 35.15549 Tagen, also gut 35 Tage. In RStudio steht `allbus` im Environment oben rechts, dahinter die Zahl der Befragten (obs.) und der Variablen (variables).',
+  ],
+  u2: [
+    'Ein Treffer ist erst ein Kandidat. Lies jedes Label Wort für Wort: Steht dein Suchwort als eigenes Wort da oder mitten in einem anderen?',
+    'Bei Idee 3 findet ‚politik‘ keine Frage zum Vertrauen; such mit ‚vertrauen‘ und lies, worauf sich jedes Vertrauen bezieht. Bei Idee 4 liest du die Labels der Treffer von ‚einsam‘, ‚allein‘ und ‚freund‘.',
+    'Idee 3: `"politik"` findet 8 Treffer ohne Vertrauen, `"vertrauen"` 16, darunter pt03 (Bundestag), pt12 (Bundesregierung) und pt15 (Parteien); für die Bundesregierung nimmst du pt12. Idee 4: `"einsam"` findet nur dp03 (gemEINSAMer Haushalt), `"allein"` nur xs01 (Interview allein), `"freund"` li04 (Freunde wichtig): Keine Variable misst Einsamkeit.',
+  ],
+  u3: [
+    'Erst finden, dann lesen: Die Suche nach ‚horoskop‘ zeigt dir den Namen der Variable und ihr Variablenlabel, `frequency()` dann ihre Codes. Unter ‚Total valid‘ stehen die fehlenden Werte.',
+    'Was die Variable fragt, steht in der Ausgabe von Schritt 2 in der Spalte label. Codes stehen in der Ausgabe von Schritt 4 in Spalte Value, Wertelabels in Label, Anzahlen in N. Die gültigen Antworten zählt die Zeile ‚Total valid‘, nicht ‚Total‘.',
+    'rh08b fragt, was die Befragten von Astrologie und Horoskopen halten (HALTE VON: ASTROLOGIE, HOROSKOPE). Code 1 heißt VIEL; 178 kennen Horoskope nicht (−6 KENNE ICH NICHT, ein fehlender Wert); gültig geantwortet haben 5.030. Eine Zeile mit TNZ gibt es nicht: Gefragt wurden alle.',
+  ],
+  a4: [
+    'Jede Meldung nennt einen Namen in Anführungszeichen oder Backticks. Genau dort steckt der Fehler. Vergleiche die Schreibweise mit den Vorlagen, die schon liefen.',
+    'Verstehen zu Übung 4, „Die häufigsten Meldungen“: Jede der vier Meldungen steht dort fast wörtlich, nur mit einem anderen Namen. Die Tabelle ‚R meldet einen Fehler‘ unter der Aufgabe sagt dir, was hilft.',
+    HINTS.a4[2],
+  ],
+};
+
+/**
+ * Prüf dich selbst im Lernpfad: Verweise auf Verstehen statt auf die Grundlagen. Frage 3 fragt nach TNZ: FILTER (lm30) statt nach
+ * TNZ: SPLIT, und Frage 4 nennt keinen Scheintreffer von Idee 4: Beides wären Antworten aus Aufgabe 3 und Übung 2. Dazu eine Frage zur
+ * Stichprobe (Aufgabe 1, Schritt 6).
+ */
+export const SELF_TEST_LERNPFAD: typeof SELF_TEST = [
+  { ...SELF_TEST[0], why: SELF_TEST[0].why.replace('(Vorweg: R lesen)', '(Werkzeug: R lesen)') },
+  { ...SELF_TEST[1], why: SELF_TEST[1].why.replace('(Grundlage 2)', '(Verstehen zu Aufgabe 2)') },
+  { question: `Bei der Frage lm30 (Internet mit dem Smartphone) steht ‚−10 TNZ: FILTER‘ bei ${TNZ.lm30Filter} Befragten. Was heißt das?`,
+    options: [`${TNZ.lm30Filter} wollten nicht antworten`, `${TNZ.lm30Filter} wurde die Frage nicht gestellt, weil eine frühere Antwort nicht passte`, `${TNZ.lm30Filter} haben ‚weiß nicht‘ gesagt`], answer: 1,
+    why: 'TNZ heißt ‚trifft nicht zu‘, FILTER: Eine frühere Frage hat entschieden, wer gefragt wird. Nach dem Smartphone fragt man nur, wer das Internet nutzt. Nicht antworten wollen ist KEINE ANGABE (Verstehen zu Aufgabe 3).' },
+  { ...SELF_TEST[3], why: '‚tier‘ findet RESPEKTIEREN: Die Buchstaben passen, das Thema nicht. Ein Treffer ist ein Kandidat (Verstehen zu Aufgabe 2).' },
+  { ...SELF_TEST[4], why: SELF_TEST[4].why.replace('(Grundlage 1d)', '(Verstehen zu Übung 1, „Pakete“)') },
+  { question: 'Du rechnest mit dem ALLBUS einen Anteil aus. Für wen gilt diese Zahl zuerst?', options: ['für die Befragten', 'für alle Menschen in Deutschland', 'für alle Erwachsenen in Europa'], answer: 0,
+    why: 'Die Befragten sind eine Stichprobe. Was im Datensatz steht, gilt zuerst für sie. Wie man von ihnen auf alle schließt, für die sie sprechen sollen, baust du in Sitzung 5 auf (Verstehen zu Aufgabe 1).' },
 ];

@@ -10,3 +10,6 @@ Statistikatlas-Prototyp.html
 *.zsav
 !src/sandbox/fixtures/*.sav
 *.tsbuildinfo
+
+# lokale Werkzeug-Einstellungen
+.claude/

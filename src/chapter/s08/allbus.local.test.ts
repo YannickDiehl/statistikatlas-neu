@@ -12,7 +12,7 @@ import { reliability, rowMeans, rowSums } from '../../tasks/kit/reliability';
 import {
   A4, FR03B_REV, FR_AGREE, FR_IDS, INGLE_CODE_MEAN, INGLE_NOT_GENERATED, INGLE_SHARES, LAB, LAB_ALPHA_WITHOUT_FR08, LAB_N, MM_IDS, MM_REL,
   MP_DESCRIBE_W, MP_INDEX, MP_INDEX_N, MP_INDEX_W, MP_RISK, MP_SUM_RANGE, MP_THIRDS_PERCENT, MP_VALID, PA_IDS, PA_REL, PN_CLOSE, PN_COR,
-  PN_IDS, PN_MEAN_COR, PN_RBAR, PN_REL, POP,
+  PN_IDS, PN_MEAN_COR, PN_RBAR, PN_REL, POP, PA_COR,
 } from './content';
 
 const file = process.env.ALLBUS_SAV;
@@ -160,6 +160,8 @@ test('aufgabe 2: reliability of the seven statements, without pa29, weighted alp
   assert.deepEqual([r3(without.alpha), r3(without.omega), without.n], [PA_REL.without29.alpha, PA_REL.without29.omega, PA_REL.without29.n]);
   assert.equal(r3(reliability(pa, weights(), { omega: false }).alpha), PA_REL.alphaWeighted);
   assert.equal(r2(agree('pa29')), PA_REL.pa29Agree);
+  // Lernpfad, Übung 4: die Korrelationsmatrix der sieben Aussagen (Inter-Item Correlation Matrix)
+  PA_COR.forEach((row, i) => row.forEach((r, j) => assert.equal(r3(rel.cor[i][j]), r, `${PA_IDS[i]} × ${PA_IDS[j]}`)));
 });
 
 test('aufgabe 3: statements on Islam and Muslims before and after reversing mm02 and mm05', { skip }, () => {

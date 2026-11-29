@@ -1,0 +1,113 @@
+/* Kapitel 2, „Zum Anfassen“ (anfassen.tsx, Kursplan 26.11.2026): nur die Teile dieses Kapitels. Rahmen, Stufen, Knöpfe, Legende,
+   Auftrag und SVG-Text kommen aus dem Baukasten (lernpfad/react/anfassen/anfassen.css).
+   Farben wie die Bilder von Sitzung 2: Fragebogen weiß mit Kreuz in Orange, Werte blau wie die Steine, Zeile orange, fehlende Werte
+   weiß gestrichelt. Formen tragen die Bedeutung mit (Rahmen = Zeile, dicker Rahmen = Zelle, gestrichelt = Missing-Code).
+   Element-Regeln mit .af davor: .chapter p/fieldset/:is(button,input) aus src/chapter/chapter.css haben (0,1,1). */
+
+/* ---------- Teil 1: der ausgefüllte Fragebogen ---------- */
+.af .k2-bogen{margin:10px 0 0;background:#fff;border:1.5px solid #B9B2A6;border-radius:6px;padding:10px 14px 14px;max-width:640px;box-shadow:3px 4px 0 #EFE6DA}
+.af .k2-bogen-kopf{margin:0;font:800 14px/1.3 var(--sans);color:var(--mute);letter-spacing:.04em;text-transform:uppercase}
+.af .k2-frage{margin:14px 0 0}
+.af .k2-frage-text{margin:0;font-weight:800;color:var(--ink);font-size:15.5px;line-height:1.35}
+.af .k2-kreuze{display:flex;flex-wrap:wrap;gap:2px 18px;margin:4px 0 0;padding:0;list-style:none}
+.af .k2-kreuz{display:inline-flex;align-items:center;gap:8px;min-height:32px;color:var(--txt)}
+.af .k2-kaestchen{flex:none;width:20px;height:20px;border:1.5px solid #5F6A74;border-radius:2px;background:#fff}
+.af .k2-kaestchen.an{background:
+  linear-gradient(45deg,transparent 42%,#D9741F 42%,#D9741F 58%,transparent 58%),
+  linear-gradient(-45deg,transparent 42%,#D9741F 42%,#D9741F 58%,transparent 58%),#fff}
+.af .k2-eingetragen{margin:4px 0 0;color:var(--txt)}
+.af .k2-handschrift{display:inline-block;min-width:2.4em;padding:0 6px;border-bottom:2px solid #B9B2A6;font:600 19px var(--mono);color:#2C4A8A;text-align:center}
+.af .k2-varname{margin:2px 0 0;font:600 13px var(--mono);color:var(--mute)}
+
+/* ---------- Teil 1: die Datenmatrix mit Zeile 4 zum Eintragen ---------- */
+.af .k2-matrix-rahmen{margin:12px 0 0;max-width:100%;overflow-x:auto;border-radius:6px}
+.af .k2-matrix-rahmen:focus-visible,.af .k2-tafel-rahmen:focus-visible{outline:3px solid var(--blaud);outline-offset:2px}
+.af .k2-matrix{border-collapse:separate;border-spacing:0;font-variant-numeric:tabular-nums}
+.af .k2-matrix th,.af .k2-matrix td{padding:0;text-align:center;vertical-align:middle;border:0}
+.af .k2-matrix thead th{padding:2px 2px 4px}
+.af .k2-matrix .k2-name{display:inline-block;padding:6px 4px;font:700 14px var(--mono);color:var(--ink)}
+.af .k2-matrix tbody th{padding:0 8px 0 4px;font:600 14px var(--mono);color:var(--mute);text-align:right;white-space:nowrap}
+.af .k2-matrix tbody th small{display:block;font:700 12px var(--sans);color:#8a4a2c}
+.af .k2-zelle{display:flex;align-items:center;justify-content:center;min-width:52px;min-height:36px;margin:3px;padding:2px 4px;
+  background:#85B7EB;border:1px solid #042C53;color:#042C53;font:700 15px var(--mono)}
+.af .k2-zelle.k2-fehlt{background:#fff;border:1.5px dashed #5F6A74;color:#5F6A74}
+.af .k2-du-zeile th,.af .k2-du-zeile td{background:#FDF1DF;border-top:3px solid #E6A033;border-bottom:3px solid #E6A033}
+.af .k2-du-zeile th{border-left:3px solid #E6A033}
+.af .k2-du-zeile td:last-child{border-right:3px solid #E6A033}
+.af input.k2-zelle-eingabe{display:block;width:3.6em;min-height:40px;margin:4px;padding:2px 4px;font:700 16px var(--mono);text-align:center;
+  border:2px solid #9aa4ad;border-radius:6px;background:#fff;color:var(--ink)}
+.af input.k2-zelle-eingabe:focus-visible{outline:3px solid var(--blaud);outline-offset:1px}
+.af input.k2-zelle-eingabe:disabled{background:#85B7EB;border-color:#042C53;color:#042C53;opacity:1}
+.af .k2-richtig{display:block;font:800 12.5px var(--sans);color:#2f7a4f;white-space:nowrap;padding:0 2px 3px}
+
+/* ---------- Teil 1: das Codebuch des Beispiels (28.11.2026: Tabelle wie codebook()) ---------- */
+.af .k2-eintrag-titel{margin:14px 0 0;font-weight:800;color:var(--ink);font-size:14.5px}
+/* Die Tabelle selbst (Klassen k2-cb-…) steht in codebuch.css, weil Verstehen sie auch nutzt (pa02a). */
+
+/* ---------- Teil 2: sechs Variablen sortieren ---------- */
+.af .k2-karten{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:10px;margin:12px 0 0}
+.af .k2-karte{margin:0;padding:8px 12px 10px;border:1.5px solid var(--line);border-radius:10px;background:#fff;min-width:0}
+.af .k2-karte legend{padding:0 4px;font-weight:800;color:var(--ink);font-size:15px}
+.af .k2-karte legend code{font-size:14px}
+.af .k2-karte-codes{margin:2px 0 6px;font:12.5px/1.45 var(--mono);color:var(--txt);overflow-wrap:anywhere}
+.af .k2-felder{display:flex;flex-direction:column;gap:0}
+.af .k2-feld{display:flex;align-items:center;gap:8px;min-height:36px;cursor:pointer;color:var(--txt);font-size:15px}
+.af .k2-feld input{flex:none;width:20px;height:20px;margin:0;accent-color:var(--ink)}
+.af .k2-karte:disabled .k2-feld,.af .k2-geht-spalte:disabled .k2-feld{cursor:default}
+
+/* ---------- Teil 2 und 3: die Tafel ---------- */
+.af .k2-tafel-rahmen{margin:14px 0 0;max-width:100%;overflow-x:auto;border-radius:8px}
+.af .k2-tafel{margin:0;border-collapse:collapse;font-size:15px;min-width:420px}
+.af .k2-tafel caption{text-align:left;font-weight:800;color:var(--ink);padding:0 0 6px}
+.af table.daten.k2-tafel :is(th,td){padding:6px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.af .k2-tafel thead th{background:#F4F1D8}
+.af .k2-geht{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:12px 0 0}
+.af .k2-geht-spalte{margin:0;padding:8px 10px 10px;border:1.5px solid var(--line);border-radius:10px;background:#fff;min-width:0}
+.af .k2-geht-spalte legend{padding:0 4px;font-weight:800;color:var(--ink);font-size:14.5px}
+.af .k2-geht .k2-feld{font-size:14.5px;align-items:flex-start;padding:4px 0}
+.af .k2-geht .k2-feld input{margin-top:2px}
+
+/* ---------- Lehrbuch-Bild und Legenden-Zeichen ---------- */
+.af-svg .k2-z-zeile{fill:#FDF1DF;stroke:#E6A033;stroke-width:2.5}
+.af-svg .k2-z-zelle{fill:#fff;fill-opacity:.6;stroke:#1E2D3C;stroke-width:2.5}
+.af-svg .k2-l-x{font-family:var(--mono);font-size:14px;fill:#1E2D3C}
+.af-svg .k2-l-index{font-size:10px}
+
+@media (max-width:760px){
+  .af .k2-geht{grid-template-columns:1fr}
+}
+@media (max-width:520px){
+  .af .k2-bogen{padding:8px 10px 12px}
+  .af .k2-kreuze{flex-direction:column;gap:0}
+  .af .k2-matrix tbody th{padding:0 4px 0 0;font-size:13px}
+  .af .k2-matrix .k2-name{font-size:12px;padding:6px 1px}
+  .af .k2-zelle{min-width:34px;margin:2px;padding:2px;font-size:14px}
+  .af input.k2-zelle-eingabe{width:2.7em;margin:3px 1px;padding:2px 1px;font-size:15px}
+  .af .k2-matrix tbody th small{font-size:11px}
+  .af .k2-karten{grid-template-columns:1fr}
+  .af .k2-tafel{font-size:13.5px;min-width:330px}
+  .af table.daten.k2-tafel :is(th,td){padding:5px 4px}
+}
+
+/* Erzwungene Farben: Systemfarben, Rahmen und Strichelung tragen die Unterschiede. */
+@media (forced-colors:active){
+  .af .k2-bogen{border-color:CanvasText;box-shadow:none}
+  .af .k2-kaestchen{border-color:CanvasText;forced-color-adjust:none;background:Canvas}
+  .af .k2-kaestchen.an{background:CanvasText}
+  .af .k2-zelle{background:Canvas;border-color:CanvasText;color:CanvasText}
+  .af .k2-zelle.k2-fehlt{border-color:GrayText}
+  .af .k2-du-zeile th,.af .k2-du-zeile td{background:Canvas;border-color:Highlight}
+  .af input.k2-zelle-eingabe,.af input.k2-zelle-eingabe:disabled{background:Canvas;color:CanvasText;border-color:CanvasText}
+  .af .k2-richtig{color:CanvasText}
+  .af .k2-karte,.af .k2-geht-spalte{border-color:CanvasText}
+  .af .k2-tafel thead th{background:Canvas}
+  .af-svg .k2-z-zeile{fill:Canvas;stroke:CanvasText}
+  .af-svg .k2-z-zelle{fill:none;stroke:Highlight;stroke-width:3.5}
+  .af-svg .k2-l-x{fill:CanvasText}
+}
+
+/* Touch (Stufe 2b): Eingabefelder der Zeile und Wahlfelder mindestens 44 px hoch. */
+@media (pointer:coarse){
+  .af input.k2-zelle-eingabe{min-height:44px}
+  .af .k2-feld{min-height:44px}
+}

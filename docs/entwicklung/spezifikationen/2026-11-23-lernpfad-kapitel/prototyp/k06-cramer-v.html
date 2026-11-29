@@ -1,0 +1,732 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prototyp K06: Von Chi-Quadrat zu Cramér-V</title>
+<style>
+:root{--ink:#1E2D3C;--txt:#2B3540;--paper:#FFFDF9;--side:#FFF6EC;--line:#EFE6DA;--line2:#E3D6C4;--mute:#5F6A74;
+  --blau:#86B9DE;--blaud:#2C6CA8;--blauh:#EAF5FC;--gruen:#8FCBA6;--gruend:#2f7a4f;--gruenh:#EDF8F1;--gelb:#FFE7A3;--gelbd:#7a5c0c;--gelbh:#FFF6DA;
+  --lila:#A79FE2;--lilad:#5b4fb0;--lilah:#F1EFFC;--rot:#a0452f;--roth:#fdeeea}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--txt);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:920px;margin:0 auto;padding:24px 16px 80px}
+h1{font-size:26px;color:var(--ink);margin:0 0 4px}
+h2{font-size:21px;color:var(--ink);margin:36px 0 6px;padding-top:12px;border-top:2px solid var(--line)}
+h3{font-size:17px;color:var(--ink);margin:0}
+.hinweis{background:var(--gelbh);border:1.5px solid var(--gelb);border-radius:12px;padding:10px 14px;font-size:14.5px}
+.info{background:var(--side);border-radius:12px;padding:12px 16px;margin:10px 0 14px}
+.af{border:2px solid var(--line2);border-radius:16px;padding:16px;margin:14px 0;background:#fff}
+.marke{display:inline-block;background:var(--gelb);color:var(--gelbd);font-weight:700;font-size:13px;border-radius:6px;padding:1px 8px;margin-right:6px}
+.auftrag{margin:8px 0 12px}
+.satz{background:var(--gruenh);border-left:4px solid var(--gruen);padding:8px 12px;border-radius:8px;margin-top:10px}
+.satz b{color:var(--gruend)}
+.meldung{min-height:1.4em;margin:6px 0;font-weight:600}
+.meldung.ok{color:var(--gruend)} .meldung.nein{color:var(--rot)}
+button{font:inherit;cursor:pointer}
+.knopf{background:var(--ink);color:#fff;border:0;border-radius:10px;padding:8px 16px;font-weight:600;min-height:44px}
+.knopf.hell{background:#fff;color:var(--ink);border:1.5px solid var(--line2)}
+.knoepfe{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.reihe{display:flex;gap:20px;flex-wrap:wrap;align-items:flex-start}
+table.kt{border-collapse:collapse;margin:8px 0;font-variant-numeric:tabular-nums}
+.kt caption{font-weight:700;color:var(--ink);text-align:left;padding-bottom:4px}
+.kt th,.kt td{border:1.5px solid var(--line2);padding:4px 6px;text-align:center;min-width:58px}
+.kt thead th{background:var(--side);font-size:13.5px}
+.kt th[scope=row]{background:var(--side);text-align:left}
+.kt .rand{background:#FAF6EF;font-weight:700;color:var(--mute)}
+.kt small{display:block;color:var(--lilad);font-weight:700;font-size:12.5px}
+.wahl label{display:block;padding:6px 8px;border:1.5px solid var(--line2);border-radius:10px;margin:6px 0;cursor:pointer;min-height:44px}
+.wahl input{margin-right:8px}
+.skizze{color:var(--mute);font-size:14px;font-style:italic}
+.varianten{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.varianten button{border:2px solid var(--line2);background:#fff;border-radius:10px;padding:8px 14px;font-weight:600;min-height:44px}
+.varianten button[aria-selected=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.chi-gross{font-size:20px;font-weight:700;color:var(--ink)}
+
+/* ---------- Formel zum Einsetzen ---------- */
+.formel-karte{border:2px solid var(--line2);border-radius:14px;background:#FCFAF6;padding:14px 12px 10px;margin:10px 0}
+.formel{display:flex;align-items:center;justify-content:safe center;gap:10px;font-size:22px;color:var(--ink);flex-wrap:nowrap;overflow-x:auto;padding:4px 0 8px}
+.f-lhs{font-weight:700;white-space:nowrap}
+.f-wurzel{display:inline-flex;align-items:stretch}
+.f-radix{font-size:2.3em;line-height:1;align-self:center;margin-right:-3px;font-weight:300}
+.f-radikand{border-top:2.5px solid var(--ink);padding:6px 6px 0;display:flex;align-items:center}
+.f-bruch{display:inline-flex;flex-direction:column;align-items:center}
+.f-z{border-bottom:2.5px solid var(--ink);padding:2px 8px 6px;display:flex;align-items:center;gap:6px}
+.f-n{padding-top:6px;display:flex;align-items:center;gap:6px;white-space:nowrap}
+.f-op{color:var(--mute);font-weight:400}
+.f-klammer{font-size:1.3em;font-weight:300;color:var(--mute)}
+.f-hoch{font-size:.6em;align-self:flex-start;color:var(--ink);font-weight:700}
+.slot{--f:var(--lila);--fh:var(--lilah);display:inline-flex;flex-direction:column;align-items:center;justify-content:center;min-width:64px;min-height:52px;
+  border:2.5px dashed var(--f);border-radius:10px;background:#fff;padding:2px 8px;line-height:1.1;color:var(--ink)}
+.slot .slot-wert{font-size:19px;font-weight:700;font-variant-numeric:tabular-nums}
+.slot .slot-name{font-size:11.5px;color:var(--mute);font-weight:600}
+.slot.voll{border-style:solid;background:var(--fh)}
+.slot.aktiv{outline:3px solid var(--ink);outline-offset:2px}
+.slot.falsch{border-color:var(--rot);background:var(--roth)}
+.slot.f-lila{--f:var(--lilad);--fh:var(--lilah)} .slot.f-blau{--f:var(--blaud);--fh:var(--blauh)} .slot.f-gelb{--f:#c99a1c;--fh:var(--gelbh)} .slot.f-gruen{--f:var(--gruend);--fh:var(--gruenh)}
+.bausteine{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:6px 14px;margin:6px 0 0;padding:0;list-style:none;font-size:14px}
+.bausteine li{display:flex;gap:8px;align-items:flex-start}
+.punkt{flex:none;width:14px;height:14px;border-radius:4px;margin-top:4px}
+.punkt.f-lila{background:var(--lilad)} .punkt.f-blau{background:var(--blaud)} .punkt.f-gelb{background:#c99a1c} .punkt.f-gruen{background:var(--gruend)}
+.formel-text{font-size:13.5px;color:var(--mute);text-align:center;margin:2px 0 6px}
+.quelle{min-width:44px;min-height:40px;border:1.5px solid transparent;border-radius:8px;background:transparent;font-weight:600;font-variant-numeric:tabular-nums;color:var(--ink);padding:2px 6px}
+.quelle:hover,.quelle:focus-visible{border-color:var(--ink);background:#fff}
+.quellen-chips{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0}
+.quellen-chips .quelle{border:1.5px solid var(--line2);background:#fff;border-radius:999px;padding:6px 14px;min-height:44px}
+.rechenweg{margin:10px 0 0;padding:0;list-style:none}
+.rechenweg li{display:grid;grid-template-columns:minmax(0,1fr);gap:2px;border-left:4px solid var(--line2);padding:6px 12px;margin:6px 0;background:#fff;border-radius:0 8px 8px 0}
+.rechenweg .rw-rechnung{font-variant-numeric:tabular-nums;font-weight:700;color:var(--ink)}
+.rechenweg .rw-warum{font-size:14.5px}
+.rechenweg li.f-lila{border-color:var(--lilad)} .rechenweg li.f-blau{border-color:var(--blaud)} .rechenweg li.f-gelb{border-color:#c99a1c} .rechenweg li.f-gruen{border-color:var(--gruend)}
+.mal-knoepfe button[aria-pressed=true]{background:var(--ink);color:#fff}
+.a-gruppe{border:1.5px solid var(--line2);border-radius:10px;padding:6px 10px;margin:0 0 8px;min-width:260px}
+.a-gruppe legend{font-weight:700;color:var(--ink)}
+.a-zeile{display:grid;grid-template-columns:90px 1fr 34px;gap:8px;align-items:center;min-height:44px}
+.a-zeile input{width:100%}
+.a-zeile output{font-weight:700;text-align:right;font-variant-numeric:tabular-nums}
+.a-rest{margin:2px 0 4px;font-size:14px;color:var(--mute)}
+.paar-reihe{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px}
+.paar-karte{border:1.5px solid var(--line2);border-radius:12px;padding:8px 10px}
+.paar-karte p{margin:2px 0 6px}
+.paar-spalten{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.paar-seite{display:flex;flex-direction:column;gap:6px}
+.paar-knopf{min-height:44px;border:1.5px solid var(--line2);background:#fff;border-radius:10px;padding:4px 8px;text-align:left}
+.paar-knopf.antwort{background:#FCFAF6}
+.paar-knopf.aktiv{outline:3px solid var(--ink);outline-offset:1px}
+.paar-knopf.gepaart{background:var(--lilah);border-color:var(--lilad)}
+.paar-nr{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--lilad);color:#fff;font-size:12px;font-weight:700;margin-left:4px}
+.c-wahl{font:inherit;padding:4px;border:1.5px solid var(--line2);border-radius:8px;min-height:44px;max-width:100%}
+svg text{font:12px system-ui,sans-serif;fill:var(--txt)}
+svg .klein{font-size:11px;fill:var(--mute)}
+@media (max-width:520px){.formel{font-size:16px;gap:6px}.slot{min-width:46px;padding:2px 4px}.slot .slot-wert{font-size:16px}.f-radix{font-size:2em}.f-z,.f-n{gap:4px;padding-left:4px;padding-right:4px}.formel-karte{padding:12px 6px 8px}}
+</style>
+</head>
+<body>
+<main>
+<h1>Prototyp Sitzung 6: Von Chi-Quadrat zu Cramér-V</h1>
+<p class="hinweis"><b>Prototyp zum Einschätzen</b> (29.11.2026). Er zeigt nur den Umbau von Aufgabe 2 ab Teil 3, vereinfacht gestaltet, ohne Lernjournal und ohne Fortschritt. Tipp nach dem 1. Fehlversuch und „Zeig es mir“ nach dem 2. funktionieren. Der zweite Reiter zeigt dieselbe „Formel zum Einsetzen“ an zwei Rechnungen aus Sitzung 5.</p>
+
+<div class="varianten" role="tablist" aria-label="Ansicht">
+  <button role="tab" aria-selected="true" aria-controls="ansicht-k6" id="tab-k6">Sitzung 6, Aufgabe 2 (Umbau)</button>
+  <button role="tab" aria-selected="false" aria-controls="ansicht-andere" id="tab-andere">Die Formel in anderen Kapiteln</button>
+</div>
+
+<!-- =============================== SITZUNG 6 =============================== -->
+<section id="ansicht-k6" role="tabpanel" aria-labelledby="tab-k6">
+<p class="skizze">Teil 1 (erwartete Häufigkeiten) und Teil 2 (größter Abstand, Chi-Quadrat = 18,95) bleiben wie im Lernpfad. Der bisherige Teil 3 („Antworten tauschen, bis V etwa 0,3 ist“) entfällt und wird durch die vier Teile unten ersetzt. Teil 6 könnte auch in die Übungen wandern, falls der Kern zu lang wird.</p>
+
+<div class="info">Am Ende von Teil 2 hast du für die Beispieltabelle Chi-Quadrat = 18,95 herausbekommen. Ist das viel? Und ist der Zusammenhang zwischen Region und Konfession damit stark? Die nächsten Teile zeigen, warum Chi-Quadrat allein das nicht sagen kann und wie man aus Chi-Quadrat ein Maß für die Stärke macht.</div>
+
+<!-- ---------- Teil 3 ---------- -->
+<section class="af" id="t3">
+  <h3>Teil 3 von 6: Warum reicht Chi-Quadrat nicht?</h3>
+  <p class="auftrag"><span class="marke">Deine Aufgabe</span> Neben deiner Tabelle A steht eine zweite Umfrage, Tabelle B, mit 2.000 Befragten. Unter jeder Tabelle steht ihr Chi-Quadrat. In welcher Tabelle hängen Region und Konfession <b>stärker</b> zusammen?</p>
+  <div class="reihe">
+    <table class="kt"><caption>Tabelle A: 100 Befragte</caption>
+      <thead><tr><th></th><th scope="col">evan&shy;gelisch</th><th scope="col">katho&shy;lisch</th><th scope="col">keine</th><th scope="col" class="rand">alle</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">West</th><td>26<small>32,5 %</small></td><td>28<small>35 %</small></td><td>26<small>32,5 %</small></td><td class="rand">80</td></tr>
+        <tr><th scope="row">Ost</th><td>3<small>15 %</small></td><td>0<small>0 %</small></td><td>17<small>85 %</small></td><td class="rand">20</td></tr>
+        <tr><th scope="row" class="rand">alle</th><td class="rand">29</td><td class="rand">28</td><td class="rand">43</td><td class="rand">100</td></tr>
+      </tbody></table>
+    <table class="kt"><caption>Tabelle B: 2.000 Befragte</caption>
+      <thead><tr><th></th><th scope="col">evan&shy;gelisch</th><th scope="col">katho&shy;lisch</th><th scope="col">keine</th><th scope="col" class="rand">alle</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">West</th><td>560<small>35 %</small></td><td>520<small>32,5 %</small></td><td>520<small>32,5 %</small></td><td class="rand">1.600</td></tr>
+        <tr><th scope="row">Ost</th><td>90<small>22,5 %</small></td><td>110<small>27,5 %</small></td><td>200<small>50 %</small></td><td class="rand">400</td></tr>
+        <tr><th scope="row" class="rand">alle</th><td class="rand">650</td><td class="rand">630</td><td class="rand">720</td><td class="rand">2.000</td></tr>
+      </tbody></table>
+  </div>
+  <p class="skizze">Groß die Anzahl, klein in Lila die Zeilenprozente (jede Region ist 100 %, wie in Sitzung 5).</p>
+  <p><span class="chi-gross">A: Chi-Quadrat = 18,95</span> &nbsp; · &nbsp; <span class="chi-gross">B: Chi-Quadrat = 45,15</span></p>
+  <fieldset class="wahl" id="t3-wahl" style="border:0;padding:0;margin:0">
+    <legend class="sr">In welcher Tabelle hängen Region und Konfession stärker zusammen?</legend>
+    <label><input type="radio" name="t3" value="b">In Tabelle B: Ihr Chi-Quadrat ist mehr als doppelt so groß.</label>
+    <label><input type="radio" name="t3" value="a">In Tabelle A: Ost und West unterscheiden sich dort viel stärker.</label>
+    <label><input type="radio" name="t3" value="gleich">Gleich stark: In beiden ist p kleiner als 0,001.</label>
+  </fieldset>
+  <div class="knoepfe"><button class="knopf" id="t3-pruefen">Prüfen</button><button class="knopf hell" id="t3-zeig" hidden>Zeig es mir</button></div>
+  <p class="meldung" id="t3-meldung" role="status"></p>
+  <div id="t3-danach" hidden>
+    <div class="satz">In Tabelle A haben im Osten 85 % keine Konfession, im Westen 32,5 %: ein Abstand von 52,5 Prozentpunkten. In Tabelle B sind es 50 % gegen 32,5 %, nur 17,5 Prozentpunkte. Der Zusammenhang ist in <b>A</b> stärker, obwohl B das größere Chi-Quadrat hat.</div>
+    <p style="margin-top:14px"><b>Probier es aus:</b> Dieselbe Tabelle A, nur mit mehr Befragten. Die Anteile bleiben genau gleich.</p>
+    <div class="knoepfe mal-knoepfe" role="group" aria-label="Tabelle A mit wie vielen Befragten?">
+      <button class="knopf hell" aria-pressed="true" data-mal="1">100 Befragte</button>
+      <button class="knopf hell" aria-pressed="false" data-mal="10">1.000 Befragte</button>
+      <button class="knopf hell" aria-pressed="false" data-mal="20">2.000 Befragte</button>
+    </div>
+    <p aria-live="polite" id="t3-mal-text" style="font-variant-numeric:tabular-nums"></p>
+    <div class="satz"><b>Chi-Quadrat</b> misst zweierlei auf einmal: wie weit die Tabelle von „kein Zusammenhang“ entfernt ist, <i>und</i> wie viele Befragte es sind. Zehnmal so viele Befragte mit denselben Anteilen ergeben zehnmal so viel Chi-Quadrat. Kurz gesagt: Chi-Quadrat taugt für den Test (Sitzung 5), aber nicht für die Frage „Wie stark?“. Dafür muss die Zahl der Befragten wieder heraus. Genau das macht <b>Cramér-V</b>.</div>
+  </div>
+</section>
+
+
+<!-- ---------- Teil 4 (neu): drei Varianten ---------- -->
+<section class="af" id="tk">
+  <h3>Teil 4 von 6: Wie groß kann Chi-Quadrat höchstens werden?</h3>
+  <p class="skizze"><b>Gewählt: Variante A</b> (29.11.2026). B und C bleiben hier nur zum Nachsehen.</p>
+  <div class="varianten" role="tablist" aria-label="Variante für Teil 4">
+    <button role="tab" aria-selected="true" aria-controls="tk-a" id="tk-tab-a">A: Selbst an die Grenze bauen</button>
+    <button role="tab" aria-selected="false" aria-controls="tk-b" id="tk-tab-b">B: Paare bilden</button>
+    <button role="tab" aria-selected="false" aria-controls="tk-c" id="tk-tab-c">C: Erst nur zwei Gruppen</button>
+  </div>
+
+  <!-- ===== Variante A ===== -->
+  <div id="tk-a" role="tabpanel" aria-labelledby="tk-tab-a">
+    <p class="skizze">Idee: Man erlebt selbst, dass Chi-Quadrat eine Decke hat, und dass sie nicht mit der dritten Spalte, sondern erst mit der dritten Gruppe steigt.</p>
+    <p>Ein Maß von 0 bis 1 braucht zwei Enden. Die 0 kennst du: Die Tabelle sieht aus wie ohne Zusammenhang. Für die 1 braucht man das andere Ende, den <b>stärksten möglichen Zusammenhang</b>.</p>
+    <p class="auftrag"><span class="marke">Deine Aufgabe</span> Die Regler verteilen die 80 aus dem Westen und die 20 aus dem Osten auf die Konfessionen; „keine“ ist jeweils der Rest. Mach Chi-Quadrat <b>so groß wie möglich</b>.</p>
+    <div class="reihe">
+      <div id="a1-regler" class="a-regler"></div>
+      <div><div id="a1-tab"></div><p class="chi-gross" id="a1-chi" aria-live="polite"></p><p class="skizze" id="a1-rekord"></p></div>
+    </div>
+    <div class="knoepfe"><button class="knopf" id="a1-pruefen">Prüfen</button><button class="knopf hell" id="a1-zeig" hidden>Zeig es mir</button></div>
+    <p class="meldung" id="a1-meldung" role="status"></p>
+    <div id="a2" hidden>
+      <div class="satz">Bei <b>100</b> ist Schluss, genau bei n. Dann erkennt man an der Antwort sofort die Region: Keine Antwort kommt in beiden Zeilen vor.</div>
+      <p class="auftrag" style="margin-top:14px"><span class="marke">Weiter</span> Jetzt drei Gruppen: Nord, Süd und Ost, zusammen wieder 100 Befragte. Schaffst du jetzt mehr als 100? Mach Chi-Quadrat wieder so groß wie möglich.</p>
+      <div class="reihe">
+        <div id="a2-regler" class="a-regler"></div>
+        <div><div id="a2-tab"></div><p class="chi-gross" id="a2-chi" aria-live="polite"></p></div>
+      </div>
+      <div class="knoepfe"><button class="knopf" id="a2-pruefen">Prüfen</button><button class="knopf hell" id="a2-zeig" hidden>Zeig es mir</button></div>
+      <p class="meldung" id="a2-meldung" role="status"></p>
+      <div class="satz" id="a2-satz" hidden>Mit drei Gruppen und drei Antworten geht es bis <b>200</b>, also 2 × n. Mit zwei Gruppen war bei n Schluss, obwohl es auch dort drei Antworten gab: Zwei Gruppen können sich nur auf zwei Antworten ganz aufteilen, die dritte Spalte bringt keine weitere Trennung. Es zählt also die kleinere Zahl von Zeilen und Spalten; in der Formel heißt sie <b>k</b>. Kurz gesagt: Das größtmögliche Chi-Quadrat ist <b>n × (k − 1)</b>. Deine Tabelle A hat 2 Zeilen und 3 Spalten, also k = 2 und höchstens 100 × 1 = 100.</div>
+    </div>
+  </div>
+
+  <!-- ===== Variante B ===== -->
+  <div id="tk-b" role="tabpanel" aria-labelledby="tk-tab-b" hidden>
+    <p class="skizze">Idee: k wird zu etwas Zählbarem: Wie viele Gruppen können eine Antwort ganz für sich haben? Danach ein Glas als Bild für „Anteil am Höchstwert“.</p>
+    <p>Am stärksten ist ein Zusammenhang, wenn jede Gruppe ihre <b>eigene</b> Antwort hat: An der Antwort erkennt man sofort die Gruppe. Wie viele solcher Paare aus Gruppe und Antwort gehen in eine Tabelle?</p>
+    <p class="auftrag"><span class="marke">Deine Aufgabe</span> Bilde in jeder Tabelle so viele Paare wie möglich: Tipp eine Gruppe an und dann eine Antwort. Jede Gruppe und jede Antwort darf nur in einem Paar stehen.</p>
+    <div class="paar-reihe" id="b-paare"></div>
+    <div class="knoepfe"><button class="knopf" id="b-pruefen">Prüfen</button><button class="knopf hell" id="b-zeig" hidden>Zeig es mir</button><button class="knopf hell" id="b-leeren">Paare lösen</button></div>
+    <p class="meldung" id="b-meldung" role="status"></p>
+    <div id="b-danach" hidden>
+      <div class="satz">Es gehen immer so viele Paare, wie die <b>kleinere</b> der beiden Zahlen sagt: Bei 2 Gruppen und 3 Antworten bleibt eine Antwort übrig, bei 4 Altersgruppen und 2 Antworten bleiben zwei Gruppen übrig. Diese Zahl heißt in der Formel <b>k</b>.</div>
+      <p style="margin:14px 0 4px"><b>Im Bild: das Glas.</b> Wie viel Chi-Quadrat in eine Tabelle passt, hängt an zwei Dingen: wie viele Befragte (n) und wie viele Paare über das erste hinaus (k − 1). Ein einziges Paar allein trennt noch nichts; jedes weitere Paar schafft Platz für n mehr.</p>
+      <div class="reihe" id="b-glaeser"></div>
+      <div class="satz">Das Glas fasst <b>n × (k − 1)</b>, das größtmögliche Chi-Quadrat. Kurz gesagt: Cramér-V fragt, wie voll das Glas ist. Tabelle A füllt 18,95 von 100, knapp ein Fünftel; Tabelle B hat zwar mehr Chi-Quadrat, aber ein viel größeres Glas und ist nur zu gut 2 von 100 Teilen gefüllt.</div>
+    </div>
+  </div>
+
+  <!-- ===== Variante C ===== -->
+  <div id="tk-c" role="tabpanel" aria-labelledby="tk-tab-c" hidden>
+    <p class="skizze">Idee: Im Kern nur Tabellen mit zwei Gruppen (Ost und West). Dann ist der Höchstwert einfach n und die Formel V = √(χ² ÷ n). k kommt nur als Ausblick, die Formel in Teil 5 zeigt (k − 1) grau als „= 1 bei zwei Gruppen“.</p>
+    <p>Ein Maß von 0 bis 1 braucht zwei Enden. Die 0 kennst du: Die Tabelle sieht aus wie ohne Zusammenhang. Für die 1 braucht man den <b>stärksten möglichen Zusammenhang</b>.</p>
+    <p class="auftrag"><span class="marke">Deine Aufgabe</span> Stell ein, wie alle aus dem Westen und alle aus dem Osten antworten, sodass der Zusammenhang so stark wie möglich ist. Vergleich dann Chi-Quadrat mit der Zahl der Befragten.</p>
+    <div class="reihe">
+      <div>
+        <p><label>Alle 80 aus dem Westen: <select id="c-west" class="c-wahl"><option value="m">gemischt wie in Tabelle A</option><option value="0">evangelisch</option><option value="1">katholisch</option><option value="2">keine</option></select></label></p>
+        <p><label>Alle 20 aus dem Osten: <select id="c-ost" class="c-wahl"><option value="m">gemischt wie in Tabelle A</option><option value="0">evangelisch</option><option value="1">katholisch</option><option value="2">keine</option></select></label></p>
+      </div>
+      <div><div id="c-tab"></div><p class="chi-gross" id="c-chi" aria-live="polite"></p></div>
+    </div>
+    <fieldset class="wahl" id="c-frage" style="border:0;padding:0;margin:0">
+      <legend><b>Beim stärksten Zusammenhang ist Chi-Quadrat …</b></legend>
+      <label><input type="radio" name="cfr" value="kleiner">kleiner als n</label>
+      <label><input type="radio" name="cfr" value="gleich">genau n, die Zahl der Befragten</label>
+      <label><input type="radio" name="cfr" value="doppelt">doppelt so groß wie n</label>
+    </fieldset>
+    <div class="knoepfe"><button class="knopf" id="c-pruefen">Prüfen</button><button class="knopf hell" id="c-zeig" hidden>Zeig es mir</button></div>
+    <p class="meldung" id="c-meldung" role="status"></p>
+    <div id="c-danach" hidden>
+      <div class="satz">Bei zwei Gruppen ist das größtmögliche Chi-Quadrat genau <b>n</b>. Darum teilt Cramér-V durch n: V = √(χ² ÷ n). Kurz gesagt: χ² ÷ n sagt, welcher Anteil des größtmöglichen Abstands erreicht ist. Tabelle A: 18,95 von 100, knapp ein Fünftel.</div>
+      <div class="info" style="margin-top:10px"><b>Ausblick: größere Tabellen.</b> Mit drei Gruppen und drei Antworten kann sich jede Gruppe eine eigene Antwort nehmen; dann geht Chi-Quadrat bis 2 × n. Allgemein ist der Höchstwert n × (k − 1), wobei k die kleinere Zahl von Zeilen und Spalten ist. R rechnet das in <code>chi_square()</code> mit; selbst rechnest du im Kurs nur mit zwei Gruppen.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ---------- Teil 4 ---------- -->
+<section class="af" id="t4">
+  <h3>Teil 5 von 6: Cramér-V, die Formel zum Einsetzen</h3>
+  <p class="auftrag"><span class="marke">Deine Aufgabe</span> Setz die Werte für Tabelle A in die Formel ein. Tipp einen Platz in der Formel an und dann die passende Zahl in der Tabelle oder darunter. (Tippst du gleich eine Zahl an, kommt sie in den nächsten freien Platz.)</p>
+
+  <div class="formel-karte">
+    <div class="formel" aria-hidden="false">
+      <span class="f-lhs">V =</span>
+      <span class="f-wurzel"><span class="f-radix" aria-hidden="true">√</span><span class="f-radikand">
+        <span class="f-bruch">
+          <span class="f-z"><button class="slot f-lila" data-slot="chi"><span class="slot-wert">?</span><span class="slot-name">χ²</span></button></span>
+          <span class="f-n"><button class="slot f-blau" data-slot="n"><span class="slot-wert">?</span><span class="slot-name">n</span></button>
+            <span class="f-op">×</span><span class="f-klammer">(</span><button class="slot f-gelb" data-slot="k"><span class="slot-wert">?</span><span class="slot-name">k</span></button><span class="f-op">−</span> 1<span class="f-klammer">)</span></span>
+        </span>
+      </span></span>
+    </div>
+    <p class="formel-text">In Worten: V ist die Wurzel aus Chi-Quadrat geteilt durch n mal (k minus 1).</p>
+    <ul class="bausteine">
+      <li><span class="punkt f-lila"></span><span><b>χ²</b>: Chi-Quadrat der Tabelle, der Abstand von „kein Zusammenhang“</span></li>
+      <li><span class="punkt f-blau"></span><span><b>n</b>: wie viele Befragte in der Tabelle stehen</span></li>
+      <li><span class="punkt f-gelb"></span><span><b>k</b>: die kleinere Zahl von Zeilen und Spalten, ohne „alle“ (aus Teil 4)</span></li>
+    </ul>
+  </div>
+
+  <div class="reihe">
+    <table class="kt"><caption>Tabelle A</caption>
+      <thead><tr><th></th><th scope="col">evan&shy;gelisch</th><th scope="col">katho&shy;lisch</th><th scope="col">keine</th><th scope="col" class="rand">alle</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">West</th><td><button class="quelle" data-wert="26" aria-label="West, evangelisch: 26">26</button></td><td><button class="quelle" data-wert="28" aria-label="West, katholisch: 28">28</button></td><td><button class="quelle" data-wert="26" aria-label="West, keine: 26">26</button></td><td class="rand"><button class="quelle" data-wert="80" aria-label="West, alle: 80">80</button></td></tr>
+        <tr><th scope="row">Ost</th><td><button class="quelle" data-wert="3" aria-label="Ost, evangelisch: 3">3</button></td><td><button class="quelle" data-wert="0" aria-label="Ost, katholisch: 0">0</button></td><td><button class="quelle" data-wert="17" aria-label="Ost, keine: 17">17</button></td><td class="rand"><button class="quelle" data-wert="20" aria-label="Ost, alle: 20">20</button></td></tr>
+        <tr><th scope="row" class="rand">alle</th><td class="rand"><button class="quelle" data-wert="29" aria-label="alle, evangelisch: 29">29</button></td><td class="rand"><button class="quelle" data-wert="28" aria-label="alle, katholisch: 28">28</button></td><td class="rand"><button class="quelle" data-wert="43" aria-label="alle, keine: 43">43</button></td><td class="rand"><button class="quelle" data-wert="100" aria-label="alle, alle: 100">100</button></td></tr>
+      </tbody></table>
+    <div>
+      <p style="margin:8px 0 2px"><b>Weitere Zahlen</b></p>
+      <div class="quellen-chips">
+        <button class="quelle" data-wert="18.95" data-text="18,95">Chi-Quadrat aus Teil 2: 18,95</button>
+        <button class="quelle" data-wert="2" data-text="2">Zeilen: 2</button>
+        <button class="quelle" data-wert="3" data-text="3">Spalten: 3</button>
+      </div>
+    </div>
+  </div>
+  <div class="knoepfe"><button class="knopf" data-rolle="pruefen">Prüfen</button><button class="knopf hell" data-rolle="zeig" hidden>Zeig es mir</button><button class="knopf hell" data-rolle="leeren">Formel leeren</button></div>
+  <p class="meldung" data-rolle="meldung" role="status"></p>
+  <div data-rolle="danach" hidden>
+    <ol class="rechenweg" data-rolle="rechenweg"></ol>
+    <p style="margin:14px 0 4px"><b>Im Bild:</b> Was die Wurzel macht</p>
+    <svg id="t4-skala" viewBox="0 0 660 182" width="100%" role="img" aria-labelledby="t4-skala-text"></svg>
+    <p class="sr" id="t4-skala-text">Zwei Achsen von 0 bis 1. Oben: Chi-Quadrat geteilt durch das größtmögliche Chi-Quadrat. Unten: Cramér-V. Linien verbinden zusammengehörige Werte: oben 0,01 gehört zu V 0,1, oben 0,09 zu V 0,3, oben 0,25 zu V 0,5, oben 1 zu V 1. Tabelle A liegt oben bei 0,19 und unten bei V 0,44.</p>
+    <div class="satz">Cramér-V ist eine <b>Effektstärke</b>: Sie sagt, wie stark ein Zusammenhang ist, und hängt nicht an der Zahl der Befragten. Kurz gesagt: V setzt Chi-Quadrat ins Verhältnis zum größtmöglichen Chi-Quadrat aus Teil 4 und bringt es so auf eine Skala von 0 bis 1. 0 heißt: Die Tabelle sieht genau so aus wie ohne Zusammenhang. 1 heißt: der größtmögliche Abstand, jede Gruppe antwortet ganz anders.</div>
+  </div>
+</section>
+
+<!-- ---------- Teil 5 ---------- -->
+<section class="af" id="t5">
+  <h3>Teil 6 von 6: Und Tabelle B?</h3>
+  <p class="auftrag"><span class="marke">Deine Aufgabe</span> Jetzt bist du dran ohne Vorbild: Setz die Werte für Tabelle B ein. Danach ordnest du beide Tabellen ein.</p>
+  <div class="formel-karte">
+    <div class="formel">
+      <span class="f-lhs">V =</span>
+      <span class="f-wurzel"><span class="f-radix" aria-hidden="true">√</span><span class="f-radikand">
+        <span class="f-bruch">
+          <span class="f-z"><button class="slot f-lila" data-slot="chi"><span class="slot-wert">?</span><span class="slot-name">χ²</span></button></span>
+          <span class="f-n"><button class="slot f-blau" data-slot="n"><span class="slot-wert">?</span><span class="slot-name">n</span></button>
+            <span class="f-op">×</span><span class="f-klammer">(</span><button class="slot f-gelb" data-slot="k"><span class="slot-wert">?</span><span class="slot-name">k</span></button><span class="f-op">−</span> 1<span class="f-klammer">)</span></span>
+        </span>
+      </span></span>
+    </div>
+    <p class="formel-text">In Worten: V ist die Wurzel aus Chi-Quadrat geteilt durch n mal (k minus 1).</p>
+  </div>
+  <div class="reihe">
+    <table class="kt"><caption>Tabelle B</caption>
+      <thead><tr><th></th><th scope="col">evan&shy;gelisch</th><th scope="col">katho&shy;lisch</th><th scope="col">keine</th><th scope="col" class="rand">alle</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">West</th><td><button class="quelle" data-wert="560" data-text="560" aria-label="West, evangelisch: 560">560</button></td><td><button class="quelle" data-wert="520" data-text="520" aria-label="West, katholisch: 520">520</button></td><td><button class="quelle" data-wert="520" data-text="520" aria-label="West, keine: 520">520</button></td><td class="rand"><button class="quelle" data-wert="1600" data-text="1.600" aria-label="West, alle: 1.600">1.600</button></td></tr>
+        <tr><th scope="row">Ost</th><td><button class="quelle" data-wert="90" aria-label="Ost, evangelisch: 90">90</button></td><td><button class="quelle" data-wert="110" aria-label="Ost, katholisch: 110">110</button></td><td><button class="quelle" data-wert="200" aria-label="Ost, keine: 200">200</button></td><td class="rand"><button class="quelle" data-wert="400" aria-label="Ost, alle: 400">400</button></td></tr>
+        <tr><th scope="row" class="rand">alle</th><td class="rand"><button class="quelle" data-wert="650" aria-label="alle, evangelisch: 650">650</button></td><td class="rand"><button class="quelle" data-wert="630" aria-label="alle, katholisch: 630">630</button></td><td class="rand"><button class="quelle" data-wert="720" aria-label="alle, keine: 720">720</button></td><td class="rand"><button class="quelle" data-wert="2000" data-text="2.000" aria-label="alle, alle: 2.000">2.000</button></td></tr>
+      </tbody></table>
+    <div>
+      <p style="margin:8px 0 2px"><b>Weitere Zahlen</b></p>
+      <div class="quellen-chips">
+        <button class="quelle" data-wert="45.15" data-text="45,15">Chi-Quadrat von B: 45,15</button>
+        <button class="quelle" data-wert="18.95" data-text="18,95">Chi-Quadrat von A: 18,95</button>
+        <button class="quelle" data-wert="2" data-text="2">Zeilen: 2</button>
+        <button class="quelle" data-wert="3" data-text="3">Spalten: 3</button>
+      </div>
+    </div>
+  </div>
+  <div class="knoepfe"><button class="knopf" data-rolle="pruefen">Prüfen</button><button class="knopf hell" data-rolle="zeig" hidden>Zeig es mir</button><button class="knopf hell" data-rolle="leeren">Formel leeren</button></div>
+  <p class="meldung" data-rolle="meldung" role="status"></p>
+  <div data-rolle="danach" hidden>
+    <ol class="rechenweg" data-rolle="rechenweg"></ol>
+    <p style="margin:14px 0 4px"><b>Beide Tabellen auf dem Lineal</b></p>
+    <svg id="t5-lineal" viewBox="0 0 660 110" width="100%" role="img" aria-labelledby="t5-lineal-text"></svg>
+    <p class="sr" id="t5-lineal-text">Ein Lineal von 0 bis 1, grau gestuft nach der Faustregel nach Cohen: ab 0,1 schwach, ab 0,3 mittel, ab 0,5 stark. Tabelle A liegt bei 0,44, Tabelle B bei 0,15.</p>
+    <p class="skizze">Grau gestuft nach der Faustregel nach Cohen: ab 0,1 schwach, ab 0,3 mittel, ab 0,5 stark. So gilt sie für Tabellen mit zwei Zeilen oder zwei Spalten.</p>
+    <fieldset class="wahl" id="t5-wahl" style="border:0;padding:0;margin:8px 0 0">
+      <legend><b>Wie stark ist der Zusammenhang in Tabelle B nach der Faustregel?</b></legend>
+      <label><input type="radio" name="t5" value="kein">kein nennenswerter Zusammenhang (unter 0,1)</label>
+      <label><input type="radio" name="t5" value="schwach">schwach</label>
+      <label><input type="radio" name="t5" value="mittel">mittel</label>
+      <label><input type="radio" name="t5" value="stark">stark</label>
+    </fieldset>
+    <div class="knoepfe"><button class="knopf" id="t5b-pruefen">Prüfen</button><button class="knopf hell" id="t5b-zeig" hidden>Zeig es mir</button></div>
+    <p class="meldung" id="t5b-meldung" role="status"></p>
+    <div class="satz" id="t5b-satz" hidden>Jetzt steht es in Zahlen: A hat V = 0,44 (mittel), B hat V = 0,15 (schwach). B hat das größere Chi-Quadrat, weil dort viel mehr Menschen befragt wurden; A hat den stärkeren Zusammenhang. Darum gehören in einen Bericht immer beide: der <b>p-Wert</b> sagt, ob der Abstand mehr ist, als der Zufall der Auswahl oft schafft; <b>Cramér-V</b> sagt, wie stark der Zusammenhang ist.</div>
+  </div>
+</section>
+<p class="skizze">Danach weiter wie bisher mit dem R-Schritt <code>chi_square()</code> an der echten Tabelle; dort steht V in der Ausgabe neben Chi-Quadrat und p.</p>
+</section>
+
+<!-- =============================== ANDERE KAPITEL =============================== -->
+<section id="ansicht-andere" role="tabpanel" aria-labelledby="tab-andere" hidden>
+<div class="info">Derselbe Baustein passt überall, wo im Lernpfad gerechnet wird: Die Formel steht groß da, jedes Teil hat seine Farbe und seinen Namen, und man füllt sie selbst aus der Tabelle. Hier zwei Beispiele aus Sitzung 5, Aufgabe 3 (Kreuztabelle Wohnort × täglich Auto, 15 Befragte). Im Lernpfad stünde die Formel jeweils neben dem Regler, der schon da ist.</div>
+
+<section class="af" id="x1">
+  <h3>Sitzung 5: Die erwartete Häufigkeit</h3>
+  <p class="auftrag"><span class="marke">Deine Aufgabe</span> Wie viele Städter würden täglich Auto fahren, wenn Wohnort und Autofahren nichts miteinander zu tun hätten? Füll die Formel für die Zelle <b>Stadt, täglich</b>.</p>
+  <div class="formel-karte">
+    <div class="formel">
+      <span class="f-lhs">erwartet =</span>
+      <span class="f-bruch">
+        <span class="f-z"><button class="slot f-blau" data-slot="zs"><span class="slot-wert">?</span><span class="slot-name">Zeilensumme</span></button><span class="f-op">×</span><button class="slot f-gelb" data-slot="ss"><span class="slot-wert">?</span><span class="slot-name">Spaltensumme</span></button></span>
+        <span class="f-n"><button class="slot f-gruen" data-slot="n"><span class="slot-wert">?</span><span class="slot-name">n</span></button></span>
+      </span>
+    </div>
+    <p class="formel-text">In Worten: erwartet ist Zeilensumme mal Spaltensumme geteilt durch alle.</p>
+  </div>
+  <table class="kt"><caption>Die Tabelle aus Aufgabe 1</caption>
+    <thead><tr><th></th><th scope="col">nicht täglich</th><th scope="col">täglich</th><th scope="col" class="rand">alle</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Stadt</th><td><button class="quelle" data-wert="7" aria-label="Stadt, nicht täglich: 7">7</button></td><td><button class="quelle" data-wert="3" aria-label="Stadt, täglich: 3">3</button></td><td class="rand"><button class="quelle" data-wert="10" aria-label="Stadt, alle: 10">10</button></td></tr>
+      <tr><th scope="row">Land</th><td><button class="quelle" data-wert="1" aria-label="Land, nicht täglich: 1">1</button></td><td><button class="quelle" data-wert="4" aria-label="Land, täglich: 4">4</button></td><td class="rand"><button class="quelle" data-wert="5" aria-label="Land, alle: 5">5</button></td></tr>
+      <tr><th scope="row" class="rand">alle</th><td class="rand"><button class="quelle" data-wert="8" aria-label="alle, nicht täglich: 8">8</button></td><td class="rand"><button class="quelle" data-wert="7" aria-label="alle, täglich: 7">7</button></td><td class="rand"><button class="quelle" data-wert="15" aria-label="alle, alle: 15">15</button></td></tr>
+    </tbody></table>
+  <div class="knoepfe"><button class="knopf" data-rolle="pruefen">Prüfen</button><button class="knopf hell" data-rolle="zeig" hidden>Zeig es mir</button><button class="knopf hell" data-rolle="leeren">Formel leeren</button></div>
+  <p class="meldung" data-rolle="meldung" role="status"></p>
+  <div data-rolle="danach" hidden><ol class="rechenweg" data-rolle="rechenweg"></ol></div>
+</section>
+
+<section class="af" id="x2">
+  <h3>Sitzung 5: Der Beitrag einer Zelle zu Chi-Quadrat</h3>
+  <p class="auftrag"><span class="marke">Deine Aufgabe</span> Wie viel trägt die Zelle <b>Land, täglich</b> zu Chi-Quadrat bei? Füll die Formel. Die erwartete Zahl steht zweimal darin: Setz sie einmal ein, sie erscheint an beiden Stellen.</p>
+  <div class="formel-karte">
+    <div class="formel">
+      <span class="f-lhs">Beitrag =</span>
+      <span class="f-bruch">
+        <span class="f-z"><span class="f-klammer">(</span><button class="slot f-blau" data-slot="b"><span class="slot-wert">?</span><span class="slot-name">beobachtet</span></button><span class="f-op">−</span><button class="slot f-lila" data-slot="e"><span class="slot-wert">?</span><span class="slot-name">erwartet</span></button><span class="f-klammer">)</span><span class="f-hoch">2</span></span>
+        <span class="f-n"><button class="slot f-lila" data-slot="e"><span class="slot-wert">?</span><span class="slot-name">erwartet</span></button></span>
+      </span>
+    </div>
+    <p class="formel-text">In Worten: beobachtet minus erwartet, zum Quadrat, geteilt durch erwartet.</p>
+  </div>
+  <div class="reihe">
+    <table class="kt"><caption>beobachtet</caption>
+      <thead><tr><th></th><th scope="col">nicht täglich</th><th scope="col">täglich</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Stadt</th><td><button class="quelle" data-wert="7" aria-label="beobachtet, Stadt, nicht täglich: 7">7</button></td><td><button class="quelle" data-wert="3" aria-label="beobachtet, Stadt, täglich: 3">3</button></td></tr>
+        <tr><th scope="row">Land</th><td><button class="quelle" data-wert="1" aria-label="beobachtet, Land, nicht täglich: 1">1</button></td><td><button class="quelle" data-wert="4" aria-label="beobachtet, Land, täglich: 4">4</button></td></tr>
+      </tbody></table>
+    <table class="kt"><caption>erwartet, ohne Zusammenhang</caption>
+      <thead><tr><th></th><th scope="col">nicht täglich</th><th scope="col">täglich</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Stadt</th><td><button class="quelle" data-wert="5.333" data-text="5,33" aria-label="erwartet, Stadt, nicht täglich: 5,33">5,33</button></td><td><button class="quelle" data-wert="4.667" data-text="4,67" aria-label="erwartet, Stadt, täglich: 4,67">4,67</button></td></tr>
+        <tr><th scope="row">Land</th><td><button class="quelle" data-wert="2.667" data-text="2,67" aria-label="erwartet, Land, nicht täglich: 2,67">2,67</button></td><td><button class="quelle" data-wert="2.333" data-text="2,33" aria-label="erwartet, Land, täglich: 2,33">2,33</button></td></tr>
+      </tbody></table>
+  </div>
+  <div class="knoepfe"><button class="knopf" data-rolle="pruefen">Prüfen</button><button class="knopf hell" data-rolle="zeig" hidden>Zeig es mir</button><button class="knopf hell" data-rolle="leeren">Formel leeren</button></div>
+  <p class="meldung" data-rolle="meldung" role="status"></p>
+  <div data-rolle="danach" hidden><ol class="rechenweg" data-rolle="rechenweg"></ol></div>
+</section>
+
+<div class="info"><b>Weitere Kandidaten im Lernpfad</b> (noch nicht gebaut, Zahlen würden beim Umsetzen in R geprüft):
+  <ul style="margin:6px 0 0">
+    <li>Sitzung 6: Gewicht (Anteil in Deutschland ÷ Anteil in der Stichprobe), Pearson-r (Summe der Rechtecke ÷ (n − 1)), Gamma (gleich − ungleich) ÷ (gleich + ungleich)</li>
+    <li>Sitzung 3/4: Mittelwert, Standardabweichung</li>
+    <li>Sitzung 7: Standardfehler und t-Wert</li>
+    <li>Sitzung 8: Cronbachs α</li>
+    <li>Sitzung 9/10: Vorhersage ŷ = a + b · x (mit zwei Prädiktoren)</li>
+  </ul>
+</div>
+</section>
+</main>
+
+<script>
+const de = (x, d = 2) => x.toLocaleString('de-DE', { minimumFractionDigits: d, maximumFractionDigits: d });
+const ganz = x => x.toLocaleString('de-DE');
+
+/* Reiter */
+const tabs = [['tab-k6', 'ansicht-k6'], ['tab-andere', 'ansicht-andere']];
+tabs.forEach(([t, p]) => document.getElementById(t).addEventListener('click', () => {
+  tabs.forEach(([t2, p2]) => { document.getElementById(t2).setAttribute('aria-selected', t2 === t); document.getElementById(p2).hidden = p2 !== p; });
+}));
+
+/* ---------- Formel zum Einsetzen (allgemein) ----------
+   cfg.slots: { name: { label, richtig, tol, text } }, cfg.reihenfolge, cfg.tipp(falscheNamen, werte), cfg.rechenweg(werte) → [[farbe, rechnung, warum]] */
+function formel(rootId, cfg) {
+  const root = document.getElementById(rootId);
+  const slots = [...root.querySelectorAll('.slot')];
+  const quellen = [...root.querySelectorAll('.quelle')];
+  const q = r => root.querySelector(`[data-rolle=${r}]`);
+  const meldung = q('meldung'), zeig = q('zeig'), danach = q('danach');
+  let werte = {}, aktiv = null, versuche = 0, fertig = false;
+  const sag = (t, art) => { meldung.textContent = t; meldung.className = 'meldung' + (art ? ' ' + art : ''); };
+  const naechsterFreier = (ab) => { const r = cfg.reihenfolge; const s = ab ? r.indexOf(ab) : -1; for (let i = 1; i <= r.length; i++) { const n = r[(s + i + r.length) % r.length]; if (!werte[n]) return n; } return null; };
+  function zeichne() {
+    slots.forEach(b => {
+      const n = b.dataset.slot, w = werte[n];
+      b.querySelector('.slot-wert').textContent = w ? w.text : '?';
+      b.classList.toggle('voll', !!w); b.classList.toggle('aktiv', n === aktiv && !fertig);
+      b.setAttribute('aria-label', `Platz ${cfg.slots[n].label}: ${w ? w.text : 'leer'}${n === aktiv && !fertig ? ', ausgewählt, wähl jetzt eine Zahl' : ''}`);
+      b.setAttribute('aria-disabled', fertig ? 'true' : 'false');
+    });
+  }
+  slots.forEach(b => b.addEventListener('click', () => {
+    if (fertig) return; aktiv = b.dataset.slot; slots.forEach(s => s.classList.remove('falsch')); zeichne();
+    sag(`Wähl jetzt die Zahl für ${cfg.slots[aktiv].label}.`);
+  }));
+  quellen.forEach(b => b.addEventListener('click', () => {
+    if (fertig) return;
+    const ziel = aktiv || naechsterFreier(null); if (!ziel) { sag('Alle Plätze sind voll. Tipp einen Platz an, um ihn zu ändern, oder prüf.'); return; }
+    werte[ziel] = { wert: +b.dataset.wert, text: b.dataset.text || b.textContent.trim() };
+    aktiv = naechsterFreier(ziel); slots.forEach(s => s.classList.remove('falsch')); zeichne();
+    sag(`${cfg.slots[ziel].label}: ${werte[ziel].text} eingesetzt.${aktiv ? ` Weiter mit ${cfg.slots[aktiv].label}.` : ' Alle Plätze voll: Prüf deine Formel.'}`);
+  }));
+  q('leeren').addEventListener('click', () => { if (fertig) return; werte = {}; aktiv = null; slots.forEach(s => s.classList.remove('falsch')); zeichne(); sag(''); });
+  function fertigZeigen() {
+    fertig = true; aktiv = null; zeichne(); zeig.hidden = true; q('leeren').hidden = true; q('pruefen').hidden = true;
+    q('rechenweg').innerHTML = cfg.rechenweg(Object.fromEntries(Object.entries(werte).map(([k, v]) => [k, v.wert])))
+      .map(([f, r, w]) => `<li class="${f}"><span class="rw-rechnung">${r}</span><span class="rw-warum">${w}</span></li>`).join('');
+    danach.hidden = false; cfg.danach && cfg.danach();
+  }
+  q('pruefen').addEventListener('click', () => {
+    const leer = cfg.reihenfolge.filter(n => !werte[n]);
+    if (leer.length) { sag(`Füll zuerst alle Plätze. Es fehlt noch: ${leer.map(n => cfg.slots[n].label).join(', ')}.`, 'nein'); return; }
+    const falsch = cfg.reihenfolge.filter(n => Math.abs(werte[n].wert - cfg.slots[n].richtig) > (cfg.slots[n].tol ?? 1e-6));
+    if (!falsch.length) { sag('Richtig!', 'ok'); fertigZeigen(); return; }
+    versuche++;
+    slots.forEach(s => s.classList.toggle('falsch', falsch.includes(s.dataset.slot)));
+    if (versuche === 1) sag(`Noch nicht. ${cfg.tipp(falsch[0], werte)}`, 'nein');
+    else { sag(`Noch nicht. ${cfg.tipp(falsch[0], werte)} Oder lass es dir zeigen.`, 'nein'); zeig.hidden = false; }
+  });
+  zeig.addEventListener('click', () => {
+    cfg.reihenfolge.forEach(n => { werte[n] = { wert: cfg.slots[n].richtig, text: cfg.slots[n].text }; });
+    slots.forEach(s => s.classList.remove('falsch')); sag('So sieht es richtig aus. Die Rechnung steht darunter.', 'ok'); fertigZeigen();
+  });
+  zeichne();
+}
+
+/* ---------- Teil 3 ---------- */
+(function () {
+  let v = 0; const m = document.getElementById('t3-meldung');
+  const zeig = document.getElementById('t3-zeig');
+  const fertig = () => { document.getElementById('t3-danach').hidden = false; document.getElementById('t3-pruefen').hidden = true; zeig.hidden = true;
+    document.querySelectorAll('#t3-wahl input').forEach(i => i.disabled = true); setzeMal(1); };
+  document.getElementById('t3-pruefen').addEventListener('click', () => {
+    const w = document.querySelector('#t3-wahl input:checked');
+    if (!w) { m.textContent = 'Wähl zuerst eine Antwort.'; m.className = 'meldung nein'; return; }
+    if (w.value === 'a') { m.textContent = 'Richtig!'; m.className = 'meldung ok'; fertig(); return; }
+    v++; m.className = 'meldung nein';
+    m.textContent = w.value === 'b'
+      ? 'Noch nicht. Vergleich nicht die Chi-Quadrat-Werte, sondern die lila Zeilenprozente in der Spalte „keine“: Wie weit liegen Ost und West in A auseinander, wie weit in B?'
+      : 'Noch nicht. Ein kleines p sagt, dass der Abstand mehr ist, als der Zufall der Auswahl oft schafft. Wie stark der Zusammenhang ist, sagt p nicht. Vergleich die lila Zeilenprozente in der Spalte „keine“.';
+    if (v >= 2) zeig.hidden = false;
+  });
+  zeig.addEventListener('click', () => { document.querySelector('#t3-wahl input[value=a]').checked = true; m.textContent = 'So sieht es richtig aus: Tabelle A.'; m.className = 'meldung ok'; fertig(); });
+  const CHI = { 1: 18.95, 10: 189.45, 20: 378.91 };
+  function setzeMal(k) {
+    document.querySelectorAll('.mal-knoepfe button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.mal === k));
+    document.getElementById('t3-mal-text').textContent = `${ganz(100 * k)} Befragte: Ost 85 % keine Konfession, West 32,5 %, Abstand weiter 52,5 Prozentpunkte. Chi-Quadrat = ${de(CHI[k])}.`;
+  }
+  document.querySelectorAll('.mal-knoepfe button').forEach(b => b.addEventListener('click', () => setzeMal(+b.dataset.mal)));
+})();
+
+
+/* ---------- Teil 4: drei Varianten ---------- */
+const chiVon = t => { const n = t.flat().reduce((a, b) => a + b, 0), z = t.map(r => r.reduce((a, b) => a + b, 0)), s = t[0].map((_, j) => t.reduce((a, r) => a + r[j], 0));
+  let c = 0; t.forEach((r, i) => r.forEach((o, j) => { const e = z[i] * s[j] / n; if (e > 0) c += (o - e) ** 2 / e; })); return c; };
+const KONF = ['evangelisch', 'katholisch', 'keine'];
+function tabelleHtml(t, zeilen, cap) {
+  const z = t.map(r => r.reduce((a, b) => a + b, 0)), s = t[0].map((_, j) => t.reduce((a, r) => a + r[j], 0)), n = z.reduce((a, b) => a + b, 0);
+  return `<table class="kt"><caption>${cap}</caption><thead><tr><th></th>${KONF.map(k => `<th scope="col">${k.replace('evangelisch', 'evan&shy;gelisch').replace('katholisch', 'katho&shy;lisch')}</th>`).join('')}<th scope="col" class="rand">alle</th></tr></thead><tbody>`
+    + t.map((r, i) => `<tr><th scope="row">${zeilen[i]}</th>${r.map(o => `<td>${o}</td>`).join('')}<td class="rand">${z[i]}</td></tr>`).join('')
+    + `<tr><th scope="row" class="rand">alle</th>${s.map(x => `<td class="rand">${x}</td>`).join('')}<td class="rand">${n}</td></tr></tbody></table>`;
+}
+function tkTabs() {
+  const t = [['tk-tab-a', 'tk-a'], ['tk-tab-b', 'tk-b'], ['tk-tab-c', 'tk-c']];
+  t.forEach(([b, p]) => document.getElementById(b).addEventListener('click', () => t.forEach(([b2, p2]) => {
+    document.getElementById(b2).setAttribute('aria-selected', b2 === b); document.getElementById(p2).hidden = p2 !== p; })));
+}
+tkTabs();
+function aufgabe({ pruefen, zeig, meldung, zeigKnopf, ok, istOk, tipp, zeigen }) {
+  let v = 0, fertig = false; const m = document.getElementById(meldung), zk = document.getElementById(zeigKnopf);
+  const fertigMachen = () => { fertig = true; document.getElementById(pruefen).hidden = true; zk.hidden = true; ok(); };
+  document.getElementById(pruefen).addEventListener('click', () => {
+    const r = istOk(); if (r === null) return;
+    if (r === true) { m.textContent = 'Richtig!'; m.className = 'meldung ok'; fertigMachen(); return; }
+    v++; m.className = 'meldung nein'; m.textContent = 'Noch nicht. ' + tipp(r); if (v >= 2) zk.hidden = false;
+  });
+  zk.addEventListener('click', () => { zeigen(); m.textContent = 'So sieht es richtig aus.'; m.className = 'meldung ok'; fertigMachen(); });
+  return { sag: (t) => { m.textContent = t; m.className = 'meldung nein'; }, fertig: () => fertig };
+}
+
+/* Variante A: Regler je Gruppe, „keine“ ist der Rest */
+function reglerTabelle({ regler, tab, chiEl, rekordEl, zeilen, summen, start, cap }) {
+  let t = start.map(r => r.slice()), rekord = chiVon(t), gesperrt = false;
+  const box = document.getElementById(regler);
+  box.innerHTML = zeilen.map((g, i) => `<fieldset class="a-gruppe"><legend>${g} (${summen[i]})</legend>`
+    + [0, 1].map(j => `<label class="a-zeile"><span>${KONF[j]}</span><input type="range" min="0" max="${summen[i]}" step="1" data-i="${i}" data-j="${j}" value="${t[i][j]}" aria-label="${g}: ${KONF[j]}"><output data-i="${i}" data-j="${j}">${t[i][j]}</output></label>`).join('')
+    + `<p class="a-rest">keine: <b data-rest="${i}">${t[i][2]}</b> (der Rest)</p></fieldset>`).join('');
+  const zeichne = () => {
+    document.getElementById(tab).innerHTML = tabelleHtml(t, zeilen, cap);
+    const c = chiVon(t); rekord = Math.max(rekord, c);
+    document.getElementById(chiEl).textContent = `Chi-Quadrat = ${de(c)}`;
+    if (rekordEl) document.getElementById(rekordEl).textContent = `Dein größtes Chi-Quadrat bisher: ${de(rekord)}`;
+    box.querySelectorAll('input').forEach(inp => { const i = +inp.dataset.i, j = +inp.dataset.j; inp.value = t[i][j]; inp.setAttribute('aria-valuetext', `${t[i][j]}; Chi-Quadrat ${de(chiVon(t))}`); inp.disabled = gesperrt; });
+    box.querySelectorAll('output').forEach(o => o.textContent = t[+o.dataset.i][+o.dataset.j]);
+    box.querySelectorAll('[data-rest]').forEach(b => b.textContent = t[+b.dataset.rest][2]);
+  };
+  box.addEventListener('input', e => {
+    const i = +e.target.dataset.i, j = +e.target.dataset.j, w = +e.target.value, ander = 1 - j;
+    t[i][j] = w; if (t[i][0] + t[i][1] > summen[i]) t[i][ander] = summen[i] - w; t[i][2] = summen[i] - t[i][0] - t[i][1]; zeichne();
+  });
+  zeichne();
+  return { chi: () => chiVon(t), setze: neu => { t = neu.map(r => r.slice()); zeichne(); }, sperre: () => { gesperrt = true; zeichne(); } };
+}
+const A1 = reglerTabelle({ regler: 'a1-regler', tab: 'a1-tab', chiEl: 'a1-chi', rekordEl: 'a1-rekord', zeilen: ['West', 'Ost'], summen: [80, 20], start: [[26, 28, 26], [3, 0, 17]], cap: 'Zwei Gruppen, 100 Befragte' });
+aufgabe({ pruefen: 'a1-pruefen', meldung: 'a1-meldung', zeigKnopf: 'a1-zeig',
+  istOk: () => A1.chi() >= 99.95 ? true : 'x',
+  tipp: () => 'Am stärksten ist der Zusammenhang, wenn man an der Antwort sofort die Region erkennt: Keine Konfession darf in beiden Zeilen vorkommen.',
+  zeigen: () => A1.setze([[40, 40, 0], [0, 0, 20]]), ok: () => { A1.sperre(); document.getElementById('a2').hidden = false; } });
+const A2 = reglerTabelle({ regler: 'a2-regler', tab: 'a2-tab', chiEl: 'a2-chi', zeilen: ['Nord', 'Süd', 'Ost'], summen: [30, 30, 40], start: [[10, 10, 10], [10, 10, 10], [13, 13, 14]], cap: 'Drei Gruppen, 100 Befragte' });
+aufgabe({ pruefen: 'a2-pruefen', meldung: 'a2-meldung', zeigKnopf: 'a2-zeig',
+  istOk: () => A2.chi() >= 199.95 ? true : (A2.chi() > 100.5 ? 'mehr' : 'x'),
+  tipp: r => r === 'mehr' ? 'Schon über 100, aber es geht noch höher. Hat jede Gruppe ihre ganz eigene Antwort?' : 'Gib jeder der drei Gruppen ihre ganz eigene Konfession.',
+  zeigen: () => A2.setze([[30, 0, 0], [0, 30, 0], [0, 0, 40]]), ok: () => { A2.sperre(); document.getElementById('a2-satz').hidden = false; } });
+
+/* Variante B: Paare bilden */
+const B_TAB = [
+  { titel: 'Tabelle A: 2 Regionen × 3 Konfessionen', gruppen: ['West', 'Ost'], antworten: ['evangelisch', 'katholisch', 'keine'] },
+  { titel: '3 Regionen × 3 Konfessionen', gruppen: ['Nord', 'Süd', 'Ost'], antworten: ['evangelisch', 'katholisch', 'keine'] },
+  { titel: '4 Altersgruppen × 2 Antworten', gruppen: ['18–29', '30–44', '45–59', '60+'], antworten: ['wählt', 'wählt nicht'] },
+];
+let bPaare = B_TAB.map(() => []), bWahl = B_TAB.map(() => null), bFertig = false;
+function bZeichne() {
+  document.getElementById('b-paare').innerHTML = B_TAB.map((t, k) => {
+    const gp = new Map(bPaare[k].map(([g, a]) => [g, a])), ap = new Map(bPaare[k].map(([g, a]) => [a, g]));
+    const nr = (g) => bPaare[k].findIndex(p => p[0] === g) + 1;
+    return `<div class="paar-karte"><p><b>${t.titel}</b></p><div class="paar-spalten">
+      <div class="paar-seite" role="group" aria-label="Gruppen">${t.gruppen.map((g, i) => `<button class="paar-knopf${bWahl[k] === i ? ' aktiv' : ''}${gp.has(i) ? ' gepaart' : ''}" data-k="${k}" data-g="${i}" ${bFertig ? 'disabled' : ''} aria-pressed="${bWahl[k] === i}">${g}${gp.has(i) ? ` <span class="paar-nr">${nr(i)}</span>` : ''}</button>`).join('')}</div>
+      <div class="paar-seite" role="group" aria-label="Antworten">${t.antworten.map((a, j) => `<button class="paar-knopf antwort${ap.has(j) ? ' gepaart' : ''}" data-k="${k}" data-a="${j}" ${bFertig ? 'disabled' : ''}>${a}${ap.has(j) ? ` <span class="paar-nr">${nr(ap.get(j))}</span>` : ''}</button>`).join('')}</div>
+    </div><p class="skizze">${bPaare[k].length} ${bPaare[k].length === 1 ? 'Paar' : 'Paare'}: ${bPaare[k].map(([g, a]) => `${t.gruppen[g]} – ${t.antworten[a]}`).join(', ') || 'noch keins'}</p></div>`;
+  }).join('');
+}
+document.getElementById('b-paare').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b || bFertig) return; const k = +b.dataset.k;
+  if (b.dataset.g !== undefined) { const g = +b.dataset.g; bPaare[k] = bPaare[k].filter(p => p[0] !== g); bWahl[k] = g; }
+  else { const a = +b.dataset.a; if (bWahl[k] === null) { document.getElementById('b-meldung').textContent = 'Tipp zuerst eine Gruppe an, dann eine Antwort.'; return; }
+    bPaare[k] = bPaare[k].filter(p => p[1] !== a); bPaare[k].push([bWahl[k], a]); bWahl[k] = null; }
+  document.getElementById('b-meldung').textContent = ''; bZeichne();
+});
+document.getElementById('b-leeren').addEventListener('click', () => { if (bFertig) return; bPaare = B_TAB.map(() => []); bWahl = B_TAB.map(() => null); bZeichne(); });
+function glas(titel, voll, fasst, text) {
+  const H = 150, h = H * voll / fasst;
+  return `<figure style="margin:0;text-align:center"><svg viewBox="0 0 120 190" width="120" role="img" aria-label="${text}">
+    <path d="M20 20 L28 ${20 + H} L92 ${20 + H} L100 20" fill="#fff" stroke="#1E2D3C" stroke-width="2.5"/>
+    <rect x="${28 - 8 * h / H + 0}" y="${20 + H - h}" width="${64 + 16 * h / H}" height="${h}" fill="#A79FE2" opacity=".85"/>
+    <text x="60" y="14" text-anchor="middle" class="klein">fasst ${ganz(fasst)}</text>
+    <text x="60" y="${Math.max(16 + H - h, 40)}" text-anchor="middle" style="font-weight:700">${de(voll)}</text></svg>
+    <figcaption style="font-size:14px">${titel}</figcaption></figure>`;
+}
+aufgabe({ pruefen: 'b-pruefen', meldung: 'b-meldung', zeigKnopf: 'b-zeig',
+  istOk: () => { const f = B_TAB.findIndex((t, k) => bPaare[k].length < Math.min(t.gruppen.length, t.antworten.length)); return f < 0 ? true : f; },
+  tipp: f => `In „${B_TAB[f].titel}“ geht noch ein Paar mehr. Hat jede Gruppe eine Antwort, oder jede Antwort eine Gruppe?`,
+  zeigen: () => { bPaare = B_TAB.map(t => Array.from({ length: Math.min(t.gruppen.length, t.antworten.length) }, (_, i) => [i, i])); bWahl = B_TAB.map(() => null); },
+  ok: () => { bFertig = true; bZeichne(); document.getElementById('b-leeren').hidden = true; document.getElementById('b-danach').hidden = false;
+    document.getElementById('b-glaeser').innerHTML = glas('Tabelle A: n = 100, k = 2', 18.95, 100, 'Glas für Tabelle A: fasst 100, gefüllt bis 18,95')
+      + glas('Tabelle B: n = 2.000, k = 2', 45.15, 2000, 'Glas für Tabelle B: fasst 2.000, gefüllt bis 45,15'); } });
+bZeichne();
+
+/* Variante C: zwei Gruppen, je ganz eine Antwort */
+const C_ROH = [[26, 28, 26], [3, 0, 17]];
+function cTabelle() {
+  const zeile = (wahl, sum, roh) => wahl === 'm' ? roh.slice() : [0, 1, 2].map(j => j === +wahl ? sum : 0);
+  return [zeile(document.getElementById('c-west').value, 80, C_ROH[0]), zeile(document.getElementById('c-ost').value, 20, C_ROH[1])];
+}
+function cZeichne() { const t = cTabelle(); document.getElementById('c-tab').innerHTML = tabelleHtml(t, ['West', 'Ost'], '100 Befragte');
+  document.getElementById('c-chi').textContent = `Chi-Quadrat = ${de(chiVon(t))}, n = 100`; }
+document.querySelectorAll('.c-wahl').forEach(s => s.addEventListener('change', cZeichne)); cZeichne();
+aufgabe({ pruefen: 'c-pruefen', meldung: 'c-meldung', zeigKnopf: 'c-zeig',
+  istOk: () => { const w = document.querySelector('#c-frage input:checked'); if (!w) { document.getElementById('c-meldung').textContent = 'Stell zuerst ein und wähl eine Antwort.'; return null; }
+    const stark = chiVon(cTabelle()) > 99.9; return stark && w.value === 'gleich' ? true : (stark ? 'frage' : 'tabelle'); },
+  tipp: r => r === 'tabelle' ? 'Am stärksten ist der Zusammenhang, wenn man an der Antwort sofort die Region erkennt: West und Ost geben verschiedene Antworten, jede ganz.' : 'Die Tabelle stimmt. Vergleich Chi-Quadrat unter der Tabelle mit n = 100.',
+  zeigen: () => { document.getElementById('c-west').value = '0'; document.getElementById('c-ost').value = '2'; cZeichne(); document.querySelector('#c-frage input[value=gleich]').checked = true; },
+  ok: () => { document.querySelectorAll('.c-wahl, #c-frage input').forEach(x => x.disabled = true); document.getElementById('c-danach').hidden = false; } });
+
+/* ---------- Bilder ---------- */
+const X0 = 50, X1 = 620, xv = v => X0 + (X1 - X0) * v;
+function skala(svg, punkte) {
+  let s = '';
+  // Cohen-Bänder unten
+  [[0.1, 0.3, '#EEEAE3'], [0.3, 0.5, '#E2DCD2'], [0.5, 1, '#D5CDC0']].forEach(([a, b, f]) => { s += `<rect x="${xv(a)}" y="128" width="${xv(b) - xv(a)}" height="12" fill="${f}"/>`; });
+  s += `<line x1="${X0}" y1="46" x2="${X1}" y2="46" stroke="#1E2D3C" stroke-width="2"/><line x1="${X0}" y1="134" x2="${X1}" y2="134" stroke="#1E2D3C" stroke-width="2"/>`;
+  s += `<text x="${X0}" y="12" class="klein">Chi-Quadrat geteilt durch das größtmögliche Chi-Quadrat n × (k − 1)</text>`;
+  s += `<text x="${X0}" y="174" class="klein">Cramér-V, die Wurzel daraus</text>`;
+  [[0, 0], [0.01, 0.1], [0.09, 0.3], [0.25, 0.5], [0.49, 0.7], [1, 1]].forEach(([o, u]) => {
+    s += `<line x1="${xv(o)}" y1="46" x2="${xv(u)}" y2="134" stroke="#B9AE9E" stroke-dasharray="3 3"/>`;
+    s += `<line x1="${xv(o)}" y1="40" x2="${xv(o)}" y2="52" stroke="#1E2D3C"/><text x="${xv(o)}" y="${o === 0.01 ? 66 : 36}" text-anchor="middle">${de(o, o < 0.1 && o > 0 ? 2 : (o === 0 || o === 1 ? 0 : 2))}</text>`;
+    s += `<line x1="${xv(u)}" y1="128" x2="${xv(u)}" y2="140" stroke="#1E2D3C"/><text x="${xv(u)}" y="156" text-anchor="middle">${de(u, u === 0 || u === 1 ? 0 : 1)}</text>`;
+  });
+  punkte.forEach(p => {
+    s += `<line x1="${xv(p.o)}" y1="46" x2="${xv(p.v)}" y2="134" stroke="${p.farbe}" stroke-width="3"/>`;
+    s += `<circle cx="${xv(p.o)}" cy="46" r="6" fill="${p.farbe}"/><circle cx="${xv(p.v)}" cy="134" r="7" fill="${p.farbe}"/>`;
+    s += `<text x="${xv(p.v) + 10}" y="122" fill="${p.farbe}" style="font-weight:700;fill:${p.farbe}">${p.text}</text>`;
+  });
+  svg.innerHTML = s;
+}
+function lineal(svg, punkte) {
+  let s = '';
+  [[0.1, 0.3, '#EEEAE3', 'schwach'], [0.3, 0.5, '#E2DCD2', 'mittel'], [0.5, 1, '#D5CDC0', 'stark']].forEach(([a, b, f, t]) => {
+    s += `<rect x="${xv(a)}" y="40" width="${xv(b) - xv(a)}" height="18" fill="${f}"/><text x="${(xv(a) + xv(b)) / 2}" y="53" text-anchor="middle" class="klein">${t}</text>`; });
+  s += `<line x1="${X0}" y1="58" x2="${X1}" y2="58" stroke="#1E2D3C" stroke-width="2"/>`;
+  [0, 0.1, 0.3, 0.5, 0.7, 1].forEach(u => { s += `<line x1="${xv(u)}" y1="58" x2="${xv(u)}" y2="66" stroke="#1E2D3C"/><text x="${xv(u)}" y="82" text-anchor="middle">${de(u, u === 0 || u === 1 ? 0 : 1)}</text>`; });
+  punkte.forEach(p => { s += `<circle cx="${xv(p.v)}" cy="49" r="8" fill="${p.farbe}"/><text x="${xv(p.v)}" y="28" text-anchor="middle" style="font-weight:700;fill:${p.farbe}">${p.text}</text>`; });
+  svg.innerHTML = s;
+}
+
+/* ---------- Teil 4: Tabelle A ---------- */
+const SLOTS_V = (chi, n, chiText, nText) => ({
+  chi: { label: 'Chi-Quadrat', richtig: chi, tol: 0.001, text: chiText },
+  n: { label: 'n, die Befragten', richtig: n, text: nText },
+  k: { label: 'k', richtig: 2, text: '2' },
+});
+const tippV = (vorher) => (f, w) => ({
+  chi: vorher ? 'Chi-Quadrat steht nicht in der Tabelle. Welches der beiden gehört zu Tabelle B?' : 'Chi-Quadrat steht nicht in der Tabelle. Du hast es in Teil 2 ausgerechnet.',
+  n: 'n sind alle Befragten der ganzen Tabelle: Wo steht die Summe über alle Zellen?',
+  k: 'k ist die kleinere der beiden Zahlen: Zeilen oder Spalten, jeweils ohne „alle“.',
+}[f]);
+const wegV = (n, chiBez) => w => {
+  const nen = w.n * (w.k - 1), anteil = w.chi / nen, v = Math.sqrt(anteil);
+  return [
+    ['f-blau', `n × (k − 1) = ${ganz(w.n)} × (${w.k} − 1) = ${ganz(nen)}`, `Das größtmögliche Chi-Quadrat dieser Tabelle, wie in Teil 4. Bei zwei Zeilen oder zwei Spalten ist k − 1 = 1, der Höchstwert also einfach n.`],
+    ['f-lila', `χ² ÷ ${ganz(nen)} = ${de(w.chi)} ÷ ${ganz(nen)} = ${de(anteil, 3)}`, `${chiBez} schafft ${anteil > 0.1 ? 'knapp ein Fünftel' : 'gut 2 von 100 Teilen'} des größtmöglichen Abstands. Hier ist die Zahl der Befragten herausgerechnet: Doppelt so viele Befragte mit denselben Anteilen ergäben doppeltes Chi-Quadrat und doppelten Höchstwert, der Bruch bliebe gleich.`],
+    ['f-gelb', `V = √${de(anteil, 3)} ≈ ${de(v)}`, `Die Wurzel zieht kleine Werte auseinander (Bild unten), so dass V auf einer ähnlichen Skala liegt wie Korrelationen. Bei zwei Zeilen und zwei Spalten ist V genau der Betrag von Phi.`],
+  ];
+};
+formel('t4', {
+  slots: SLOTS_V(18.95, 100, '18,95', '100'), reihenfolge: ['chi', 'n', 'k'], tipp: tippV(false), rechenweg: wegV(100, 'Tabelle A'),
+  danach: () => skala(document.getElementById('t4-skala'), [{ o: 0.1895, v: Math.sqrt(0.1895), farbe: '#5b4fb0', text: 'A: V = 0,44' }]),
+});
+/* ---------- Teil 5: Tabelle B ---------- */
+formel('t5', {
+  slots: SLOTS_V(45.15, 2000, '45,15', '2.000'), reihenfolge: ['chi', 'n', 'k'], tipp: tippV(true), rechenweg: wegV(2000, 'Tabelle B'),
+  danach: () => lineal(document.getElementById('t5-lineal'), [{ v: Math.sqrt(0.1895), farbe: '#5b4fb0', text: 'A 0,44' }, { v: Math.sqrt(45.15 / 2000), farbe: '#2C6CA8', text: 'B 0,15' }]),
+});
+(function () {
+  let v = 0; const m = document.getElementById('t5b-meldung'), zeig = document.getElementById('t5b-zeig');
+  const fertig = () => { document.getElementById('t5b-satz').hidden = false; document.getElementById('t5b-pruefen').hidden = true; zeig.hidden = true; document.querySelectorAll('#t5-wahl input').forEach(i => i.disabled = true); };
+  document.getElementById('t5b-pruefen').addEventListener('click', () => {
+    const w = document.querySelector('#t5-wahl input:checked');
+    if (!w) { m.textContent = 'Wähl zuerst eine Antwort.'; m.className = 'meldung nein'; return; }
+    if (w.value === 'schwach') { m.textContent = 'Richtig!'; m.className = 'meldung ok'; fertig(); return; }
+    v++; m.className = 'meldung nein';
+    m.textContent = 'Noch nicht. Schau, in welchem grauen Band der Punkt für B auf dem Lineal liegt. Ab 0,1 gilt ein Zusammenhang als schwach, ab 0,3 als mittel.';
+    if (v >= 2) zeig.hidden = false;
+  });
+  zeig.addEventListener('click', () => { document.querySelector('#t5-wahl input[value=schwach]').checked = true; m.textContent = 'So sieht es richtig aus: schwach (0,15 liegt zwischen 0,1 und 0,3).'; m.className = 'meldung ok'; fertig(); });
+})();
+
+/* ---------- Andere Kapitel ---------- */
+formel('x1', {
+  slots: { zs: { label: 'Zeilensumme', richtig: 10, text: '10' }, ss: { label: 'Spaltensumme', richtig: 7, text: '7' }, n: { label: 'n, alle', richtig: 15, text: '15' } },
+  reihenfolge: ['zs', 'ss', 'n'],
+  tipp: f => ({ zs: 'Die Zeilensumme gehört zur Zeile der Zelle: Wie viele wohnen in der Stadt? Sie steht am rechten Rand.', ss: 'Die Spaltensumme gehört zur Spalte der Zelle: Wie viele fahren täglich? Sie steht am unteren Rand.', n: 'n sind alle in der Tabelle: die Zahl unten rechts.' }[f]),
+  rechenweg: w => [
+    ['f-gelb', `Spaltensumme ÷ n = ${w.ss} ÷ ${w.n} = ${de(w.ss / w.n, 3)}`, 'So groß ist der Anteil der täglich Fahrenden unter allen. Ohne Zusammenhang gälte dieser Anteil in Stadt und Land gleich.'],
+    ['f-blau', `× Zeilensumme: ${de(w.ss / w.n, 3)} × ${w.zs} ≈ ${de(w.zs * w.ss / w.n)}`, `Derselbe Anteil, angewandt auf die ${w.zs} Städter. Kurz gesagt: Zeilensumme mal Spaltensumme geteilt durch alle ist „der Anteil aller, übertragen auf die Gruppe“.`],
+  ],
+});
+formel('x2', {
+  slots: { b: { label: 'beobachtet', richtig: 4, text: '4' }, e: { label: 'erwartet', richtig: 2.333, tol: 0.01, text: '2,33' } },
+  reihenfolge: ['b', 'e'],
+  tipp: f => ({ b: 'Beobachtet steht in der linken Tabelle, in der Zelle Land, täglich.', e: 'Erwartet steht in der rechten Tabelle, in derselben Zelle Land, täglich.' }[f]),
+  rechenweg: w => { const d = w.b - w.e; return [
+    ['f-blau', `beobachtet − erwartet = ${w.b} − ${de(w.e)} = ${de(d)}`, 'Der Abstand dieser Zelle von „kein Zusammenhang“: Auf dem Land fahren mehr täglich, als ohne Zusammenhang zu erwarten wären.'],
+    ['f-lila', `zum Quadrat: ${de(d)}² = ${de(d * d)}`, 'Das Quadrat macht jeden Abstand positiv, damit „zu viel“ und „zu wenig“ sich nicht aufheben.'],
+    ['f-lila', `÷ erwartet: ${de(d * d)} ÷ ${de(w.e)} ≈ ${de(d * d / w.e)}`, 'Geteilt durch die erwartete Zahl: Ein Abstand wiegt mehr, wo wenig zu erwarten war. Die vier Beiträge zusammen ergeben Chi-Quadrat = 3,35.'],
+  ]; },
+});
+</script>
+</body>
+</html>

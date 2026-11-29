@@ -1,4 +1,4 @@
-// Sitzung 7 „Mittelwerte vergleichen“: die vier Grundlagen und der Überblick aus sitzung07.md §4–§8, ohne R-Code zum Ausführen.
+// Sitzung 7 „Mittelwerte vergleichen“: die vier Grundlagen (zu Aufgabe 2 bis 5) und der Überblick aus sitzung07.md §4–§8, ohne R-Code zum Ausführen.
 import { Badge, Card, InShort, Known, Mixup, MoreDetail } from '../blocks/Card';
 import { Foundation } from '../blocks/Foundation';
 import { MapLink } from '../blocks/MapLink';
@@ -9,10 +9,17 @@ import { FLab, NSlider, PairsCounter } from './figures/Interactive';
 import { FarFromZero, SamplingMachine } from './figures/Machine';
 import { ReadTukey } from './figures/ROutput';
 
+/* Verfahren zuerst (25.11.2026): Aufgabe 1 vergleicht die Mittelwerte vor jeder Grundlage. Darum gehört Grundlage n zu Aufgabe n + 1.
+   Foundation verlinkt „Direkt zu Aufgabe n“ mit seiner eigenen Nummer; hier steht der Sprunglink deshalb selbst im Block. */
+function Skip({ to }: { to: number }) {
+  return <a className="zur" href={`#a${to}`}>{`Schon klar? Direkt zu Aufgabe ${to} ↓`}</a>;
+}
+
 /** Grundlage 1: Zufall oder Unterschied? (1a Stichproben-Maschine, 1b t-Wert, 1c p-Wert und Intervall, 1d Effektstärke). */
 export function Foundation1() {
-  return <Foundation id="g1" n={1} title="Zufall oder Unterschied?" taskHref="#a1"
+  return <Foundation id="g1" n={1} title="Zufall oder Unterschied?" eyebrow="Grundlage zu Aufgabe 2"
     intro="Warum schwanken Mittelwerte von Stichprobe zu Stichprobe, und wie entscheidet ein Test? Vier kurze Schritte, etwa 15 Minuten.">
+    <Skip to={2} />
 
     <Card id="k1a" step="1a" title="Jede Stichprobe zeigt einen anderen Unterschied" badge={<Badge>Normalverteilung: kennst du aus der Vorlesung</Badge>} tag={{ kind: 'picture', label: 'Im Bild' }}>
       <p className="lead">Stell dir vor, der ALLBUS wäre ganz Deutschland. Dort arbeiten erwerbstätige Männer im Mittel 7,99 Stunden pro Woche mehr als erwerbstätige Frauen, und bei der Lebenszufriedenheit (0 bis 10) liegen beide fast gleich: Frauen 0,01 Punkte höher.</p>
@@ -82,8 +89,9 @@ export function Foundation1() {
 
 /** Grundlage 2: Signifikant, groß oder beides? (2a n-Regler, 2b Voraussetzungen, 2c Welch oder Student). */
 export function Foundation2() {
-  return <Foundation id="g2" n={2} title="Signifikant, groß oder beides?" taskHref="#a2"
+  return <Foundation id="g2" n={2} title="Signifikant, groß oder beides?" eyebrow="Grundlage zu Aufgabe 3"
     intro="Was ein Test braucht und wann man ihm nicht trauen sollte. Drei Schritte, etwa 10 Minuten.">
+    <Skip to={3} />
 
     <Card id="k2a" step="2a" title="Signifikant oder groß?" tag={{ kind: 'picture', label: 'Ausprobieren' }}>
       <p className="lead">Der ALLBUS fragt auch, wie wichtig einem Politik und öffentliches Leben sind (<code>li07</code>, 1 = unwichtig bis 7 = sehr wichtig). Männer sagen im Mittel 4,52, Frauen 4,41. Der Unterschied ist 0,11 Punkte, p = 0,011: signifikant. Hedges&apos; g ist aber nur 0,07, vernachlässigbar. Wie geht das zusammen?</p>
@@ -130,8 +138,9 @@ export function Foundation2() {
 
 /** Grundlage 3: Mehr als zwei Gruppen (3a Paare zählen, 3b F-Labor und F als Bausteine, 3c Tukey). */
 export function Foundation3() {
-  return <Foundation id="g3" n={3} title="Mehr als zwei Gruppen" taskHref="#a3"
+  return <Foundation id="g3" n={3} title="Mehr als zwei Gruppen" eyebrow="Grundlage zu Aufgabe 4"
     intro="Warum man bei drei oder mehr Gruppen nicht einfach viele t-Tests rechnet, und was der F-Wert misst. Drei Schritte, etwa 15 Minuten.">
+    <Skip to={4} />
 
     <Card id="k3a" step="3a" title="Viele Paare, viele Tests: Alpha-Fehler-Kumulierung" tag={{ kind: 'picture', label: 'Ausprobieren' }}>
       <p className="lead">Der ALLBUS wurde auf drei Wegen erhoben: persönliches Interview (CAPI), online (CAWI) und auf Papier (MAIL), kennst du aus Sitzung 4. Sind die Befragten auf den drei Wegen unterschiedlich alt? Mit t-Tests bräuchtest du drei Vergleiche: CAPI–CAWI, CAPI–MAIL, CAWI–MAIL. Bei fünf Gruppen wären es schon zehn.</p>
@@ -175,8 +184,9 @@ export function Foundation3() {
 
 /** Grundlage 4: Viele Paare auf einen Blick (4a Korrelationsmatrix lesen). */
 export function Foundation4() {
-  return <Foundation id="g4" n={4} title="Viele Paare auf einen Blick" taskHref="#a4"
+  return <Foundation id="g4" n={4} title="Viele Paare auf einen Blick" eyebrow="Grundlage zu Aufgabe 5"
     intro="Wie man eine Korrelationsmatrix liest. Ein Schritt, etwa 8 Minuten.">
+    <Skip to={5} />
     <Card id="k4a" step="4a" title="Die Korrelationsmatrix lesen" badge={<Known session={6} what="Pearsons r" />} tag={{ kind: 'picture', label: 'Im Bild' }}>
       <p className="lead">Hängen Alter, Arbeitsstunden, Lebenszufriedenheit und Gesundheit zusammen? Pearsons r kennst du aus Sitzung 6 für ein Paar. Gibst du <code>pearson_cor()</code> vier Variablen, rechnet es alle sechs Paare auf einmal und legt sie in eine Tabelle: die <b>Korrelationsmatrix</b>.</p>
       <CorrelationMatrix />

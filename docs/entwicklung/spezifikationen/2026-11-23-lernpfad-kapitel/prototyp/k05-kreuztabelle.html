@@ -1,0 +1,545 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prototyp K05: Kreuztabellen</title>
+<style>
+:root{--ink:#1E2D3C;--txt:#2B3540;--paper:#FFFDF9;--side:#FFF6EC;--line:#EFE6DA;--line2:#E3D6C4;--mute:#5F6A74;
+  --blau:#86B9DE;--blaud:#2C6CA8;--blauh:#EAF5FC;--gruen:#8FCBA6;--gruend:#2f7a4f;--gruenh:#EDF8F1;--gelb:#FFE7A3;--gelbd:#7a5c0c;--gelbh:#FFF6DA;
+  --lila:#A79FE2;--lilad:#5b4fb0;--lilah:#F1EFFC;--rot:#a0452f;--roth:#fdeeea}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--txt);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:920px;margin:0 auto;padding:24px 16px 80px}
+h1{font-size:26px;color:var(--ink);margin:0 0 4px}
+h2{font-size:21px;color:var(--ink);margin:40px 0 6px;padding-top:12px;border-top:2px solid var(--line)}
+h3{font-size:17px;color:var(--ink);margin:0}
+.hinweis{background:var(--gelbh);border:1.5px solid var(--gelb);border-radius:12px;padding:10px 14px;font-size:14.5px}
+.info{background:var(--side);border-radius:12px;padding:12px 16px;margin:10px 0 14px}
+.af{border:2px solid var(--line2);border-radius:16px;padding:16px;margin:14px 0;background:#fff}
+.kopf{display:flex;gap:10px;align-items:baseline;justify-content:space-between;flex-wrap:wrap}
+.marke{display:inline-block;background:var(--gelb);color:var(--gelbd);font-weight:700;font-size:13px;border-radius:6px;padding:1px 8px;margin-right:6px}
+.auftrag{margin:8px 0 12px}
+.satz{background:var(--gruenh);border-left:4px solid var(--gruen);padding:8px 12px;border-radius:8px;margin-top:10px}
+.satz b{color:var(--gruend)}
+.meldung{min-height:1.4em;margin:6px 0;font-weight:600}
+.meldung.ok{color:var(--gruend)} .meldung.nein{color:var(--rot)}
+button{font:inherit;cursor:pointer}
+.knopf{background:var(--ink);color:#fff;border:0;border-radius:10px;padding:8px 16px;font-weight:600;min-height:44px}
+.knopf.hell{background:#fff;color:var(--ink);border:1.5px solid var(--line2)}
+.knoepfe{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+table.kt{border-collapse:collapse;margin:8px 0;font-variant-numeric:tabular-nums}
+.kt th,.kt td{border:1.5px solid var(--line2);padding:6px 10px;text-align:center;min-width:86px}
+.kt thead th{background:var(--side);font-size:14px}
+.kt th[scope=row]{background:var(--side);text-align:left}
+.kt .rand{background:#FAF6EF;font-weight:700;color:var(--mute)}
+.kt td.ziel{background:var(--blauh);cursor:pointer;vertical-align:top;height:92px}
+.kt td.ziel:hover,.kt td.ziel:focus{outline:3px solid var(--blaud);outline-offset:-3px}
+.kt td.leer{color:var(--mute)}
+.kt td.tippbar{cursor:pointer}
+.kt td.gewaehlt{outline:3px solid var(--lilad);outline-offset:-3px;background:var(--lilah)}
+.kt td.richtig{background:var(--gruenh)}
+.stapel{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.bogen{border:1.5px solid transparent;border-radius:12px;padding:4px 6px 6px;background:transparent;font-size:13px;line-height:1.3;width:132px;text-align:center;min-height:44px;display:flex;flex-direction:column;align-items:center;gap:2px}
+.bogen:hover{border-color:var(--line2);background:#fff}
+.bogen .figur{width:34px;height:40px}
+.bogen .figur circle,.bogen .figur path{fill:#C9CFD6}
+.bogen .nr{font-weight:700;font-size:12px;color:var(--ink)}
+.bogen .blase{position:relative;background:#fff;border:1.5px solid var(--line2);border-radius:10px;padding:4px 6px;margin-top:4px;width:100%}
+.bogen .blase::before{content:"";position:absolute;top:-7px;left:calc(50% - 6px);border:6px solid transparent;border-top:0;border-bottom-color:var(--line2)}
+.chip-figur{width:18px;height:22px;vertical-align:middle}
+.chip-figur circle,.chip-figur path{fill:#C9CFD6}
+.bogen.aktiv{outline:3px solid var(--lilad);background:var(--lilah)}
+.bogen.falsch{border-color:var(--rot);background:var(--roth)}
+.zelle-inhalt{display:flex;flex-wrap:wrap;gap:3px;justify-content:center}
+.chip{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:#E5E9EE;font-size:12px;font-weight:700;color:var(--ink)}
+.chip.falsch{background:var(--roth);color:var(--rot)}
+.zaehl{font-size:12px;color:var(--mute);display:block}
+.kein{border:2px dashed var(--line2);border-radius:10px;padding:8px;margin-top:6px;min-height:46px;cursor:pointer;background:#FBF8F3}
+.kein:hover,.kein:focus{outline:3px solid var(--blaud)}
+.feld{width:70px;font:inherit;padding:4px 6px;border:1.5px solid var(--line2);border-radius:8px;text-align:center}
+.reihe{display:flex;gap:24px;flex-wrap:wrap;align-items:flex-start}
+.regler{display:flex;gap:12px;align-items:center;margin:8px 0;flex-wrap:wrap}
+.regler input[type=range]{width:min(360px,80vw)}
+.plus{color:var(--blaud)} .minus{color:var(--rot)}
+.chi{font-size:22px;font-weight:700;color:var(--ink)}
+.balken{height:14px;background:var(--lila);border-radius:3px;display:inline-block;vertical-align:middle}
+.wahl label{display:block;padding:6px 8px;border:1.5px solid var(--line2);border-radius:10px;margin:6px 0;cursor:pointer;min-height:44px}
+.wahl input{margin-right:8px}
+svg text{font:12px system-ui,sans-serif;fill:var(--txt)}
+.rcode{background:#FBF6EE;border:1.5px solid var(--line);border-radius:10px;padding:10px 14px;font:13.5px/1.6 ui-monospace,Menlo,monospace;white-space:pre;overflow-x:auto}
+.skizze{color:var(--mute);font-size:14px;font-style:italic}
+.varianten{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.varianten button{border:2px solid var(--line2);background:#fff;border-radius:10px;padding:8px 14px;font-weight:600;min-height:44px}
+.varianten button[aria-selected=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.raster{display:grid;grid-template-columns:repeat(10,26px);gap:3px;margin-top:6px}
+.raster button{width:26px;height:30px;padding:0;border:0;background:transparent}
+.raster svg{width:22px;height:28px}
+.raster svg circle,.raster svg path{fill:#D6DBE1}
+.raster button.an svg circle,.raster button.an svg path{fill:var(--blaud)}
+.kt tr.rahmen td,.kt tr.rahmen th{border-top:3px solid var(--lilad);border-bottom:3px solid var(--lilad)}
+.kt td.basis{outline:3px solid var(--lilad);outline-offset:-3px;background:var(--lilah)}
+.kt td .pz{display:block;font-weight:700;color:var(--lilad)}
+.behauptung{border:1.5px solid var(--line2);border-radius:10px;padding:8px 10px;margin:8px 0}
+.behauptung .knoepfe{margin-top:4px}
+.behauptung button[aria-pressed=true]{background:var(--lilah);border-color:var(--lilad)}
+.behauptung .warum{color:var(--gruend);font-size:14px;margin-top:4px}
+.satzbau select{font:inherit;padding:4px;border:1.5px solid var(--line2);border-radius:8px;min-height:40px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+</style>
+</head>
+<body>
+<main>
+<h1>Prototyp Sitzung 5: Kreuztabellen</h1>
+<p class="hinweis"><b>Prototyp zum Einschätzen</b> (29.11.2026): nur die neuen und geänderten Teile, ohne Lernjournal, ohne Fortschritt und vereinfacht gestaltet. Aufgabe 2 bleibt wie im Lernpfad und fehlt hier. Alle Teile sind echte Aufgaben mit Prüfen; Tipp und „Zeig es mir“ sind hier nur angedeutet.</p>
+
+<!-- ================= AUFGABE 1 ================= -->
+<h2>Aufgabe 1: Was habe ich vor mir?</h2>
+<div class="info">16 Befragte haben zwei Fragen beantwortet: <b>Wo wohnst du?</b> (Stadt oder Land) und <b>Fährst du täglich Auto?</b> (ja oder nein). Eine <b>Kreuztabelle</b> hat für jede Kombination der beiden Antworten eine Zelle.</div>
+
+<section class="af" id="t1">
+  <div class="kopf"><h3>Teil 1 von 4: Einsortieren</h3></div>
+  <p class="auftrag"><span class="marke">Deine Aufgabe</span> Lies, was jede Person geantwortet hat. Tipp eine Person an und dann die Zelle, in die sie gehört. Passt jemand in keine Zelle, leg die Person unter die Tabelle.</p>
+  <div class="stapel" id="stapel" aria-label="Personen, die noch einsortiert werden"></div>
+  <table class="kt" id="sort-tab">
+    <thead><tr><th></th><th scope="col">fährt nicht täglich</th><th scope="col">fährt täglich</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Stadt</th><td class="ziel" data-z="Stadt|nein" tabindex="0"></td><td class="ziel" data-z="Stadt|ja" tabindex="0"></td></tr>
+      <tr><th scope="row">Land</th><td class="ziel" data-z="Land|nein" tabindex="0"></td><td class="ziel" data-z="Land|ja" tabindex="0"></td></tr>
+    </tbody>
+  </table>
+  <div class="kein" id="kein" data-z="kein" tabindex="0"><span class="zaehl">Passt in keine Zelle</span><div class="zelle-inhalt"></div></div>
+  <div class="knoepfe"><button class="knopf" id="t1-pruefen">Prüfen</button><button class="knopf hell" id="t1-zeig">Zeig es mir</button></div>
+  <p class="meldung" id="t1-meldung" role="status"></p>
+  <div class="satz" id="t1-satz" hidden>Jede Person liegt in der Zelle, in der ihre beiden Antworten zusammentreffen. Person 12 hat die Autofrage nicht beantwortet: Sie passt in keine Zelle und zählt in der Tabelle nicht mit.</div>
+</section>
+
+<section class="af" id="t2">
+  <div class="kopf"><h3>Teil 2 von 4: Die Ränder sind zwei Häufigkeitstabellen</h3></div>
+  <p class="auftrag"><span class="marke">Deine Aufgabe</span> Vergiss kurz die Kombinationen. Zähl aus der Tabelle nur eine Frage aus, wie in Sitzung 3: Wie viele der 15 in der Tabelle wohnen in der Stadt, wie viele auf dem Land? Und wie viele fahren täglich Auto, wie viele nicht?</p>
+  <div class="reihe">
+    <table class="kt"><caption class="skizze">die Tabelle aus Teil 1</caption>
+      <thead><tr><th></th><th scope="col">nicht täglich</th><th scope="col">täglich</th></tr></thead>
+      <tbody><tr><th scope="row">Stadt</th><td>7</td><td>3</td></tr><tr><th scope="row">Land</th><td>1</td><td>4</td></tr></tbody></table>
+    <table class="kt"><caption class="skizze">Wohnort allein</caption>
+      <tbody><tr><th scope="row">Stadt</th><td><input class="feld" id="r-stadt" inputmode="numeric" aria-label="Wohnort allein: Stadt"></td></tr>
+      <tr><th scope="row">Land</th><td><input class="feld" id="r-land" inputmode="numeric" aria-label="Wohnort allein: Land"></td></tr></tbody></table>
+    <table class="kt"><caption class="skizze">Autofahren allein</caption>
+      <tbody><tr><th scope="row">nicht täglich</th><td><input class="feld" id="r-nein" inputmode="numeric" aria-label="Autofahren allein: nicht täglich"></td></tr>
+      <tr><th scope="row">täglich</th><td><input class="feld" id="r-ja" inputmode="numeric" aria-label="Autofahren allein: täglich"></td></tr></tbody></table>
+  </div>
+  <div class="knoepfe"><button class="knopf" id="t2-pruefen">Prüfen</button></div>
+  <p class="meldung" id="t2-meldung" role="status"></p>
+  <div id="t2-satz" hidden>
+    <table class="kt">
+      <thead><tr><th></th><th scope="col">nicht täglich</th><th scope="col">täglich</th><th scope="col" class="rand">Rand</th></tr></thead>
+      <tbody><tr><th scope="row">Stadt</th><td>7</td><td>3</td><td class="rand">10</td></tr>
+      <tr><th scope="row">Land</th><td>1</td><td>4</td><td class="rand">5</td></tr>
+      <tr><th scope="row" class="rand">Rand</th><td class="rand">8</td><td class="rand">7</td><td class="rand">15</td></tr></tbody></table>
+    <div class="satz">Genau diese Zahlen stehen am Rand der Kreuztabelle. Die Randspalte ist die Verteilung des Wohnorts allein, die Randzeile die des Autofahrens allein: die <b>Randverteilungen</b>. Kurz gesagt: Am Rand steht jede Frage für sich. Wie die beiden zusammenhängen, verraten die Ränder nicht; das steht nur im Inneren, in der <b>gemeinsamen Verteilung</b>.</div>
+  </div>
+</section>
+
+<section class="af" id="t3">
+  <div class="kopf"><h3>Teil 3 von 4: Zeile, Spalte, Zelle</h3></div>
+  <p class="auftrag"><span class="marke">Deine Aufgabe</span> <span id="t3-frage"></span> Tipp auf die passende Zahl.</p>
+  <table class="kt" id="t3-tab">
+    <thead><tr><th></th><th scope="col">nicht täglich</th><th scope="col">täglich</th><th scope="col" class="rand">Rand</th></tr></thead>
+    <tbody><tr><th scope="row">Stadt</th><td class="tippbar" tabindex="0" data-k="sn">7</td><td class="tippbar" tabindex="0" data-k="sj">3</td><td class="rand tippbar" tabindex="0" data-k="sr">10</td></tr>
+    <tr><th scope="row">Land</th><td class="tippbar" tabindex="0" data-k="ln">1</td><td class="tippbar" tabindex="0" data-k="lj">4</td><td class="rand tippbar" tabindex="0" data-k="lr">5</td></tr>
+    <tr><th scope="row" class="rand">Rand</th><td class="rand tippbar" tabindex="0" data-k="rn">8</td><td class="rand tippbar" tabindex="0" data-k="rj">7</td><td class="rand tippbar" tabindex="0" data-k="n">15</td></tr></tbody></table>
+  <p class="meldung" id="t3-meldung" role="status"></p>
+  <div class="satz" id="t3-satz" hidden>Eine <b>Zeile</b> ist eine Gruppe (hier: wo jemand wohnt), eine <b>Spalte</b> eine Antwort (fährt täglich oder nicht), eine <b>Zelle</b> eine Kombination aus beidem. Unten rechts steht <b>N</b>: alle in der Tabelle.</div>
+</section>
+
+<section class="af" id="t4">
+  <div class="kopf"><h3>Teil 4 von 4: Darf man die Zellen vergleichen?</h3></div>
+  <p class="auftrag"><span class="marke">Deine Aufgabe</span> Auf dem Land fahren 4 Menschen täglich Auto, in der Stadt 3. Was folgt daraus?</p>
+  <div class="wahl" id="t4-wahl">
+    <label><input type="radio" name="t4" value="a">Auf dem Land fährt man häufiger täglich Auto: 4 ist mehr als 3.</label>
+    <label><input type="radio" name="t4" value="b">So noch nichts: Die Gruppen sind verschieden groß, 10 in der Stadt und 5 auf dem Land.</label>
+    <label><input type="radio" name="t4" value="c">So noch nichts: Person 12 fehlt in der Tabelle.</label>
+  </div>
+  <div class="knoepfe"><button class="knopf" id="t4-pruefen">Prüfen</button></div>
+  <p class="meldung" id="t4-meldung" role="status"></p>
+  <div class="satz" id="t4-satz" hidden>Anzahlen ungleich großer Gruppen sind kein fairer Vergleich: Die größere Gruppe hat fast überall mehr Menschen. Zwei Fragen bleiben. <b>Wie vergleicht man fair?</b> Mit Anteilen, jede Gruppe für sich 100 % (Aufgabe 2). <b>Und ist ein Unterschied mehr als Zufall?</b> Das klärt Aufgabe 3.</div>
+</section>
+
+<p class="skizze">Danach: Code-Schritt mit <code>crosstab()</code> an der echten Tabelle (Misstrauen × Nichtwahl). Auftrag: In der Ausgabe zeigen, wo die Zellen, die beiden Randverteilungen und N stehen.</p>
+
+<h2>Aufgabe 2: Gruppen fair vergleichen</h2>
+<div class="info">In Teil 4 von Aufgabe 1 hast du gesehen: 4 gegen 3 ist kein fairer Vergleich, weil die Gruppen verschieden groß sind. Hier machst du sie vergleichbar.</div>
+<div class="varianten" role="tablist" aria-label="Varianten für Aufgabe 2">
+  <button role="tab" aria-selected="true" data-v="A">Variante A: Auf 100 hochrechnen</button>
+  <button role="tab" aria-selected="false" data-v="B">Variante B: Die 100-%-Brille</button>
+  <button role="tab" aria-selected="false" data-v="C">Variante C: Zeitungssätze prüfen</button>
+</div>
+
+<!-- ---------- Variante A ---------- -->
+<div class="variante" data-v="A">
+<p class="skizze">Idee: Prozent heißt „von 100“. Statt abstrakt zu teilen, stellt man sich jede Gruppe als 100 Menschen vor und färbt sie ein. Gleich große Gruppen lassen sich fair vergleichen. Danach Prozentpunkte gegen „so und so viel Mal“.</p>
+<section class="af">
+  <div class="kopf"><h3>Teil 1 von 3: Stell dir 100 Menschen vor</h3></div>
+  <p class="auftrag"><span class="marke">Deine Aufgabe</span> In der Stadt fahren 3 von 10 täglich Auto, auf dem Land 4 von 5. Wären es in jeder Gruppe 100 Menschen, mit denselben Anteilen: Wie viele von 100 würden täglich fahren? Tipp in jedem Feld so viele Figuren an, bis es stimmt.</p>
+  <div class="reihe">
+    <div><b>Stadt</b> (3 von 10) <span id="a-z0" class="skizze"></span><div class="raster" id="a-r0"></div></div>
+    <div><b>Land</b> (4 von 5) <span id="a-z1" class="skizze"></span><div class="raster" id="a-r1"></div></div>
+  </div>
+  <div class="knoepfe"><button class="knopf" id="a1-pruefen">Prüfen</button></div>
+  <p class="meldung" id="a1-meldung" role="status"></p>
+  <div class="satz" id="a1-satz" hidden>3 von 10 sind 30 von 100, 4 von 5 sind 80 von 100. „Von 100“ heißt <b>Prozent</b>: Jede Gruppe ist für sich 100 %, egal wie groß sie wirklich ist. Weil die Gruppen in den Zeilen stehen, heißen diese Anteile <b>Zeilenprozente</b>. Jetzt ist der Vergleich fair: 30 % gegen 80 %.</div>
+</section>
+<section class="af">
+  <div class="kopf"><h3>Teil 2 von 3: Wie groß ist der Unterschied?</h3></div>
+  <p class="auftrag"><span class="marke">Deine Aufgabe</span> Zwei Leute beschreiben denselben Unterschied. Welcher Satz rechnet richtig in <b>Prozentpunkten</b>?</p>
+  <div class="wahl">
+    <label><input type="radio" name="a2" value="a">„Auf dem Land fahren 50 Prozentpunkte mehr täglich Auto als in der Stadt.“</label>
+    <label><input type="radio" name="a2" value="b">„Auf dem Land fahren 50 Prozent mehr täglich Auto als in der Stadt.“</label>
+    <label><input type="radio" name="a2" value="c">„Auf dem Land fahren 80 Prozentpunkte mehr täglich Auto.“</label>
+  </div>
+  <div class="knoepfe"><button class="knopf" id="a2-pruefen">Prüfen</button></div>
+  <p class="meldung" id="a2-meldung" role="status"></p>
+  <div class="satz" id="a2-satz" hidden>80 % − 30 % = 50 <b>Prozentpunkte</b>: der Abstand zweier Anteile. „50 Prozent mehr“ wäre etwas anderes, nämlich das 1,5-Fache (45 statt 30). Geteilt ergibt sich 80 ÷ 30 ≈ 2,7: Auf dem Land fahren gut zweieinhalbmal so viele. Beides beschreibt denselben Unterschied, aber verschieden.</div>
+</section>
+<section class="af">
+  <div class="kopf"><h3>Teil 3 von 3: Wer ist 100 %?</h3></div>
+  <p class="auftrag"><span class="marke">Deine Aufgabe</span> Es gibt drei Arten, eine Tabelle auf 100 zu setzen. Wähl für jede Frage, wer die 100 % sind.</p>
+  <div id="a3-fragen"></div>
+  <div class="knoepfe"><button class="knopf" id="a3-pruefen">Prüfen</button></div>
+  <p class="meldung" id="a3-meldung" role="status"></p>
+  <div id="a3-satz" hidden></div>
+</section>
+</div>
+
+<!-- ---------- Variante B ---------- -->
+<div class="variante" data-v="B" hidden>
+<p class="skizze">Idee: Eine Tabelle, drei „Brillen“. Wer eine Brille aufsetzt, sieht, was in dieser Sicht 100 % ist (eingerahmt), und die Prozente in den Zellen. Aufgaben: Prozente selbst ausrechnen und dann die passende Brille für eine Frage wählen.</p>
+<section class="af">
+  <div class="kopf"><h3>Teil 1 von 3: Die Zeilen-Brille</h3></div>
+  <p class="auftrag"><span class="marke">Deine Aufgabe</span> Mit der Zeilen-Brille ist jede Zeile 100 %. Rechne aus, wie viel Prozent jeder Gruppe täglich fahren, und trag es ein.</p>
+  <table class="kt brille zeile">
+    <thead><tr><th></th><th scope="col">nicht täglich</th><th scope="col">täglich</th><th scope="col" class="rand">Rand</th></tr></thead>
+    <tbody><tr class="rahmen"><th scope="row">Stadt</th><td>7</td><td>3 → <input class="feld" id="b1-s" inputmode="decimal" aria-label="Stadt, täglich in Prozent"> %</td><td class="rand">10 = 100 %</td></tr>
+    <tr class="rahmen"><th scope="row">Land</th><td>1</td><td>4 → <input class="feld" id="b1-l" inputmode="decimal" aria-label="Land, täglich in Prozent"> %</td><td class="rand">5 = 100 %</td></tr>
+    <tr><th scope="row" class="rand">Rand</th><td class="rand">8</td><td class="rand">7</td><td class="rand">15</td></tr></tbody></table>
+  <div class="knoepfe"><button class="knopf" id="b1-pruefen">Prüfen</button></div>
+  <p class="meldung" id="b1-meldung" role="status"></p>
+  <div class="satz" id="b1-satz" hidden><b>Zeilenprozente</b>: Jede Gruppe (Zeile) ist 100 %. Stadt 30 %, Land 80 %, ein Abstand von 50 <b>Prozentpunkten</b>. So vergleicht man Gruppen fair.</div>
+</section>
+<section class="af">
+  <div class="kopf"><h3>Teil 2 von 3: Drei Brillen</h3></div>
+  <p class="auftrag"><span class="marke">Deine Aufgabe</span> Setz nacheinander jede Brille auf und schau, was eingerahmt wird. Dann beantworte die Frage darunter.</p>
+  <div class="knoepfe" role="group" aria-label="Brille wählen">
+    <button class="knopf hell" data-b="zeile" aria-pressed="true">Zeilen-Brille</button>
+    <button class="knopf hell" data-b="spalte" aria-pressed="false">Spalten-Brille</button>
+    <button class="knopf hell" data-b="gesamt" aria-pressed="false">Gesamt-Brille</button>
+  </div>
+  <table class="kt" id="b2-tab"></table>
+  <p id="b2-erkl" class="skizze" aria-live="polite"></p>
+  <p><b>Frage:</b> Mit welcher Brille steht in der Zelle „Land, täglich“ die Antwort auf: <i>„Wie viel Prozent aller Befragten wohnen auf dem Land und fahren täglich?“</i></p>
+  <div class="wahl"><label><input type="radio" name="b2" value="zeile">Zeilen-Brille</label><label><input type="radio" name="b2" value="spalte">Spalten-Brille</label><label><input type="radio" name="b2" value="gesamt">Gesamt-Brille</label></div>
+  <div class="knoepfe"><button class="knopf" id="b2-pruefen">Prüfen</button></div>
+  <p class="meldung" id="b2-meldung" role="status"></p>
+  <div class="satz" id="b2-satz" hidden>„Aller Befragten“ heißt: die ganze Tabelle ist 100 %. Das sind <b>Gesamtprozente</b>: 4 von 15 = 26,7 %. Dieselbe Zelle hat also drei Prozentwerte, je nachdem, wer 100 % ist: 80 % (Zeile), 57,1 % (Spalte), 26,7 % (gesamt).</div>
+</section>
+<section class="af">
+  <div class="kopf"><h3>Teil 3 von 3: Die richtige Brille für die Leitfrage</h3></div>
+  <p class="auftrag"><span class="marke">Deine Aufgabe</span> Die Leitfrage lautet: <i>„Fahren Menschen auf dem Land häufiger täglich Auto als in der Stadt?“</i> Welche Brille brauchst du?</p>
+  <div class="wahl"><label><input type="radio" name="b3" value="zeile">Zeilen-Brille: jede Gruppe des Wohnorts ist 100 %</label><label><input type="radio" name="b3" value="spalte">Spalten-Brille: jede Antwort ist 100 %</label><label><input type="radio" name="b3" value="gesamt">Gesamt-Brille: alle sind 100 %</label></div>
+  <div class="knoepfe"><button class="knopf" id="b3-pruefen">Prüfen</button></div>
+  <p class="meldung" id="b3-meldung" role="status"></p>
+  <div class="satz" id="b3-satz" hidden>Die Leitfrage vergleicht <b>Gruppen</b> (Stadt gegen Land). Die Gruppen stehen in den Zeilen, also <b>Zeilenprozente</b>. Faustregel: Die Gruppen, die du vergleichen willst, sind die 100 %. In R heißt das im nächsten Schritt <code>percentages = "row"</code>.</div>
+</section>
+</div>
+
+<!-- ---------- Variante C ---------- -->
+<div class="variante" data-v="C" hidden>
+<p class="skizze">Idee: vom Satz zur Zahl. Studierende prüfen Behauptungen, wie sie in Zeitungen oder Berichten stehen, an der kleinen Tabelle. Jede Behauptung braucht eine andere Basis; das Bild rahmt nach dem Prüfen ein, welche. So werden Zeilen-, Spalten- und Gesamtprozent und Prozentpunkte an der Sprache verankert.</p>
+<section class="af">
+  <div class="kopf"><h3>Teil 1 von 2: Stimmt der Satz?</h3></div>
+  <p class="auftrag"><span class="marke">Deine Aufgabe</span> Prüf jede Behauptung an der Tabelle: stimmt sie oder nicht? Achte darauf, wer jeweils die 100 % sind.</p>
+  <table class="kt" id="c-tab"></table>
+  <div id="c-saetze"></div>
+  <div class="knoepfe"><button class="knopf" id="c1-pruefen">Prüfen</button></div>
+  <p class="meldung" id="c1-meldung" role="status"></p>
+</section>
+<section class="af">
+  <div class="kopf"><h3>Teil 2 von 2: Dein eigener Satz</h3></div>
+  <p class="auftrag"><span class="marke">Deine Aufgabe</span> Bau aus den Bausteinen einen Satz, der die Leitfrage fair beantwortet: <i>„Fahren Menschen auf dem Land häufiger täglich Auto?“</i></p>
+  <p class="satzbau">Auf dem Land fahren
+    <select id="c2-a" aria-label="Zahl"><option value="">…</option><option>4 Personen</option><option>80 %</option><option>57 %</option><option>27 %</option></select>
+    täglich Auto, in der Stadt
+    <select id="c2-b" aria-label="Zahl Stadt"><option value="">…</option><option>3 Personen</option><option>30 %</option><option>43 %</option><option>20 %</option></select>;
+    das sind
+    <select id="c2-c" aria-label="Unterschied"><option value="">…</option><option>50 Prozentpunkte</option><option>50 Prozent</option><option>1 Person</option></select> mehr.</p>
+  <div class="knoepfe"><button class="knopf" id="c2-pruefen">Prüfen</button></div>
+  <p class="meldung" id="c2-meldung" role="status"></p>
+  <div class="satz" id="c2-satz" hidden>Fair ist der Satz mit <b>Zeilenprozenten</b> (jede Gruppe ist 100 %) und dem Abstand in <b>Prozentpunkten</b>: 80 % gegen 30 %, 50 Prozentpunkte. Genau so liest du gleich die echte Tabelle in R.</div>
+</section>
+</div>
+
+<p class="skizze">Danach in allen Varianten: Code-Schritt mit <code>crosstab(…, percentages = "row")</code> an der echten Tabelle.</p>
+
+<!-- ================= AUFGABE 3 ================= -->
+<h2>Aufgabe 3: Wie sähe die Tabelle ohne Zusammenhang aus?</h2>
+<div class="info">In der Stadt fahren 30 % täglich Auto, auf dem Land 80 %. Aber das gilt erst einmal nur für die Menschen, die gefragt wurden. Wie in Sitzung 1: Eine Umfrage fragt nicht alle, sondern eine zufällig ausgewählte <b>Stichprobe</b>; wissen wollen wir etwas über alle, die <b>Grundgesamtheit</b>. Ob der Unterschied auch dort besteht oder nur durch die Zufallsauswahl entstanden ist, klärt diese Aufgabe. Dafür brauchst du zuerst einen Vergleichspunkt: die Tabelle, die du <b>erwarten</b> würdest, wenn Wohnort und Autofahren nichts miteinander zu tun hätten.</div>
+
+<section class="af" id="e1">
+  <div class="kopf"><h3>Teil 1 von 4: Die erwartete Tabelle bauen</h3></div>
+  <p class="auftrag"><span class="marke">Deine Aufgabe</span> Die Ränder bleiben, wie sie sind: 10 in der Stadt, 5 auf dem Land, 7 von 15 fahren täglich. Ohne Zusammenhang hätten Stadt und Land <b>denselben</b> Anteil täglich Fahrender wie alle zusammen. Stell die Zelle „Stadt, täglich“ so ein. Die anderen Zellen ergeben sich aus den Rändern.</p>
+  <div class="regler"><label for="e1-r">Stadt, täglich:</label><input type="range" id="e1-r" min="0" max="7" step="0.01" value="2"><output id="e1-o"></output></div>
+  <table class="kt" id="e1-tab"></table>
+  <p id="e1-anteil" class="skizze"></p>
+  <div class="knoepfe"><button class="knopf" id="e1-pruefen">Prüfen</button></div>
+  <p class="meldung" id="e1-meldung" role="status"></p>
+  <div class="satz" id="e1-satz" hidden>So sähe die Tabelle ohne Zusammenhang aus: die <b>erwarteten Häufigkeiten</b>. Kurz gesagt: dieselben Ränder, aber in jeder Gruppe derselbe Anteil. Die Regel dahinter: <b>erwartet = Zeilensumme × Spaltensumme ÷ N</b>, hier 10 × 7 ÷ 15 = 4,67. Kommastellen sind in Ordnung, es ist ein Gedankenexperiment.<br><b>Häufige Verwechslung:</b> Ohne Zusammenhang heißt nicht, dass alle Zellen gleich voll sind (3,75 überall). Es heißt, dass alle Gruppen dieselben Anteile haben wie der Rand.</div>
+</section>
+
+<section class="af" id="e2">
+  <div class="kopf"><h3>Teil 2 von 4: Beobachtet gegen erwartet</h3></div>
+  <p class="auftrag"><span class="marke">Deine Aufgabe</span> Vergleich deine Tabelle mit der erwarteten. Tipp in jeder Zelle an, ob mehr oder weniger Menschen darin sind als erwartet.</p>
+  <table class="kt" id="e2-tab"></table>
+  <div class="knoepfe"><button class="knopf" id="e2-pruefen">Prüfen</button></div>
+  <p class="meldung" id="e2-meldung" role="status"></p>
+  <div class="satz" id="e2-satz" hidden>In der Stadt fahren weniger täglich als erwartet (3 statt 4,67), auf dem Land mehr (4 statt 2,33). Alle vier Abweichungen sind gleich groß, nur das Vorzeichen wechselt: Die Ränder stehen fest, was in einer Zelle fehlt, liegt in der Nachbarzelle zu viel.</div>
+</section>
+
+<section class="af" id="e3">
+  <div class="kopf"><h3>Teil 3 von 4: Chi-Quadrat zusammensetzen</h3></div>
+  <p class="auftrag"><span class="marke">Deine Aufgabe</span> Jede Zelle trägt ihren Abstand zur Erwartung bei: (beobachtet − erwartet)² ÷ erwartet. Die Summe heißt <b>Chi-Quadrat</b>. Verschieb die Tabelle mit dem Regler. <span id="e3-frage"></span></p>
+  <div class="regler"><label for="e3-r">Stadt, täglich (beobachtet):</label><input type="range" id="e3-r" min="2" max="7" step="1" value="3"><output id="e3-o"></output></div>
+  <table class="kt" id="e3-tab"></table>
+  <p>Chi-Quadrat = <span class="chi" id="e3-chi"></span></p>
+  <div class="knoepfe"><button class="knopf" id="e3-pruefen">Prüfen</button></div>
+  <p class="meldung" id="e3-meldung" role="status"></p>
+  <div class="satz" id="e3-satz" hidden><b>Chi-Quadrat</b> fasst den Abstand der ganzen Tabelle von der erwarteten in einer Zahl zusammen. Kurz gesagt: 0 hieße, die Tabelle sieht genau so aus wie ohne Zusammenhang; je größer, desto weiter weg. Deine Tabelle (3 in der Stadt) hat Chi-Quadrat = 3,35.</div>
+</section>
+
+<section class="af" id="e4">
+  <div class="kopf"><h3>Teil 4 von 4: Wie groß ist groß?</h3></div>
+  <p class="info" style="margin-top:0"><b>Warum ziehen wir Stichproben?</b> Stell dir vor, in der Grundgesamtheit hätten Wohnort und Autofahren wirklich nichts miteinander zu tun. Trotzdem sähe jede Stichprobe ein wenig anders aus: Wer zufällig gefragt wird, verschiebt die Zellen. Eine Stichprobe landet darum fast nie genau auf der erwarteten Tabelle, auch ganz ohne Zusammenhang. Wie weit sie allein durch die Zufallsauswahl davon abweichen kann, siehst du, wenn du viele solcher Stichproben durchspielst. Erst dann weißt du, ob der Abstand deiner Tabelle dafür ungewöhnlich groß ist.</p>
+  <p class="auftrag"><span class="marke">Deine Aufgabe</span> Zieh Zufallstabellen aus einer Welt ohne Zusammenhang, mit denselben Rändern wie deine Tabelle. Wie oft ist Chi-Quadrat mindestens so groß wie bei deiner Tabelle (3,35)?</p>
+  <div class="knoepfe"><button class="knopf hell" id="e4-20">20 Zufallstabellen ziehen</button><button class="knopf hell" id="e4-100">100 auf einmal</button><button class="knopf hell" id="e4-reset">Von vorn ziehen</button></div>
+  <svg id="e4-svg" width="100%" viewBox="0 0 620 190" role="img" aria-label="Chi-Quadrat der gezogenen Zufallstabellen als Punkte"></svg>
+  <p id="e4-stand" class="skizze" aria-live="polite"></p>
+  <div class="wahl">
+    <label><input type="radio" name="e4" value="a">Fast nie, weniger als 1 von 100.</label>
+    <label><input type="radio" name="e4" value="b">Etwa 10 bis 15 von 100.</label>
+    <label><input type="radio" name="e4" value="c">Mehr als die Hälfte.</label>
+  </div>
+  <div class="knoepfe"><button class="knopf" id="e4-pruefen">Prüfen</button></div>
+  <p class="meldung" id="e4-meldung" role="status"></p>
+  <div class="satz" id="e4-satz" hidden>Etwa 12 von 100 Zufallstabellen kommen mindestens so weit von der erwarteten Tabelle weg wie deine. Dieser Anteil hat einen Namen: der <b>p-Wert</b>, hier p ≈ 0,12.<br><b>Kurz gesagt:</b> Der p-Wert sagt, wie oft ein mindestens so großer Abstand vorkäme, wenn es in der Grundgesamtheit <i>keinen</i> Zusammenhang gäbe und nur die Zufallsauswahl der Stichprobe wirkte. Je kleiner p, desto seltener schafft der Zufall allein so etwas, und desto eher spricht die Tabelle für einen echten Zusammenhang.<br><b>Wann gilt etwas als selten?</b> In den Sozialwissenschaften meist dann, wenn p unter 0,05 liegt, also seltener als in 5 von 100 Zufallstabellen. Dann heißt das Ergebnis <b>signifikant</b>. Die Grenze ist eine Konvention, kein Naturgesetz.<br><b>Hier:</b> p ≈ 0,12 liegt darüber. 30 % gegen 80 % klingt nach viel, aber bei 15 Befragten schafft der Zufall so etwas nicht selten. Gegen „nur Zufall“ spricht das Ergebnis nicht. (Bei so kleinen erwarteten Zellen ist die Rechnung ohnehin wacklig; der Test braucht genug Befragte.)<br><b>Häufige Verwechslung:</b> p ist nicht die Wahrscheinlichkeit, dass es Zufall ist. p rechnet in der Welt ohne Zusammenhang und sagt, wie selten dort ein so großer Abstand wäre.</div>
+</section>
+
+<p class="skizze">Danach: Code-Schritt mit <code>chi_square()</code> an der echten Tabelle. Gegenstück zum Beispiel: nur wenige Prozentpunkte Unterschied, aber bei rund 2.800 Befragten in der Tabelle selten im Zufall, also signifikant. Ob man von Zufall oder einem echten Zusammenhang ausgehen kann, hängt von der Größe des Unterschieds <i>und</i> von der Zahl der Befragten ab. Wie stark der Zusammenhang ist, sagt Cramér-V in Sitzung 6.</p>
+</main>
+
+<script>
+const $ = s => document.querySelector(s);
+const de = (x, d = 2) => x.toLocaleString('de-DE', { minimumFractionDigits: d, maximumFractionDigits: d });
+/* ---------- Daten: 16 Befragte, Person 12 ohne Autofrage ---------- */
+const P = [['Stadt','nein'],['Land','ja'],['Stadt','ja'],['Stadt','nein'],['Land','ja'],['Stadt','nein'],['Stadt','nein'],['Land','nein'],
+  ['Stadt','ja'],['Stadt','nein'],['Land','ja'],['Stadt',null],['Land','ja'],['Stadt','nein'],['Stadt','ja'],['Stadt','nein']];
+// Verschieden formulierte Antworten: Man muss lesen, nicht Farben zuordnen.
+const WOHN = { Stadt: ['in der Stadt', 'Großstadt', 'Stadtmitte', 'in einer Stadt'], Land: ['auf dem Land', 'Dorf', 'ländlich'] };
+const AUTO = { ja: ['ja, jeden Tag', 'täglich', 'ja'], nein: ['nein', 'nur am Wochenende', 'selten', 'nie'], null: ['— keine Angabe —'] };
+// Alle Personen sehen gleich aus: Die Figur verrät keine Antwort, nur die Sprechblase.
+const FIGUR = '<svg class="figur" viewBox="0 0 34 40" aria-hidden="true"><circle cx="17" cy="10" r="8"/><path d="M3 40c0-9 6-16 14-16s14 7 14 16z"/></svg>';
+const text = (i) => { const [w, a] = P[i]; return { w: WOHN[w][i % WOHN[w].length], a: AUTO[String(a)][i % AUTO[String(a)].length] }; };
+/* ---------- Teil 1: Einsortieren ---------- */
+const platz = {}; let aktiv = null;
+function zeichneSortieren() {
+  const st = $('#stapel'); st.innerHTML = '';
+  P.forEach((_, i) => { if (platz[i]) return; const t = text(i);
+    const b = document.createElement('button'); b.className = 'bogen' + (aktiv === i ? ' aktiv' : '');
+    b.innerHTML = `${FIGUR}<span class="nr">Person ${i + 1}</span><span class="blase">„${t.w}“<br>Auto? „${t.a}“</span>`;
+    b.setAttribute('aria-label', `Person ${i + 1}: Wohnort „${t.w}“, täglich Auto: „${t.a}“`);
+    b.onclick = () => { aktiv = i; zeichneSortieren(); }; st.append(b); });
+  document.querySelectorAll('#sort-tab td.ziel, #kein').forEach(z => {
+    const inh = z.id === 'kein' ? z.querySelector('.zelle-inhalt') : z; const leute = Object.keys(platz).filter(k => platz[k] === z.dataset.z);
+    inh.innerHTML = leute.map(k => `<button class="chip" data-k="${k}" aria-label="Person ${+k + 1} zurücklegen" title="Person ${+k + 1}">${+k + 1}</button>`).join('');
+    inh.querySelectorAll('.chip').forEach(c => c.onclick = e => { e.stopPropagation(); delete platz[c.dataset.k]; zeichneSortieren(); });
+  });
+}
+document.querySelectorAll('#sort-tab td.ziel, #kein').forEach(z => {
+  const leg = () => { if (aktiv === null) { $('#t1-meldung').textContent = 'Tipp zuerst eine Person an.'; return; } platz[aktiv] = z.dataset.z; aktiv = null; $('#t1-meldung').textContent = ''; zeichneSortieren(); };
+  z.onclick = leg; z.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); leg(); } };
+});
+const soll = i => P[i][1] === null ? 'kein' : `${P[i][0]}|${P[i][1]}`;
+let t1fehl = 0;
+$('#t1-pruefen').onclick = () => {
+  const offen = P.filter((_, i) => !platz[i]).length;
+  if (offen) { $('#t1-meldung').className = 'meldung nein'; $('#t1-meldung').textContent = `Es warten noch ${offen} Personen oben.`; return; }
+  const falsch = P.map((_, i) => i).filter(i => platz[i] !== soll(i));
+  document.querySelectorAll('.chip').forEach(c => c.classList.toggle('falsch', falsch.includes(+c.dataset.k)));
+  if (!falsch.length) { $('#t1-meldung').className = 'meldung ok'; $('#t1-meldung').textContent = '✓ Richtig.'; $('#t1-satz').hidden = false; return; }
+  t1fehl++; $('#t1-meldung').className = 'meldung nein';
+  $('#t1-meldung').textContent = `${t1fehl}. Versuch: ${falsch.length} ${falsch.length === 1 ? 'Person liegt' : 'Personen liegen'} falsch (rot markiert).` + (t1fehl >= 1 ? ' Tipp: Lies beide Antworten. Die Wohnort-Antwort entscheidet die Zeile, die Auto-Antwort die Spalte. „Nur am Wochenende“ heißt: nicht täglich.' : '');
+};
+$('#t1-zeig').onclick = () => { P.forEach((_, i) => platz[i] = soll(i)); aktiv = null; zeichneSortieren(); $('#t1-meldung').className = 'meldung'; $('#t1-meldung').textContent = 'So sieht es richtig aus.'; $('#t1-satz').hidden = false; };
+zeichneSortieren();
+/* ---------- Teil 2: Ränder ---------- */
+$('#t2-pruefen').onclick = () => {
+  const v = ['stadt', 'land', 'nein', 'ja'].map(k => Number($('#r-' + k).value)), ok = [10, 5, 8, 7];
+  const f = v.map((x, i) => x === ok[i]);
+  if (f.every(Boolean)) { $('#t2-meldung').className = 'meldung ok'; $('#t2-meldung').textContent = '✓ Richtig.'; $('#t2-satz').hidden = false; return; }
+  $('#t2-meldung').className = 'meldung nein';
+  $('#t2-meldung').textContent = 'Noch nicht. Tipp: Für „Stadt“ zählst du die ganze Zeile Stadt zusammen, egal in welcher Spalte. Für „täglich“ die ganze Spalte täglich.' + (v[0] === 11 ? ' 11 wären alle aus der Stadt; Person 12 steht aber nicht in der Tabelle.' : '');
+};
+/* ---------- Teil 3: Zeile, Spalte, Zelle ---------- */
+const F3 = [['Wo stehen die Menschen, die auf dem Land wohnen und täglich Auto fahren?', 'lj'], ['Wo steht, wie viele in der Stadt wohnen?', 'sr'], ['Wo steht, wie viele täglich Auto fahren?', 'rj'], ['Wo steht, wie viele insgesamt in der Tabelle stehen?', 'n']];
+let f3 = 0;
+const zeigF3 = () => { $('#t3-frage').textContent = `Frage ${f3 + 1} von 4: ${F3[f3][0]}`; };
+document.querySelectorAll('#t3-tab .tippbar').forEach(td => {
+  const tip = () => { if (f3 >= F3.length) return;
+    if (td.dataset.k === F3[f3][1]) { td.classList.add('richtig'); f3++; $('#t3-meldung').className = 'meldung ok'; $('#t3-meldung').textContent = '✓ Richtig.';
+      if (f3 === F3.length) { $('#t3-frage').textContent = 'Alle vier gefunden.'; $('#t3-satz').hidden = false; } else zeigF3(); }
+    else { $('#t3-meldung').className = 'meldung nein'; $('#t3-meldung').textContent = 'Noch nicht. Tipp: Eine Zelle ist eine Kombination; Summen einer ganzen Zeile oder Spalte stehen am Rand.'; } };
+  td.onclick = tip; td.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); tip(); } };
+});
+zeigF3();
+/* ---------- Teil 4 ---------- */
+$('#t4-pruefen').onclick = () => { const v = document.querySelector('input[name=t4]:checked')?.value;
+  if (!v) { $('#t4-meldung').textContent = 'Wähl zuerst eine Antwort.'; return; }
+  if (v === 'b') { $('#t4-meldung').className = 'meldung ok'; $('#t4-meldung').textContent = '✓ Richtig.'; $('#t4-satz').hidden = false; }
+  else { $('#t4-meldung').className = 'meldung nein'; $('#t4-meldung').textContent = v === 'a' ? 'Noch nicht. 4 von wie vielen, 3 von wie vielen? Schau auf den Rand.' : 'Noch nicht. Person 12 fehlt zwar, aber das ändert am Vergleich wenig. Schau auf die Größe der Gruppen.'; } };
+/* ---------- Aufgabe 2: Varianten ---------- */
+const meld = (id, ok, t) => { const m = $(id); m.className = 'meldung ' + (ok ? 'ok' : 'nein'); m.textContent = t; };
+document.querySelectorAll('.varianten button').forEach(b => b.onclick = () => {
+  document.querySelectorAll('.varianten button').forEach(x => x.setAttribute('aria-selected', x === b));
+  document.querySelectorAll('.variante').forEach(v => v.hidden = v.dataset.v !== b.dataset.v);
+});
+// Variante A: 100er-Raster
+const anA = [new Set(), new Set()];
+[0, 1].forEach(g => { const r = $('#a-r' + g);
+  for (let k = 0; k < 100; k++) { const b = document.createElement('button'); b.innerHTML = FIGUR.replace('class="figur"', ''); b.setAttribute('aria-label', `Person ${k + 1} von 100`); b.setAttribute('aria-pressed', 'false');
+    b.onclick = e => { // Umschalt-Klick füllt bis hierher, damit man nicht 80-mal tippen muss
+      if (e.shiftKey || e.detail === 2) { anA[g].clear(); for (let q = 0; q <= k; q++) anA[g].add(q); } else anA[g].has(k) ? anA[g].delete(k) : anA[g].add(k);
+      zeichneA(); };
+    r.append(b); } });
+function zeichneA() { [0, 1].forEach(g => { $('#a-r' + g).querySelectorAll('button').forEach((b, k) => { b.classList.toggle('an', anA[g].has(k)); b.setAttribute('aria-pressed', anA[g].has(k)); });
+  $('#a-z' + g).textContent = `: ${anA[g].size} von 100 eingefärbt`; }); }
+zeichneA();
+$('#a1-pruefen').onclick = () => { const [s, l] = anA.map(x => x.size);
+  if (s === 30 && l === 80) { meld('#a1-meldung', true, '✓ Richtig.'); $('#a1-satz').hidden = false; }
+  else meld('#a1-meldung', false, `Noch nicht (Stadt ${s}, Land ${l}). Tipp: 3 von 10 heißt: von je 10 Menschen 3. Wie viele sind das bei 100? Doppelklick auf eine Figur färbt bis dorthin ein.`); };
+$('#a2-pruefen').onclick = () => { const v = document.querySelector('input[name=a2]:checked')?.value;
+  if (v === 'a') { meld('#a2-meldung', true, '✓ Richtig.'); $('#a2-satz').hidden = false; }
+  else meld('#a2-meldung', false, v === 'b' ? 'Noch nicht. „50 Prozent mehr“ hieße: das 1,5-Fache von 30 %, also 45 %. Der Abstand zweier Prozentwerte hat einen eigenen Namen.' : 'Noch nicht. 80 % ist der Anteil auf dem Land, nicht der Abstand.'); };
+const A3F = [['Wie viel Prozent der Städter fahren täglich?', 'zeile'], ['Wie viel Prozent der täglich Fahrenden wohnen in der Stadt?', 'spalte'], ['Wie viel Prozent aller Befragten wohnen auf dem Land und fahren täglich?', 'gesamt']];
+$('#a3-fragen').innerHTML = A3F.map(([f], i) => `<div class="behauptung"><b>${i + 1}.</b> ${f}<div class="wahl" style="display:flex;gap:6px;flex-wrap:wrap">
+  ${[['zeile', 'eine Zeile (Gruppe)'], ['spalte', 'eine Spalte (Antwort)'], ['gesamt', 'die ganze Tabelle']].map(([v, t]) => `<label style="flex:1;min-width:160px"><input type="radio" name="a3-${i}" value="${v}">${t} = 100 %</label>`).join('')}</div></div>`).join('');
+$('#a3-pruefen').onclick = () => { const falsch = A3F.filter(([, s], i) => document.querySelector(`input[name=a3-${i}]:checked`)?.value !== s).length;
+  if (!falsch) { meld('#a3-meldung', true, '✓ Richtig.'); $('#a3-satz').hidden = false;
+    $('#a3-satz').innerHTML = `<div class="reihe">${[['zeile', 'Zeilenprozent: 3 von 10 = 30 %', [[0, 1]]], ['spalte', 'Spaltenprozent: 3 von 7 = 42,9 %', [[0, 1]]], ['gesamt', 'Gesamtprozent: 4 von 15 = 26,7 %', [[1, 1]]]]
+      .map(([b, t]) => `<div><table class="kt">${brilleTab(b)}</table><p class="skizze">${t}</p></div>`).join('')}</div><div class="satz">Dieselbe Tabelle, drei Arten von 100 %. Wer Gruppen vergleichen will, nimmt die Gruppen als 100 %: <b>Zeilenprozente</b>, wenn die Gruppen in den Zeilen stehen.</div>`; }
+  else meld('#a3-meldung', false, `Noch nicht: ${falsch} ${falsch === 1 ? 'Frage stimmt' : 'Fragen stimmen'} nicht. Tipp: Lies, über wen die Frage spricht („der Städter“, „der täglich Fahrenden“, „aller Befragten“). Diese Menschen sind die 100 %.`); };
+// Variante B: Brillen
+const OB = [[7, 3], [1, 4]], RS = [10, 5], CS = [8, 7];
+const pz = x => x.toLocaleString('de-DE', { maximumFractionDigits: 1 }) + ' %';
+function brilleTab(b) {
+  const basis = (i, j) => b === 'zeile' ? RS[i] : b === 'spalte' ? CS[j] : 15;
+  return `<thead><tr><th></th><th scope="col">nicht täglich</th><th scope="col">täglich</th><th scope="col" class="rand">Rand</th></tr></thead><tbody>` +
+    ['Stadt', 'Land'].map((z, i) => `<tr><th scope="row">${z}</th>${[0, 1].map(j => `<td class="${b === 'gesamt' ? 'basis' : ''}">${OB[i][j]}<span class="pz">${pz(100 * OB[i][j] / basis(i, j))}</span></td>`).join('')}<td class="rand ${b === 'zeile' ? 'basis' : ''}">${RS[i]}${b === 'zeile' ? '<span class="pz">100 %</span>' : ''}</td></tr>`).join('') +
+    `<tr><th scope="row" class="rand">Rand</th>${[0, 1].map(j => `<td class="rand ${b === 'spalte' ? 'basis' : ''}">${CS[j]}${b === 'spalte' ? '<span class="pz">100 %</span>' : ''}</td>`).join('')}<td class="rand ${b === 'gesamt' ? 'basis' : ''}">15${b === 'gesamt' ? '<span class="pz">100 %</span>' : ''}</td></tr></tbody>`;
+}
+$('#b1-pruefen').onclick = () => { const s = Number($('#b1-s').value.replace(',', '.')), l = Number($('#b1-l').value.replace(',', '.'));
+  if (Math.abs(s - 30) < 0.6 && Math.abs(l - 80) < 0.6) { meld('#b1-meldung', true, '✓ Richtig.'); $('#b1-satz').hidden = false; }
+  else meld('#b1-meldung', false, 'Noch nicht. Tipp: Teil die Zahl in der Zelle durch die Größe ihrer Zeile (am Rand) und nimm mal 100.'); };
+const ERKL = { zeile: 'Zeilen-Brille: Jede Zeile ist 100 % (eingerahmt am Rand). Die Prozente sagen: Wie verteilt sich jede Gruppe auf die Antworten?', spalte: 'Spalten-Brille: Jede Spalte ist 100 %. Die Prozente sagen: Woher kommen die Menschen mit dieser Antwort?', gesamt: 'Gesamt-Brille: Alle 15 sind 100 %. Die Prozente sagen: Wie groß ist jede Kombination an allen?' };
+function b2(br) { $('#b2-tab').innerHTML = brilleTab(br); $('#b2-erkl').textContent = ERKL[br];
+  document.querySelectorAll('[data-b]').forEach(x => x.setAttribute('aria-pressed', x.dataset.b === br)); }
+document.querySelectorAll('[data-b]').forEach(x => x.onclick = () => b2(x.dataset.b)); b2('zeile');
+$('#b2-pruefen').onclick = () => { const v = document.querySelector('input[name=b2]:checked')?.value;
+  if (v === 'gesamt') { meld('#b2-meldung', true, '✓ Richtig.'); $('#b2-satz').hidden = false; }
+  else meld('#b2-meldung', false, 'Noch nicht. Tipp: „aller Befragten“: Wer ist dann 100 %? Setz die Brillen auf und schau, was eingerahmt ist.'); };
+$('#b3-pruefen').onclick = () => { const v = document.querySelector('input[name=b3]:checked')?.value;
+  if (v === 'zeile') { meld('#b3-meldung', true, '✓ Richtig.'); $('#b3-satz').hidden = false; }
+  else meld('#b3-meldung', false, 'Noch nicht. Tipp: Was vergleicht die Leitfrage, zwei Gruppen oder zwei Antworten? Wo stehen diese Gruppen?'); };
+// Variante C: Zeitungssätze
+$('#c-tab').innerHTML = `<thead><tr><th></th><th scope="col">nicht täglich</th><th scope="col">täglich</th><th scope="col" class="rand">Rand</th></tr></thead><tbody>
+  <tr><th scope="row">Stadt</th><td data-c="sn">7</td><td data-c="sj">3</td><td class="rand" data-c="sr">10</td></tr><tr><th scope="row">Land</th><td data-c="ln">1</td><td data-c="lj">4</td><td class="rand" data-c="lr">5</td></tr>
+  <tr><th scope="row" class="rand">Rand</th><td class="rand" data-c="rn">8</td><td class="rand" data-c="rj">7</td><td class="rand" data-c="n">15</td></tr></tbody>`;
+const SAETZE = [
+  ['„80 % der Menschen auf dem Land fahren täglich Auto.“', true, 'Stimmt: 4 von 5 auf dem Land. Die Zeile Land ist 100 %, also ein Zeilenprozent.', ['lj', 'lr']],
+  ['„Die meisten, die täglich Auto fahren, wohnen auf dem Land.“', true, 'Stimmt: 4 der 7 täglich Fahrenden, 57 %. Die Spalte täglich ist 100 %, also ein Spaltenprozent.', ['lj', 'rj']],
+  ['„Auf dem Land fahren mehr Menschen täglich Auto, weil 4 mehr ist als 3.“', false, 'Stimmt so nicht: Die Gruppen sind verschieden groß. Fair ist der Vergleich der Zeilenprozente: 80 % gegen 30 %.', ['lj', 'sj', 'lr', 'sr']],
+  ['„Gut ein Viertel aller Befragten wohnt auf dem Land und fährt täglich.“', true, 'Stimmt: 4 von 15 = 26,7 %. Die ganze Tabelle ist 100 %, also ein Gesamtprozent.', ['lj', 'n']],
+];
+const cWahl = SAETZE.map(() => null);
+function zeichneC() { $('#c-saetze').innerHTML = SAETZE.map(([s], i) => `<div class="behauptung">${s}<div class="knoepfe">
+  <button class="knopf hell" data-i="${i}" data-w="1" aria-pressed="${cWahl[i] === true}">stimmt</button><button class="knopf hell" data-i="${i}" data-w="0" aria-pressed="${cWahl[i] === false}">stimmt nicht</button></div><div class="warum" id="c-w${i}"></div></div>`).join('');
+  $('#c-saetze').querySelectorAll('button').forEach(b => b.onclick = () => { cWahl[b.dataset.i] = b.dataset.w === '1'; zeichneC(); }); }
+zeichneC();
+$('#c1-pruefen').onclick = () => { if (cWahl.some(w => w === null)) { meld('#c1-meldung', false, 'Entscheide zuerst bei allen vier Sätzen.'); return; }
+  const falsch = SAETZE.filter(([, ok], i) => cWahl[i] !== ok).length;
+  if (!falsch) { meld('#c1-meldung', true, '✓ Richtig. Unter jedem Satz steht jetzt, wer die 100 % sind.');
+    SAETZE.forEach(([, , w], i) => $('#c-w' + i).textContent = w); }
+  else meld('#c1-meldung', false, `Noch nicht: ${falsch} ${falsch === 1 ? 'Satz' : 'Sätze'} falsch eingeschätzt. Tipp: Frag bei jedem Satz zuerst, über wen er spricht. Diese Menschen sind die 100 %.`); };
+$('#c2-pruefen').onclick = () => { const a = $('#c2-a').value, b = $('#c2-b').value, c = $('#c2-c').value;
+  if (a === '80 %' && b === '30 %' && c === '50 Prozentpunkte') { meld('#c2-meldung', true, '✓ Richtig.'); $('#c2-satz').hidden = false; }
+  else meld('#c2-meldung', false, 'Noch nicht. Tipp: Für einen fairen Vergleich ist jede Gruppe 100 %. Und der Abstand zweier Prozentwerte heißt …?'); };
+
+/* ---------- Aufgabe 3 ---------- */
+const R = [10, 5], C = [8, 7], N = 15, E = [[R[0] * C[0] / N, R[0] * C[1] / N], [R[1] * C[0] / N, R[1] * C[1] / N]], OBS = [[7, 3], [1, 4]];
+const tab = (m, mitRand = true, kl = () => '') => `<thead><tr><th></th><th scope="col">nicht täglich</th><th scope="col">täglich</th>${mitRand ? '<th scope="col" class="rand">Rand</th>' : ''}</tr></thead><tbody>` +
+  ['Stadt', 'Land'].map((z, i) => `<tr><th scope="row">${z}</th>${m[i].map((x, j) => `<td ${kl(i, j)}>${x}</td>`).join('')}${mitRand ? `<td class="rand">${R[i]}</td>` : ''}</tr>`).join('') +
+  (mitRand ? `<tr><th scope="row" class="rand">Rand</th><td class="rand">8</td><td class="rand">7</td><td class="rand">15</td></tr>` : '') + '</tbody>';
+// Teil 1: erwartete Tabelle
+function e1() { const a = Number($('#e1-r').value), m = [[10 - a, a], [8 - (10 - a), 7 - a]];
+  $('#e1-o').textContent = de(a); $('#e1-tab').innerHTML = tab(m.map(r => r.map(x => de(x))));
+  $('#e1-anteil').textContent = `Anteil täglich: Stadt ${de(100 * a / 10, 1)} %, Land ${de(100 * (7 - a) / 5, 1)} %, alle ${de(100 * 7 / 15, 1)} %.`; }
+$('#e1-r').oninput = e1; e1();
+$('#e1-pruefen').onclick = () => { const a = Number($('#e1-r').value);
+  if (Math.abs(a - 14 / 3) <= 0.08) { $('#e1-meldung').className = 'meldung ok'; $('#e1-meldung').textContent = '✓ Richtig.'; $('#e1-satz').hidden = false; }
+  else { $('#e1-meldung').className = 'meldung nein'; $('#e1-meldung').textContent = `Noch nicht: Die Stadt läge dann bei ${de(100 * a / 10, 1)} %, das Land bei ${de(100 * (7 - a) / 5, 1)} %. Tipp: Beide Gruppen sollen bei ${de(100 * 7 / 15, 1)} % landen, wie alle zusammen. ${de(100 * 7 / 15, 1)} % von 10 sind wie viele?`; } };
+// Teil 2: beobachtet gegen erwartet
+const e2Wahl = [[null, null], [null, null]];
+function e2() { $('#e2-tab').innerHTML = `<thead><tr><th></th><th scope="col">nicht täglich</th><th scope="col">täglich</th></tr></thead><tbody>` +
+  ['Stadt', 'Land'].map((z, i) => `<tr><th scope="row">${z}</th>${[0, 1].map(j => `<td>beobachtet <b>${OBS[i][j]}</b><br>erwartet ${de(E[i][j])}<br>
+    <span class="knoepfe" style="justify-content:center"><button class="knopf hell" data-i="${i}" data-j="${j}" data-v="1" aria-pressed="${e2Wahl[i][j] === 1}" aria-label="${z}, ${j ? 'täglich' : 'nicht täglich'}: mehr als erwartet">mehr</button>
+    <button class="knopf hell" data-i="${i}" data-j="${j}" data-v="-1" aria-pressed="${e2Wahl[i][j] === -1}" aria-label="${z}, ${j ? 'täglich' : 'nicht täglich'}: weniger als erwartet">weniger</button></span></td>`).join('')}</tr>`).join('') + '</tbody>';
+  $('#e2-tab').querySelectorAll('button').forEach(b => { if (b.getAttribute('aria-pressed') === 'true') b.style.background = 'var(--lilah)';
+    b.onclick = () => { e2Wahl[b.dataset.i][b.dataset.j] = Number(b.dataset.v); e2(); }; }); }
+e2();
+$('#e2-pruefen').onclick = () => { const falsch = [0, 1].flatMap(i => [0, 1].filter(j => e2Wahl[i][j] !== Math.sign(OBS[i][j] - E[i][j])));
+  if (!falsch.length) { $('#e2-meldung').className = 'meldung ok'; $('#e2-meldung').textContent = '✓ Richtig.'; $('#e2-satz').hidden = false; }
+  else { $('#e2-meldung').className = 'meldung nein'; $('#e2-meldung').textContent = `Noch nicht: ${falsch.length} ${falsch.length === 1 ? 'Zelle stimmt' : 'Zellen stimmen'} nicht. Tipp: Ist die beobachtete Zahl größer als die erwartete, sind es mehr.`; } };
+// Teil 3: Chi-Quadrat
+const chiVon = a => { const m = [[10 - a, a], [a - 2, 7 - a]]; return { m, teile: m.map((r, i) => r.map((x, j) => (x - E[i][j]) ** 2 / E[i][j])) }; };
+let f33 = 0; const F33 = ['Wo wird Chi-Quadrat am kleinsten? Stell das ein und prüf.', 'Und wo am größten?'];
+function e3() { const a = Number($('#e3-r').value), { m, teile } = chiVon(a), chi = teile.flat().reduce((s, x) => s + x, 0);
+  $('#e3-o').textContent = a; $('#e3-frage').textContent = F33[Math.min(f33, 1)];
+  $('#e3-tab').innerHTML = `<thead><tr><th></th><th scope="col">nicht täglich</th><th scope="col">täglich</th></tr></thead><tbody>` +
+    ['Stadt', 'Land'].map((z, i) => `<tr><th scope="row">${z}</th>${[0, 1].map(j => { const d = m[i][j] - E[i][j];
+      return `<td>beob. <b>${m[i][j]}</b> · erw. ${de(E[i][j])}<br><span class="${d >= 0 ? 'plus' : 'minus'}">Abstand ${d >= 0 ? '+' : '−'}${de(Math.abs(d))}</span><br>
+      Beitrag <b>${de(teile[i][j])}</b> <span class="balken" style="width:${Math.min(60, teile[i][j] * 8)}px"></span></td>`; }).join('')}</tr>`).join('') + '</tbody>';
+  $('#e3-chi').textContent = de(chi); }
+$('#e3-r').oninput = e3; e3();
+$('#e3-pruefen').onclick = () => { const a = Number($('#e3-r').value);
+  if (f33 === 0) { if (a === 5) { f33 = 1; $('#e3-meldung').className = 'meldung ok'; $('#e3-meldung').textContent = '✓ Richtig: 5 liegt am nächsten an der Erwartung 4,67, Chi-Quadrat ist fast 0.'; e3(); }
+    else { $('#e3-meldung').className = 'meldung nein'; $('#e3-meldung').textContent = 'Noch nicht. Tipp: Welche ganze Zahl liegt am nächsten an der erwarteten 4,67?'; } }
+  else { if (a === 2) { f33 = 2; $('#e3-meldung').className = 'meldung ok'; $('#e3-meldung').textContent = '✓ Richtig.'; $('#e3-satz').hidden = false; }
+    else { $('#e3-meldung').className = 'meldung nein'; $('#e3-meldung').textContent = 'Noch nicht. Tipp: Je weiter weg von 4,67, desto größer. Probier beide Enden des Reglers.'; } } };
+// Teil 4: Zufallstabellen mit festen Rändern (7 „täglich“ unter 15, 10 davon in der Stadt)
+const ziehe = () => { const u = Array.from({ length: 15 }, (_, k) => k < 7 ? 1 : 0); for (let k = 14; k > 0; k--) { const r = Math.floor(Math.random() * (k + 1)); [u[k], u[r]] = [u[r], u[k]]; }
+  const a = u.slice(0, 10).reduce((s, x) => s + x, 0); return chiVon(a).teile.flat().reduce((s, x) => s + x, 0); };
+const sims = [];
+function e4() { const svg = $('#e4-svg'), w = 620, x = c => 30 + c / 27 * 570, eigen = 3.348; const st = {};
+  let h = `<line x1="30" x2="600" y1="160" y2="160" stroke="#9a8f80"/>` + [0, 5, 10, 15, 20, 25].map(v => `<text x="${x(v)}" y="178" text-anchor="middle">${v}</text>`).join('') +
+    `<line x1="${x(eigen)}" x2="${x(eigen)}" y1="10" y2="160" stroke="#2f7a4f" stroke-width="2"/><text x="${x(eigen) + 4}" y="20" fill="#2f7a4f">deine Tabelle: 3,35</text>`;
+  sims.forEach(c => { const k = Math.round(c * 100); st[k] = (st[k] || 0) + 1; h += `<circle cx="${x(c)}" cy="${156 - (st[k] - 1) * 6}" r="2.8" fill="${c >= eigen - 1e-9 ? '#a0452f' : '#5b4fb0'}"/>`; });
+  svg.innerHTML = h; const weit = sims.filter(c => c >= eigen - 1e-9).length;
+  $('#e4-stand').textContent = sims.length ? `${sims.length} Zufallstabellen gezogen, ${weit} davon mit Chi-Quadrat mindestens 3,35 (rot).` : 'Noch keine Zufallstabelle gezogen.'; }
+$('#e4-20').onclick = () => { for (let k = 0; k < 20; k++) sims.push(ziehe()); e4(); };
+$('#e4-100').onclick = () => { for (let k = 0; k < 100; k++) sims.push(ziehe()); e4(); };
+$('#e4-reset').onclick = () => { sims.length = 0; e4(); $('#e4-meldung').textContent = ''; };
+e4();
+$('#e4-pruefen').onclick = () => { const v = document.querySelector('input[name=e4]:checked')?.value;
+  if (sims.length < 200) { $('#e4-meldung').className = 'meldung'; $('#e4-meldung').textContent = `Zieh zuerst mindestens 200 Zufallstabellen (bisher ${sims.length}): Bei wenigen schwankt der Anteil stark.`; return; }
+  if (v === 'b') { $('#e4-meldung').className = 'meldung ok'; $('#e4-meldung').textContent = '✓ Richtig.'; $('#e4-satz').hidden = false; }
+  else { $('#e4-meldung').className = 'meldung nein'; $('#e4-meldung').textContent = 'Noch nicht. Tipp: Zähl die roten Punkte und teil durch alle gezogenen; zieh ruhig noch mehr.'; } };
+</script>
+</body>
+</html>

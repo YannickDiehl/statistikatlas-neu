@@ -7,7 +7,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { isMissingCode, readSav, type SavFile } from '../../sandbox/readSav';
-import { DH04, DW19, EP04, ID02_NONE, LA01, PV01, RD01, ST01 } from './content';
+import { DH04, DW15, DW15_OST, DW19, EP04, ID02_NONE, LA01, PV01, RD01, ST01 } from './content';
 
 const file = process.env.ALLBUS_SAV;
 const skip = !file && 'ALLBUS_SAV nicht gesetzt';
@@ -154,4 +154,14 @@ test('dw19: describe(), missing reasons, Cum. % around the mean, above the mean 
 test('Grundlage 2a: −50 KEINER DER SCHICHTEN at id02, −10 at dw19', { skip }, () => {
   assert.equal(codeCount('id02', -50), ID02_NONE);
   assert.equal(codeCount('dw19', -10), 4709);
+});
+
+test('dw15 (task 3, Lernpfad): describe() for all and for the new Länder (eastwest == 2), TNZ: FILTER', { skip }, () => {
+  const xs = valid('dw15');
+  assert.deepEqual([r3(mean(xs)), median(xs), xs.length, missing('dw15'), codeCount('dw15', -10)], [DW15.mean, DW15.median, DW15.n, DW15.missing, DW15.filter]);
+  const ost = column('eastwest').values, dw = column('dw15');
+  const idx = [...ost.keys()].filter(i => ost[i] === 2);
+  assert.equal(codeOf('eastwest', 'NEUE BUNDESLAENDER'), 2);
+  const os = idx.map(i => dw.values[i]).filter(x => !isMissingCode(dw, x));
+  assert.deepEqual([r3(mean(os)), median(os), os.length, idx.length - os.length], [DW15_OST.mean, DW15_OST.median, DW15_OST.n, DW15_OST.missing]);
 });

@@ -4,6 +4,275 @@ Stand: 23.11.2026. Plan für den Bau im Atlas (`src/chapter/s06/`), nach dem Mus
 
 Schreibweisen in diesem Plan: `⟦…⟧` markiert eine Stelle in einer Vorlage, die angepasst wird (im Atlas: Hervorhebung, verschwindet nach Änderung); der Inhalt ist der lauffähige Beispielwert. Zahlen im Fließtext deutsch (Komma, Tausenderpunkt), in R-Ausgaben so, wie R sie druckt.
 
+## Kursplan (26.11.2026)
+
+Nach `docs/entwicklung/plaene/2026-11-26-begriffsaufbau-kurs.md`, §3.2 und §3.8, und `docs/entwicklung/arbeitsregeln/regeln.md`. **Maßgeblich für den Lernpfad ist dieser Abschnitt.** Der Nachtrag „Verfahren zuerst“ und der Abschnitt „Zum Anfassen (25.11.2026)“ darunter sind für den Lernpfad **überholt** (Aufgabenfolge, Teile, Zeiten, Sperren); sie bleiben als Herleitung und für die Atlas-Seite stehen, die unverändert bleibt.
+
+**Neu gebaut** im Kern: Gewichtung (A1), Chi-Quadrat als Zahl (A2), „Wie stark?“ mit Cramér-V als Effektstärke und der Faustregel nach Cohen (A2), Streudiagramm und Pearson-r (A3). **Aufgefrischt:** Stichprobe und Grundgesamtheit, erwartete Häufigkeit und Nullhypothese, p-Wert und Signifikanz (Sitzung 5), Mittelwert (Sitzung 3), Standardabweichung als halbes Band (Sitzung 4), Skalenniveau (ein Satz in A2 und A3; die Tafel-Zeile „welches Zusammenhangsmaß“ in Übung 3). **In den Übungen:** Gamma und Tau-b, Spearman-ρ, die Drittvariable, die Landesteile, die Zeilenprozente je Partei. Der Satz „p lässt du heute links liegen“ entfällt: Aufgabe 2 deutet p (Frage `a2-sig`), „R lesen“ ist über `ersetzungen` in `meta.json` angepasst.
+
+### Kern (Reiter „Aufgaben“), Zeit für schwache Studierende
+
+Stand nach der Gegenlesung (Nachbesserung 26.11.2026), Maßstab der Gegenlesung: Teil mit neuem Begriff 4–5, leichter Teil 1–3, Code-Schritt 5–6, Frage 1. Gekürzt: A3 Teil 1 („Steigt die Wolke?“) ist in Teil 2 gefaltet (das Kreuz erscheint sofort, keine Schätzmarke); `a4-staerke` und `a1-ungewichtet` stehen nicht mehr im Kern (Ids bleiben für die Atlas-Seite; die Faustregel steht in der Rückmeldung von `a4-r`, das ungewichtete Ergebnis in der von `a1-gewichtet`); A2 Teil 1 hat nur noch einen Regler (Osten). A2 Teil 3 zeigt vor dem Prüfen nur Chi-Quadrat; V = √(Chi-Quadrat ÷ 100) rechnen die Studierenden selbst, das Lineal erscheint nach dem Prüfen.
+
+| Teil | Was die Studierenden tun | Min. |
+|---|---|---|
+| **Aufgabe 1** (`a1`) a1-z Teil 1 Wie stark zählt eine Person aus dem Osten? | Regler für das Gewicht (0,10 bis 1,50), bis der Osten unter den Befragten so breit ist wie in Deutschland: 16,84 ÷ 32,01 ≈ 0,526, Toleranz ± 0,04 (`ANFASSEN_GEWICHT`); der Westen gleicht aus (1,223). Danach Gewicht, disproportionale Stichprobe, Lehrbuch-Bild „Kasten im Kasten“ mit zwei Farben | 4–5 |
+| a1-z Teil 2 Was ändert das Gewicht am Ergebnis? | Beispiel mit runden Zahlen (Osten 40, Westen 60 von 100 zufrieden): wählen „steigt“; danach 53,6 % ohne, 56,6 % mit Gewicht | 2–3 |
+| a1-1 Code `a1a` (Schritt 2) | `frequency(ps03)` ohne und mit Gewicht, Cum. % in Zeile 3 | 5–6 |
+| a1-4 Fragen (Schritt 3) | `a1-gewichtet` 73,58 (Rückmeldung nennt 70,73 ohne Gewicht), `a1-warum` im Lernpfad aus der Gegenrichtung („Was folgt daraus für den Osten?“) | 2 |
+| **Summe Aufgabe 1** | 2 Teile, 1 Code-Schritt, 2 Fragen | **13–16** |
+| **Aufgabe 2** (`a2`) a2-z Teil 1 Eine Tabelle ohne Zusammenhang | konstruierte Tabelle mit 100 Befragten (West 80, Ost 20; evangelisch, katholisch, keine: 26/28/26 und 3/0/17; `ANFASSEN_ABSTAND`); ein Regler auf den Anteil ohne Konfession im Osten ohne Zusammenhang (43 ± 2; Start 85); danach die erwarteten Häufigkeiten aus Sitzung 5 | 1–2 |
+| a2-z Teil 2 Größter Abstand | eine Zelle antippen (beide Zellen der Spalte „keine“, ± 8,4); danach Chi-Quadrat = Σ (b − e)² ÷ e = 18,9 mit Beitrag je Zelle | 4–5 |
+| a2-z Teil 3 Wie stark? Cramér-V (**überholt 29.11.2026**, siehe Nachtrag „Von Chi-Quadrat zu Cramér-V“) | Regler „Antworten tauschen“ (0 bis 7; Ränder bleiben), live nur Chi-Quadrat; tauschen, bis V = √(χ² ÷ 100) zwischen 0,25 und 0,35 liegt (χ² zwischen 6,25 und 12,25: nach 2 Tauschen 11,37, nach 3 Tauschen 7,83); danach Lineal, Effektstärke, „χ² doppelt, V gleich“, Faustregel mit Bedingung, Lehrbuch-Bild | 4–5 |
+| a2-3 Code `a2d` (Schritt 2) | `chi_square(pv01, zufrieden, weights = wghtpew)`: chi2(7) = 634,871, p < 0,001, V = 0,478 (medium), N = 2775 | 5–6 |
+| a2-4 Fragen (Schritt 3) | `a2-v` 0,478, `a2-staerke` mittel, `a2-sig` (p deuten) | 3 |
+| **Summe Aufgabe 2** | 3 Teile, 1 Code-Schritt, 3 Fragen | **17–21** |
+| **Aufgabe 3** (Id `a4`) a4-z Teil 1 Das Kreuz der Mittelwerte (**überholt 29.11.2026**, siehe Nachtrag „Wie Pearson-r rechnet“) | acht Personen im Streudiagramm (`ANFASSEN_WOLKE`), Kreuz durch die Mittelwerte (Schwerpunkte der Wippe aus Sitzung 3); Personen in den Plus-Feldern antippen (A, C, F, G, H); danach Rechtecke, r = 4,85 ÷ 7 ≈ 0,69 in Standardabweichungen | 4–5 |
+| a4-z Teil 2 Was r nicht sieht (**seit 29.11.2026 Teil 6**) | eine einzige Person verschieben, bis r ≤ 0,5, und „einen Bogen“ wählen; der Satz danach nennt drei Gründe für ein kleines r; Lehrbuch-Bild: Reihe r = −0,9 bis 0,9, die eigene Wolke, ein Bogen mit r = 0 | 4–5 |
+| a4-2 Code `a4d` (Schritt 2) | umpolen (aus 1 wird 6, aus 6 wird 1), `pearson_cor(zufriedenheit, ls01, weights = wghtpew)`: r = 0,265 | 5–6 |
+| a4-4 Frage (Schritt 3) | `a4-r` 0,265; die Rückmeldung ordnet nach der Faustregel ein (schwach) | 1 |
+| **Summe Aufgabe 3** | 2 Teile, 1 Code-Schritt, 1 Frage | **14–17** |
+| **Kern zusammen** | 7 Teile zum Anfassen, 3 Code-Schritte, 6 Fragen, 4 neu gebaute Begriffe | **44–54, typisch 46** (nicht jeder Teil dauert zugleich am längsten; vorher nach der Gegenlesung typisch 52) |
+
+Weggefallen im Kern: die Festlegungen `a1-p`, `a2-p`, `a4-p` (Ids bleiben in `PREDICTIONS` für die Atlas-Seite), die Lesen-Schritte `a1-3` und `a3-3`. Keine Sperre im Kern: Alle drei Elemente nutzen konstruierte Beispiele oder Anteile, nach denen keine Frage fragt (32 und 17 von 100 Befragten im Osten).
+
+Die Lernpfad-Vorlagen (`TEMPLATES_KURSPLAN` in `content.ts`, im Atlas nicht gezeigt):
+
+```r
+# Zufriedenheit in zwei Gruppen (1 bis 3 zufrieden, 4 bis 6 unzufrieden)
+allbus <- allbus %>%
+  mutate(
+    zufrieden = rec(ps03, rules = "1:3=1 [zufrieden]; 4:6=0 [unzufrieden]; else=NA")
+  )
+
+# Chi-Quadrat, p und Cramér-V für Wahlabsicht und Zufriedenheit, gewichtet
+allbus %>%
+  chi_square(pv01, zufrieden, weights = wghtpew)
+
+# Ein zweiter Weg zu V: Cramér-V allein, gewichtet
+allbus %>%
+  cramers_v(pv01, zufrieden, weights = wghtpew)
+```
+
+```r
+# Zufriedenheit umpolen: höher heißt jetzt zufriedener
+allbus <- allbus %>%
+  mutate(
+    zufriedenheit = rec(ps03, rules = "rev")
+  )
+
+# Erst das Bild: das Streudiagramm der echten Befragten (ohne Gewicht)
+allbus %>%
+  drop_na(ls01, zufriedenheit) %>%
+  ggplot(aes(x = ls01, y = zufriedenheit)) +
+  geom_jitter(alpha = 0.2)
+
+# Pearson r für Zufriedenheit und Lebenszufriedenheit, gewichtet
+allbus %>%
+  pearson_cor(zufriedenheit, ls01, weights = wghtpew)
+
+# Zum Vergleich drei Maße, die nur die Reihenfolge der Antworten nutzen
+# Spearman rho (rechnet ohne Gewicht)
+allbus %>%
+  spearman_rho(zufriedenheit, ls01)
+
+# Tau-b, gewichtet
+allbus %>%
+  kendall_tau(zufriedenheit, ls01, weights = wghtpew)
+
+# Gamma, gewichtet
+allbus %>%
+  goodman_gamma(zufriedenheit, ls01, weights = wghtpew)
+```
+
+### Nachtrag 27.11.2026: Funktionen im Kern
+
+Auftrag `.superpowers/sdd/funktionen/auftrag.md`: Die R-Funktionen der alten Fassung kommen wieder in Kern-Aufgaben vor, ohne neuen Schritt, ohne neuen Teil zum Anfassen und ohne neu gebauten Begriff. Die drei Vorlagen oben sind entsprechend erweitert (`TEMPLATES_KURSPLAN`, nur im Lernpfad).
+
+- **Aufgabe 2, Schritt 2 (`a2-3`), `a2d`:** Die Gruppen werden jetzt mit `allbus <- …` abgelegt; nach `chi_square()` rechnet ein letzter Block `cramers_v(pv01, zufrieden, weights = wghtpew)`, ein zweiter Weg zu V. R druckt `[1] 0.4783119`, gerundet dasselbe V = 0,478 wie in der Zeile von `chi_square()` (geprüft in `sitzung06-zahlen.R`). Ein Satz im Schritttext und ein Denkschritt im „?“-Fenster; `a2-v` nennt im Hinweis auch `[1]`.
+- **Aufgabe 3, Schritt 2 (`a4-2`), `a4d`:** zwischen Umpolen und `pearson_cor()` das echte Streudiagramm wie früher in Aufgabe 4 (`drop_na()`, `ggplot(aes())`, `geom_jitter(alpha = 0.2)`, ohne Gewicht, 3.591 Punkte). Die Textfassung (`ALT.punktwolke`) steht jetzt auch im Kern.
+- **Aufgabe 3, Schritt 2, zweite Vorlage `a4o`:** dieselben zwei Variablen mit `spearman_rho()` (ρ = 0,268, ohne Gewicht), `kendall_tau()` (τb = 0,221) und `goodman_gamma()` (γ = 0,285; R meldet dazu „15 cells (22.7%) …“). Ein Satz: Maße für geordnete Kategorien, Richtung am Vorzeichen, Stärke am Betrag, nur die Reihenfolge genutzt; wie sie rechnen, zeigen Übung 1 und 2. Keine Zahl im Text, keine Frage dazu; `a4-r` warnt im Hinweis vor `rho =` und `tau =`.
+- **Übungen:** Übung 1 `a3-2` „goodman_gamma() und kendall_tau() aus Aufgabe 3“. Übung 2 `a4-1` zeigt dasselbe Bild noch einmal, jetzt mit dem Blick auf Gerade, Bogen und Ausreißer und dem Tausch `geom_jitter()` → `geom_point()`; `u2-1` „pearson_cor() und spearman_rho() aus Aufgabe 3“: ρ stand schon im Kern, die Übung legt r und ρ nebeneinander (Frage `a4-rho` bezieht sich auf dieselbe Zahl). FREI-Idee zu Aufgabe 3 „Streudiagramm neben r“ zeigt jetzt auf Übung 2, Schritt 1.
+
+| Teil | vorher | nachher |
+|---|---|---|
+| `a2-3` Code `a2d` mit `cramers_v()` | 5–6 | 6–7 |
+| `a4-2` Code `a4d` mit Bild und `a4o` | 5–6 | 8–10 |
+| **Kern zusammen** | **44–54, typisch 46** | **48–59, typisch 50** |
+
+Gespart ist nichts Nennenswertes (die Texte sind schon knapp). Kürzungskandidaten, falls die Zeit nicht reicht: `a4o` nur ausführen und das Vorzeichen vergleichen lassen, nicht besprechen; oder `a4o` nach der Frage `a4-r` als Ausblick in der Plenumsrunde.
+
+Nachbesserung (Gegenlesung Nr. 4, 5 und 11):
+- **Überholt: zweite Vorlage `a4o`.** Sie ist in `a4d` gefaltet: Eine Vorlage polt einmal um, zeichnet das Streudiagramm, rechnet `pearson_cor()` und danach `spearman_rho()`, `kendall_tau()` und `goodman_gamma()` (Vorlage oben; `TEMPLATES_KURSPLAN` hat nur noch `a2d` und `a4d`, `wk: ['a4d']`). Spart ein „→ Journal“ mit Ausführen und den doppelten `mutate()`-Block. Hinweis `a4-r` und Hilfe Stufe 2 von Aufgabe 3 sprechen nicht mehr von „erster“ und „zweiter Vorlage“.
+- Der erste Absatz von `a4-2` erklärt die Schichten des Bilds in einem Satz (Rest in Verstehen `k4-ausgabe` und im Denkschritt „Schau ins Bild“). Der Denkschritt zu `cramers_v()` in `a2-3` ist gestrichen; der Schritttext sagt dasselbe.
+- Gamma-Warnung: Der Text sagt jetzt, dass die rote Warnung zu „expected count < 5“ und Chi-Quadrat Gamma hier nicht betrifft und nur ein Hinweis ist.
+- **Übung 2, Frage `a4-rho`:** Im Lernpfad keine Zahl mehr (ρ steht schon im Kern), sondern eine Deutungsfrage mit derselben Id (`FRAGEN_KURSPLAN.u2`): „Spearman-ρ und Pearson-r liegen in Schritt 2 fast gleich. Was heißt das?“; richtig „Ausreißer und ungleiche Abstände verzerren r hier kaum“, daneben „Der Zusammenhang ist stark“ und „ρ ist gewichtet gerechnet“. Ohne die Zahl r = 0,265 (Antwort von `a4-r` im Kern). Die Atlas-Seite fragt weiter nach der Zahl. Ein alter gespeicherter Zahlenwert gilt im Lernpfad als falsch (Übung, hinnehmbar).
+
+| Teil | vorher | nachher |
+|---|---|---|
+| `a2-3` Code `a2d` mit `cramers_v()` | 6–7 | 5,5–6,5 |
+| `a4-2` Code `a4d` (jetzt mit den drei Maßen) | 8–10 | 6,5–8,5 |
+| **Kern zusammen** | **48–59, typisch 50** | **46–57, typisch 48** |
+
+### Nachtrag 29.11.2026: Von Chi-Quadrat zu Cramér-V (Aufgabe 2, Schritt 1)
+
+Auftrag `.superpowers/sdd/k06-cramer-v/auftrag.md`, Vorlage der gebilligte Prototyp `prototyp/k06-cramer-v.html` (Teil 4 = Variante A). Rückmeldung des Dozenten: Im bisherigen Teil 3 ging nicht auf, warum man Chi-Quadrat 11,4 finden muss und warum man tauscht; die Formel soll vollständig dastehen und sich durch Einsetzen füllen lassen; k muss eingeführt werden.
+
+- **Entfallen:** Teil 3 „Antworten tauschen, bis V etwa 0,3 ist“ mit Regler, `AB_ZEIG`, `ANFASSEN_ABSTAND.tausch`, `.schritte`, `.vZiel` und `tauschen()` in `rechnen.ts` (Tests und R-Prüfung nachgezogen; die Atlas-Seite nutzte nichts davon).
+- **Teil 1 und 2 bleiben;** Chi-Quadrat steht jetzt überall mit zwei Stellen (18,95), weil es in Teil 6 eingesetzt wird (auch in Verstehen `k2-chi`).
+- **Neu, als acht Teile im Gerüst `Stufen`** (Prototyp-Teile 4 und 6 haben je zwei Prüfungen; das Gerüst kennt eine Prüfung je Teil, darum je zwei Teile):
+  - Teil 3 „Warum reicht Chi-Quadrat nicht?“: Tabelle A (100 Befragte, χ² 18,95) und Tabelle B (2.000 Befragte: West 560/520/520, Ost 90/110/200; χ² 45,15) mit Zeilenprozenten; Auswahl, richtig A; Rückmeldung je falscher Wahl; danach „Probier es aus“ mit 100/1.000/2.000 Befragten (χ² 18,95/189,45/378,91).
+  - Teil 4 „Wie groß kann Chi-Quadrat höchstens werden?“: je Region zwei native Regler (evangelisch, katholisch, „keine“ als Rest; `aria-valuetext` mit χ²), Start Tabelle A; richtig ab 99,95 (Höchstwert n = 100, etwa 40/40/0 und 0/0/20).
+  - Teil 5 „Und mit drei Gruppen?“: Nord/Süd/Ost 30/30/40, Start 10/10/10, 10/10/10, 13/13/14; richtig ab 199,95 (2 × n). Erklärung führt k und n × (k − 1) ein.
+  - Teil 6 „Cramér-V, die Formel zum Einsetzen“: V = √(χ² ÷ (n × (k − 1))) mit Plätzen χ² (lila), n (blau), k (gelb) aus dem neuen Baukasten-Baustein `FormelEinsetzen`; Quellen: Zellen und Ränder von A, „Chi-Quadrat aus Teil 2: 18,95“, „Zeilen: 2“, „Spalten: 3“. Danach Rechenweg (100; 0,1895; V ≈ 0,44), Bild „Was die Wurzel macht“, Effektstärke.
+  - Teil 7 „Und Tabelle B?“: dieselbe Formel ohne Vorbild, Quellen dazu „Chi-Quadrat von A“; V ≈ 0,15 (0,0226).
+  - Teil 8 „Wie stark ist der Zusammenhang in Tabelle B?“: Lineal mit A (0,44) und B (0,15), Faustregel nach Cohen mit Bedingung; Auswahl, richtig schwach; Schlusssatz p gegen V.
+- **Frage `a2-sig`:** Option c heißt jetzt „Chi-Quadrat ist kleiner als 0,001.“ statt „Der Zusammenhang ist stark.“, weil Teil 3 und 8 sagen, dass p keine Stärke misst. Id und Ziel bleiben.
+- **Verweise:** Hinweis von `a2-staerke` und das „?“-Fenster von `a2-4` nennen das Lineal in Teil 8; Schritttext und „?“-Fenster von `a2-z` beschreiben die acht Teile.
+- **Zahlen:** `ANFASSEN_ABSTAND` (Tabelle B, `mal`, `hoechst`, `formel`), `ANFASSEN_STAERKER`, `ANFASSEN_EINORDNEN` in `content.ts`; geprüft in `content.test.ts` (dort auch alle Tabellen mit Zeilen 80 und 20 durchprobiert: größtes χ² 100) und im Abschnitt „Cramér-V-Weg“ von `sitzung06-zahlen.R`.
+
+Zeit für schwache Studierende (Maßstab wie oben: Teil mit neuem Begriff 4–5, leichter Teil 1–3):
+
+| Teil | Was die Studierenden tun | Min. |
+|---|---|---|
+| a2-z Teil 1 Eine Tabelle ohne Zusammenhang | unverändert | 1–2 |
+| a2-z Teil 2 Größter Abstand | unverändert (χ² = 18,95) | 4–5 |
+| a2-z Teil 3 Warum reicht Chi-Quadrat nicht? | zwei Tabellen mit Zeilenprozenten lesen, wählen, 1.000/2.000 Befragte ausprobieren, Erklärung mit Cramér-V als Ziel | 4–5 |
+| a2-z Teil 4 Höchstwert, zwei Gruppen | vier Regler, χ² so groß wie möglich | 3–4 |
+| a2-z Teil 5 Höchstwert, drei Gruppen | sechs Regler; Erklärung mit k und n × (k − 1) (neu) | 4–5 |
+| a2-z Teil 6 Formel zum Einsetzen (A) | drei Plätze füllen, Rechenweg, Bild der Wurzel, Effektstärke | 5–6 |
+| a2-z Teil 7 Formel für B | dieselbe Formel ohne Vorbild | 2–3 |
+| a2-z Teil 8 Einordnen | Lineal, Faustregel, Auswahl, Satz p gegen V | 1–2 |
+| a2-3 Code `a2d` | unverändert | 6–7 |
+| a2-4 Fragen | unverändert | 3 |
+| **Summe Aufgabe 2** | 8 Teile, 1 Code-Schritt, 3 Fragen | **33–42** (vorher 18–22) |
+| **Kern zusammen** | 2 + 8 + 2 = 12 Teile zum Anfassen (Budget: höchstens 8), 3 Code-Schritte, 6 Fragen | **63–79, typisch etwa 66** (vorher 48–59, typisch 50) |
+
+Der Kern wird damit deutlich länger als 45 Minuten. Notfalls in die Übungen verschiebbar, mit Ersparnis:
+- **Teil 7 und 8** (Prototyp-Teil 6, Tabelle B einsetzen und einordnen): 3–5 Minuten. Dann fehlt im Kern das Lineal der Faustregel, auf das `a2-staerke` verweist; das Lineal müsste in Teil 6 (nur A) wandern.
+- **„Probier es aus“ in Teil 3** (100/1.000/2.000 Befragte) nur zeigen statt klicken lassen: etwa 1 Minute.
+- **Teil 4 und 5 zusammenlegen** (nur drei Gruppen): 2–3 Minuten, aber dann fehlt das Erlebnis, dass die dritte Spalte bei zwei Gruppen nichts bringt, das k begründet.
+
+**Entscheidung des Dozenten (29.11.2026): Teil 7 und 8 wandern in die Übungen.**
+- `a2-z` hat jetzt **sechs Teile**. Nach dem Prüfen von Teil 6 stehen unter Rechenweg und Wurzelbild das Lineal der Faustregel nach Cohen mit Tabelle A (Kreis bei 0,44, mittleres Band, Textfassung) und im Erklärsatz der Satz p gegen V, der vorher in Teil 8 stand. `a2-staerke` und das „?“-Fenster von `a2-4` verweisen auf Teil 6.
+- **Neue Übung 7 (`u7`, Schritt `u7-z`, Baustein `AnfassenTabelleB`) „Cramér-V für die große Umfrage“:** Teil 1 Tabelle B ohne Vorbild einsetzen (wie vorher Teil 7), Teil 2 A und B auf dem Lineal, Auswahl „schwach“ (wie vorher Teil 8, `ANFASSEN_EINORDNEN`). Ohne Lernjournal und ohne ALLBUS-Datei. Verstehen: Abschnitt `gu7` mit der Karte `ku7-formel` (ohne V und Einordnung von B, Fallstricke 15). Die Übung steht nach der Wiederholung (Übung 6), damit sich keine Übungsnummer verschiebt.
+- Verstehen `k2-staerke`: „Zum Nachlesen“ nennt nur noch Tabelle A und verweist für B auf Übung 7.
+
+| Teil | Was die Studierenden tun | Min. |
+|---|---|---|
+| a2-z Teil 1 bis 5 | wie oben | 16–21 |
+| a2-z Teil 6 Formel zum Einsetzen (A) | drei Plätze füllen, Rechenweg, Bild der Wurzel, Lineal mit A, Satz p gegen V | 5–7 |
+| a2-3 und a2-4 | unverändert | 9–10 |
+| **Summe Aufgabe 2** | 6 Teile, 1 Code-Schritt, 3 Fragen | **30–38** |
+| **Kern zusammen** | 2 + 6 + 2 = 10 Teile zum Anfassen (Budget: höchstens 8), 3 Code-Schritte, 6 Fragen | **60–75, typisch etwa 62** |
+| Übung 7 (`u7`) | Tabelle B einsetzen, Lineal, Auswahl | 4–6 |
+
+Der Kern bleibt über 45 Minuten. Weitere Kandidaten, falls der Testlauf das zeigt: „Probier es aus“ in Teil 3 nur zeigen, Teil 4 und 5 zusammenlegen (siehe oben).
+
+### Nachtrag 29.11.2026: Wie Pearson-r rechnet (Aufgabe 3, Schritt 1)
+
+> **Für Teil 2 bis 5 überholt** durch den Nachtrag „Pearson-r nach dem neu durchdachten Prototyp“ unten (zweiter Bau, 29.11.2026).
+
+Auftrag `.superpowers/sdd/k06-pearson-r/auftrag.md`, Vorlage der gebilligte Prototyp `prototyp/k06-pearson-r.html` (Teil 3 = Variante A). Rückmeldung des Dozenten zum alten Erklärtext nach Teil 1: Es sind die Abstände von den Mittelwerten; „gemessen in Standardabweichungen“ wird nicht verständlich, wenn man nur Jahre und Minuten sieht; die Rechnung mit der Summe war viel zu kurz.
+
+- **`a4-z` hat jetzt sechs Teile, alle im Kern** (Entscheidung des Dozenten: „weil man am Ende verstehen muss, wie aus alledem r wird“):
+  - Teil 1 „Das Kreuz der Mittelwerte“: Aufgabe unverändert; der Erklärtext ist kürzer (Plus- und Minus-Felder zählen, wie viel jede Person zählt, zeigen die nächsten Teile). Rechtecke, „Summe 4,85 ÷ 7“ und Zahlenstrahl stehen jetzt in Teil 4 und 5.
+  - Teil 2 „Wie weit liegt F vom Kreuz entfernt?“: blauer Pfeil (Alter) und brauner Pfeil (Minuten, immer bei x = Alter von F), im Bild ziehbar oder mit zwei nativen Reglern samt − und +; richtig 10 Jahre und 16,6 Minuten (genau 16,625), Toleranz je ± 1; keine Hilfslinien, kein Einrasten. Mittelwerte am Kreuz beschriftet. Danach Rechenweg 55 − 45 = 10 und 45 − 28,4 = 16,6.
+  - Teil 3 „Jahre und Minuten vergleichbar machen“ (Variante A): Bänder der Standardabweichung (45 ± 16,5 Jahre, 28,4 ± 12,3 Minuten), Striche je halbe Standardabweichung auf dem Kreuz; Pfeile in Standardabweichungen (−2 bis +2, Schritt 0,05); richtig 0,61 und 1,35 (genau 0,6057 und 1,3524), Toleranz je ± 0,06. Danach Rechenweg und der neue Begriff **z-Wert**; Standardabweichung als halbes Band aus Sitzung 4, genau gerechnet in Sitzung 7.
+  - Teil 4 „Das Rechteck von F“: Formel zum Einsetzen (Baukasten `FormelEinsetzen`), Rechteck = Alter in SD × Minuten in SD; Quellen 10, 16,6, 0,61, 1,35; richtig 0,61 × 1,35 ≈ 0,82. Danach Streudiagramm mit Achsen in Standardabweichungen; „Probier es aus“: Punkt antippen oder Knopf A bis H, Rechnung in einer Live-Region (minus mal minus).
+  - Teil 5 „Aus acht Rechtecken wird r“: Bild mit allen acht Rechtecken, Tabelle (z-Werte, Rechteck plus grün, minus rot), Formel r = Summe ÷ (n − 1); Quellen 5,23 / −0,38 / 4,85 / 5 / 8; richtig 4,85 und 8; Rechenweg n − 1 = 7 (Verweis auf Sitzung 7) und 4,85 ÷ 7 ≈ 0,69; Zahlenstrahl mit r.
+  - Teil 6 „Was r nicht sieht“: unverändert (bisher Teil 2).
+- **Personen** in allen Teilen als kleine ausgefüllte Punkte mit Buchstaben daneben, F rot mit gestricheltem Ring; Trefferflächen 44 px, wo angetippt oder gezogen wird.
+- **Zahlen:** `ANFASSEN_PEARSON` in `content.ts`; z-Werte gerundet A −1,39/−1,49, B −1,03/0,13, C −0,61/−1,09, D −0,24/0,54, E 0,18/−0,68, F 0,61/1,35, G 1,03/0,29, H 1,45/0,95; Rechtecke als Produkt der gezeigten z-Werte 2,07, −0,13, 0,66, −0,13, −0,12, 0,82, 0,30, 1,38 (A genau 2,082); Summe 4,85 (genau wie gerundet), plus 5,23, minus −0,38; r = 0,69. Geprüft in `content.test.ts` und im Abschnitt „Pearson-Weg“ von `sitzung06-zahlen.R`.
+- **Neuer Begriff** `z-wert` (Kapitel 6, Karte `k4-pearson`). Verstehen `k4-pearson` folgt dem neuen Weg, die Zahlen des Beispiels stehen zugeklappt „Zum Nachlesen nach Teil 5“.
+
+Zeit für schwache Studierende (Maßstab wie oben):
+
+| Teil | Was die Studierenden tun | Min. |
+|---|---|---|
+| a4-z Teil 1 Das Kreuz der Mittelwerte | Personen antippen; kürzerer Erklärtext | 3–4 |
+| a4-z Teil 2 Abstände von F | Werte ablesen, Mittelwert abziehen, zwei Pfeile ziehen oder einstellen, Rechenweg | 4–5 |
+| a4-z Teil 3 In Standardabweichungen | Bänder und Striche lesen, Pfeile in SD einstellen; neuer Begriff z-Wert | 4–5 |
+| a4-z Teil 4 Rechteck von F | zwei Plätze füllen, Vorzeichenregel, ein bis zwei Personen antippen | 3–4 |
+| a4-z Teil 5 Aus acht Rechtecken wird r | Tabelle lesen, zwei Plätze füllen, Rechenweg, Zahlenstrahl | 3–4 |
+| a4-z Teil 6 Was r nicht sieht | unverändert | 4–5 |
+| a4-2 Code `a4d` und a4-4 Frage | unverändert | 7,5–9,5 |
+| **Summe Aufgabe 3** | 6 Teile, 1 Code-Schritt, 1 Frage | **28,5–36,5** (vorher 15,5–19,5) |
+| **Kern zusammen** | 2 + 6 + 6 = 14 Teile zum Anfassen (Budget: höchstens 8), 3 Code-Schritte, 6 Fragen, 5 neu gebaute Begriffe (mit z-Wert) | **73–92, typisch etwa 76** (vorher 60–75, typisch etwa 62); gebilligt (Dozent, 29.11.2026: Kern typisch etwa 75 Minuten) |
+
+Notfalls verschiebbar, mit Ersparnis: „Probier es aus“ in Teil 4 nur zeigen (etwa 1 Minute); Teil 5 als Erklärung ohne eigene Formel (2–3 Minuten). Teil 4 und 5 bleiben aber nach der Entscheidung des Dozenten im Kern.
+
+### Nachtrag 29.11.2026 (zweiter Bau): Pearson-r nach dem neu durchdachten Prototyp (Variante A)
+
+Auftrag `.superpowers/sdd/s6-s7-bau/auftrag-k06.md`, Vorlage der gebilligte Prototyp `prototyp/k06-pearson-r.html` (neue Fassung nach der Gegenprüfung, Variante A). Der Nachtrag „Wie Pearson-r rechnet“ darüber ist für Teil 2 bis 5 **überholt** (Ziehen im Bild, Formel mit zwei Plätzen, Verweise auf Sitzung 7).
+
+- **Bedienung (Wunsch des Dozenten):** Die Pfeile heißen „Abweichung“ und werden nur mit Reglern samt − und + eingestellt; im Bild wird in Teil 2 bis 5 nichts gezogen, keine Schatten, Vorlage-Pfeile, Hilfslinien oder Einrasten. Ein Tipp auf einen Punkt zeigt (Teil 4) oder hebt hervor (Teil 5) das Rechteck dieser Person, gleichwertig zu den Knöpfen A bis H. Teil 6 bleibt wie gebaut (dort wird weiter eine Person verschoben).
+- **Teil 2** nur Jahre und Minuten, ohne Bänder; der eigene Pfeil trägt seinen Wert. Danach Rechenweg und „So steht es im Lehrbuch“: Abweichung = xᵢ − x̄.
+- **Teil 3** eigener Teil zu den Standardabweichungen: Bänder, Striche je halbe SD, Klammern „eine Standardabweichung = 16,5 Jahre“ und „= 12,3 Minuten“ (bei schmalen Bildern „1 SD = 16,5 Jahre“ und „1 SD“, erklärt in der Legende). Regler in SD (−2 bis +2, Schritt 0,05), daneben die Umrechnung („+0,60 SD = +9,9 Jahre“). Danach z-Wert, der Satz zur Spalte SD von `describe()` (gerechnet in Sitzung 9) und Lehrbuch z = (xᵢ − x̄) ÷ s. Der Rechenweg 10 ÷ 16,5 steht jetzt erst in Teil 4.
+- **Teil 4** Formel mit vier Plätzen (Abweichung ÷ SD) × (Abweichung ÷ SD); Quellen in der Tabelle „Person F: Zahlen zur Auswahl“ (Wert, Mittelwert, Abweichung, SD je Merkmal); Tipps je Fehler wie im Prototyp. Danach Rechenweg (0,61, 1,35, 0,82), „Probier es aus“ und Lehrbuch Rechteck = z_x · z_y.
+- **Teil 5** Formel r = Summe ÷ (n − 1) neben „Die ganze Formel“ (r = Σ[(xᵢ − x̄)/sₓ · (yᵢ − ȳ)/s_y] ÷ (n − 1), farbig, mit Legende); Punkte und Knöpfe heben ein Rechteck hervor (Tabellenzeile markiert). Rechenweg mit Summe, n − 1 als „Buchführung“ ohne Freiheitsgrade („mit n überall käme genau dasselbe r heraus“) und r; Zahlenstrahl, zweite Lesart (0,69 SD, gut 8 Minuten), Lehrbuch r = Σ z_x,i · z_y,i ÷ (n − 1) mit aufklappbarer zweiter Schreibweise.
+- **Aufgabe 2, Teil 3:** „Probier es aus“ ist eine feste Liste (100 Befragte 18,95, 1.000 Befragte 189,45, 2.000 Befragte 378,91), keine Knöpfe. „Und mit drei Gruppen?“ bleibt im Kern wie gebaut.
+- **Verweise:** Kein Text verspricht mehr, Sitzung 7 zeige, wie die SD gerechnet wird oder warum n − 1 (Test in `content.test.ts`).
+- **Zahlen:** `ANFASSEN_PEARSON` (`abweichung` statt `abstand`, neu `quellenF`, `lesartMinuten`), geprüft in `content.test.ts` und `sitzung06-zahlen.R` (mit n überall dasselbe r; 0,6926 × 12,293 ≈ 8,51; Steigung der Geraden in SD = r).
+
+Zeit für schwache Studierende (Maßstab wie im Prototyp: Teil mit neuem Begriff 4–5, leichter Teil 1–3, Code-Schritt 5–7, Frage 1):
+
+| Aufgabe und Teil | Was die Studierenden tun | Min. |
+|---|---|---|
+| A1 Teil 1, Teil 2, Code und Fragen | unverändert | 13–16 |
+| A2 Teil 1 und 2 | unverändert | 5–7 |
+| A2 Teil 3 Warum reicht Chi-Quadrat nicht? | A oder B wählen; 100/1.000/2.000 Befragte nur gezeigt | 3–4 |
+| A2 Teil 4 und 5 Höchstwert, zwei und drei Gruppen | unverändert (drei Gruppen bleibt im Kern) | 7–9 |
+| A2 Teil 6, Code und Fragen | unverändert | 13,5–16,5 |
+| A3 Teil 1 Das Kreuz der Mittelwerte | unverändert | 3–4 |
+| A3 Teil 2 Wie weit liegt F vom Kreuz entfernt? | zwei Regler mit − und +, Rechenweg, Lehrbuch | 3–4 |
+| A3 Teil 3 Jahre und Minuten vergleichbar machen | Bänder, Klammern, Regler in SD; neuer Begriff z-Wert; Lehrbuch | 4–5 |
+| A3 Teil 4 Das Rechteck von F | vier Plätze, Rechenweg, Punkte antippen, Lehrbuch | 3–4 |
+| A3 Teil 5 Aus acht Rechtecken wird r | zwei Plätze neben der ganzen Formel, Rechenweg mit n − 1, Lehrbuch | 3–4 |
+| A3 Teil 6 Was r nicht sieht | **wie gebaut** (Person verschieben, wählen) | 4–5 |
+| A3 Code und Frage | unverändert | 7,5–9,5 |
+| **Kern zusammen** | 14 Teile zum Anfassen, 3 Code-Schritte, 6 Fragen, 5 neu gebaute Begriffe | **69–88, typisch etwa 72** |
+
+Der Prototyp rechnet mit typisch etwa 70 (67–86), weil er Teil 6 gekürzt ansetzt (2–3 statt 4–5 Minuten, Wolken antippen statt verschieben). Teil 6 bleibt nach dem Auftrag wie gebaut; darum liegt der Kern etwa 2 Minuten höher. Mit dem gekürzten Teil 6 aus dem Prototyp wäre er typisch etwa 70.
+
+### Übungsaufgaben (`uebung: true`)
+
+| Übung | Inhalt | Min. |
+|---|---|---|
+| Übung 1 (`a3`) | Gamma und Tau-b (bisher Aufgabe 3): Festlegung, Umpolen, „Welches Maß passt?“, Zum Anfassen „Paare zählen“ jetzt als vier Aufgaben (drei Paare einordnen; Gamma einzeichnen, 7 ÷ 9 ≈ 0,78 ± 0,06; Tau-b „kleiner“ wählen, 7 ÷ 12 ≈ 0,58; Personen verschieben, bis Gamma negativ ist, danach die Kreuztabelle der Lehrbücher), Gamma und Tau-b in R, sechs Fragen. Die gesperrte Stufe mit der echten Tabelle ist entfallen (sie war nur zum Ansehen) | 20–25 |
+| Übung 2 (`u2`) | Spearman und die Drittvariable (Rest der bisherigen Aufgabe 4): echte Punktwolke in R (`a4a`), r und ρ (`a4b`), r in West und Ost (`a4c`); Fragen `a4-rho`, `a4-west`, `a4-ost`, `a4-dritt`, `a4-satz` | 15–20 |
+| Übung 3 (`u3`) | Welches Maß passt? Zu fünf Paaren das Maß wählen (`ASSIGN`), danach die Tafel-Zeile „welches Zusammenhangsmaß“; unter den fünf Zahlen für dieselben Daten Cramér-V finden (`FIVE`; gesperrt bis zu den Fragen von Übung 1, weil die Zahlen Gamma und Tau-b enthalten) | 4–6 |
+| Übung 4 (`u4`) | In die Landesteile schauen (bisher A1 Schritt 3): `a1b`, Fragen `a1-ost` und `a1-west` | 6–8 |
+| Übung 5 (`u5`) | Die Parteien vergleichen (bisher A2 Schritt 2 und 3): Skalenniveau `a2-niveau`, `crosstab()` mit Zeilenprozenten (`a2b`), Fragen `a2-gruene`, `a2-afd`, `a2-richtung` | 8–10 |
+
+Fachbegriffe (`lernpfad/begriffe.json`): `effektgroesse` und `gewichte` stehen jetzt bei Kapitel 6 (Karten `k2-staerke`, `k1-gewicht`); `cramers-v` und `phi` zeigen auf `k2-staerke`, `spearman` auf `ku2-rho`. Kapitel 7 frischt die Effektstärke nur noch auf („wie Cramér-V in Sitzung 6“).
+
+> **Nachtrag 25.11.2026: „Verfahren zuerst“ (gilt vor allem Folgenden; für den Lernpfad überholt durch „Kursplan (26.11.2026)“ oben).** Design `2026-11-25-lernpfad-verfahren-zuerst-design.md`, Muster Kapitel 5. Kapitel 6 begann schon mit dem Inhalt des Titels (Aufgabe 1 Gewichtung, Aufgabe 2 bis 4 je ein Zusammenhangsmaß nach Skalenniveau); die Reihenfolge der Aufgaben, Fragen, Vorlagen und Zahlen bleibt. Geändert sind:
+>
+> - **Ziele:** Verstehen, Verfahren, Deuten und berichten, Voraussetzungen und Grenzen, dazu „Werkzeug in R“ (Wortlaut in `Session6.tsx` und `lernpfad/kapitel/k06/meta.json`; ersetzt die vier Ziele in Abschnitt 1).
+> - **Aufgabe 3, Schritt 1** heißt im Lernpfad „Höher soll ‚zufriedener‘ heißen“: zuerst der inhaltliche Grund (das Vorzeichen von Gamma und Tau-b soll sich in Worte fassen lassen), dann das Umpolen als Werkzeug. Schritt 2 heißt „Paare vergleichen: Gamma und Tau-b“.
+> - **Aufgabe 4, Schritt 1** heißt im Lernpfad „Erst das Bild: das Streudiagramm“; das Umpolen steht nur noch als Teil der Vorlage („wie in Aufgabe 3“).
+> - **Aufgabe 1, Schritt 1** und **Aufgabe 2, Schritt 2** beginnen im Lernpfad mit der inhaltlichen Frage („Wie viele sind zufrieden, ohne und mit Gewicht?“, „Die Parteien vergleichen“).
+> - **Lernpfad, Verstehen:** „Vorweg: R lesen“ heißt „Werkzeug: R lesen“ und steht vor dem Überblick. Der Atlas behält „Vorweg: R lesen“ vorn.
+> - **Nachbesserung nach Gegenlesen (25.11.2026), Aufgabe 3: Maß selbst wählen.** Die Einleitung nennt das Skalenniveau nicht mehr („Beide Merkmale … ordinal“ entfällt). Neuer Schritt 2 im Atlas (im Lernpfad Schritt 3, `a3-m`, Titel „Welches Maß passt?“) zwischen Umpolen und Gamma/Tau-b mit der neuen ersten Frage von `QUESTIONS.a3` (die übrigen Ids und Werte bleiben):
+>   - `a3-mass`, choice, „Welches Maß passt zu `ep01` und `zufriedenheit`?“, Optionen `v` Cramér-V / `gamma` Gamma und Tau-b / `r` Pearson-r, Ziel `gamma`.
+>   - Richtig: „Genau: Beide Merkmale haben eine Reihenfolge, aber keine sicher gleichen Abstände; sie sind ordinal. Dafür passen Gamma und Tau-b, die Paare von Befragten vergleichen.“
+>   - Falsch allgemein: „Frag bei beiden Variablen erst nach der Reihenfolge, dann nach den Abständen. Das niedrigere Skalenniveau entscheidet.“ Falsch je Option: V „ginge, verschenkt aber die Reihenfolge … kein Vorzeichen“; r „braucht gleiche Abstände …“.
+>   - Damit heißt im Atlas der Gamma-Schritt Schritt 3 und Deuten Schritt 4; alle Verweise „Schritt 2“ (Gamma, Bild) in Fragen, Hilfen und „Ohne Grafik“ lauten jetzt „Schritt 3“. Hilfe Stufe 1 beginnt mit „Für das Maß fragst du bei beiden Variablen nach Reihenfolge und Abständen; das niedrigere Skalenniveau entscheidet.“, Stufe 3 mit „Beide Merkmale sind ordinal …, also Gamma und Tau-b.“
+>   - Ziel der Aufgabe: „Am Ende kannst du zu Wirtschaftslage und Zufriedenheit das passende Zusammenhangsmaß wählen und rechnen, Stärke und Richtung in einem Satz sagen und erklären, warum zwei verwandte Maße verschieden groß ausfallen.“
+>   - Der Gamma-Schritt beginnt mit konkordanten und diskordanten Paaren (ohne Bindungen, die erst die Frage `a3-warum` klärt).
+> - **Nachbesserung 2 (25.11.2026):** Vor der Frage `a3-mass` nennt nichts mehr Gamma und Tau-b als Maß der Aufgabe. Lernpfad-Schritttitel „Paare vergleichen: das gewählte Maß rechnen“; Hilfe Stufe 2 A3: „Die Wörter zu den Codes … Kontrolle von Schritt 1. Beide Zahlen findest du in der Ausgabe von Schritt 3: die erste hinter `[1]`, die zweite in der Zeile `tau = …`.“; Atlas-Grundlagenverweis „Grundlage 3, Paare vergleichen“; im Lernpfad-Verstehen steht der Exkurs „Gamma braucht eine sinnvolle Reihenfolge“ jetzt in der Karte zu Schritt 4 (k3-formel), nicht mehr in der Karte zur Richtung, die schon die Festlegung verlinkt.
+> - **Aufgabe 4, Pearson-Schritt** beginnt mit „Pearson-r misst, wie gut die Punkte einer Geraden folgen; Spearman-ρ macht dasselbe mit Rängen. Weil du beide Merkmale hier als quasi-metrisch behandelst, passt r; ρ rechnest du zur Sicherheit mit.“
+> - **Fehlerhilfe „unexpected symbol“** zeigt das fehlende Komma jetzt an `kendall_tau(hs01 id02)` (Variablen aus „R lesen“), damit jedes Code-Stück nur ALLBUS-Variablen nutzt. Schema-Code in Texten schreibt Platzhalter in spitzen Klammern und den Datensatz davor getrennt: Datensatz vorn (`allbus %>%`), dann `kendall_tau(<x>, <y>, weights = wghtpew)`.
+
+## Zum Anfassen (25.11.2026) — für den Lernpfad überholt, siehe „Kursplan (26.11.2026)“
+
+Nach `docs/entwicklung/spezifikationen/2026-11-25-lernpfad-anfassen-design.md` (Mischform). Nur im Lernpfad (`lernpfad/kapitel/k06/bausteine.tsx`, Rechnungen in `rechnen.ts`), zwei neue Schritte; die Schrittverweise in Fragen und Hilfen rücken in `kapitel.js` mit (`VERSATZ`).
+
+- **A3 Schritt 4 „Zum Anfassen: Paare zählen, Gamma und Tau-b“** (Baustein `AnfassenPaare`), bewusst erst **nach** „Welches Maß passt?“ (`a3-mass`), damit vorher nichts das Maß nennt. Beispiel mit sechs Personen, Schulabschluss 1 bis 3 und Interesse an Politik 1 bis 4 (`ANFASSEN_PAARE`: A 1/1, B 1/2, C 2/2, D 2/3, E 3/2, F 3/4; 8 konkordant, 1 diskordant, je 3 Bindungen bei Abschluss und Interesse; Gamma 7 ÷ 9 = 0,778, Tau-b 7 ÷ 12 = 0,583). Stufen: Schätzen (Marke auf −1 bis +1) → ein gleichläufiges Paar → gegenläufig und gleichauf → alle 15 Paare (Filter) → Gamma → Tau-b (Formel mit den Zahlen; welche Bindungen in welche Klammer kommen, erst nach „Zeig mir, welche“; nicht der Schluss, den `a3-warum` erfragt) → Vergleichen → Personen selbst verschieben (Zählung, Gamma, Tau-b live) → Im Lehrbuch (Kreuztabelle mit Zellen-Schema: rechts darunter konkordant, links darunter diskordant) → die echten Befragten. Die letzte Stufe (gerundete gewichtete Tabelle `ep01` × `zufriedenheit`, `EP01_ZUF`; von 100 Paaren 10,9 konkordant, 36,8 diskordant, 52,3 gleichauf; Gamma aus der Tabelle −0,5444 wie `goodman_gamma()`, mit gerundeten Anteilen −0,543, darum „≈ −0,54“; Tau-b aus der Tabelle −0,382, aus R −0,387, weil R jedes Paar mit √(wᵢ·wⱼ) gewichtet) öffnet sich erst, wenn alle Fragen von Aufgabe 3 richtig sind.
+- **A4 Schritt 2 „Zum Anfassen: Punkte verschieben, r und ρ“** (Baustein `AnfassenWolke`): Beispiel mit acht Personen, Alter und Minuten Nachrichten am Tag (`ANFASSEN_WOLKE`: A 22/10, B 28/30, C 35/15, D 41/35, E 48/20, F 55/45, G 62/32, H 69/40; Mittelwerte 45 und 28,375; 5 im Plus-, 3 im Minus-Feld; Summe der z-Produkte 4,85; r = 0,693, ρ = 0,738). Stufen: Schätzen → Kreuz der Mittelwerte → Rechtecke → Pearson-r → Ränge und Spearman-ρ → Vergleichen → selbst verschieben (r und ρ live) → Im Lehrbuch (Punktwolken mit r = −0,9, −0,5, 0, 0,5, 0,9 und die eigene Wolke dazwischen, Zahlenstrahl mit der Faustregel). Keine echten Daten.
+- Geprüft in `sitzung06-zahlen.R` (Abschnitt „Lernpfad: Schritte Zum Anfassen“), `content.test.ts` und `allbus.local.test.ts`.
+
 ---
 
 ## 1. Kopf
@@ -17,11 +286,12 @@ Schreibweisen in diesem Plan: `⟦…⟧` markiert eine Stelle in einer Vorlage,
 - Vier Themen – je erst die Grundlage, dann die Aufgabe; im Seminar direkt zur Aufgabe springen
 - Zum Schluss – Überblick, Wichtigstes, Selbsttest, Skript
 
-**Was du nach dieser Sitzung kannst**
-- *Verfahren:* erklären, warum der ALLBUS den Osten stärker befragt und wie das Gewicht `wghtpew` das ausgleicht; zu zwei Variablen das passende Zusammenhangsmaß wählen: Cramér-V und Phi (nominal), Gamma und Tau-b (ordinal), Spearman-ρ und Pearson-r (metrisch).
-- *Interpretation:* Stärke am Betrag und Richtung am Vorzeichen ablesen und in einem Satz „Je …, desto …“ sagen; die Stärke mit einer Faustregel einordnen.
-- *Voraussetzungen:* wissen, welches Skalenniveau ein Maß braucht, warum Gamma größer ausfällt als Tau-b, warum Pearson-r Ausreißer und Kurven schlecht verträgt und wie man mit einer Drittvariable prüft, ob ein Zusammenhang von etwas Drittem herrührt (dass ein Zusammenhang keine Ursache ist, kennst du aus Sitzung 5).
-- *Code lesen:* `weights = wghtpew` in eine Funktion setzen; `cramers_v()`, `phi()`, `goodman_gamma()`, `kendall_tau()`, `spearman_rho()` und `pearson_cor()` mit zwei Variablen aufrufen und ihre Ausgabe lesen.
+**Was du nach dieser Sitzung kannst** (Fassung 25.11.2026, „Verfahren zuerst“)
+- *Verstehen:* sehen, warum eine Zahl über ganz Deutschland gewichtet werden muss, wenn der ALLBUS den Osten absichtlich stärker befragt, und was es heißt, dass zwei Merkmale zusammenhängen.
+- *Verfahren:* ein Gewicht als Anteil in Deutschland geteilt durch Anteil in der Stichprobe lesen; zu zwei Variablen je nach Skalenniveau das passende Zusammenhangsmaß wählen: Cramér-V, Phi, Gamma oder Tau-b, in der Zusatzaufgabe auch Pearson-r und Spearman-ρ.
+- *Deuten und berichten:* Stärke am Betrag und Richtung am Vorzeichen ablesen, die Stärke mit der Faustregel nach Cohen einordnen und in einem Satz „Je …, desto …“ berichten, mit Maß und Wert.
+- *Voraussetzungen und Grenzen:* wissen, welches Skalenniveau ein Maß braucht, warum Gamma größer ausfällt als Tau-b, was das Gewicht nicht ausgleicht, und in der Zusatzaufgabe, warum Pearson-r Ausreißer und Kurven schlecht verträgt und wie man mit einer Drittvariable prüft, ob ein Zusammenhang von etwas Drittem herrührt (dass ein Zusammenhang keine Ursache ist, kennst du aus Sitzung 5).
+- *Werkzeug in R:* `weights = wghtpew` in eine Funktion setzen; `cramers_v()`, `phi()`, `goodman_gamma()`, `kendall_tau()`, `spearman_rho()` und `pearson_cor()` (Zusatz) mit zwei Variablen aufrufen; umpolen mit `rules = "rev"` (kennst du aus Sitzung 5).
 
 **Schon bekannt und hier nur kurz erinnert** (graues Schild „kennst du aus Sitzung …“): der Startblock (Sitzung 1), `filter(eastwest == 2)` (Sitzung 2), `frequency()` mit Valid % und Cum. % und fehlenden Werten (Sitzung 3), Ketten mit `%>%`, `drop_na()`, `ggplot()` und die Skalenniveaus nominal, ordinal, metrisch (Sitzung 4), `mutate()` mit `rec()` samt `rules = "rev"` (dort am Beispiel der Wirtschaftslage `ep01`), `crosstab()` mit Zeilenprozenten, „ein Zusammenhang ist keine Ursache“ und der Chi-Quadrat-Test als Wiederholung aus der Vorlesung (Sitzung 5).
 
@@ -482,11 +752,11 @@ Textfassung: beide Stellungen mit Zahlen und Satz.
 
 **Ziel:** Am Ende kannst du Gamma und Tau-b für zwei geordnete Merkmale ausrechnen, Stärke und Richtung in einem Satz sagen und erklären, warum Gamma größer ausfällt. Grundlage: Grundlage 3, Gamma und Tau-b.
 
-**Einleitung:** Die Wirtschaftslage in Deutschland (`ep01`; Schild: „kennst du aus Sitzung 5, Grundlage Umpolen“) hat fünf Stufen: 1 sehr gut, 2 gut, 3 teils/teils, 4 schlecht, 5 sehr schlecht. Ein höherer Code heißt also: schlechter eingeschätzt. Diesmal bleibt `ep01`, wie es ist. Die Zufriedenheit mit der Demokratie (`ps03`) polst du zuerst um, damit ein höherer Code „zufriedener“ heißt. Beide Merkmale haben eine Reihenfolge, aber keine sicher gleichen Abstände: ordinal.
+**Einleitung:** Die Wirtschaftslage in Deutschland (`ep01`; Schild: „kennst du aus Sitzung 5, Grundlage Umpolen“) hat fünf Stufen: 1 sehr gut, 2 gut, 3 teils/teils, 4 schlecht, 5 sehr schlecht. Ein höherer Code heißt also: schlechter eingeschätzt. Diesmal bleibt `ep01`, wie es ist. Die Zufriedenheit mit der Demokratie (`ps03`) polst du zuerst um, damit ein höherer Code „zufriedener“ heißt.
 
 **Erst festlegen (Frage `a3-tipp`):** „Welches Vorzeichen erwartest du? Höhere Codes heißen bei der Zufriedenheit ‚zufriedener‘ (nach dem Umpolen) und bei der Wirtschaftslage ‚schlechter‘.“ Optionen: „positiv“ / „negativ“ / „etwa 0“. Beim Prüfen zitiert: „Dein Tipp war: … Gamma ist −0,54: negativ.“
 
-**Schritt 1:** Pole die Zufriedenheit um und prüfe es (Schild: „`rules = "rev"`: kennst du aus Sitzung 5“). In der Kontrolle muss bei Code 6 jetzt SEHR ZUFRIEDEN stehen.
+**Schritt 1:** Damit du die Richtung des Zusammenhangs später in Worte fassen kannst, soll ein höherer Code bei der Zufriedenheit „zufriedener“ heißen; bei `ps03` heißt er bisher „unzufriedener“. Pole die Zufriedenheit darum um und prüfe es (Schild: „`rules = "rev"`: kennst du aus Sitzung 5“). In der Kontrolle muss bei Code 6 jetzt SEHR ZUFRIEDEN stehen.
 
 ```r
 # Zufriedenheit umpolen: höher heißt jetzt zufriedener
@@ -646,7 +916,7 @@ Textfassung: Pfeilbild in Worten, dann die drei Zustände als Tabelle.
 
 **Erst festlegen (Frage `a4-tipp`):** „Wie stark hängen Lebenszufriedenheit und Zufriedenheit mit der Demokratie zusammen?“ Optionen: „kein oder sehr schwach (unter 0,1)“ / „schwach (0,1 bis 0,3)“ / „mittel (0,3 bis 0,5)“ / „stark (ab 0,5)“. Beim Prüfen: „Dein Tipp war: … r = 0,265: schwach.“
 
-**Schritt 1:** Pole um (wie in Aufgabe 3) und sieh dir die Punktwolke an. `geom_jitter()` streut die Punkte leicht, weil sie sonst bei so wenigen Stufen übereinanderliegen (in Sitzung 4 im Überblick erwähnt; `ggplot()` kennst du von dort); `alpha = 0.2` macht sie durchscheinend, damit dichte Stellen dunkler wirken. Das Bild zeigt alle Befragten ohne Gewicht; für einen ersten Blick reicht das.
+**Schritt 1:** Sieh dir zuerst an, wie die beiden Merkmale zusammen verteilt sind: im Streudiagramm. Die Vorlage polt dafür oben um wie in Aufgabe 3, damit ein höherer Code „zufriedener“ heißt. `geom_jitter()` streut die Punkte leicht, weil sie sonst bei so wenigen Stufen übereinanderliegen (in Sitzung 4 im Überblick erwähnt; `ggplot()` kennst du von dort); `alpha = 0.2` macht sie durchscheinend, damit dichte Stellen dunkler wirken. Das Bild zeigt alle Befragten ohne Gewicht; für einen ersten Blick reicht das.
 
 ```r
 # Zufriedenheit umpolen (kennst du aus Aufgabe 3), dann die Punktwolke
@@ -790,7 +1060,7 @@ Für alle gilt: Für Aussagen über Deutschland gewichtet rechnen und „gewicht
 - Der Betrag zeigt die Stärke (Faustregel: ab 0,1 schwach, ab 0,3 mittel, ab 0,5 stark), das Vorzeichen die Richtung; was „höher“ heißt, steht im Codebuch.
 - Pearson-r misst geradlinige Zusammenhänge metrischer Variablen und ist empfindlich für Ausreißer; Spearman-ρ nutzt Rangplätze.
 - Ein Zusammenhang ist keine Ursache: Eine Drittvariable kann beide Merkmale beeinflussen. Prüfen kannst du das innerhalb ihrer Gruppen.
-- In R: Datensatz vorn, dann das Maß mit zwei Variablen: `allbus %>% kendall_tau(x, y, weights = wghtpew)`.
+- In R: Datensatz vorn (`allbus %>%`), dann das Maß mit zwei Variablen und dem Gewicht: `kendall_tau(<x>, <y>, weights = wghtpew)`.
 
 ### Prüf dich selbst (5 Fragen, Auswahl, Begründung nach dem Prüfen)
 
@@ -816,7 +1086,7 @@ Inhalt von `sitzung6.R` in dieser Reihenfolge (Vorlagen wörtlich, markierte Ste
 | `Unknown argument `weight` of `frequency()`. Did you mean `weights` instead of `weight`?` | Das s fehlt. | `weights = wghtpew` schreiben, mit s. |
 | `Weights variable `wghtpwe` not found in data.` | Tippfehler im Namen des Gewichts. | Genau `wghtpew` schreiben: w, g, h, t, p, e, w. |
 | `Can't select columns that don't exist. ✖ Column `zufriedenheit` doesn't exist.` | Die neue Variable gibt es noch nicht: Der Block mit `mutate()` wurde nicht ausgeführt (oder der Name ist anders geschrieben). | Erst den Block mit `mutate()` ausführen, dann das Maß. In RStudio nach einem Neustart auch den Startblock. |
-| `unexpected symbol` (deutsch: `unerwartetes Symbol`) | Zwischen den zwei Variablen fehlt ein Komma, z. B. `kendall_tau(zufriedenheit ep01)`. | Komma setzen: `kendall_tau(zufriedenheit, ep01)`. |
+| `unexpected symbol` (deutsch: `unerwartetes Symbol`) | Zwischen den zwei Variablen fehlt ein Komma, z. B. `kendall_tau(hs01 id02)`. | Komma setzen: `kendall_tau(hs01, id02)`. |
 | `could not find function "cramers_v"` (deutsch: `konnte Funktion "cramers_v" nicht finden`) | mariposa ist nicht geladen. | Startblock ausführen (`library(mariposa)`). |
 | Warnung in Rot: `2 cells (6.7%) has expected count < 5. Chi-squared approximation may be unreliable.` | Kein Fehler: ein Hinweis zum χ²-Test, weil einige Zellen der Tabelle sehr klein sind. | Nichts; die Zahl darüber gilt. |
 | Kein Fehler, aber eine andere Zahl als erwartet (z. B. −0,553 statt −0,544) | `weights = wghtpew` fehlt. | Gewicht in die Klammer setzen. |
@@ -906,3 +1176,23 @@ Zahlen: alle Zielwerte entsprechen der gedruckten mariposa-Ausgabe (Cum. % zwei 
 - **Bausteinlisten** (`s6-bausteine`) tragen `role="list"` (WebKit entfernt sonst die Listenrolle).
 - **Gemeinsame Bausteine:** Die Zeile „Ab heute rechnen alle Vorlagen gewichtet …“ steht in `howToExtra`; Hinweise auf die freie Karte sind `MapLink` mit Begriffs-ID (weights, chi_square, cramers_v, goodman_gamma, kendall_tau, pearson, spearman, confounding).
 - **Zahlen aus Konstanten:** V in der Auflösung zu A2 und im Plenum-Satz kommt aus `A2.v` über `de(...)`; übrige Zahlen bleiben Literale (vom Zahlenskript geprüft).
+
+## Nachtrag Aufgaben-Abgleich (28.11.2026)
+
+Übung 2 (`u2`) und Übung 5 (`u5`) beginnen wieder mit **„Erst festlegen“** (Schritt-Ids `u2-p` und `u5-p`, bis zur Nachbesserung `a4-p` und `a2-p` der alten Aufgaben 4 und 2). Weil die Stärke von r und V heute im Kern steht, legen sich die Studierenden auf das fest, was erst die Übung zeigt: `u2-tipp` (r in West und Ost: bleibt, schwächer, kehrt sich um) und `u5-tipp` (Partei mit den wenigsten Zufriedenen; Auflösung AfD, Grüne am meisten, in `sitzung06-zahlen.R` geprüft). Konstante `FESTLEGUNG_LERNPFAD`. Die übrigen Schritte beider Übungen rücken um eins (`SCHRITT.u2`, `SCHRITT.u5`; Verstehen `gu2`, `gu5`, FREI-Tipps nachgezogen). Je etwa 1 Minute mehr; der Kern bleibt unverändert.
+
+## Nachbesserung nach der Gegenlesung des Aufgaben-Abgleichs (28.11.2026)
+
+- Schritt-Ids der Festlegungen: `u2-p` statt `a4-p` (Übung 2), `u5-p` statt `a2-p` (Übung 5), Gegenlesung Befund 3. Mitgezogen: `kapitel.js`, Verstehen `gu2`/`gu5` (Weg, Bezug-Badges der Karten `k4-dritt` und `k2-tabelle`), Kommentar in `content.ts`, Test in `content.test.ts`. Grund: Die Engine merkt sich „erledigt“ je Schritt-Id, die Wahl je Festlegungs-Id. Mit der alten Schritt-Id sah die neue Festlegung bei einem alten Speicherstand erledigt aus, ohne Wahl. Alte `fertig`-Einträge bleiben verwaist und zählen nicht.
+- Festlegung Übung 5 (`u5-tipp`, Befund 6): „Bei welcher Partei sind wohl die wenigsten ihrer Wählerinnen und Wähler mindestens etwas zufrieden mit der Demokratie?“
+
+## Nachtrag Wiederholung (28.11.2026): Übung 6 „Sitzung 1 bis 6 verknüpfen“
+
+Freiwillige Übung am Ende (Id `u6`, Verstehen `gu6`), ohne Lernjournal und ohne ALLBUS-Datei; Fragen in `FRAGEN_WIEDERHOLUNG` (content.ts). Bericht: `.superpowers/sdd/klausurnah/wiederholungen-bericht.md`. Neue Zahl (Abstand Raw % und Valid % der Union, 5,97 Prozentpunkte; 31,7 % als Sonderrückmeldung) in sitzung06-zahlen.R.
+
+| Schritt | Inhalt | Fragen | Minuten (schwache Studierende) |
+|---|---|---|---|
+| 1 `u6-1` | Mitte, Streuung, Prozentbasis, Prozentpunkte (Sitzung 2 bis 5) | 4 | 5 |
+| 2 `u6-2` | N, Gewicht, Polung (Sitzung 1, 2, 4, 6) | 3 | 4 |
+| 3 `u6-3` | Verfahren zuordnen, V und r, p (Sitzung 2, 5, 6) | 3 | 4–5 |
+| | | 10 | etwa 13–15 |

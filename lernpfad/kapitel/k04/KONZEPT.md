@@ -13,7 +13,7 @@
 - Kein „→ Konsole“ und kein „→ Journal“.
 
 **Aufbau**
-- Ein Abschnitt je Aufgabe („Verstehen zu Aufgabe n“) und davor „Vorweg: R lesen“. Den Schluss bildet ein Überblick „Welche Grafik für welche Frage?“.
+- Ein Abschnitt je Aufgabe und je Übung („Verstehen zu Aufgabe n“, „Verstehen zu Übung n“; seit dem Kursplan vom 26.11.2026), danach „Werkzeug: R lesen“ (seit 25.11.2026, „Verfahren zuerst“). Den Schluss bildet ein Überblick „Welche Grafik für welche Frage?“.
 - Jeder Abschnitt beginnt mit der Frage der Aufgabe und „Der Weg durch die Aufgabe“. Diese Liste nennt die Schritte der Aufgabe, und jeder Schritt verweist auf die Karte, die ihn erklärt.
 - Jede Karte trägt oben einen Verweis „zu Schritt n“. Er führt zurück in die Aufgabe.
 - Aus den Aufgaben führen „Warum …?“-Einträge direkt zur passenden Karte.

@@ -54,22 +54,22 @@ const WORK_HERE = <p>Arbeite in der Code-Werkstatt direkt hier oder in RStudio. 
 
 export function Task1() {
   return <TaskBlock id="a1" n={1} title="Wie populistisch denken die Befragten?" required
-    question="Wie misst man Populismus mit sieben Aussagen, und wer bekommt einen Wert?"
-    goal="Am Ende hast du für jede befragte Person einen Populismus-Wert gebildet, weißt, wie viele Befragte einen Wert bekommen, und kannst den Mittelwert in Worten deuten."
+    question="Wie misst man Populismus mit sieben Aussagen, was heißt der Wert einer Person, und wer bekommt einen?"
+    goal="Am Ende weißt du, warum sieben Aussagen genauer messen als eine, kannst den Mittelwert des Populismus-Index in Worten deuten und weißt, für wen es einen Wert gibt."
     foundationHref="#g1"
     basis={<><a href="#g1">Grundlage 1, Mehrere Fragen, ein Wert</a>; <a href="#r2">Vorweg: Karte R2</a></>}>
-    <p>Populismus heißt grob: Man sieht „das Volk“ als Einheit gegen eine abgehobene Elite und will, dass das Volk selbst entscheidet. Der ALLBUS 2023 hat dazu sieben Aussagen gestellt (nur in einem Teil der Fragebögen). Antworten: 1 stimme voll zu, 2 stimme eher zu, 3 teils/teils, 4 lehne eher ab, 5 lehne ganz ab.</p>
+    <p>Populismus heißt grob: Man sieht „das Volk“ als Einheit gegen eine abgehobene Elite und will, dass das Volk selbst entscheidet. Der ALLBUS 2023 hat dazu sieben Aussagen gestellt (nur in einem Teil der Fragebögen). Antworten: 1 stimme voll zu, 2 stimme eher zu, 3 teils/teils, 4 lehne eher ab, 5 lehne ganz ab. Für jede Person fasst ein Index die sieben Antworten zu einem Wert zusammen: ihrem Mittelwert.</p>
     <ItemTable caption="Die sieben Populismus-Aussagen" items={PA_ITEMS} />
     {predict('a1')}
     {WORK_HERE}
     <Steps>
-      <li>Bilde den Index und zähle, wie viele Befragte einen Wert bekommen. Die Vorlage verlangt alle sieben Antworten (<code>min_valid = 7</code>). Führe sie aus, lies N und merk dir die Zahl (Frage a1a). <Badge>row_means(): neu heute</Badge> <Known session={3} what="describe()" />
-        <Workshop k="a1" live /></li>
-      <li>Wer eine oder zwei der sieben Aussagen nicht beantwortet hat, soll trotzdem einen Wert bekommen. Setz die markierte Zahl auf 5 (mindestens fünf von sieben) und führe die Vorlage erneut aus. Wie viele sind es jetzt?
-        <MinValid /></li>
-      <li>Jetzt die Aussage über die Bevölkerung: Wie populistisch sind die Befragten im Mittel? Dafür rechnest du mit Gewicht. Die Vorlage baut den Index wie in Schritt 1, mit <code>min_valid = 5</code>. <Known session={6} what="weights = wghtpew" />
+      <li>Wie populistisch sind die Befragten im Mittel? Der Index ist vorbereitet: Die Vorlage bildet für jede Person den Mittelwert ihrer Antworten (mindestens fünf von sieben). Weil es um alle Menschen in Deutschland geht, rechnet sie mit Gewicht. Führe sie aus und lies Mean. <Badge>row_means(): neu heute, erklärt in Schritt 3</Badge> <Known session={3} what="describe()" /> <Known session={6} what="weights = wghtpew" />
         <Workshop k="a1w" live /></li>
       <li><b>Deuten:</b> Was heißt der Mittelwert? Achte auf die Richtung der Antworten: 1 heißt „stimme voll zu“. (Frage a1e unten)</li>
+      <li>Für wen gibt es einen Wert? Nicht alle haben alle sieben Aussagen beantwortet. Diese Vorlage verlangt alle sieben Antworten (<code>min_valid = 7</code>) und rechnet ohne Gewicht, denn hier zählst du Personen. Führe sie aus, lies N und merk dir die Zahl (Frage a1a).
+        <Workshop k="a1" live /></li>
+      <li>Alle sieben zu verlangen ist streng. Lockere die Regel: Setz die markierte Zahl auf 5 (mindestens fünf von sieben) und führe die Vorlage erneut aus. Wie viele sind es jetzt, und wer kommt dazu?
+        <MinValid /></li>
     </Steps>
     <TryOut idea="Unterscheiden sich Westen und Osten im Populismus-Index?" workshop={<Workshop k="frei_a1" live />} />
     <TaskQuestions id="a1-fragen" questions={QUESTIONS.a1} predictionId={PREDICTIONS.a1.id} />

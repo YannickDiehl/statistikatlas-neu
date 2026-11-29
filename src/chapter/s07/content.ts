@@ -3,6 +3,7 @@
 // Geprüft in allbus.local.test.ts (echte Datei) und content.test.ts (konstruierte Beispiele, Rechenwege); Quelle: sitzung07-zahlen.R.
 import type { Question } from '../answers';
 import { parseMarks } from '../workshop/editor';
+import { ziehenZweiGruppen } from '../../tasks/kit/stichproben';
 
 /* ---------- Ausgaben von t_test() %>% summary() ---------- */
 
@@ -53,7 +54,7 @@ export const LI07_SEX: TTestOut = {
   effect: { d: 0.071, g: 0.071, glass: 0.071, magnitude: 'negligible' },
 };
 
-/** Aufgabe 1: Vertrauen in den Bundestag pt03 nach abitur (rec: educ 1:3 = 0 ohne, 4:5 = 1 mit Abitur). */
+/** Aufgabe 1 und 2: Vertrauen in den Bundestag pt03 nach abitur (rec: educ 1:3 = 0 ohne, 4:5 = 1 mit Abitur). Aufgabe 1 liest nur die Gruppen (describe() je Gruppe, dieselben Zahlen). */
 export const PT03_ABITUR: TTestOut = {
   groups: [
     { label: 'ohne Abitur', n: 1793, mean: 3.688, sd: 1.667, se: 0.039 },
@@ -63,8 +64,8 @@ export const PT03_ABITUR: TTestOut = {
   welch: { t: -12.432, df: 3482.193, p: '<.001', diff: -0.660, se: 0.053, lo: -0.764, hi: -0.556 },
   effect: { d: -0.419, g: -0.419, glass: -0.396, magnitude: 'small' },
 };
-/** Aufgabe 1: Kurzfassungen der Vorlage a1_kurz vor (age) und nach dem Tausch (pt03). */
-export const A1_SHORT = {
+/** Aufgabe 2: Kurzfassungen der Vorlage a2_kurz vor (age) und nach dem Tausch (pt03). */
+export const A2_SHORT = {
   age: 't(5059.1) = 22.239, p < 0.001 ***, g = 0.625 (medium), N = 5067',
   pt03: 't(3482.2) = -12.432, p < 0.001 ***, g = -0.419 (small), N = 3505',
 };
@@ -72,7 +73,153 @@ export const A1_SHORT = {
 /** pt03: gültige Antworten und „TNZ: SPLIT“ (-11, Frage nicht gestellt, etwa ein Drittel); gezählte Befragte ohne/mit Abitur; educ 4 und 5. */
 export const PT03_FACTS = { valid: 3592, split: 1596, counted: [1832, 1681] as [number, number], educ4: 625, educ5: 1847 };
 
-/** Aufgabe 2: Lebenszufriedenheit nach abitur, alle Befragten. */
+/* ---------- Lernpfad, Schritte „Zum Anfassen“ in Aufgabe 1 und 2 (seit 25.11.2026) ---------- */
+
+/** Aufgabe 1: ein kleines Beispiel mit zwei Gruppen (konstruiert), Vertrauen in den Bundestag 1 bis 7.
+ *  Mittelwerte 3,3 und 5,0, Standardabweichungen (mit n − 1 wie describe()) 1,49 und 1,35. Geprüft in content.test.ts und sitzung07-zahlen.R. */
+export const ANFASSEN_BEISPIEL: { a: number[]; b: number[] } = {
+  a: [1, 2, 2, 3, 3, 3, 4, 4, 5, 6],
+  b: [3, 3, 4, 4, 5, 5, 5, 5, 6, 6, 7, 7],
+};
+/** Aufgabe 2: pt03 nach abitur, gewichtete Anteile je Stufe 1 bis 7 in Prozent (eine Nachkommastelle), erst ohne, dann mit Abitur. Nur Aggregate. */
+export const PT03_ABITUR_STUFEN: [number[], number[]] = [
+  [13.6, 13.0, 16.4, 23.4, 19.6, 9.9, 4.2],
+  [4.7, 7.5, 13.8, 23.9, 27.4, 17.7, 5.0],
+];
+/** Aufgabe 2, Teil „Stichproben ziehen“: Je Stichprobe werden n Befragte pro Gruppe aus PT03_ABITUR_STUFEN gezogen (umgekehrte
+ *  Verteilungsfunktion der Anteile, Zufallsgenerator mulberry32 mit festem Startwert `seed`: alle sehen dieselbe Folge), höchstens `anzahl`.
+ *  se: Standardfehler des Unterschieds bei n je Gruppe aus den gewichteten Standardabweichungen in PT03_ABITUR,
+ *  √(1,667² ÷ 25 + 1,474² ÷ 25) = 0,445 (wie die Zeile n = 25 in ANFASSEN_N). Geprüft in content.test.ts und sitzung07-zahlen.R. */
+export const ANFASSEN_STICHPROBEN = { n: 25, anzahl: 50, se: 0.445, seed: 1864 };
+/** Die Stichproben des Teils „Stichproben ziehen“ in fester Folge: Mittelwerte ohne und mit Abitur, Unterschied mit minus ohne.
+ *  Gezogen mit dem gemeinsamen Helfer `ziehenZweiGruppen` (src/tasks/kit/stichproben.ts); dieselbe Folge wie vor dem Umzug. */
+export function stichprobenZiehen(anzahl = ANFASSEN_STICHPROBEN.anzahl, { n, seed } = ANFASSEN_STICHPROBEN): { ohne: number; mit: number; diff: number }[] {
+  return ziehenZweiGruppen({ anteile: PT03_ABITUR_STUFEN, n, anzahl, seed, kennwert: { art: 'mittelwert' } })
+    .map(z => ({ ohne: z.a, mit: z.b, diff: z.diff }));
+}
+/** Aufgabe 2, n-Regler: Unterschied 0,660 und Standardabweichungen 1,667 und 1,474 wie in PT03_ABITUR, aber gleich viele Befragte je Gruppe (n).
+ *  Standardfehler wie Welch: √(1,667² ÷ n + 1,474² ÷ n); t = 0,660 ÷ Standardfehler.
+ *  lo, hi: 95-%-Konfidenzintervall des Unterschieds wie in der Welch-Zeile, 0,660 ± t-Quantil (0,975; Welch-Freiheitsgrade) × Standardfehler. */
+export const ANFASSEN_N: { n: number; se: number; t: number; lo: number; hi: number }[] = [
+  { n: 10, se: 0.704, t: 0.94, lo: -0.820, hi: 2.140 },
+  { n: 25, se: 0.445, t: 1.48, lo: -0.235, hi: 1.555 },
+  { n: 50, se: 0.315, t: 2.10, lo: 0.035, hi: 1.285 },
+  { n: 100, se: 0.223, t: 2.97, lo: 0.221, hi: 1.099 },
+  { n: 250, se: 0.141, t: 4.69, lo: 0.383, hi: 0.937 },
+  { n: 500, se: 0.100, t: 6.63, lo: 0.465, hi: 0.855 },
+  { n: 1000, se: 0.070, t: 9.38, lo: 0.522, hi: 0.798 },
+];
+/** Aufgabe 1, Teil „Miss den Unterschied in Bändern“: Wie viele Standardabweichungen (halbe Bänder) ist der Unterschied lang?
+ *  1,7 ÷ 1,49 = 1,14 (Gruppe A), 1,7 ÷ 1,35 = 1,26 (Gruppe B), mit der gemeinsamen Standardabweichung 1,7 ÷ 1,42 = 1,20: richtig ist „etwa eine“.
+ *  `tol`: Toleranz für den Anfang des Pfeils am Mittelwert von Gruppe A (Punkte). Geprüft in content.test.ts und sitzung07-zahlen.R. */
+export const ANFASSEN_IN_BAENDERN: { optionen: [string, string][]; richtig: string; tol: number } = {
+  optionen: [['halb', 'etwa eine halbe'], ['eins', 'etwa eine'], ['zwei', 'etwa zwei']],
+  richtig: 'eins',
+  tol: 0.15,
+};
+/** Übung 5 „Wer passt wohin?“: So viele Personen des Beispiels liegen näher am Mittelwert der anderen Gruppe (A und B). */
+export const ANFASSEN_KREUZ = { a: 2, b: 4 };
+/** Übung 5, Teil 2 „Über Kreuz“ (nur Lernpfad; bis zum Kursplan Aufgabe 2, Teil 2): Prozent der Befragten ohne Abitur, die dem Bundestag mehr
+ *  vertrauen als der Mittelwert mit Abitur (4,348), also Stufe 5 bis 7; gewichtet und ungerundet gezählt (die gerundeten Anteile in
+ *  PT03_ABITUR_STUFEN ergeben 33,7). Geprüft in content.test.ts, allbus.local.test.ts und sitzung07-zahlen.R. */
+export const ANFASSEN_UEBER_KREUZ = 33.6;
+/** Ab so vielen Befragten je Gruppe wäre derselbe Unterschied bei denselben Streuungen signifikant (Welch-Test, p < 0,05). */
+export const ANFASSEN_N_MIN = 45;
+
+/** „Das Band von Hand“ (nur Lernpfad, 29.11.2026, Prototyp k07-streuung.html): Gruppe B aus ANFASSEN_BEISPIEL von Hand. Seit dem Umbau
+ *  „Band in Aufgabe 1“ (29.11.2026) Aufgabe 1, Teil 3 bis 5 (`reihe` bis `imBand`, `toleranz`) und Übung 7 „Die Zahl hinter t“ (`dfZwei`,
+ *  `welchDf`, `quantile`).
+ *  `reihe`: die 12 Antworten in der Reihenfolge des Koordinatensystems (Person 1 bis 12); Person 12 ist in Teil 3 verdeckt (`verdeckt`).
+ *  Quadratsumme 20, Freiheitsgrade 11, Varianz 20 ÷ 11 ≈ 1,818, Standardabweichung √1,818 ≈ 1,348 (wie describe()); durch 12 geteilt
+ *  1,667 und 1,291. Im Band 5 ± 1,348 liegen 8 der 12. Zwei Gruppen (A: 10, B: 12): df = 9 + 11 = 20 (Student), Welch 18,42.
+ *  `quantile`: Statt „etwa zwei Standardfehler“ nimmt R qt(0,975; df): 2,086 bei 20, 1,972 bei 195 (Welch-df bei 100 je Gruppe in
+ *  Aufgabe 2, Teil 4), 1,961 bei 3.482,2 (echte Stichprobe). `toleranz`: erlaubter Abstand der Fläche in Aufgabe 1, Teil 5 (Kästchen).
+ *  Geprüft in content.test.ts und sitzung07-zahlen.R. */
+export const ANFASSEN_BAND_VON_HAND = {
+  reihe: [4, 6, 3, 5, 7, 5, 4, 3, 6, 5, 5, 7],
+  verdeckt: 7,
+  quadratsumme: 20,
+  df: 11,
+  varianz: 1.818,
+  sd: 1.348,
+  varianzDurchN: 1.667,
+  sdDurchN: 1.291,
+  imBand: 8,
+  dfZwei: 20,
+  welchDf: 18.42,
+  quantile: [{ df: 20, q: 2.086 }, { df: 195, q: 1.972 }, { df: 3482.2, q: 1.961 }],
+  toleranz: 0.05,
+};
+
+/** Aufgabe 2, Schritt „Zum Anfassen: das Ergebnis in einem Satz berichten“ (nach den Fragen): ein Bericht-Satz mit drei Lücken
+ *  (Unterschied mit Intervall, Test mit p, Effektstärke), je ein richtiger Baustein und zwei typische Fehlbausteine mit Rückmeldung
+ *  (ohne die Lösung). Die Fehlbausteine wiederholen keine Antwortoption von a2a bis a2d. Zahlen wie in A2_MODEL (PT03_ABITUR gerundet).
+ *  `karten`: Verstehen-Karten für den Tipp nach dem ersten falschen Versuch. Geprüft in content.test.ts und sitzung07-zahlen.R. */
+export type BerichtLuecke = {
+  thema: string;
+  optionen: { id: string; text: string; warum?: string }[];
+  richtig: string;
+  tipp: string;
+  karten: [string, string][];
+};
+export const ANFASSEN_BERICHT: { anfang: string[]; satzzeichen: string[]; ende: string; luecken: BerichtLuecke[] } = {
+  /** Text vor jeder Lücke; `satzzeichen` steht direkt hinter der Lücke; danach `ende`. */
+  anfang: ['Befragte mit Abitur vertrauen dem Bundestag im Mittel etwas mehr als Befragte ohne Abitur (4,35 gegen 3,69 auf einer Skala von 1 bis 7). Der Unterschied beträgt', '', ''],
+  satzzeichen: ['.', ',', '.'],
+  ende: 'Quelle: ALLBUS 2023, gewichtet, gewichtetes N = 3.505.',
+  luecken: [
+    { thema: 'der Unterschied mit Intervall', richtig: 'ki', tipp: 'Ein Bericht nennt den Unterschied in der Einheit der Skala und das Intervall dazu, in derselben Richtung wie der Satz.',
+      karten: [['k1c', 'p-Wert und Konfidenzintervall']],
+      optionen: [
+        { id: 'g', text: '0,42 Punkte (95-%-KI 0,56 bis 0,76)', warum: '0,42 ist der Betrag von Hedges\' g, eine Zahl ohne Einheit. Den Unterschied in Punkten zeigt Mean Diff.' },
+        { id: 'vorzeichen', text: '0,66 Punkte (95-%-KI −0,76 bis −0,56)', warum: 'Das Intervall muss zum Unterschied passen, wie der Satz ihn nennt: mit Abitur minus ohne. R druckt das Minus, weil es ohne minus mit rechnet.' },
+        { id: 'ki', text: '0,66 Punkte (95-%-KI 0,56 bis 0,76)' },
+      ] },
+    { thema: 'der Test', richtig: 'sig', tipp: 'Frag dich, was ein Test zeigen kann und wie man ein sehr kleines p berichtet.',
+      karten: [['k1c', 'p-Wert und Konfidenzintervall'], ['kue2', 'Voraussetzungen und Bericht']],
+      optionen: [
+        { id: 'sig', text: 'Er ist signifikant (Welch-t = 12,43, p < 0,001)' },
+        { id: 'beweis', text: 'Das beweist, dass das Abitur das Vertrauen erhöht (Welch-t = 12,43, p < 0,001)', warum: 'Ein Test sagt, ob ein Unterschied über den Zufall hinausgeht, nicht, warum es ihn gibt. Dahinter kann auch eine Drittvariable stecken.' },
+        { id: 'null', text: 'Er ist signifikant (Welch-t = 12,43, p = 0,000)', warum: 'p ist nie genau 0. R druckt „< .001“, weil der Wert sehr klein ist; so schreibst du ihn auch.' },
+      ] },
+    { thema: 'die Größe', richtig: 'klein', tipp: 'Die Größe misst Hedges\' g in Standardabweichungen. Lass das Vorzeichen weg und vergleich den Betrag mit 0,2, 0,5 und 0,8.',
+      karten: [['k1d', 'Effektstärke']],
+      optionen: [
+        { id: 'gross', text: 'und darum auch groß (Hedges\' g = 0,42)', warum: 'Signifikant heißt nicht groß: Ob ein Unterschied über den Zufall hinausgeht und wie groß er ist, sind zwei Fragen.' },
+        { id: 'mittel', text: 'und mittel, denn 0,66 Punkte liegen zwischen 0,5 und 0,8', warum: 'Die Grenzen 0,2, 0,5 und 0,8 gelten für Hedges\' g, nicht für den Unterschied in Punkten.' },
+        { id: 'klein', text: 'aber klein (Hedges\' g = 0,42)' },
+      ] },
+  ],
+};
+
+/** Aufgabe 3, Schritt „Zum Anfassen: signifikant oder groß?“ (konstruiert): zwei gleich große Gruppen, die gleich stark streuen
+ *  (Standardabweichung 2 Punkte). Regler 1: Effektstärke d, der Unterschied in Standardabweichungen (in Punkten: 2 × d).
+ *  Regler 2: Befragte je Gruppe n. Standardfehler des Unterschieds 2 × √(2 ÷ n); t = Unterschied ÷ Standardfehler; Student und Welch
+ *  fallen hier zusammen (2n − 2 Freiheitsgrade). tKrit: t-Quantil 0,975, ab so vielen Standardfehlern ist p < 0,05.
+ *  p: zweiseitig, Zeile je d, Spalte je n; 0 heißt „< 0,001“. Geprüft in content.test.ts und sitzung07-zahlen.R. */
+export const ANFASSEN_GROESSE = {
+  sd: 2,
+  d: [0, 0.05, 0.1, 0.15, 0.2, 0.3, 0.4, 0.5, 0.6, 0.8, 1, 1.2],
+  n: [5, 10, 20, 50, 100, 200, 500, 1000, 2000, 5000],
+  se: [1.265, 0.894, 0.632, 0.4, 0.283, 0.2, 0.126, 0.089, 0.063, 0.04],
+  tKrit: [2.306, 2.101, 2.024, 1.984, 1.972, 1.966, 1.962, 1.961, 1.961, 1.96],
+  p: [
+    [1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
+    [0.939, 0.912, 0.875, 0.803, 0.724, 0.617, 0.429, 0.264, 0.114, 0.012],
+    [0.878, 0.826, 0.754, 0.618, 0.480, 0.318, 0.114, 0.025, 0.002, 0],
+    [0.818, 0.741, 0.638, 0.455, 0.290, 0.134, 0.018, 0, 0, 0],
+    [0.760, 0.660, 0.531, 0.320, 0.159, 0.046, 0.002, 0, 0, 0],
+    [0.648, 0.511, 0.349, 0.137, 0.035, 0.003, 0, 0, 0, 0],
+    [0.545, 0.383, 0.214, 0.048, 0.005, 0, 0, 0, 0, 0],
+    [0.452, 0.278, 0.122, 0.014, 0, 0, 0, 0, 0, 0],
+    [0.371, 0.196, 0.065, 0.003, 0, 0, 0, 0, 0, 0],
+    [0.242, 0.090, 0.016, 0, 0, 0, 0, 0, 0, 0],
+    [0.153, 0.038, 0.003, 0, 0, 0, 0, 0, 0, 0],
+    [0.094, 0.015, 0, 0, 0, 0, 0, 0, 0, 0],
+  ],
+};
+
+/** Aufgabe 3: Lebenszufriedenheit nach abitur, alle Befragten. */
 export const LS01_ABITUR: TTestOut = {
   groups: [
     { label: 'ohne Abitur', n: 2539, mean: 7.239, sd: 2.117, se: 0.042 },
@@ -81,7 +228,7 @@ export const LS01_ABITUR: TTestOut = {
   welch: { t: -6.361, df: 4820.264, p: '<.001', diff: -0.343, se: 0.054, lo: -0.448, hi: -0.237 },
   effect: { d: -0.179, g: -0.179, glass: -0.162, magnitude: 'negligible' },
 };
-/** Aufgabe 2: dasselbe nur für Befragte unter 30. */
+/** Aufgabe 3: dasselbe nur für Befragte unter 30. */
 export const LS01_ABITUR_U30: TTestOut = {
   groups: [
     { label: 'ohne Abitur', n: 178, mean: 6.449, sd: 2.433, se: 0.182 },
@@ -105,7 +252,7 @@ export type AnovaOut = {
 };
 export type TukeyOut = { pair: string; diff: number; se: number; p: string; lo: number; hi: number };
 
-/** Grundlage 3 und Vorlage a3_anova, wie sie startet: Alter nach Erhebungsweg (mode). */
+/** Grundlage 3 und Vorlage a4_anova, wie sie startet: Alter nach Erhebungsweg (mode). */
 export const AGE_MODE: AnovaOut = {
   groups: [
     { label: 'CAPI', n: 2002, mean: 51.772, sd: 18.258, se: 0.408, lo: 50.972, hi: 52.572 },
@@ -125,7 +272,7 @@ export const AGE_MODE_TUKEY: TukeyOut[] = [
   { pair: 'CAWI - MAIL', diff: -11.204, se: 0.626, p: '<.001', lo: -12.671, hi: -9.738 },
 ];
 
-/** Aufgabe 3: Links-rechts pa01 nach Wohnort gs01 (Codes 1 bis 5). */
+/** Aufgabe 4: Links-rechts pa01 nach Wohnort gs01 (Codes 1 bis 5). */
 export const PA01_GS01: AnovaOut = {
   groups: [
     { label: 'GROSSSTADT', n: 1053, mean: 4.453, sd: 1.855, se: 0.057, lo: 4.341, hi: 4.565 },
@@ -185,8 +332,8 @@ export const COR_G4: CorOut = {
 export const COR_G4_LS_HS_CI: [number, number] = [-0.403, -0.357];
 export const COR_G4_NAMES: Record<string, string> = { age: 'Alter', dw15: 'Arbeitsstunden', ls01: 'Lebenszufriedenheit', hs01: 'Gesundheit (1 = sehr gut … 5 = schlecht)' };
 
-/** Aufgabe 4: pt03, pt12, pt14, pt11, age (gewichtet). Nur zur Prüfung und für die Lösung, nicht auf der Seite. */
-export const COR_A4: CorOut = {
+/** Aufgabe 5: pt03, pt12, pt14, pt11, age (gewichtet). Nur zur Prüfung und für die Lösung, nicht auf der Seite. */
+export const COR_A5: CorOut = {
   vars: ['pt03', 'pt12', 'pt14', 'pt11', 'age'],
   r: [
     [1, 0.790, 0.464, 0.461, 0.076],
@@ -210,7 +357,7 @@ export const COR_A4: CorOut = {
     [3577, 3592, 3610, 3510, 5224],
   ],
 };
-export const COR_A4_SHORT = '9/10 pairs significant (p < .05), N = 3492-3610';
+export const COR_A5_SHORT = '9/10 pairs significant (p < .05), N = 3492-3610';
 
 /* ---------- Grundlage 1: Stichproben-Maschine (R, set.seed(2026), je 50 Männer und 50 Frauen nach wghtpew) ---------- */
 
@@ -351,38 +498,56 @@ allbus %>%
   ) %>%
   t_test(dw15, group = geschlecht, weights = wghtpew) %>%
   summary()` },
-  a1_kurz: { title: 'Vorlage 1: Gruppen bilden und testen', code: `# t-Test: Unterschied zwischen ohne und mit Abitur, gewichtet
+  a1_mittel: { title: 'Vorlage: beide Gruppen im Mittel', code: `# Vertrauen in den Bundestag im Mittel: ohne Abitur (educ 1 bis 3), gewichtet
+allbus %>%
+  filter(educ <= 3) %>%
+  describe(pt03, weights = wghtpew)
+
+# Dasselbe mit Abitur (educ 4 und 5)
+allbus %>%
+  filter(educ >= 4, educ <= 5) %>%
+  describe(pt03, weights = wghtpew)` },
+  frei_a1: { tryOut: true, title: 'Deine Probier-Werkstatt', code: `# Eine Idee: Vertrauen in die Polizei (pt14), erst ohne, dann mit Abitur
+allbus %>%
+  filter(educ <= 3) %>%
+  describe(pt14, weights = wghtpew)
+
+allbus %>%
+  filter(educ >= 4, educ <= 5) %>%
+  describe(pt14, weights = wghtpew)
+` },
+  a2_kurz: { title: 'Vorlage 1: der t-Test in einer Zeile', code: `# t-Test: Unterschied zwischen ohne und mit Abitur, gewichtet
 allbus %>%
   mutate(
 ${ABITUR}
   ) %>%
   t_test(⟦age⟧, group = abitur, weights = wghtpew)` },
-  a1_tabelle: { title: 'Vorlage 2: die ganze Tabelle', code: `# Dieselbe Rechnung mit der ganzen Tabelle
-# abitur bilden: wie in Schritt 1
+  a2_tabelle: { title: 'Vorlage 2: die ganze Tabelle', code: `# Dieselbe Rechnung mit der ganzen Tabelle
+# abitur bilden: wie in Vorlage 1
 allbus %>%
   mutate(
 ${ABITUR}
   ) %>%
   t_test(pt03, group = abitur, weights = wghtpew) %>%
   summary()` },
-  frei_a1: { tryOut: true, title: 'Deine Probier-Werkstatt', code: `# Eine Idee: Vertrauen in die Polizei (pt14) mit und ohne Abitur
-# abitur bilden: wie in Schritt 1
+  frei_a2: { tryOut: true, title: 'Deine Probier-Werkstatt', code: `# Eine Idee: Vertrauen in die Polizei (pt14) mit und ohne Abitur
+# abitur bilden: wie in Vorlage 1
 allbus %>%
   mutate(
 ${ABITUR}
   ) %>%
   t_test(pt14, group = abitur, weights = wghtpew)
 ` },
-  a2_alle: { title: 'Vorlage 1: alle Befragten', code: `# Lebenszufriedenheit ohne und mit Abitur, alle Befragten
-# abitur bilden: wie in Aufgabe 1
+  a3_alle: { title: 'Vorlage 1: alle Befragten', code: `# Lebenszufriedenheit ohne und mit Abitur, alle Befragten
+# abitur bilden: wie in Aufgabe 2
 allbus %>%
   mutate(
 ${ABITUR}
   ) %>%
   t_test(ls01, group = abitur, weights = wghtpew) %>%
   summary()` },
-  a2_jung: { title: 'Vorlage 2: nur Befragte unter 30', code: `# Dasselbe nur für Befragte unter 30 Jahren
-# abitur bilden: wie in Aufgabe 1
+  a3_jung: { title: 'Vorlage 2: nur Befragte unter 30', code: `# Dasselbe nur für Befragte unter 30 Jahren
+# abitur bilden: wie in Aufgabe 2
 allbus %>%
   filter(age < 30) %>%
   mutate(
@@ -390,8 +555,8 @@ ${ABITUR}
   ) %>%
   t_test(ls01, group = abitur, weights = wghtpew) %>%
   summary()` },
-  frei_a2: { tryOut: true, title: 'Deine Probier-Werkstatt', code: `# Eine Idee: Befragte ab 65 Jahren
-# abitur bilden: wie in Aufgabe 1
+  frei_a3: { tryOut: true, title: 'Deine Probier-Werkstatt', code: `# Eine Idee: Befragte ab 65 Jahren
+# abitur bilden: wie in Aufgabe 2
 allbus %>%
   filter(age >= 65) %>%
   mutate(
@@ -399,26 +564,26 @@ ${ABITUR}
   ) %>%
   t_test(ls01, group = abitur, weights = wghtpew)
 ` },
-  a3_anova: { title: 'Vorlage 1: die ANOVA', code: `# ANOVA: Mittelwerte von mehr als zwei Gruppen vergleichen, gewichtet
+  a4_anova: { title: 'Vorlage 1: die ANOVA', code: `# ANOVA: Mittelwerte von mehr als zwei Gruppen vergleichen, gewichtet
 allbus %>%
   oneway_anova(⟦age⟧, group = ⟦mode⟧, weights = wghtpew) %>%
   summary()` },
-  a3_tukey: { title: 'Vorlage 2: der Tukey-Test', code: `# Tukey: Welche Paare unterscheiden sich?
+  a4_tukey: { title: 'Vorlage 2: der Tukey-Test', code: `# Tukey: Welche Paare unterscheiden sich?
 allbus %>%
   oneway_anova(pa01, group = gs01, weights = wghtpew) %>%
   tukey_test() %>%
   summary()` },
-  frei_a3: { tryOut: true, title: 'Deine Probier-Werkstatt', code: `# Eine Idee: Lebenszufriedenheit nach Familienstand
+  frei_a4: { tryOut: true, title: 'Deine Probier-Werkstatt', code: `# Eine Idee: Lebenszufriedenheit nach Familienstand
 allbus %>%
   oneway_anova(ls01, group = mstat, weights = wghtpew) %>%
   tukey_test() %>%
   summary()
 ` },
-  a4_matrix: { title: 'Vorlage: die Korrelationsmatrix', code: `# Korrelationsmatrix: Vertrauen in vier Institutionen und Alter, gewichtet
+  a5_matrix: { title: 'Vorlage: die Korrelationsmatrix', code: `# Korrelationsmatrix: Vertrauen in vier Institutionen und Alter, gewichtet
 allbus %>%
   pearson_cor(pt03, pt12, pt14, pt11, age, weights = wghtpew) %>%
   summary()` },
-  frei_a4: { tryOut: true, title: 'Deine Probier-Werkstatt', code: `# Eine Idee: neun Vertrauensfragen auf einmal
+  frei_a5: { tryOut: true, title: 'Deine Probier-Werkstatt', code: `# Eine Idee: neun Vertrauensfragen auf einmal
 allbus %>%
   pearson_cor(pt01, pt02, pt03, pt08, pt09, pt10, pt12, pt14, pt15, weights = wghtpew)
 ` },
@@ -434,16 +599,38 @@ const number = (id: string, label: string, target: number, right: string, hint: 
 
 const WITH_SIGN = 'Mit Vorzeichen, so wie R es druckt.';
 
-export const QUESTIONS: Record<'a1' | 'a2' | 'a3' | 'a4', Question[]> = {
+export const QUESTIONS: Record<'a1' | 'a2' | 'a3' | 'a4' | 'a5', Question[]> = {
   a1: [
     choice('a1a', 'Welche Gruppe vertraut dem Bundestag im Mittel mehr?', [['ohne', 'ohne Abitur'], ['mit', 'mit Abitur']], 'mit',
-      'Mit Abitur: im Mittel 4,35 gegen 3,69 ohne Abitur.',
-      'Schau in der Tabelle „Weighted Group Statistics“ auf die Spalte Mean: Welche Zahl ist größer?', { short: 'höheres Vertrauen' }),
-    number('a1b', 'Wie groß ist der Unterschied der Mittelwerte (Mean Diff.)?', -0.660,
-      '−0,660: Ohne Abitur liegt 0,66 Punkte unter mit Abitur. Das Minus heißt nur, dass die zweite Gruppe (mit Abitur) höher liegt.',
-      'Lies die Spalte „Mean Diff.“ in der Zeile „Equal variances not assumed“ und übernimm die Zahl mit Minus, so wie R sie druckt. Hast du noch `age` statt `pt03` in der Vorlage?',
-      { tolerance: 0.005, short: 'Unterschied der Mittelwerte', help: 'So, wie R sie druckt, mit Vorzeichen. R schreibt Kommazahlen mit Punkt: `-0.123` heißt −0,123.' }),
-    choice('a1d', 'In der Welch-Zeile stehen t = −12,432 und p < .001. Was heißt das?', [
+      'Mit Abitur: Ihr Mittelwert in der Spalte Mean ist der größere. Um wie viel, fragt die nächste Frage.',
+      'Vergleich die Spalte Mean in den beiden Ausgaben: Welche Zahl ist größer? Die erste Ausgabe gehört zu ohne Abitur, die zweite zu mit Abitur.', { short: 'höheres Vertrauen' }),
+    number('a1b', 'Um wie viele Punkte liegt die Gruppe mit Abitur im Mittel höher?', 0.660,
+      '0,66 Punkte: 4,348 − 3,688 = 0,660. Auf der Skala von 1 bis 7 sind das etwa zwei Drittel eines Skalenpunkts.',
+      'Zieh den Mittelwert ohne Abitur vom Mittelwert mit Abitur ab (Spalte Mean in beiden Ausgaben). Gefragt ist, um wie viel die eine Gruppe höher liegt, also eine Zahl ohne Minus.',
+      { tolerance: 0.005, short: 'Unterschied in Punkten', help: 'Größerer minus kleinerer Mittelwert. R schreibt Kommazahlen mit Punkt: `4.5` heißt 4,5.' }),
+    choice('a1c', 'Leg den Unterschied der Mittelwerte neben die Standardabweichung (SD) in den beiden Gruppen. Was folgt daraus?', [
+      ['ueberlappen', 'Der Unterschied ist kleiner als die Streuung in jeder Gruppe: Die Antworten der beiden Gruppen überlappen stark.'],
+      ['getrennt', 'Alle mit Abitur vertrauen dem Bundestag mehr als alle ohne Abitur.'],
+      ['egal', 'Die Standardabweichung spielt für den Vergleich keine Rolle.'],
+    ], 'ueberlappen',
+      'Genau: Die ⟪Standardabweichung⟫ liegt in beiden Gruppen bei etwa 1,5 bis 1,7 Punkten, der Unterschied der Mittelwerte ist deutlich kleiner. Viele ohne Abitur vertrauen dem Bundestag mehr als viele mit Abitur. Wie groß ein Unterschied im Verhältnis zur Streuung ist, misst in Aufgabe 2 die ⟪Effektstärke|effektgroesse⟫.',
+      'Ein Mittelwert beschreibt die Gruppe im Durchschnitt, nicht jede Person. Leg den Unterschied neben die Spalte SD: Ist er größer oder kleiner als die Streuung in den Gruppen?',
+      { short: 'Unterschied und Streuung', help: 'Die Standardabweichung steht in der Spalte SD.' }),
+    choice('a1d', 'Die Befragten sind eine Stichprobe aus allen Erwachsenen in Deutschland. Was folgt daraus für den Unterschied?', [
+      ['schwankt', 'Eine andere Stichprobe ergäbe einen etwas anderen Unterschied. Ob er über den Zufall hinausgeht, muss ein Test zeigen.'],
+      ['genau', 'In ganz Deutschland ist der Unterschied genau so groß wie hier.'],
+      ['zufall', 'Weil es nur eine Stichprobe ist, ist der Unterschied reiner Zufall.'],
+    ], 'schwankt',
+      'Genau: Jede ⟪Stichprobe⟫ zeigt einen etwas anderen Unterschied. Ob dieser über den Zufall hinausgeht, prüfst du in Aufgabe 2 mit einem ⟪t-Test⟫.',
+      'Eine Stichprobe ist nicht die ganze ⟪Grundgesamtheit⟫, aber auch nicht wertlos. Stell dir vor, man zieht noch einmal zufällig so viele Menschen: Käme genau derselbe Unterschied heraus?',
+      { short: 'Stichprobe' }),
+  ],
+  a2: [
+    number('a2a', 'Wie groß ist der Standardfehler des Unterschieds (SE Diff.) in der Welch-Zeile?', 0.053,
+      '0,053 Punkte: Der ⟪Standardfehler⟫ sagt, wie stark der Unterschied der Mittelwerte typischerweise von Stichprobe zu Stichprobe schwanken würde. Im Bild ist er das „Rauschen“, mit dem der t-Test den Unterschied vergleicht.',
+      'Lies die Spalte „SE Diff.“ in der Zeile „Equal variances not assumed“. Gemeint ist weder die Standardabweichung der Befragten (Std. Deviation oben) noch der Std. Error der einzelnen Gruppen, sondern der Standardfehler des Unterschieds. Hast du noch `age` statt `pt03` in der Vorlage?',
+      { tolerance: 0.005, short: 'Standardfehler des Unterschieds', help: 'R schreibt Kommazahlen mit Punkt: `0.123` heißt 0,123.' }),
+    choice('a2b', 'In der Welch-Zeile stehen t = −12,432 und p < .001. Was heißt das?', [
       ['selten', 'Der Unterschied ist gut zwölfmal so groß wie sein Standardfehler. Gäbe es in der Bevölkerung keinen Unterschied, käme ein mindestens so großer in weniger als 1 von 1.000 Stichproben vor.'],
       ['sicher', 'Mit 99,9 % Wahrscheinlichkeit gibt es einen Unterschied.'],
       ['gross', 'Der Unterschied ist sehr groß.'],
@@ -451,33 +638,33 @@ export const QUESTIONS: Record<'a1' | 'a2' | 'a3' | 'a4', Question[]> = {
       'Genau: t teilt den Unterschied durch seinen ⟪Standardfehler⟫ (Karte 1b). Der ⟪p-Wert⟫ sagt, wie selten ein so großer Unterschied unter der ⟪Nullhypothese⟫ wäre, also ohne echten Unterschied (Karte 1c). Signifikant, also kaum durch Zufall zu erklären.',
       'p sagt nichts über die Größe (dafür gibt es g) und ist keine Wahrscheinlichkeit dafür, dass es einen Unterschied gibt. Lies Karte 1c, „Häufige Verwechslung“. Das Minus vor t zeigt nur, dass die zweite Gruppe (mit Abitur) höher liegt.',
       { short: 't und p', help: 'Die Zahlen stehen in der Zeile „Equal variances not assumed“ und in der Kurzfassung aus Schritt 1.' }),
-    choice('a1e', 'Was sagt das 95-%-Konfidenzintervall von −0,764 bis −0,556?', [
+    choice('a2c', 'Was sagt das 95-%-Konfidenzintervall von −0,764 bis −0,556?', [
       ['bereich', 'In der Bevölkerung liegt der Unterschied plausibel zwischen etwa 0,56 und 0,76 Punkten zugunsten der Gruppe mit Abitur.'],
       ['personen', '95 % der Befragten liegen zwischen −0,764 und −0,556.'],
       ['genau', 'Der Unterschied ist zu 95 % genau −0,660.'],
     ], 'bereich',
-      'Richtig. Das ⟪Konfidenzintervall⟫ gibt an, wo der Unterschied in der Grundgesamtheit plausibel liegt. Die 0 liegt nicht darin, darum ist der Unterschied signifikant.',
+      'Richtig. Das ⟪Konfidenzintervall⟫ gibt an, wo der Unterschied in der Grundgesamtheit plausibel liegt. Die 0 liegt nicht darin, darum ist der Unterschied signifikant. Läge die 0 darin, hieße das nicht „kein Unterschied“, sondern: Mit diesen Daten ist es nicht entschieden.',
       'Das Intervall beschreibt den Unterschied der Mittelwerte, nicht einzelne Personen. Es ist ein Bereich plausibler Werte, keine Wahrscheinlichkeit für einen einzelnen Wert.',
       { short: 'Konfidenzintervall' }),
-    choice('a1f', 'Wie groß ist der Unterschied nach Hedges\' g?', [
+    choice('a2d', 'Wie groß ist der Unterschied nach Hedges\' g?', [
       ['vernachl', 'vernachlässigbar (unter 0,2)'], ['klein', 'klein (0,2 bis unter 0,5)'], ['mittel', 'mittel (0,5 bis unter 0,8)'], ['gross', 'groß (ab 0,8)'],
     ], 'klein',
       '⟪Hedges\' g|hedges-g⟫ = −0,42: nach der ⟪Faustregel nach Cohen⟫ ein kleiner Effekt, mariposa schreibt „small“. Der Unterschied beträgt etwa zwei Fünftel einer Standardabweichung.',
       'Lies die Spalte Hedges\' g unter „Effect Sizes“ (−0,419) und lass das Minus weg; es zeigt nur die Richtung. Vergleiche den Betrag mit den Grenzen in Karte 1d.',
       { short: 'Hedges\' g', help: 'Unter „Effect Sizes“, Spalte Hedges\' g.' }),
   ],
-  a2: [
-    number('a2a', 'Alle Befragten: Welches Hedges\' g zeigt R?', -0.179,
+  a3: [
+    number('a3a', 'Alle Befragten: Welches Hedges\' g zeigt R?', -0.179,
       'g = −0,18: vernachlässigbar, mariposa schreibt „negligible“.',
       'Lies unter „Effect Sizes“ die Spalte Hedges\' g aus Schritt 1 und übernimm das Minus.',
       { tolerance: 0.005, short: 'Hedges\' g bei allen', help: WITH_SIGN }),
-    choice('a2b', 'Alle Befragten: Was trifft zu?', [['beides', 'signifikant und groß'], ['sig_klein', 'signifikant, aber sehr klein'], ['nichts', 'nicht signifikant']], 'sig_klein',
+    choice('a3b', 'Alle Befragten: Was trifft zu?', [['beides', 'signifikant und groß'], ['sig_klein', 'signifikant, aber sehr klein'], ['nichts', 'nicht signifikant']], 'sig_klein',
       'Genau: p < 0,001, also ⟪signifikant⟫. Aber der Unterschied ist nur 0,34 Punkte auf einer Skala von 0 bis 10, und die ⟪Effektstärke⟫ g = −0,18 ist vernachlässigbar. Mit über 5.000 Befragten wird auch ein kleiner Unterschied signifikant.',
       'p ist kleiner als 0,001, also signifikant. Die Größe zeigt aber g: unter 0,2 heißt vernachlässigbar.', { short: 'signifikant oder groß' }),
-    number('a2c', 'Unter 30: Wie groß ist der Unterschied der Mittelwerte (Mean Diff.)?', -0.986,
+    number('a3c', 'Unter 30: Wie groß ist der Unterschied der Mittelwerte (Mean Diff.)?', -0.986,
       '−0,986: Bei den Jüngeren liegen die ohne Abitur fast einen Punkt niedriger.',
       'Nimm die Ausgabe aus Schritt 2, Spalte Mean Diff., mit Minus.', { tolerance: 0.005, short: 'Unterschied unter 30', help: WITH_SIGN }),
-    choice('a2d', 'Unter 30: Warum ist das Intervall in der Welch-Zeile breiter (−1,371 bis −0,600 statt −1,304 bis −0,667)?', [
+    choice('a3d', 'Unter 30: Warum ist das Intervall in der Welch-Zeile breiter (−1,371 bis −0,600 statt −1,304 bis −0,667)?', [
       ['streuung', 'Die kleine Gruppe ohne Abitur (178) streut stärker (2,43 gegen 1,60); Welch rechnet ihre Unsicherheit ehrlich ein.'],
       ['fehler', 'R hat sich in einer der Zeilen verrechnet.'],
       ['gewicht', 'Welch rechnet ohne Gewicht.'],
@@ -485,18 +672,18 @@ export const QUESTIONS: Record<'a1' | 'a2' | 'a3' | 'a4', Question[]> = {
       'Genau wie in Karte 2c: ungleich große Gruppen, und die kleine streut stärker. Student nimmt gleiche Streuungen an (⟪Varianzhomogenität⟫) und unterschätzt dann die Unsicherheit. Beide Zeilen sind hier signifikant, aber der ⟪Welch-Test⟫ ist der ehrlichere.',
       'Beide Zeilen rechnen richtig und beide gewichtet. Schau auf N und Std. Deviation in der Gruppentabelle und lies Karte 2c.', { short: 'breiteres Intervall' }),
   ],
-  a3: [
-    choice('a3a', 'Wo stehen die Befragten im Mittel am weitesten links?', [
+  a4: [
+    choice('a4a', 'Wo stehen die Befragten im Mittel am weitesten links?', [
       ['1', 'Großstadt'], ['2', 'Vorort einer Großstadt'], ['3', 'Mittel- oder Kleinstadt'], ['4', 'ländliches Dorf'], ['5', 'Einzelgehöft'],
     ], '1',
       'Großstadt: 4,45. Die anderen liegen zwischen 4,85 (Vorort) und 5,12 (Dorf).',
       '1 heißt links, 10 rechts: Gesucht ist der kleinste Mittelwert in der Spalte Mean. Hast du `age` und `mode` getauscht?',
       { short: 'am weitesten links', help: 'Kleinere Zahl = weiter links.' }),
-    number('a3b', 'Welchen F-Wert zeigt die Zeile „Between Groups“?', 26.015,
+    number('a4b', 'Welchen F-Wert zeigt die Zeile „Between Groups“?', 26.015,
       'F = 26,015 mit 4 und 4.922 Freiheitsgraden, p < 0,001: Mindestens ein Wohnort unterscheidet sich.',
       'Lies in „Weighted ANOVA Results“ die Spalte F in der Zeile „Between Groups“. Steht bei dir 160.989, hast du noch `age` und `mode` in der Vorlage.',
       { tolerance: 0.01, short: 'F-Wert', help: 'R schreibt Kommazahlen mit Punkt: `12.345` heißt 12,345.' }),
-    choice('a3d', 'Lies unter „Effect Sizes“ das Eta Squared (η²). Was bedeutet der Wert?', [
+    choice('a4c', 'Lies unter „Effect Sizes“ das Eta Squared (η²). Was bedeutet der Wert?', [
       ['anteil', 'Etwa 2 % der Unterschiede in der Links-rechts-Einstufung gehen mit dem Wohnort einher; 98 % liegen innerhalb der Wohnorte.'],
       ['anteil6', 'Etwa 6 % der Unterschiede in der Links-rechts-Einstufung gehen mit dem Wohnort einher.'],
       ['personen', '2 % der Befragten wohnen in der Großstadt.'],
@@ -504,11 +691,11 @@ export const QUESTIONS: Record<'a1' | 'a2' | 'a3' | 'a4', Question[]> = {
       'Genau: ⟪η²⟫ = 0,021, mariposa schreibt „small“. Der Unterschied ist signifikant, aber die ⟪Effektstärke⟫ ist klein: Innerhalb jedes Wohnorts gibt es fast die ganze Bandbreite von links bis rechts.',
       'η² ist ein Anteil an der gesamten Streuung, keine Zahl von Personen. R schreibt `0.021`, das sind 2,1 %. Steht bei dir 0.058, hast du noch `age` und `mode` in der Vorlage (das sind die 6 % aus Grundlage 3). Lies Karte 3b, „Häufige Verwechslung“.',
       { short: 'Eta-Quadrat', help: 'Unter „Effect Sizes“, Spalte Eta Squared.' }),
-    number('a3e', 'Wie viele der zehn Paare unterscheiden sich laut Tukey signifikant?', 4,
+    number('a4d', 'Wie viele der zehn Paare unterscheiden sich laut Tukey signifikant?', 4,
       'Vier: Großstadt gegen Vorort, gegen Mittel-/Kleinstadt und gegen Dorf; dazu Vorort gegen Dorf.',
       'Zähl in der Tukey-Tabelle die Zeilen mit p-value unter .05 (mit Sternen). Die Kurzfassung ohne `summary()` nennt die Zahl auch.',
       { short: 'signifikante Paare', help: 'Zeilen mit Sternen zählen.' }),
-    choice('a3f', 'Großstadt gegen Einzelgehöft: Der Unterschied (−0,600) ist fast so groß wie Großstadt gegen Dorf (−0,668), aber nicht signifikant (p = .067). Warum?', [
+    choice('a4e', 'Großstadt gegen Einzelgehöft: Der Unterschied (−0,600) ist fast so groß wie Großstadt gegen Dorf (−0,668), aber nicht signifikant (p = .067). Warum?', [
       ['wenige', 'Auf Einzelgehöften leben nur 62 Befragte (gewichtet); der Standardfehler ist groß, das Intervall (−1,225 bis 0,025) reicht über die 0.'],
       ['gleich', 'Auf Einzelgehöften steht man genauso links wie in der Großstadt.'],
       ['fehler', 'Tukey hat sich verrechnet.'],
@@ -516,23 +703,23 @@ export const QUESTIONS: Record<'a1' | 'a2' | 'a3' | 'a4', Question[]> = {
       'Genau: Mit wenigen Befragten ist der Mittelwert unsicher (⟪Standardfehler⟫ 0,229 statt 0,071). Nicht signifikant heißt hier „nicht entschieden“, nicht „gleich“.',
       'Schau auf N in der Gruppentabelle (62) und auf Std. Error in der Tukey-Zeile. Nicht signifikant heißt nicht „kein Unterschied“ (Karte 1c).', { short: 'Einzelgehöft' }),
   ],
-  a4: [
-    number('a4a', 'Wie groß ist r zwischen Vertrauen in den Bundestag und in die Bundesregierung?', 0.790,
+  a5: [
+    number('a5a', 'Wie groß ist r zwischen Vertrauen in den Bundestag und in die Bundesregierung?', 0.790,
       'r = 0,79: ein sehr starker Zusammenhang. Wer dem einen vertraut, vertraut meist auch der anderen.',
       'Such die Zelle in Zeile `pt03`, Spalte `pt12` (oder umgekehrt) und lies die Zahl ohne Sterne.',
       { tolerance: 0.005, short: 'r Bundestag und Bundesregierung', help: 'R schreibt Kommazahlen mit Punkt: `0.123` heißt 0,123.' }),
-    number('a4b', 'Wie viele der zehn Paare sind signifikant?', 9,
+    number('a5b', 'Wie viele der zehn Paare sind signifikant?', 9,
       'Neun von zehn. Nur Vertrauen in die Bundesregierung und Alter hängen nicht signifikant zusammen (r = −0,007, p = 0,680).',
       'Zähl in einer Hälfte der Matrix die Zellen mit Sternen, ohne die Diagonale. Die Kurzfassung ohne `summary()` nennt die Zahl auch.',
       { short: 'signifikante Paare', help: 'Diagonale nicht mitzählen.' }),
-    choice('a4c', 'Alter und Vertrauen in den Bundestag: r = 0,076***. Was folgt daraus?', [
+    choice('a5c', 'Alter und Vertrauen in den Bundestag: r = 0,076***. Was folgt daraus?', [
       ['schwach', 'Signifikant, aber sehr schwach: Mit dem Alter steigt das Vertrauen kaum.'],
       ['stark', 'Ältere vertrauen dem Bundestag viel mehr.'],
       ['nichts', 'Kein Zusammenhang, weil r unter 0,1 liegt.'],
     ], 'schwach',
       'Genau wie bei t-Test und ANOVA: Bei über 3.500 Befragten wird auch ein kleiner Zusammenhang signifikant. Groß ist er nicht.',
       'Die Sterne sagen „kaum Zufall“, die Zahl sagt die Stärke. 0,076 ist sehr schwach, aber nicht null.', { short: 'Alter und Bundestag' }),
-    choice('a4d', 'Warum steht in der „Sample Size Matrix“ nicht überall dieselbe Zahl?', [
+    choice('a5d', 'Warum steht in der „Sample Size Matrix“ nicht überall dieselbe Zahl?', [
       ['paarweise', 'Jedes Paar nutzt alle, die bei beiden Variablen geantwortet haben.'],
       ['gewicht', 'Das Gewicht ändert sich von Paar zu Paar.'],
       ['fehler', 'Einige Werte wurden doppelt gezählt.'],
@@ -542,8 +729,37 @@ export const QUESTIONS: Record<'a1' | 'a2' | 'a3' | 'a4', Question[]> = {
   ],
 };
 
-/** Pflichtaufgaben: Aufgabe 1 und Aufgabe 3. */
-export const REQUIRED: Question[] = [...QUESTIONS.a1, ...QUESTIONS.a3];
+/** Lernpfad, Kursplan 26.11.2026: Im Kern von Aufgabe 1 stehen nur diese Fragen (Budget 45 Minuten). a1d (Stichprobe) bleibt für die
+ *  Atlas-Seite; im Lernpfad frischt Aufgabe 2 („Stichproben ziehen“) den Gedanken gleich danach auf. */
+export const KERN_FRAGEN = { a1: ['a1a', 'a1b', 'a1c'] };
+
+/** Lernpfad, Funktionen im Kern (27.11.2026, .superpowers/sdd/funktionen/auftrag.md): Vorlagen nur im Lernpfad; kapitel.js nimmt sie zu
+ *  TEMPLATES dazu, die Atlas-Seite nutzt sie nicht. Zahlen geprüft in sitzung07-zahlen.R (r = 0,076; F = 153,648, Welch 154,544 = 12,432²).
+ *  a2_alter_lp (Aufgabe 2, Schritt 2): Pearsons r für Vertrauen und Alter, die Drittvariable aus dem Plenum.
+ *  a2_anova_lp (Aufgabe 2, Schritt 3): derselbe Vergleich als ANOVA und mit tukey_test(), bei zwei Gruppen ein einziges Paar. */
+export const TEMPLATES_LERNPFAD: Record<string, Template> = {
+  a2_alter_lp: { title: 'Vorlage zum Alter: Pearsons r', code: `# Hängt das Alter mit dem Vertrauen in den Bundestag zusammen? Pearsons r, gewichtet
+allbus %>%
+  pearson_cor(pt03, age, weights = wghtpew)` },
+  a2_anova_lp: { title: 'Vorlage 3: derselbe Vergleich als ANOVA', code: `# Derselbe Vergleich als ANOVA, gewichtet
+# abitur bilden: wie in Vorlage 1
+allbus %>%
+  mutate(
+${ABITUR}
+  ) %>%
+  oneway_anova(pt03, group = abitur, weights = wghtpew)
+
+# Tukey: Welche Paare von Gruppen unterscheiden sich? Bei zwei Gruppen gibt es nur eins
+allbus %>%
+  mutate(
+${ABITUR}
+  ) %>%
+  oneway_anova(pt03, group = abitur, weights = wghtpew) %>%
+  tukey_test()` },
+};
+
+/** Pflichtaufgaben: Aufgabe 1, 2 und 4. */
+export const REQUIRED: Question[] = [...QUESTIONS.a1, ...QUESTIONS.a2, ...QUESTIONS.a4];
 
 /* ---------- Kurz überlegen in den Grundlagen und Zuordnen im Überblick ---------- */
 
@@ -588,31 +804,40 @@ const PLACES: [string, string, string][] = [
   ['Großstadt', 'die Großstadt', '4,45'], ['Vorort einer Großstadt', 'der Vorort einer Großstadt', '4,85'], ['Mittel- oder Kleinstadt', 'die Mittel- oder Kleinstadt', '5,04'],
   ['ländliches Dorf', 'das ländliche Dorf', '5,12'], ['Einzelgehöft', 'das Einzelgehöft', '5,05'],
 ];
-export const PREDICTIONS: Record<'a1' | 'a2' | 'a3' | 'a4', Prediction> = {
+export const PREDICTIONS: Record<'a1' | 'a2' | 'a3' | 'a4' | 'a5', Prediction> = {
   a1: {
     id: 'a1-tipp', prompt: 'Welche Gruppe vertraut dem Bundestag im Mittel mehr?', options: ['ohne Abitur', 'mit Abitur', 'beide etwa gleich'],
     compare: {
       'mit Abitur': 'Dein Tipp: mit Abitur. Stimmt: 4,35 gegen 3,69.',
       'ohne Abitur': 'Dein Tipp: ohne Abitur. Die Daten sagen das Gegenteil: Mit Abitur liegt das Vertrauen bei 4,35, ohne bei 3,69.',
-      'beide etwa gleich': 'Dein Tipp: etwa gleich. Der Unterschied ist 0,66 Punkte, und er ist deutlich größer als der Zufall (t = −12,4).',
+      'beide etwa gleich': 'Dein Tipp: etwa gleich. Mit Abitur liegt das Vertrauen im Mittel 0,66 Punkte höher (4,35 gegen 3,69). Ob das über den Zufall hinausgeht, prüfst du in Aufgabe 2.',
     },
   },
   a2: {
-    id: 'a2-tipp', prompt: 'Bei wem ist der Unterschied zwischen ohne und mit Abitur größer?', options: ['bei allen Befragten', 'bei den unter 30-Jährigen', 'etwa gleich'],
+    id: 'a2-tipp', prompt: 'Kann ein Unterschied wie der aus Aufgabe 1 bei gut 3.500 Befragten auch durch Zufall entstehen?',
+    options: ['Ja, das kann leicht Zufall sein', 'Nur knapp: Er liegt an der Grenze zum Zufall', 'Kaum, dafür ist er zu deutlich'],
+    compare: {
+      'Ja, das kann leicht Zufall sein': 'Dein Tipp: leicht Zufall. Der Test sagt etwas anderes: t = −12,4, p < 0,001. Ohne echten Unterschied käme ein so großer in weniger als 1 von 1.000 Stichproben vor.',
+      'Kaum, dafür ist er zu deutlich': 'Dein Tipp: kaum Zufall. Stimmt: t = −12,4, p < 0,001. Groß ist der Unterschied trotzdem nicht: Hedges\' g = −0,42, ein kleiner Effekt.',
+      'Nur knapp: Er liegt an der Grenze zum Zufall': 'Dein Tipp: nur knapp. Der Test ist eindeutig: t = −12,4, p < 0,001. Mit gut 3.500 Befragten ist der Standardfehler klein (0,053), darum hebt sich auch ein kleiner Unterschied deutlich vom Zufall ab.',
+    },
+  },
+  a3: {
+    id: 'a3-tipp', prompt: 'Bei wem ist der Unterschied zwischen ohne und mit Abitur größer?', options: ['bei allen Befragten', 'bei den unter 30-Jährigen', 'etwa gleich'],
     compare: {
       'bei den unter 30-Jährigen': 'Dein Tipp: bei den Jüngeren. Stimmt: fast ein Punkt (0,99) gegen 0,34 bei allen.',
       'bei allen Befragten': 'Dein Tipp: bei allen. Die Daten zeigen das Gegenteil: Bei den unter 30-Jährigen ist der Unterschied fast dreimal so groß (0,99 gegen 0,34).',
       'etwa gleich': 'Dein Tipp: etwa gleich. Bei den unter 30-Jährigen sind es 0,99 Punkte, bei allen 0,34.',
     },
   },
-  a3: {
-    id: 'a3-tipp', prompt: 'Wo stehen die Befragten im Mittel am weitesten links?', options: PLACES.map(p => p[0]),
+  a4: {
+    id: 'a4-tipp', prompt: 'Wo stehen die Befragten im Mittel am weitesten links?', options: PLACES.map(p => p[0]),
     compare: Object.fromEntries(PLACES.map(([label, phrase, mean], i) => [label, i === 0
       ? 'Dein Tipp: Großstadt. Stimmt: 4,45, alle anderen liegen zwischen 4,85 und 5,12.'
       : `Dein Tipp: ${label}. Am weitesten links steht die Großstadt (4,45); ${phrase} liegt bei ${mean}.`])),
   },
-  a4: {
-    id: 'a4-tipp', prompt: 'Welche zwei Institutionen hängen im Vertrauen am stärksten zusammen?', options: ['Bundestag und Bundesregierung', 'Bundestag und Polizei', 'Polizei und Hochschulen'],
+  a5: {
+    id: 'a5-tipp', prompt: 'Welche zwei Institutionen hängen im Vertrauen am stärksten zusammen?', options: ['Bundestag und Bundesregierung', 'Bundestag und Polizei', 'Polizei und Hochschulen'],
     compare: {
       'Bundestag und Bundesregierung': 'Dein Tipp stimmt: r = 0,79.',
       'Bundestag und Polizei': 'Dein Tipp: Bundestag und Polizei (r = 0,46). Am stärksten hängen Bundestag und Bundesregierung zusammen: r = 0,79.',
@@ -624,30 +849,35 @@ export const PREDICTIONS: Record<'a1' | 'a2' | 'a3' | 'a4', Prediction> = {
 /* ---------- Hilfe in drei Stufen ---------- */
 
 /** Stufe 1 Denkanstoß, Stufe 2 Wo schaue ich?, Stufe 3 Lösung; Code in `Backticks`. */
-export const HINTS: Record<'a1' | 'a2' | 'a3' | 'a4', [string, string, string]> = {
+export const HINTS: Record<'a1' | 'a2' | 'a3' | 'a4' | 'a5', [string, string, string]> = {
   a1: [
-    'Der t-Test vergleicht zwei Mittelwerte und fragt, ob der Unterschied größer ist als der Zufall. Du brauchst aus der Ausgabe: beide Mittelwerte, den Unterschied, t, p und das Intervall aus der Welch-Zeile und Hedges\' g.',
-    'Mittelwerte: Tabelle „Weighted Group Statistics“, Spalte Mean. Unterschied, t, p und Intervall: Zeile „Equal variances not assumed“. Effektstärke: „Effect Sizes“, Spalte Hedges\' g. Steht bei dir noch `age` in der ersten Vorlage, tausche es gegen `pt03`.',
-    'Ohne Abitur 3,69, mit Abitur 4,35. Unterschied −0,660 (das Minus heißt: mit Abitur liegt höher), t = −12,432, p < 0,001, 95-%-KI −0,764 bis −0,556, Hedges\' g = −0,42 (klein). Als Satz: Befragte mit Abitur vertrauen dem Bundestag im Mittel etwas mehr (4,35 gegen 3,69 auf der Skala von 1 bis 7). Der Unterschied ist signifikant, aber klein.',
+    'Ein Mittelwertvergleich fragt zuerst: Welche Gruppe liegt im Mittel höher, um wie viel in Punkten der Skala, und wie stark streuen die Befragten in jeder Gruppe? Ob das über den Zufall hinausgeht, kommt in Aufgabe 2.',
+    'Mittelwerte: Spalte Mean in beiden Ausgaben, die erste für ohne, die zweite für mit Abitur. Den Unterschied rechnest du selbst: größerer minus kleinerer Mittelwert. Streuung: Spalte SD.',
+    'Ohne Abitur 3,69, mit Abitur 4,35: Mit Abitur liegt das Vertrauen im Mittel 0,66 Punkte höher, auf der Skala von 1 bis 7 etwa zwei Drittel eines Skalenpunkts. Die Standardabweichung ist in beiden Gruppen deutlich größer (1,67 und 1,47): Die Antworten überlappen stark. Die Befragten sind eine Stichprobe; ob der Unterschied über den Zufall hinausgeht, prüft der t-Test in Aufgabe 2.',
   ],
   a2: [
+    'Der t-Test vergleicht zwei Mittelwerte: Er fragt, ob das Signal, der Unterschied, deutlich größer ist als das Rauschen, sein Standardfehler. Du brauchst aus der Ausgabe: beide Mittelwerte, den Unterschied, t, p und das Intervall aus der Welch-Zeile und Hedges\' g.',
+    'Mittelwerte: Tabelle „Weighted Group Statistics“, Spalte Mean. Unterschied, Standardfehler (SE Diff.), t, p und Intervall: Zeile „Equal variances not assumed“. Effektstärke: „Effect Sizes“, Spalte Hedges\' g. Steht bei dir noch `age` in der ersten Vorlage, tausche es gegen `pt03`.',
+    'Ohne Abitur 3,69, mit Abitur 4,35. Unterschied −0,660 (das Minus heißt: mit Abitur liegt höher), Standardfehler 0,053, t = −12,432, p < 0,001, 95-%-KI −0,764 bis −0,556, Hedges\' g = −0,42 (klein). Als Satz: Befragte mit Abitur vertrauen dem Bundestag im Mittel etwas mehr (4,35 gegen 3,69 auf der Skala von 1 bis 7). Der Unterschied ist signifikant, aber klein.',
+  ],
+  a3: [
     'Signifikant sagt: kaum Zufall. Groß sagt die Effektstärke. Beides kann auseinanderfallen.',
     'Hedges\' g steht unter „Effect Sizes“, der Unterschied in der Spalte Mean Diff. Für die Frage nach den Zeilen vergleiche die Spalten SE Diff. und 95% CI in den beiden Zeilen und die Spalten N und Std. Deviation oben.',
     'Alle: Unterschied −0,343, p < 0,001, g = −0,18: signifikant, aber vernachlässigbar. Unter 30: Unterschied −0,986, g = −0,53 (mittel). Die kleine Gruppe ohne Abitur (178) streut stärker (2,43) als die große mit Abitur (491; 1,60). Darum ist der Standardfehler bei Welch größer (0,196 statt 0,162) und das Intervall breiter.',
   ],
-  a3: [
+  a4: [
     'Erst fragt die ANOVA: Unterscheiden sich irgendwelche Wohnorte? Dann fragt Tukey: welche genau? Und η² sagt, wie viel der Wohnort überhaupt erklärt.',
     'Mittelwerte: „Weighted Descriptive Statistics“, Spalte Mean. F: Zeile „Between Groups“. η²: „Effect Sizes“. Paare: Tukey-Tabelle, Spalte p-value. Achte darauf, dass in der ersten Vorlage `pa01` und `gs01` stehen.',
     'Großstadt 4,45, Vorort 4,85, Mittel-/Kleinstadt 5,04, Dorf 5,12, Einzelgehöft 5,05. F(4, 4922) = 26,015, p < 0,001; Welch 24,149, ebenfalls p < 0,001. η² = 0,021: klein. Tukey: Die Großstadt unterscheidet sich von Vorort, Mittel-/Kleinstadt und Dorf, der Vorort vom Dorf. Zwischen Mittel-/Kleinstadt und Dorf ist kein Unterschied nachweisbar (p = .728; mit 0,08 Punkten wäre er ohnehin winzig). Das Einzelgehöft (62 Befragte, gewichtet) ist zu klein für eine Aussage. Als Satz: Großstädter stufen sich im Mittel etwas weiter links ein (um 0,4 bis 0,7 Punkte auf der Skala von 1 bis 10); der Wohnort erklärt aber nur rund 2 % der Unterschiede.',
   ],
-  a4: [
+  a5: [
     'Eine Matrix ist nur eine Sammlung von Paaren. Lies eine Hälfte, ohne die Diagonale.',
     'Stärke: Correlation Matrix. Signifikanz: Sterne oder Significance Matrix. Fallzahlen: Sample Size Matrix.',
     'Stärkstes Paar Bundestag und Bundesregierung, r = 0,790. Die fünf anderen Vertrauenspaare liegen zwischen 0,44 und 0,52. Neun von zehn Paaren signifikant; nicht signifikant ist Bundesregierung und Alter (−0,007, p = 0,680). Mit dem Alter hängen alle Vertrauensfragen nur sehr schwach zusammen (−0,08 bis 0,08). Die N sind verschieden, weil jedes Paar alle nimmt, die bei beiden geantwortet haben.',
   ],
 };
-/** Aufgabe 1: Musterformulierung, erscheint erst in Hilfe Stufe 3. */
-export const A1_MODEL = '„Befragte mit Abitur vertrauen dem Bundestag im Mittel etwas mehr als Befragte ohne Abitur (4,35 gegen 3,69 auf einer Skala von 1 bis 7; Unterschied 0,66 Punkte, 95-%-KI 0,56 bis 0,76; Welch-t = −12,43, p < 0,001; Hedges\' g = −0,42, ein kleiner Effekt; ALLBUS 2023, gewichtet, gewichtetes N = 3.505).“';
+/** Aufgabe 2: Musterformulierung, erscheint erst in Hilfe Stufe 3. */
+export const A2_MODEL = '„Befragte mit Abitur vertrauen dem Bundestag im Mittel etwas mehr als Befragte ohne Abitur (4,35 gegen 3,69 auf einer Skala von 1 bis 7; Unterschied 0,66 Punkte, 95-%-KI 0,56 bis 0,76; Welch-t = 12,43, p < 0,001; Hedges\' g = 0,42, ein kleiner Effekt; ALLBUS 2023, gewichtet, gewichtetes N = 3.505).“';
 
 /* ---------- Hilfe bei R-Fehlermeldungen ---------- */
 
@@ -704,7 +934,7 @@ export const ERROR_HELP: { says: Rich; why: Rich; helps: Rich }[] = [
   {
     says: ['Keine Meldung, aber zwei Blöcke „t-Test: pt03“ und „t-Test: abitur“ mit sehr großem t, ohne „Groups compared“'],
     why: [{ code: 'group =' }, ' fehlt; R testet jede Variable für sich gegen 0.'],
-    helps: [{ code: 't_test(pt03, group = abitur, weights = wghtpew)' }, ' schreiben.'],
+    helps: [{ code: 'group =' }, ' vor die Gruppenvariable schreiben, wie in der Vorlage: ', { code: 't_test(pt03, group = abitur, …)' }, '.'],
   },
 ];
 
@@ -745,15 +975,16 @@ export const SCRIPT_FILE = 'sitzung7.R';
 export const SCRIPT_PARTS: { key: string; note?: string }[] = [
   { key: 'start' },
   { key: 'r_ttest', note: '# R lesen: ein t-Test, Zeile für Zeile' },
-  { key: 'a1_kurz', note: '# Aufgabe 1: Tausche age gegen pt03 (Vertrauen in den Bundestag)' },
-  { key: 'a1_tabelle' },
-  { key: 'a2_alle' },
-  { key: 'a2_jung' },
-  { key: 'a3_anova', note: '# Aufgabe 3: Tausche age gegen pa01 und mode gegen gs01' },
-  { key: 'a3_tukey' },
-  { key: 'a4_matrix' },
+  { key: 'a1_mittel', note: '# Aufgabe 1: beide Gruppen im Mittel' },
+  { key: 'a2_kurz', note: '# Aufgabe 2: Tausche age gegen pt03 (Vertrauen in den Bundestag)' },
+  { key: 'a2_tabelle' },
+  { key: 'a3_alle' },
+  { key: 'a3_jung' },
+  { key: 'a4_anova', note: '# Aufgabe 4: Tausche age gegen pa01 und mode gegen gs01' },
+  { key: 'a4_tukey' },
+  { key: 'a5_matrix' },
 ];
-export const SCRIPT_IDEAS = ['frei_a1', 'frei_a2', 'frei_a3', 'frei_a4'];
+export const SCRIPT_IDEAS = ['frei_a1', 'frei_a2', 'frei_a3', 'frei_a4', 'frei_a5'];
 const scriptBlock = (key: string, note?: string) =>
   `# ---- ${TEMPLATES[key].title} ----\n${note ? `${note}\n` : ''}${parseMarks(TEMPLATES[key].code).code.replace(/\n+$/, '')}\n`;
 /** Skript sitzung7.R: alle Vorlagen, Marken mit ihrem Startwert, danach die Ideen zum Weiterdenken. */

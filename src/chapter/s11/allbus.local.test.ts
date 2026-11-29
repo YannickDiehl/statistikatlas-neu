@@ -20,7 +20,7 @@ import { averageMarginalEffects, logistic, logitOf, predictProb, type LogitFit }
 import { ols } from '../../tasks/kit/ols';
 import {
   AGE_GROUPS, CROSSTAB, CROSSTAB_TOTAL, INTEREST_ROWS, LINE, PE09, SMARTPHONE, VOTE_FREQ, VOTE_MODEL, VOTE_MODEL_AGE,
-  VOTE_MODEL_INTEREST, VOTE_MODEL_PFLICHT,
+  VOTE_MODEL_INTEREST, VOTE_MODEL_PFLICHT, ANFASSEN_KURVE,
 } from './content';
 
 const file = process.env.ALLBUS_SAV;
@@ -187,6 +187,8 @@ test('task 2 and the try-out workshops: model with duty only, with age, with int
     [VOTE_MODEL_PFLICHT.intercept, VOTE_MODEL_PFLICHT.b, VOTE_MODEL_PFLICHT.expB, VOTE_MODEL_PFLICHT.n]);
   near(p.ciLower[1], VOTE_MODEL_PFLICHT.ciLower, 0.0011, 'CI unten');
   near(p.ciUpper[1], VOTE_MODEL_PFLICHT.ciUpper, 0.0011, 'CI oben');
+  // Lernpfad, Zum Anfassen (Aufgabe 1, letzte Stufe): die S-Kurve dieses Modells für pflicht 1 bis 4
+  ANFASSEN_KURVE.forEach((soll, k) => near(predictProb(p, [k + 1]), soll, 5e-7, `S-Kurve Stufe ${k + 1}`));
   const a = fit(logistic(waehlen, [pflicht, interesse, age], ['pflicht', 'interesse', 'age'], w));
   assert.deepEqual([r(a.expB[1], 3), r(a.expB[2], 3), r(a.expB[3], 3), r(a.p[3], 3), a.n],
     [VOTE_MODEL_AGE.pflichtExpB, VOTE_MODEL_AGE.interesseExpB, VOTE_MODEL_AGE.ageExpB, VOTE_MODEL_AGE.ageSig, VOTE_MODEL_AGE.n]);

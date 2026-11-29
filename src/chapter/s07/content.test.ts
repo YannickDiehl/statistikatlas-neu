@@ -1,6 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
+import * as INHALT from './content';
+import { antwortLecks, antwortTokens, nennt } from '../../tasks/kit/antwortLecks';
+import { frageTexte, lernpfadSeite } from '../../tasks/kit/lernpfadSeite';
 import { rStyleProblems } from '../../tasks/kit/rStyle';
 import { pf, pt, qt } from '../../tasks/kit/dist';
 import { judge } from '../answers';
@@ -8,20 +11,20 @@ import { parseMarks } from '../workshop/editor';
 import { rScript } from '../../../scripts/chapter-r-export';
 import * as content from './content';
 import {
-  ALARM, DW15_SEX, ERROR_HELP, F_LAB, F_LAB_DISTANCES, F_LAB_OFFSETS, F_LAB_SPREADS, G1B_Q, G1C_Q, G2C_Q, HINTS, LS01_SEX, MACHINE_FACTS, N_DIFF, N_SD, N_STEPS,
-  PREDICTIONS, QUESTIONS, REQUIRED, SAMPLES, SCRIPT, SCRIPT_IDEAS, SCRIPT_PARTS, SELF_TEST, STACKS, TEMPLATES, UE_QUESTIONS, WELCH_EXAMPLE,
+  A2_MODEL, ALARM, ANFASSEN_BAND_VON_HAND, ANFASSEN_BEISPIEL, ANFASSEN_BERICHT, ANFASSEN_IN_BAENDERN, ANFASSEN_KREUZ, ANFASSEN_UEBER_KREUZ, KERN_FRAGEN, ANFASSEN_GROESSE, ANFASSEN_N, ANFASSEN_N_MIN, ANFASSEN_STICHPROBEN, PT03_ABITUR_STUFEN, DW15_SEX, ERROR_HELP, F_LAB, F_LAB_DISTANCES, F_LAB_OFFSETS, F_LAB_SPREADS, G1B_Q, G1C_Q, G2C_Q, HINTS, LS01_SEX, MACHINE_FACTS, N_DIFF, N_SD, N_STEPS,
+  PREDICTIONS, PT03_ABITUR, QUESTIONS, REQUIRED, SAMPLES, SCRIPT, SCRIPT_IDEAS, SCRIPT_PARTS, SELF_TEST, STACKS, TEMPLATES, UE_QUESTIONS, WELCH_EXAMPLE, stichprobenZiehen,
 } from './content';
 import { binOf, firstStacks } from './figures/Machine';
 
-const ALL_Q = [...QUESTIONS.a1, ...QUESTIONS.a2, ...QUESTIONS.a3, ...QUESTIONS.a4, G1B_Q, G1C_Q, G2C_Q, ...UE_QUESTIONS];
+const ALL_Q = [...QUESTIONS.a1, ...QUESTIONS.a2, ...QUESTIONS.a3, ...QUESTIONS.a4, ...QUESTIONS.a5, G1B_Q, G1C_Q, G2C_Q, ...UE_QUESTIONS];
 const q = (id: string) => ALL_Q.find(x => x.id === id)!;
 const round = (x: number, d: number) => Math.round(x * 10 ** d) / 10 ** d;
 
 /* ---------- Vorlagen ---------- */
 
-const KEYS = ['start', 'r_ttest', 'a1_kurz', 'a1_tabelle', 'frei_a1', 'a2_alle', 'a2_jung', 'frei_a2', 'a3_anova', 'a3_tukey', 'frei_a3', 'a4_matrix', 'frei_a4'];
+const KEYS = ['start', 'r_ttest', 'a1_mittel', 'frei_a1', 'a2_kurz', 'a2_tabelle', 'frei_a2', 'a3_alle', 'a3_jung', 'frei_a3', 'a4_anova', 'a4_tukey', 'frei_a4', 'a5_matrix', 'frei_a5'];
 
-test('all templates of the plan are there, the four free ones marked as try-out', () => {
+test('all templates of the plan are there, the five free ones marked as try-out', () => {
   assert.deepEqual(Object.keys(TEMPLATES).sort(), [...KEYS].sort());
   for (const [key, t] of Object.entries(TEMPLATES)) {
     assert.ok(t.title.length > 0, key);
@@ -55,9 +58,9 @@ test('every template uses only objects it builds itself (besides allbus); no tem
 
 test('marks sit where the plan has them; try-out templates start with a comment and run', () => {
   const words = (k: string) => parseMarks(TEMPLATES[k].code).marks.map(m => m.word);
-  assert.deepEqual(words('a1_kurz'), ['age']);
-  assert.deepEqual(words('a3_anova'), ['age', 'mode']);
-  for (const k of KEYS.filter(k => !['a1_kurz', 'a3_anova'].includes(k))) assert.deepEqual(words(k), [], k);
+  assert.deepEqual(words('a2_kurz'), ['age']);
+  assert.deepEqual(words('a4_anova'), ['age', 'mode']);
+  for (const k of KEYS.filter(k => !['a2_kurz', 'a4_anova'].includes(k))) assert.deepEqual(words(k), [], k);
   for (const k of KEYS.filter(k => k.startsWith('frei_'))) {
     const lines = TEMPLATES[k].code.split('\n').map(l => l.trim()).filter(Boolean);
     assert.ok(lines[0].startsWith('#'), k);
@@ -76,15 +79,17 @@ test('every ```r block of the plan is a template word for word, and every templa
 
 /* ---------- Fragen ---------- */
 
-test('questions carry the targets of the plan; required are tasks 1 and 3', () => {
+test('questions carry the targets of the plan; required are tasks 1, 2 and 4', () => {
   const targets = (qs: typeof QUESTIONS.a1) => qs.map(x => x.target);
-  assert.deepEqual(QUESTIONS.a1.map(x => x.id), ['a1a', 'a1b', 'a1d', 'a1e', 'a1f']);
-  assert.deepEqual(targets(QUESTIONS.a1), ['mit', -0.660, 'selten', 'bereich', 'klein']);
-  assert.deepEqual(targets(QUESTIONS.a2), [-0.179, 'sig_klein', -0.986, 'streuung']);
-  assert.deepEqual(QUESTIONS.a3.map(x => x.id), ['a3a', 'a3b', 'a3d', 'a3e', 'a3f']);
-  assert.deepEqual(targets(QUESTIONS.a3), ['1', 26.015, 'anteil', 4, 'wenige']);
-  assert.deepEqual(targets(QUESTIONS.a4), [0.790, 9, 'schwach', 'paarweise']);
-  assert.deepEqual(REQUIRED, [...QUESTIONS.a1, ...QUESTIONS.a3]);
+  assert.deepEqual(QUESTIONS.a1.map(x => x.id), ['a1a', 'a1b', 'a1c', 'a1d']);
+  assert.deepEqual(targets(QUESTIONS.a1), ['mit', 0.660, 'ueberlappen', 'schwankt']);
+  assert.deepEqual(QUESTIONS.a2.map(x => x.id), ['a2a', 'a2b', 'a2c', 'a2d']);
+  assert.deepEqual(targets(QUESTIONS.a2), [0.053, 'selten', 'bereich', 'klein']);
+  assert.deepEqual(targets(QUESTIONS.a3), [-0.179, 'sig_klein', -0.986, 'streuung']);
+  assert.deepEqual(QUESTIONS.a4.map(x => x.id), ['a4a', 'a4b', 'a4c', 'a4d', 'a4e']);
+  assert.deepEqual(targets(QUESTIONS.a4), ['1', 26.015, 'anteil', 4, 'wenige']);
+  assert.deepEqual(targets(QUESTIONS.a5), [0.790, 9, 'schwach', 'paarweise']);
+  assert.deepEqual(REQUIRED, [...QUESTIONS.a1, ...QUESTIONS.a2, ...QUESTIONS.a4]);
   assert.deepEqual([G1B_Q.target, G1C_Q.target, G2C_Q.target], ['doppelt', 'kein_beleg', 'ungleich']);
   assert.deepEqual(UE_QUESTIONS.map(x => x.target), ['t', 'anova', 'r', 'kreuz']);
   const ids = ALL_Q.map(x => x.id);
@@ -97,42 +102,46 @@ test('questions carry the targets of the plan; required are tasks 1 and 3', () =
 });
 
 test('answers in R and German notation are read; the placeholder numbers are wrong', () => {
-  for (const s of ['-0.660', '−0,660', '-0,66', 'Mean Diff. -0.660']) assert.equal(judge(q('a1b'), s), 'right', s);
-  assert.equal(judge(q('a1b'), '0.660'), 'wrong');
-  assert.equal(judge(q('a2a'), '-0.179'), 'right');
-  assert.equal(judge(q('a2a'), '-0,18'), 'right');
-  assert.equal(judge(q('a2c'), '−0,986'), 'right');
-  for (const s of ['26.015', '26,015', '26,02']) assert.equal(judge(q('a3b'), s), 'right', s);
-  assert.equal(judge(q('a3b'), '160.989'), 'wrong');
-  assert.equal(judge(q('a3e'), '4'), 'right');
-  assert.equal(judge(q('a3e'), '10'), 'wrong');
-  for (const s of ['0.790', '0,79']) assert.equal(judge(q('a4a'), s), 'right', s);
-  assert.equal(judge(q('a4b'), '9'), 'right');
-  assert.equal(judge(q('a1b'), ''), 'open');
+  for (const s of ['0.660', '0,66', '0,660']) assert.equal(judge(q('a1b'), s), 'right', s);
+  assert.equal(judge(q('a1b'), '3.688'), 'wrong');
+  for (const s of ['0.053', '0,053', 'SE Diff. 0.053']) assert.equal(judge(q('a2a'), s), 'right', s);
+  assert.equal(judge(q('a2a'), '-0.660'), 'wrong');
+  assert.equal(judge(q('a2a'), '1.667'), 'wrong');
+  assert.equal(q('a2a').target, PT03_ABITUR.welch.se, 'a2a ist SE Diff. der Welch-Zeile');
+  assert.equal(judge(q('a3a'), '-0.179'), 'right');
+  assert.equal(judge(q('a3a'), '-0,18'), 'right');
+  assert.equal(judge(q('a3c'), '−0,986'), 'right');
+  for (const s of ['26.015', '26,015', '26,02']) assert.equal(judge(q('a4b'), s), 'right', s);
+  assert.equal(judge(q('a4b'), '160.989'), 'wrong');
+  assert.equal(judge(q('a4d'), '4'), 'right');
+  assert.equal(judge(q('a4d'), '10'), 'wrong');
+  for (const s of ['0.790', '0,79']) assert.equal(judge(q('a5a'), s), 'right', s);
+  assert.equal(judge(q('a5b'), '9'), 'right');
+  assert.equal(judge(q('a2a'), ''), 'open');
 });
 
 test('help lines and hints keep code in backticks; three hint levels each', () => {
-  assert.deepEqual(ALL_Q.filter(x => x.help).map(x => x.id), ['a1b', 'a1d', 'a1f', 'a2a', 'a2c', 'a3a', 'a3b', 'a3d', 'a3e', 'a4a', 'a4b']);
-  assert.match(q('a1b').help!, /`-0\.123` heißt −0,123/);
+  assert.deepEqual(ALL_Q.filter(x => x.help).map(x => x.id), ['a1b', 'a1c', 'a2a', 'a2b', 'a2d', 'a3a', 'a3c', 'a4a', 'a4b', 'a4c', 'a4d', 'a5a', 'a5b']);
+  assert.match(q('a2a').help!, /`0\.123` heißt 0,123/);
   // Die Hilfezeilen nennen die Schreibweise an einer anderen Zahl, nie die gesuchte.
   for (const x of ALL_Q) if (x.kind === 'number' && x.help) assert.ok(!x.help.includes(Math.abs(x.target).toFixed(3)), x.id);
   for (const [k, steps] of Object.entries(HINTS)) {
     assert.equal(steps.length, 3, k);
     for (const s of steps) assert.doesNotMatch(s, /<\/?code>|&gt;|&lt;/, k);
   }
-  assert.match(HINTS.a1[1], /`age`.*`pt03`/);
-  assert.match(HINTS.a3[1], /`pa01` und `gs01`/);
+  assert.match(HINTS.a2[1], /`age`.*`pt03`/);
+  assert.match(HINTS.a4[1], /`pa01` und `gs01`/);
 });
 
 test('predictions: every option has its comparison text from the plan', () => {
-  assert.deepEqual(Object.values(PREDICTIONS).map(p => p.id), ['a1-tipp', 'a2-tipp', 'a3-tipp', 'a4-tipp']);
+  assert.deepEqual(Object.values(PREDICTIONS).map(p => p.id), ['a1-tipp', 'a2-tipp', 'a3-tipp', 'a4-tipp', 'a5-tipp']);
   for (const p of Object.values(PREDICTIONS)) {
     assert.deepEqual(Object.keys(p.compare).sort(), [...p.options].sort(), p.id);
     for (const o of p.options) assert.match(p.compare[o], /^Dein Tipp/, `${p.id} ${o}`);
   }
   assert.equal(PREDICTIONS.a1.compare['mit Abitur'], 'Dein Tipp: mit Abitur. Stimmt: 4,35 gegen 3,69.');
-  assert.equal(PREDICTIONS.a3.compare['ländliches Dorf'], 'Dein Tipp: ländliches Dorf. Am weitesten links steht die Großstadt (4,45); das ländliche Dorf liegt bei 5,12.');
-  assert.equal(PREDICTIONS.a4.compare['Bundestag und Bundesregierung'], 'Dein Tipp stimmt: r = 0,79.');
+  assert.equal(PREDICTIONS.a4.compare['ländliches Dorf'], 'Dein Tipp: ländliches Dorf. Am weitesten links steht die Großstadt (4,45); das ländliche Dorf liegt bei 5,12.');
+  assert.equal(PREDICTIONS.a5.compare['Bundestag und Bundesregierung'], 'Dein Tipp stimmt: r = 0,79.');
 });
 
 /* ---------- Rechenwege und konstruierte Beispiele ---------- */
@@ -165,6 +174,218 @@ test('n slider: standard error, t, p and interval recomputed (difference 0,3, SD
   }
   assert.deepEqual(N_STEPS.filter(s => s.lo > 0).map(s => s.n), [400, 800, 1600, 2500]);
   assert.equal(N_DIFF / N_SD, 0.15);
+});
+
+test('Zum Anfassen: the small example (A1) and the n slider with the spreads of pt03 (A2)', () => {
+  const mean = (x: number[]) => x.reduce((s, v) => s + v, 0) / x.length;
+  const sd = (x: number[]) => Math.sqrt(x.reduce((s, v) => s + (v - mean(x)) ** 2, 0) / (x.length - 1));
+  const { a, b } = ANFASSEN_BEISPIEL;
+  assert.deepEqual([a.length, b.length], [10, 12]);
+  assert.ok([...a, ...b].every(v => Number.isInteger(v) && v >= 1 && v <= 7));
+  assert.deepEqual([round(mean(a), 2), round(mean(b), 2), round(sd(a), 2), round(sd(b), 2)], [3.3, 5, 1.49, 1.35]);
+  assert.equal(round(mean(b) - mean(a), 2), 1.7);
+  // Die Bänder (Mittelwert ± Standardabweichung) überlappen von 3,65 bis 4,79.
+  assert.deepEqual([round(mean(b) - sd(b), 2), round(mean(a) + sd(a), 2)], [3.65, 4.79]);
+  const [o, m] = PT03_ABITUR.groups, diff = -PT03_ABITUR.welch.diff;
+  for (const s of ANFASSEN_N) {
+    const se = Math.sqrt(o.sd ** 2 / s.n + m.sd ** 2 / s.n);
+    assert.equal(round(se, 3), s.se, `${s.n} se`);
+    assert.equal(round(diff / se, 2), s.t, `${s.n} t`);
+    // 95-%-Konfidenzintervall wie die Welch-Zeile: Unterschied ± t-Quantil (Welch-Freiheitsgrade) × Standardfehler.
+    const df = se ** 4 / ((o.sd ** 2 / s.n) ** 2 / (s.n - 1) + (m.sd ** 2 / s.n) ** 2 / (s.n - 1));
+    const q = qt(0.975, df);
+    assert.equal(round(diff - q * se, 3), s.lo, `${s.n} lo`);
+    assert.equal(round(diff + q * se, 3), s.hi, `${s.n} hi`);
+    // „etwa zwei Standardfehler“: Ab 50 je Gruppe weicht das t-Quantil höchstens 0,02 Punkte von ± 2 Standardfehlern ab.
+    if (s.n >= 50) assert.ok(Math.abs(q * se - 2 * se) <= 0.02, `${s.n} zwei Standardfehler`);
+  }
+  // Teil „Wann fällt die 0 hinein?“: Bei 25 je Gruppe liegt die 0 im Intervall, ab 50 nicht mehr; passt zu ANFASSEN_N_MIN (45).
+  const draussen = ANFASSEN_N.filter(s => s.lo > 0).map(s => s.n);
+  assert.equal(Math.min(...draussen), 50);
+  assert.ok(ANFASSEN_N.filter(s => s.lo <= 0).every(s => s.n < ANFASSEN_N_MIN) && draussen.every(n => n >= ANFASSEN_N_MIN));
+  const welchP = (n: number) => {
+    const se = Math.sqrt(o.sd ** 2 / n + m.sd ** 2 / n), df = se ** 4 / ((o.sd ** 2 / n) ** 2 / (n - 1) + (m.sd ** 2 / n) ** 2 / (n - 1));
+    return 2 * pt(-diff / se, df);
+  };
+  assert.ok(welchP(ANFASSEN_N_MIN) < 0.05 && welchP(ANFASSEN_N_MIN - 1) >= 0.05, `n min ${welchP(ANFASSEN_N_MIN)}`);
+  // Mit den echten Gruppengrößen ergibt dieselbe Formel den Standardfehler der Welch-Zeile.
+  assert.equal(round(Math.sqrt(o.sd ** 2 / o.n + m.sd ** 2 / m.n), 3), PT03_ABITUR.welch.se);
+  // Stichproben ziehen: Standardfehler des Unterschieds bei 25 je Gruppe aus den gewichteten Standardabweichungen (wie die Zeile n = 25).
+  const S = ANFASSEN_STICHPROBEN;
+  assert.equal(round(Math.sqrt(o.sd ** 2 / S.n + m.sd ** 2 / S.n), 3), S.se);
+  assert.equal(ANFASSEN_N.find(r => r.n === S.n)!.se, S.se);
+  // Feste Folge: zweimal gezogen, dieselben Stichproben; Mittelwerte von 25 Antworten auf 1 bis 7.
+  const zug = stichprobenZiehen();
+  assert.deepEqual(stichprobenZiehen(), zug);
+  assert.equal(zug.length, S.anzahl);
+  assert.deepEqual(stichprobenZiehen(10), zug.slice(0, 10));
+  for (const z of zug) {
+    for (const v of [z.ohne, z.mit]) assert.ok(v >= 1 && v <= 7 && Math.abs(v * S.n - Math.round(v * S.n)) < 1e-9, `Mittelwert ${v}`);
+    assert.ok(Math.abs(z.diff - (z.mit - z.ohne)) < 1e-12);
+  }
+  const d = zug.map(z => z.diff), mitte = d.reduce((s, v) => s + v, 0) / d.length;
+  const streu = Math.sqrt(d.reduce((s, v) => s + (v - mitte) ** 2, 0) / (d.length - 1));
+  // Die 50 Unterschiede streuen um 0,66 etwa so stark wie der Standardfehler.
+  assert.ok(Math.abs(mitte - diff) < 0.03, `Mitte ${mitte}`);
+  assert.ok(Math.abs(streu - S.se) < 0.03, `Streuung ${streu}`);
+  // „Zeig es mir“ (Band ± 1 Standardfehler um die Mitte) besteht die eigene Prüfung (55 bis 80 % im Band), kein Punkt liegt knapp am Rand.
+  const drin = d.filter(v => Math.abs(v - mitte) <= S.se).length;
+  assert.equal(drin, 34);
+  assert.ok(drin / d.length >= 0.55 && drin / d.length <= 0.8);
+  assert.ok(d.every(v => Math.abs(Math.abs(v - mitte) - S.se) > 0.005));
+  // Einige Stichproben zeigen einen Unterschied unter 0 (in die andere Richtung), eine davon schon unter den ersten zehn.
+  assert.equal(d.filter(v => v < 0).length, 3);
+  assert.equal(d.slice(0, 10).filter(v => v < 0).length, 1);
+  // Alle Punkte passen auf die Achse des Bilds (−1 bis 2 Punkte).
+  assert.ok(Math.min(...d) > -1 && Math.max(...d) < 2);
+  // Anteile je Stufe: je Gruppe rund 100 %, und sie geben die Mittelwerte bis auf die Rundung wieder.
+  PT03_ABITUR_STUFEN.forEach((p, k) => {
+    assert.ok(Math.abs(p.reduce((s, v) => s + v, 0) - 100) <= 0.2, `Summe ${k}`);
+    assert.ok(Math.abs(p.reduce((s, v, i) => s + v * (i + 1), 0) / 100 - PT03_ABITUR.groups[k].mean) < 0.01, `Mittelwert ${k}`);
+  });
+});
+
+test('Zum Anfassen A1 Teil 3 und Übung 5: den Unterschied in Bändern messen, wer passt wohin', () => {
+  const mean = (x: number[]) => x.reduce((s, v) => s + v, 0) / x.length;
+  const sd = (x: number[]) => Math.sqrt(x.reduce((s, v) => s + (v - mean(x)) ** 2, 0) / (x.length - 1));
+  const { a, b } = ANFASSEN_BEISPIEL;
+  const diff = mean(b) - mean(a);
+  // Der Unterschied ist 1,14 (A) bzw. 1,26 (B) Standardabweichungen lang, mit der gemeinsamen (1,42) 1,20: „etwa eine“ ist die nächste Option.
+  const gemeinsam = Math.sqrt(((a.length - 1) * sd(a) ** 2 + (b.length - 1) * sd(b) ** 2) / (a.length + b.length - 2));
+  assert.deepEqual([round(diff / sd(a), 2), round(diff / sd(b), 2), round(diff / gemeinsam, 2)], [1.14, 1.26, 1.2]);
+  const ziel = { halb: 0.5, eins: 1, zwei: 2 } as Record<string, number>;
+  assert.deepEqual(ANFASSEN_IN_BAENDERN.optionen.map(([k]) => k).sort(), Object.keys(ziel).sort());
+  for (const r of [diff / sd(a), diff / sd(b), diff / gemeinsam]) {
+    const naechste = Object.entries(ziel).sort((u, v) => Math.abs(u[1] - r) - Math.abs(v[1] - r))[0][0];
+    assert.equal(naechste, ANFASSEN_IN_BAENDERN.richtig);
+  }
+  // Der Pfeil endet knapp hinter dem rechten Rand des Bands von Gruppe A (5,0 gegen 4,79).
+  assert.ok(mean(a) + diff > mean(a) + sd(a) && mean(a) + diff < mean(a) + 1.5 * sd(a));
+  // Kern von Aufgabe 1 im Lernpfad: nur bekannte Fragen-Ids (a1d bleibt für die Atlas-Seite).
+  assert.ok(KERN_FRAGEN.a1.every(id => QUESTIONS.a1.some(q => q.id === id)) && KERN_FRAGEN.a1.length === 3);
+  // Übung 5: näher am Mittelwert der anderen Gruppe liegen 2 Personen aus A und 4 aus B (6 von 22).
+  const kreuz = (x: number[], eigen: number, andere: number) => x.filter(v => Math.abs(v - andere) < Math.abs(v - eigen)).length;
+  assert.deepEqual({ a: kreuz(a, mean(a), mean(b)), b: kreuz(b, mean(b), mean(a)) }, ANFASSEN_KREUZ);
+  // Übung 5, Teil 2 „Über Kreuz“: Ohne Abitur liegen die Stufen 5 bis 7 über dem Mittelwert mit Abitur; ihre gerundeten Anteile ergeben 33,7, ungerundet 33,6.
+  const ueber = PT03_ABITUR_STUFEN[0].filter((_, k) => k + 1 > PT03_ABITUR.groups[1].mean);
+  assert.equal(ueber.length, 3);
+  assert.ok(Math.abs(ueber.reduce((s, v) => s + v, 0) - ANFASSEN_UEBER_KREUZ) <= 0.15, `über Kreuz ${ANFASSEN_UEBER_KREUZ}`);
+  // Niemand liegt genau in der Mitte zwischen beiden Mittelwerten (sonst wäre die Zuordnung unklar).
+  assert.ok([...a, ...b].every(v => Math.abs(v - (mean(a) + mean(b)) / 2) > 0.1));
+});
+
+test('Zum Anfassen: das Band von Hand in Aufgabe 1, Teil 3 bis 5 (Gruppe B, Freiheitsgrade, Varianz, Seite) und Übung 7 (zwei Gruppen)', () => {
+  const B = ANFASSEN_BAND_VON_HAND, { a, b } = ANFASSEN_BEISPIEL;
+  const mean = (x: number[]) => x.reduce((s, v) => s + v, 0) / x.length;
+  // Die Reihe im Koordinatensystem ist Gruppe B aus dem Beispiel von Aufgabe 1 (ANFASSEN_BEISPIEL), nur gemischt; Mittelwert 5.
+  assert.deepEqual([...B.reihe].sort((u, v) => u - v), [...b].sort((u, v) => u - v));
+  const m = mean(B.reihe);
+  assert.equal(m, 5);
+  // Teil 3 bis 5 schließen an Teil 1 und 6 an: derselbe Mittelwert wie Gruppe B in Teil 1, dieselbe Standardabweichung wie ihr Band in Teil 6.
+  assert.equal(mean(b), m);
+  assert.equal(b.length, 12);
+  // Aufgabe 1, Teil 3: Die 11 sichtbaren Abweichungen ergeben zusammen −2 (oben +4, unten −6); die verdeckte Person gleicht mit +2 aus, also 7.
+  const sichtbar = B.reihe.slice(0, 11).map(v => v - m);
+  assert.deepEqual([sichtbar.filter(d => d > 0).reduce((s, d) => s + d, 0), sichtbar.filter(d => d < 0).reduce((s, d) => s + d, 0)], [4, -6]);
+  assert.equal(m - sichtbar.reduce((s, d) => s + d, 0), B.verdeckt);
+  assert.equal(B.reihe[11], B.verdeckt);
+  // Nur eine Lösung auf der Skala 1 bis 7, und der Startwert des Reglers (4) ist falsch.
+  assert.deepEqual([1, 2, 3, 4, 5, 6, 7].filter(v => sichtbar.reduce((s, d) => s + d, 0) + v - m === 0), [7]);
+  // Aufgabe 1, Teil 4: 8 Personen haben ein Quadrat (Abweichung nicht 0), zusammen 20 Kästchen; Freiheitsgrade 11; Varianz 20 ÷ 11.
+  assert.equal(B.reihe.filter(v => v !== m).length, 8);
+  const qs = B.reihe.reduce((s, v) => s + (v - m) ** 2, 0);
+  assert.equal(qs, B.quadratsumme);
+  assert.equal(B.df, B.reihe.length - 1);
+  assert.equal(round(qs / B.df, 3), B.varianz);
+  assert.equal(round(qs / B.reihe.length, 3), B.varianzDurchN);
+  // Die Ablenker der Formel (Summe der Antworten 60, Summe der Abweichungen 0, Befragte 12) sind alle falsch.
+  assert.ok(![60, 0, 12].includes(B.quadratsumme) && B.df !== 12);
+  // Aufgabe 1, Teil 5: Seite = Wurzel der Varianz; Toleranz der Fläche ±0,05 lässt mit Schritten von 0,01 genau 1,33 bis 1,36 zu (1,35 darunter).
+  assert.equal(round(Math.sqrt(qs / B.df), 3), B.sd);
+  assert.equal(round(Math.sqrt(qs / B.reihe.length), 3), B.sdDurchN);
+  const erlaubt = Array.from({ length: 201 }, (_, i) => round(0.5 + i / 100, 2)).filter(s => Math.abs(s * s - B.varianz) <= B.toleranz);
+  assert.deepEqual(erlaubt, [1.33, 1.34, 1.35, 1.36]);
+  assert.ok(Math.abs(1 - B.varianz) > B.toleranz, 'Startwert 1 ist falsch');
+  // Gleich der Standardabweichung von Gruppe B im Band von Teil 6 (1,35); 8 der 12 liegen im Band 5 ± 1,348.
+  const sd = (x: number[]) => Math.sqrt(x.reduce((s, v) => s + (v - mean(x)) ** 2, 0) / (x.length - 1));
+  assert.equal(round(sd(b), 2), round(B.sd, 2));
+  assert.equal(B.reihe.filter(v => Math.abs(v - m) <= B.sd).length, B.imBand);
+  // Übung 7 (bis zum Umbau Teil 4): zwei Gruppen, df = (10 − 1) + (12 − 1) = 20; Welch-Freiheitsgrade 18,42.
+  assert.equal((a.length - 1) + (b.length - 1), B.dfZwei);
+  const va = sd(a) ** 2 / a.length, vb = sd(b) ** 2 / b.length;
+  assert.equal(round((va + vb) ** 2 / (va ** 2 / (a.length - 1) + vb ** 2 / (b.length - 1)), 2), B.welchDf);
+  // t-Quantile der Tabelle: 20 (A und B), Welch-df bei 100 je Gruppe aus Aufgabe 2, Teil 4 (gerundet 195), echte Stichprobe 3.482,2.
+  const [o, mi] = PT03_ABITUR.groups;
+  const v1 = o.sd ** 2 / 100, v2 = mi.sd ** 2 / 100;
+  assert.equal(Math.round((v1 + v2) ** 2 / (v1 ** 2 / 99 + v2 ** 2 / 99)), B.quantile[1].df);
+  assert.equal(round(PT03_ABITUR.welch.df, 1), B.quantile[2].df);
+  for (const z of B.quantile) assert.equal(round(qt(0.975, z.df), 3), z.q, `qt ${z.df}`);
+  assert.deepEqual(B.quantile.map(z => round(z.q, 2)), [2.09, 1.97, 1.96]);
+  // Der Satz in Aufgabe 2, Teil 4 („R rechnet genau mit 1,97“) passt zur Zeile mit 195 Freiheitsgraden.
+  const z100 = ANFASSEN_N.find(r => r.n === 100)!;
+  assert.equal(round((z100.hi - z100.lo) / (2 * z100.se), 2), round(B.quantile[1].q, 2));
+  // Student-df der echten Stichprobe: 1.793 + 1.712 − 2 = 3.503.
+  assert.equal(o.n + mi.n - 2, PT03_ABITUR.student!.df);
+});
+
+test('Zum Anfassen A3: signifikant oder groß (SD 2, Effektstärke d, n je Gruppe)', () => {
+  const G = ANFASSEN_GROESSE;
+  assert.equal(G.se.length, G.n.length);
+  assert.equal(G.tKrit.length, G.n.length);
+  assert.equal(G.p.length, G.d.length);
+  G.n.forEach((n, j) => {
+    const se = G.sd * Math.sqrt(2 / n), df = 2 * n - 2;
+    assert.equal(round(se, 3), G.se[j], `se ${n}`);
+    assert.equal(round(qt(0.975, df), 3), G.tKrit[j], `tKrit ${n}`);
+    G.d.forEach((d, i) => {
+      const p = 2 * pt(-(G.sd * d) / se, df);
+      assert.ok(G.p[i][j] === 0 ? p < 0.001 : round(p, 3) === G.p[i][j], `p d ${d}, n ${n}: ${p}`);
+      // Signifikant (p < 0,05) genau dann, wenn das Signal länger ist als tKrit Standardfehler.
+      if (d > 0) assert.equal(G.p[i][j] < 0.05, G.sd * d / se > qt(0.975, df), `Grenze d ${d}, n ${n}`);
+    });
+  });
+  const at = (d: number, n: number) => G.p[G.d.indexOf(d)][G.n.indexOf(n)];
+  // Teil 1: signifikant, aber vernachlässigbar (0 < d < 0,2, p < 0,05) gibt es nur mit vielen Befragten.
+  const t1 = G.d.flatMap(d => G.n.filter(n => d > 0 && d < 0.2 && at(d, n) < 0.05).map(n => [d, n]));
+  assert.deepEqual(t1, [[0.05, 5000], [0.1, 1000], [0.1, 2000], [0.1, 5000], [0.15, 500], [0.15, 1000], [0.15, 2000], [0.15, 5000]]);
+  // Teil 2: groß, aber nicht signifikant (d ≥ 0,8, p ≥ 0,05) gibt es nur mit sehr wenigen Befragten.
+  const t2 = G.d.flatMap(d => G.n.filter(n => d >= 0.8 && at(d, n) >= 0.05).map(n => [d, n]));
+  assert.deepEqual(t2, [[0.8, 5], [0.8, 10], [1, 5], [1.2, 5]]);
+  // Startlage (d 0,5, 50 je Gruppe) löst keinen der beiden Teile.
+  assert.ok(at(0.5, 50) < 0.05);
+});
+
+test('Zum Anfassen A2: Bericht bauen, richtige Bausteine wie die Musterformulierung', () => {
+  const [o, m] = PT03_ABITUR.groups, w = PT03_ABITUR.welch;
+  const de2 = (x: number) => x.toFixed(2).replace('.', ',').replace('-', '−');
+  const { luecken, anfang, satzzeichen, ende } = ANFASSEN_BERICHT;
+  assert.equal(luecken.length, 3);
+  assert.equal(anfang.length, 3);
+  assert.equal(satzzeichen.length, 3);
+  for (const l of luecken) {
+    assert.equal(l.optionen.length, 3, l.thema);
+    assert.equal(l.optionen.filter(x => x.id === l.richtig).length, 1, l.thema);
+    assert.ok(l.optionen.every(x => (x.id === l.richtig) === !x.warum), `nur Fehlbausteine haben eine Rückmeldung: ${l.thema}`);
+    assert.ok(l.karten.length >= 1);
+  }
+  const richtig = luecken.map(l => l.optionen.find(x => x.id === l.richtig)!.text);
+  // Jede Zahl im fertigen Satz steht so in der Musterformulierung.
+  const satz = [...anfang, ...richtig, ende].join(' ');
+  for (const z of satz.match(/−?\d+(?:[.,]\d+)*/g) ?? []) assert.ok(A2_MODEL.includes(z), `${z} nicht im Muster`);
+  assert.ok(anfang[0].includes(`${de2(m.mean)} gegen ${de2(o.mean)}`));
+  assert.ok(richtig[0].includes(`${de2(-w.diff)} Punkte (95-%-KI ${de2(-w.hi)} bis ${de2(-w.lo)})`));
+  // Der Satz nennt die Richtung „mit minus ohne“: t und g ohne das Minus aus R, wie Unterschied und Intervall.
+  assert.ok(richtig[1].includes(`t = ${de2(-w.t)}`));
+  assert.ok(richtig[2].includes(`g = ${de2(-PT03_ABITUR.effect.g)}`));
+  assert.ok(!A2_MODEL.includes('−12') && !A2_MODEL.includes('−0,42'));
+  assert.ok(ende.includes(`N = ${(o.n + m.n).toLocaleString('de-DE')}`));
+  // Fehlbausteine: 0,42 ist der Betrag von g, das Intervall mit dem Vorzeichen aus R.
+  const falsch = luecken.flatMap(l => l.optionen.filter(x => x.id !== l.richtig).map(x => x.text));
+  assert.ok(falsch.join(' ').includes(`${de2(Math.abs(PT03_ABITUR.effect.g))} Punkte`));
+  assert.ok(falsch.join(' ').includes(`${de2(w.lo)} bis ${de2(w.hi)}`));
+  // Kein Fehlbaustein wiederholt eine Antwortoption der Fragen von Aufgabe 2.
+  const optionen = QUESTIONS.a2.flatMap(q => (q.kind === 'choice' ? q.options : []).map(x => x.label.toLowerCase()));
+  for (const f of falsch) for (const o2 of optionen) assert.ok(!o2.includes(f.toLowerCase().slice(0, 25)) && !f.toLowerCase().includes(o2.slice(0, 25)), `${f} ~ ${o2}`);
 });
 
 test('Welch against Student: the constructed example', () => {
@@ -245,7 +466,7 @@ test('texts: no „·“, no „(fiktiv)“, pt03 asked of about two thirds (not
     assert.doesNotMatch(t, /fiktiv/i, t);
     assert.doesNotMatch(t, /Hälfte des Fragebogens|Fragebogenhälfte|eine Hälfte der Befragten/, t);
   }
-  assert.match(q('a4d').right, /die Vertrauensfragen wurden nur etwa zwei Dritteln der Befragten gestellt\./);
+  assert.match(q('a5d').right, /die Vertrauensfragen wurden nur etwa zwei Dritteln der Befragten gestellt\./);
 });
 
 test('error help: ten rows with message, cause and fix; self-test with five questions', () => {
@@ -260,8 +481,8 @@ test('script sitzung7.R: header, order of the plan, swap notes, ideas at the end
   assert.match(SCRIPT, /^# Sitzung 7: Mittelwerte vergleichen\. ALLBUS 2023, gewichtet mit wghtpew\.\n/);
   assert.doesNotMatch(SCRIPT, /⟦|⟧/);
   assert.match(SCRIPT, /# R lesen: ein t-Test, Zeile für Zeile\n/);
-  assert.match(SCRIPT, /# Aufgabe 1: Tausche age gegen pt03 \(Vertrauen in den Bundestag\)\n/);
-  assert.match(SCRIPT, /# Aufgabe 3: Tausche age gegen pa01 und mode gegen gs01\n/);
+  assert.match(SCRIPT, /# Aufgabe 2: Tausche age gegen pt03 \(Vertrauen in den Bundestag\)\n/);
+  assert.match(SCRIPT, /# Aufgabe 4: Tausche age gegen pa01 und mode gegen gs01\n/);
   let at = -1;
   for (const k of [...SCRIPT_PARTS.map(p => p.key), ...SCRIPT_IDEAS]) {
     const body = parseMarks(TEMPLATES[k].code).code.replace(/\n+$/, '');
@@ -282,4 +503,53 @@ test('the R export holds every template without marks and reads the file from AL
     const body = parseMarks(t.code).code.split('\n').filter(l => l.trim() && !/^library\(|read_spss\(/.test(l));
     for (const line of body) assert.ok(r.includes(line), `${key}: ${line}`);
   }
+});
+
+test('Endprüfung Kursplan: keine Frage, keine Rückmeldung, keine Hilfe und kein Seitentext des Lernpfads nennt die Antwort einer anderen Frage', () => {
+  // Gemeinsame Prüfung aus src/tasks/kit/antwortLecks.ts, alles im Wortlaut des Lernpfads (kapitel.js ausgewertet, Kern und Übungen).
+  const S = lernpfadSeite('k07', INHALT);
+  // bandvonhand.tsx (Aufgabe 1, Teil 3 bis 5, und Übung 7) steht nicht in den Dateien, die lernpfadSeite liest: ihr Quelltext ohne Kommentare dazu.
+  S.texte.push(['bandvonhand.tsx', readFileSync(new URL('../../../lernpfad/kapitel/k07/bandvonhand.tsx', import.meta.url), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|\s)\/\/.*$/gm, '$1')]);
+  // „mit Abitur“ und „Großstadt“ sind Gruppennamen; sie stehen in jeder Beschreibung der Gruppen. Als Leck zählen sie nur mit der Aussage,
+  // nach der gefragt ist. Der Standardfehler 0,053 (a2a) würde gerundet zu 0,05, dem Signifikanzniveau, das überall steht: nur genau.
+  const EIGEN: Record<string, string[]> = {
+    a1a: ['mit Abitur liegt höher', 'mit Abitur höher', 'zugunsten der Gruppe mit Abitur', 'Gruppe mit Abitur im Mittel höher', 'mit Abitur vertrauen dem Bundestag im Mittel', 'mit Abitur liegt das Vertrauen'],
+    a4a: ['Großstadt am weitesten links', 'in der Großstadt weiter links', 'Großstadt liegt am weitesten links'],
+    a2a: ['0,053', '0.053'],
+  };
+  const antwort = (x: Parameters<typeof antwortTokens>[0]) => EIGEN[x.id] ?? antwortTokens(x);
+  const immer: [string, string][] = [...Object.entries(S.hilfen).map(([k, h]) => [`Hilfe Stufe 1 ${k}`, h[0]] as [string, string]), ...S.texte];
+  assert.deepEqual(antwortLecks({ fragen: S.fragen, texte: frageTexte, antwort, immer }), []);
+  // Hilfe Stufe 2 und 3 ist zugeklappt, aber jederzeit offen: Sie darf nur Antworten ihrer eigenen Aufgabe nennen.
+  // Ausnahme mit Grund: Stufe 3 von Aufgabe 2 (die Lösung) liest die Ausgabe des t-Tests vor, und die beginnt mit den Mittelwerten und dem
+  // Unterschied aus Aufgabe 1. Aufgabe 2 setzt Aufgabe 1 im Kern fort; wer dort Stufe 3 öffnet, hat Aufgabe 1 hinter sich.
+  const ausAufgabe1 = (k: string, id: string) => k === 'a2' && ['a1a', 'a1b'].includes(id);
+  const fremd: string[] = [];
+  for (const [k, h] of Object.entries(S.hilfen)) for (const x of S.fragen.filter(f => f.aufgabe !== k && !ausAufgabe1(k, f.id))) for (const tok of antwort(x)) {
+    for (const [i, t] of h.entries()) if (i > 0 && nennt(t, tok)) fremd.push(`Hilfe ${k} Stufe ${i + 1} nennt ${x.id}: ${tok}`);
+  }
+  assert.deepEqual(fremd, []);
+  assert.ok(S.fragen.length >= 20 && S.texte.length > 300, `${S.fragen.length} Fragen, ${S.texte.length} Texte`);
+  // Gegenprobe: Im Wortlaut der Atlas-Seite nennt der Stamm von a1b die Antwort von a1a und die Rückmeldung zu a3b die von a3a.
+  const atlas = antwortLecks({ fragen: [...QUESTIONS.a1, ...QUESTIONS.a3], texte: frageTexte, antwort });
+  assert.ok(atlas.some(l => l.startsWith('a1b label nennt die Antwort von a1a')) && atlas.some(l => l.startsWith('a3b right nennt die Antwort von a3a')), 'Gegenprobe');
+});
+
+test('Funktionen im Kern (27.11.2026): Lernpfad-Vorlagen zu A2 bestehen die Stilprüfung, bauen abitur selbst und stehen wörtlich im Zahlen-Skript', () => {
+  const L = content.TEMPLATES_LERNPFAD;
+  assert.deepEqual(Object.keys(L), ['a2_alter_lp', 'a2_anova_lp']);
+  const skript = readFileSync('docs/entwicklung/spezifikationen/2026-11-23-lernpfad-kapitel/sitzung07-zahlen.R', 'utf8');
+  for (const [key, t] of Object.entries(L)) {
+    assert.ok(!(key in TEMPLATES), key);
+    const code = parseMarks(t.code).code;
+    assert.deepEqual(parseMarks(t.code).marks, [], key);
+    assert.deepEqual(rStyleProblems(code), [], key);
+    assert.doesNotMatch(code, /\|>|ifelse|!\s*is\.na|<-/, key);
+    assert.match(code, /^allbus %>%/m, key);
+    assert.match(code, /weights = wghtpew/, key);
+    if (/\babitur\b/.test(code.replace(/#.*$/gm, ''))) assert.match(code, /abitur = rec\(educ/, key);
+    assert.ok(skript.includes(code), `${key} steht wörtlich in sitzung07-zahlen.R`);
+  }
+  assert.match(L.a2_alter_lp.code, /pearson_cor\(pt03, age, weights = wghtpew\)/);
+  assert.match(L.a2_anova_lp.code, /oneway_anova\(pt03, group = abitur, weights = wghtpew\)\n\n[\s\S]*oneway_anova\(pt03, group = abitur, weights = wghtpew\) %>%\n  tukey_test\(\)$/);
 });

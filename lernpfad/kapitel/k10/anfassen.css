@@ -1,0 +1,64 @@
+/* Kapitel 10, „Zum Anfassen“ (anfassen.tsx, Kursplan 26.11.2026): nur die Zeichen dieses Kapitels. Rahmen, Knöpfe, Regler, Marke, Achsen, Punkte und
+   die Farben der zwei Gruppen (a blau: nicht erwerbstätig, b lila: erwerbstätig) kommen aus dem Baukasten
+   (lernpfad/react/anfassen/anfassen.css). Brutto grau und gestrichelt, netto rotbraun und durchgezogen.
+   Linien der Gruppe b sind lang gestrichelt, damit nichts nur an der Farbe hängt. */
+.af-svg .k10-gesamt{stroke:#5F6A74;stroke-width:3.5;stroke-linecap:round}
+.af-svg .k10-parallel{stroke:#a0452f;stroke-width:3;stroke-linecap:round}
+.af-svg .k10-parallel.b{stroke-dasharray:10 4}
+.af-svg .k10-du{stroke:#1E2D3C;stroke-width:2;stroke-dasharray:3 3}
+.af-svg .k10-mittel{stroke-width:2.4;stroke-dasharray:1.5 3.5;stroke-linecap:round}
+.af-svg .k10-mittel.a{stroke:#2C6CA8}
+.af-svg .k10-mittel.b{stroke:#5b4fb0}
+.af-svg .k10-pfeil{stroke-width:2.2}
+.af-svg .k10-pfeil.netto{stroke:#a0452f}
+.af-svg .k10-pfeil.brutto{stroke:#5F6A74;stroke-dasharray:5 3}
+.af-svg .k10-pfeil.umweg{stroke:#5F6A74}
+.af-svg .k10-spitze.netto{fill:#a0452f}
+.af-svg .k10-spitze.brutto,.af-svg .k10-spitze.umweg{fill:#5F6A74}
+.af-svg .k10-strich{stroke-width:3.5}
+.af-svg .k10-strich.brutto{stroke:#5F6A74;stroke-dasharray:4 2}
+.af-svg .k10-strich.netto{stroke:#a0452f}
+.af-svg .k10-konstante.a{fill:#fff;stroke:#a0452f;stroke-width:2.5}
+.af-svg .k10-konstante.b{fill:#a0452f;stroke:#a0452f;stroke-width:2.5}
+.af-svg .k10-dreieck{fill:none;stroke:#1E2D3C;stroke-width:1.5}
+.af-svg .k10-blass{opacity:.4}
+.af-svg .k10-box{stroke-width:2}
+.af-svg .k10-box.dritt{fill:#FFF0C2;stroke:#7a5c0c}
+.af-svg .k10-box.x{fill:#EAF5FC;stroke:#2C6CA8}
+.af-svg .k10-box.y{fill:#F1EFFC;stroke:#5b4fb0}
+.af-svg .k10-bogen{fill:none;stroke:#5F6A74;stroke-width:2;stroke-dasharray:5 3}
+
+/* Aufgabe 2: vier Zeilen, Maßstab (Raute, senkrechte Linie), Pfeile (dein Pfeil dunkel gestrichelt, B rotbraun, alter Maßstab blass),
+   Klammer = 95-%-Konfidenzintervall (türkis wie in Sitzung 7; reicht sie über die 0, grau gestrichelt). */
+.af-svg .k10-reflinie{stroke:#1E2D3C;stroke-width:2;stroke-dasharray:6 4}
+.af-svg .k10-reflinie.alt{stroke:#9AA3AB;stroke-width:1.5}
+.af-svg .k10-ref{fill:#FFF0C2;stroke:#1E2D3C;stroke-width:2}
+.af-svg .k10-zpfeil{stroke-width:3;stroke-linecap:round}
+.af-svg .k10-zpfeil.du{stroke:#1E2D3C;stroke-width:2.2;stroke-dasharray:5 4}
+.af-svg .k10-zpfeil.loesung{stroke:#a0452f}
+.af-svg .k10-zpfeil.alt{stroke:#9AA3AB;stroke-width:2;stroke-dasharray:3 3}
+.af-svg .k10-zspitze.du{fill:#1E2D3C}
+.af-svg .k10-zspitze.loesung{fill:#a0452f}
+.af-svg .k10-zspitze.alt{fill:#9AA3AB}
+.af-svg .k10-ki{stroke:#1f7a70;stroke-width:3}
+.af-svg .k10-ki.null-drin{stroke:#7d8a96;stroke-dasharray:6 4}
+.af-svg .k10-zpunkt,.af-svg .k10-zpfeil,.af-svg .k10-ki,.af-svg .k10-reflinie,.af-svg .k10-ref{pointer-events:none}
+.af-legende .k10-zpfeil,.af-legende .k10-reflinie,.af-legende .k10-ki{fill:none}
+.af .k10-richtig{font-weight:800;color:#2f7a4f;margin-left:4px}
+.af .af-wahl.k10-wahl label.k10-aus{opacity:.45;cursor:not-allowed}
+
+@media (forced-colors:active){
+  .af-svg .k10-gesamt,.af-svg .k10-du,.af-svg .k10-mittel.a,.af-svg .k10-mittel.b,.af-svg .k10-pfeil,.af-svg .k10-strich,
+  .af-svg .k10-dreieck,.af-svg .k10-box,.af-svg .k10-bogen,.af-svg .k10-reflinie,.af-svg .k10-zpfeil.du{stroke:CanvasText}
+  .af-svg .k10-parallel,.af-svg .k10-pfeil.netto,.af-svg .k10-strich.netto,.af-svg .k10-zpfeil.loesung,.af-svg .k10-ki{stroke:Highlight}
+  .af-svg .k10-zpfeil.alt,.af-svg .k10-reflinie.alt,.af-svg .k10-ki.null-drin{stroke:GrayText}
+  .af-svg .k10-spitze,.af-svg .k10-zspitze.du{fill:CanvasText}
+  .af-svg .k10-spitze.netto,.af-svg .k10-zspitze.loesung{fill:Highlight}
+  .af-svg .k10-zspitze.alt{fill:GrayText}
+  .af-svg .k10-box,.af-svg .k10-ref{fill:Canvas}
+  .af-svg .k10-ref{stroke:CanvasText}
+  .af-svg .k10-konstante.a{fill:Canvas;stroke:Highlight}
+  .af-svg .k10-konstante.b{fill:Highlight;stroke:Highlight}
+  .af-svg .k10-blass{opacity:.6}
+  .af .k10-richtig{color:CanvasText}
+}

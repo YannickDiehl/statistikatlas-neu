@@ -25,7 +25,7 @@ const TAKE_AWAY = [
   <><b>R²</b> sagt, um welchen Anteil die Fehlerquadrate mit der Geraden kleiner sind als mit dem Mittelwert. Mit einer UV ist R² = r². Steil heißt nicht gut: Steigung und R² getrennt lesen.</>,
   <>Voraussetzungen: ein gerader Zusammenhang (<b>Linearität</b>), keine einzelnen Punkte, die die Gerade ziehen (<b>Ausreißer</b>), gleich große Streuung der Residuen für alle (<b>gleiche Fehlervarianz</b>; Levene-Test für „gibt es einen Unterschied?“, Faustregel „mehr als doppelt“ für „ist er groß?“).</>,
   <>Eine Regression beschreibt einen Zusammenhang, keine Ursache.</>,
-  <>In R: <code>allbus %&gt;% linear_regression(y ~ x, weights = wghtpew) %&gt;% summary()</code>; <code>group_by()</code> rechnet danach für jede Gruppe getrennt; <code>levene_test(residuum, group = x, weights = wghtpew)</code> prüft gleiche Streuung.</>,
+  <>In R: <code>allbus %&gt;% linear_regression(… ~ …, weights = wghtpew) %&gt;% summary()</code>; <code>group_by()</code> rechnet danach für jede Gruppe getrennt; <code>levene_test(&lt;Residuum&gt;, group = &lt;UV&gt;, weights = wghtpew)</code> prüft gleiche Streuung.</>,
 ];
 
 /** The whole session 9 chapter. Expects a `ChapterStateProvider` (sessionId 9) around it; LearningPath keeps the h2 title. */
@@ -39,14 +39,13 @@ export function Session9() {
       { href: '#ueberblick', title: 'Zum Schluss', note: 'Überblick, Wichtigstes, Selbsttest, Skript' },
     ]}
     goals={[
-      'erklären, was eine lineare Regression tut: Sie legt die Gerade durch ein Streudiagramm, die im Mittel am nächsten an den Punkten liegt (kleinste Quadrate)',
-      'Konstante und Steigung (Regressionskoeffizient B) in einfachen Worten deuten und damit eine Vorhersage von Hand ausrechnen',
-      'Residuen als „wie weit daneben“ lesen und R² als „um wie viel besser als der Mittelwert“ deuten; sagen, warum eine steile Gerade nicht dasselbe ist wie eine gute Vorhersage',
-      'drei Voraussetzungen prüfen und in Worten erklären: ein gerader Zusammenhang (Linearität), keine einzelnen Punkte, die die Gerade wegziehen (Ausreißer), gleich große Fehler für alle (gleiche Fehlervarianz)',
-      'wissen, dass eine Regression einen Zusammenhang beschreibt und keine Ursache belegt',
-      <><code>linear_regression(y ~ x, weights = wghtpew)</code> lesen und anpassen, in der Ausgabe von <code>summary()</code> B, Beta, R² und N finden, mit <code>group_by()</code> getrennt nach Gruppen rechnen und <code>levene_test()</code> lesen</>,
+      <><b>Verstehen:</b> in einem Streudiagramm sehen, wie eine Gerade den Zusammenhang zweier Merkmale zusammenfasst; erklären, was eine lineare Regression tut: Sie legt die Gerade so durch die Punkte, dass die quadrierten Abstände am kleinsten sind (kleinste Quadrate)</>,
+      <><b>Verfahren:</b> Konstante und Steigung (Regressionskoeffizient B) ablesen, damit eine Vorhersage von Hand rechnen und mit R² und dem Standardfehler der Schätzung prüfen, wie gut die Gerade vorhersagt</>,
+      <><b>Deuten und berichten:</b> Steigung und Konstante in einem Satz deuten; R² als „um wie viel besser als der Mittelwert“ lesen und sagen, warum eine steile Gerade nicht dasselbe ist wie eine gute Vorhersage; berichten, für wen die Vorhersage ungenau ist</>,
+      <><b>Voraussetzungen und Grenzen:</b> einen geraden Zusammenhang (Linearität), keine Ausreißer, die die Gerade wegziehen, und gleiche Fehlervarianz prüfen und in Worten erklären; wissen, dass eine Regression einen Zusammenhang beschreibt und keine Ursache belegt</>,
+      <><b>Werkzeug in R:</b> <code>linear_regression(&lt;AV&gt; ~ &lt;UV&gt;, weights = wghtpew)</code> mit <code>summary()</code>, <code>group_by()</code> für getrennte Rechnungen je Gruppe, <code>levene_test()</code></>,
     ]}
-    known={<>R als Taschenrechner und TNZ: SPLIT (Sitzung 1); <code>describe()</code> (Sitzung 3); Ketten mit <code>%&gt;%</code>, <code>drop_na()</code>, <code>show = …</code> und Ausreißer im Boxplot (Sitzung 4); abhängige und unabhängige Variable (AV und UV), das Umpolen mit <code>rec(…, rules = "rev")</code> in <code>mutate()</code> und „ein Zusammenhang ist keine Ursache“ (Sitzung 5); das Gewicht <code>weights = wghtpew</code>, die Punktwolke, die Pearson-Korrelation r und dass r nur gerade Zusammenhänge sieht (Sitzung 6); <code>summary()</code> für die ausführliche Ausgabe, der p-Wert und die Faustregel, ob Gruppen ähnlich stark streuen (Sitzung 7).</>}
+    known={<>R als Taschenrechner und TNZ: SPLIT (Sitzung 1); <code>describe()</code> (Sitzung 3); Ketten mit <code>%&gt;%</code>, <code>drop_na()</code>, <code>show = …</code> und Ausreißer im Boxplot (Sitzung 4); abhängige und unabhängige Variable (AV und UV), das Umpolen mit <code>rec(…, rules = "rev")</code> in <code>mutate()</code> und „ein Zusammenhang ist keine Ursache“ (Sitzung 5); das Gewicht <code>weights = wghtpew</code>, die Punktwolke mit <code>geom_jitter()</code>, die Pearson-Korrelation r und dass r nur gerade Zusammenhänge sieht (Sitzung 6); <code>summary()</code> für die ausführliche Ausgabe, der p-Wert und die Faustregel, ob Gruppen ähnlich stark streuen (Sitzung 7).</>}
     jumps={[1, 2, 3, 4].map(n => ({ href: `#a${n}`, label: `Aufgabe ${n}` }))}
     toc={TOC}>
 

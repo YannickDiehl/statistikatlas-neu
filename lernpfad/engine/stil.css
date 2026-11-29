@@ -64,10 +64,16 @@ code,kbd,textarea,pre{font-family:var(--mono);font-variant-ligatures:none;font-f
 
 /* Aufgabe */
 .aufgabe{margin-top:30px;border:2px solid var(--line2);border-radius:22px;background:#fff;padding:22px 26px 18px;scroll-margin-top:calc(var(--kopf) + 14px)}
-.a-kopf{display:flex;gap:12px;align-items:center}
-.a-kopf h2{font-size:24px;flex:1}
+.a-kopf{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center}
+.a-kopf h2{font-size:24px;flex:1 1 12em;min-width:0;hyphens:auto;overflow-wrap:break-word}
 .art{font-size:13px;font-weight:800;border-radius:999px;padding:2px 11px}
 .art.pflicht{background:var(--k);color:var(--kd)}.art.zusatz{background:var(--line);color:var(--mute)}
+/* Reiter „Übungsaufgaben“ (26.11.2026): Schild der Übungen, Gruppenkopf in der Fortschrittsleiste, Reiter umbrechen statt überlaufen */
+.art.uebung{background:var(--gelbh);color:var(--ink)}
+.r-gruppe{font:600 13px var(--rund);text-transform:uppercase;letter-spacing:.04em;color:var(--mute);margin:14px 0 4px}
+.reiter{flex-wrap:wrap}
+.r-schmal{display:none}
+@media (max-width:600px){.reiter{gap:0}.reiter [role=tab]{padding:8px 8px 9px;font-size:15px}.r-breit{display:none}.r-schmal{display:inline}}
 .a-frage{font:600 20px/1.35 var(--rund);color:var(--ink);margin:14px 0 4px}
 .a-ziel{font-size:15px;color:var(--mute);margin:0}
 .a-ziel b{color:var(--gruend)}
@@ -150,10 +156,39 @@ code,kbd,textarea,pre{font-family:var(--mono);font-variant-ligatures:none;font-f
 .wk-aus{border-top:2px solid var(--line);background:#FBF8F3}
 .wk-aus .label{margin:0;padding:4px 12px;font:800 12px var(--sans);letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
 .ausgabe-text{margin:0;padding:4px 12px 8px;font:13px/1.5 var(--mono);white-space:pre;overflow-x:auto;color:var(--ink)}
+/* codebook(): Tabelle wie im Viewer von RStudio (CSS von mariposa, auf .mariposa-codebook begrenzt) */
+.ausgabe-html{padding:4px 8px 8px;max-width:100%;overflow-x:auto}
+.ausgabe-html .mariposa-codebook{margin:4px 0}
+.ausgabe-html .mariposa-codebook thead th{position:static;padding:6px 6px;font-size:10.5px}
+.ausgabe-html .mariposa-codebook table{font-size:12px}
+.ausgabe-html .mariposa-codebook tbody td{padding:5px 6px}
+.ausgabe-html .mariposa-codebook .values-cell,.ausgabe-html .mariposa-codebook .var-name{font-size:11.5px}
+.ausgabe-html .mariposa-codebook .var-label{min-width:7em;max-width:9em;overflow-wrap:anywhere;hyphens:auto}
+.ausgabe-html .mariposa-codebook .values-cell{white-space:normal;min-width:5.5em}
+.ausgabe-html .mariposa-codebook .labels-cell{min-width:8em;max-width:11em}
+.k-log .ausgabe-html{padding:0 0 4px}
 .meldungen{margin:0;padding:2px 12px 6px;list-style:none;font:13px/1.5 var(--mono);white-space:pre-wrap}
 .meldungen .warning{color:#7a4f00}.meldungen .error{color:var(--rot);font-weight:700}
 .wk-aus canvas{display:block;width:calc(100% - 24px);max-width:560px;height:auto;margin:4px 12px 10px;border:1px solid var(--line);border-radius:8px;background:#fff}
 .wk-status{padding:8px 12px;font-size:14.5px;color:var(--mute)}
+/* Grafik als Tabelle (Barrierefreiheit Stufe 2a): unter jeder Grafik aus R zugeklappt, für alle sichtbar */
+.r-grafik{margin:4px 12px 8px}
+.r-grafik img{display:block;max-width:100%;margin:0 0 4px}
+.grafik-tabelle{margin:2px 0 8px;font-size:13.5px;color:var(--txt)}
+.grafik-tabelle>summary{display:inline-flex;align-items:center;min-height:28px;padding:2px 10px;border:1.5px solid var(--line2);border-radius:999px;background:#fff;font:700 13px var(--sans);color:var(--ink);cursor:pointer}
+.grafik-tabelle>summary:focus-visible{outline:3px solid var(--blaud);outline-offset:2px}
+.grafik-tabelle[open]>summary{margin-bottom:6px}
+.grafik-tabelle p{margin:4px 0}
+.lp-g-hinweis{color:var(--mute)}
+.lp-g-rollen{max-width:100%;overflow-x:auto}
+.lp-grafik ul{margin:4px 0 6px;padding-left:20px}
+.lp-g-tab{border-collapse:collapse;margin:6px 0 10px;font:12.5px/1.4 var(--sans);font-variant-numeric:tabular-nums}
+.lp-g-tab caption{text-align:left;font-weight:700;padding:2px 0 4px;color:var(--ink)}
+.lp-g-tab th,.lp-g-tab td{border:1px solid var(--line2);padding:2px 8px;text-align:right;white-space:nowrap}
+.lp-g-tab th[scope=row],.lp-g-tab thead th:first-child{text-align:left}
+.lp-g-tab thead th{background:#FBF6EE;white-space:normal;vertical-align:bottom;min-width:4em}
+.k-log .grafik-tabelle,.plot-tabelle .grafik-tabelle{margin:4px 0}
+@media (pointer:coarse){.grafik-tabelle>summary{min-height:44px;padding:4px 14px}}
 
 /* Fortschritt rechts */
 .fortschritt{position:sticky;top:var(--kopf);align-self:start;height:calc(100vh - var(--kopf));overflow:auto;padding:22px 16px 20px 10px;font-size:14.5px}
@@ -274,10 +309,16 @@ body.ap-offen .ap-auf{display:none}
 .vorschau p{margin:8px 0}
 
 .unten{display:flex;flex-direction:column;min-height:0;position:relative}
-.k-reiter{flex-wrap:wrap;display:flex;gap:2px;align-items:center;padding:4px 8px 0;border-bottom:2px solid var(--line);background:#FBF6EE;flex:none}
-.k-reiter [role=tab]{border:0;background:none;padding:5px 12px;font-weight:800;font-size:13.5px;color:var(--mute);border-bottom:3px solid transparent;margin-bottom:-2px}
+.k-kopf{display:flex;align-items:center;gap:4px;padding:4px 4px 0 8px;border-bottom:2px solid var(--line);background:#FBF6EE;flex:none}
+.k-reiter{display:flex;gap:2px;align-items:center;flex:0 1 auto;min-width:0;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch;margin-bottom:-2px}
+.k-reiter::-webkit-scrollbar{display:none}
+.k-reiter [role=tab]{flex:none;white-space:nowrap;border:0;background:none;padding:5px 12px;font-weight:800;font-size:13.5px;color:var(--mute);border-bottom:3px solid transparent}
+.k-reiter [role=tab]:hover{color:var(--ink)}
 .k-reiter [role=tab][aria-selected=true]{color:var(--ink);border-color:var(--lila)}
-.r-status{margin-left:auto;font-size:12.5px;color:var(--mute);padding-right:6px}
+.k-zahl{font-weight:700;color:var(--mute)}
+.k-zahl:empty{display:none}
+.k-reiter [aria-selected=true] .k-zahl{color:inherit}
+.r-status{margin-left:auto;font-size:12.5px;color:var(--mute);padding:0 4px 2px;min-width:0;flex:0 1000 auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .r-status.bereit{color:var(--gruend);font-weight:700}
 .k-konsole{flex:1;display:flex;flex-direction:column;min-height:0}
 .k-log{flex:1;overflow:auto;padding:8px 14px;font:13px/1.5 var(--mono);font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0;background:#FDFBF7}
@@ -290,14 +331,7 @@ body.ap-offen .ap-auf{display:none}
 .k-eingabe textarea{flex:1;border:0;outline:none;resize:none;font:13.5px/1.7 var(--mono);padding:3px 0;max-height:9em;background:transparent;color:var(--ink)}
 .k-eingabe textarea:focus-visible{box-shadow:0 2px 0 var(--blaud)}
 .k-eingabe .knopf{font-size:13.5px;padding:3px 12px}
-.k-env,.k-plots{flex:1;overflow:auto;padding:6px 12px 10px}
-.k-env table{width:100%;border-collapse:collapse;font-size:13.5px}
-.k-env th{text-align:left;font-size:12px;letter-spacing:.05em;text-transform:uppercase;color:var(--mute);border-bottom:1.5px solid var(--line);padding:4px 6px}
-.k-env td{padding:5px 6px;border-bottom:1px solid var(--line);vertical-align:top}
-.k-env td:first-child{font:700 13px var(--mono);color:var(--ink);white-space:nowrap}
-.k-env td:nth-child(2){white-space:nowrap}
-.k-env td:nth-child(3){font:12.5px var(--mono);color:var(--txt);word-break:break-word}
-.k-env tr.neu td{animation:neu 1.6s ease-out}
+.k-plots{flex:1;overflow:auto;padding:6px 12px 10px}
 @keyframes neu{from{background:var(--gelb)}to{background:transparent}}
 .art-chip{font-size:12px;font-weight:800;border-radius:999px;padding:0 8px}
 .art-chip.Daten{background:var(--blauh);color:var(--blaud)}.art-chip.Grafik{background:var(--k);color:var(--kd)}
@@ -335,19 +369,6 @@ body.ap-offen .ap-auf{display:none}
 .rahmen>.sitzungen{grid-column:1}.rahmen>.kapitel{grid-column:2}.rahmen>.fortschritt{grid-column:3}
 .jc .bilder img{max-width:min(100%,520px)!important}
 
-/* v3: Environment fest unter dem Journal-Kopf */
-.j-env{border-bottom:2px solid var(--line2);background:#FBF8F3;padding:6px 16px 8px;max-height:150px;overflow:auto;flex:none}
-.j-env-kopf{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:2px}
-.j-env-kopf h3{font-size:14.5px;color:var(--ink)}
-.j-env-kopf .env-erkl{margin:0 auto 0 0;font-size:12.5px}
-.j-env-kopf .klein-knopf{font-size:12px;padding:1px 8px}
-.j-env table{width:100%;border-collapse:collapse;font-size:13px}
-.j-env th{text-align:left;font-size:11.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--mute);border-bottom:1.5px solid var(--line);padding:2px 6px}
-.j-env td{padding:3px 6px;border-bottom:1px solid var(--line);vertical-align:top}
-.j-env td:first-child{font:700 12.5px var(--mono);color:var(--ink);white-space:nowrap}
-.j-env td:nth-child(2){white-space:nowrap}
-.j-env td:nth-child(3){font:12px var(--mono);color:var(--txt);word-break:break-word}
-.j-env tr.neu td{animation:neu 1.6s ease-out}
 
 /* Variablen-Suche */
 .k-vars{flex:1;overflow:auto;padding:8px 12px 10px}
@@ -401,7 +422,7 @@ body.ap-offen .ap-auf{display:none}
 .unten-klapp{border:0;background:none;font-size:15px;color:var(--mute);padding:2px 8px}
 .arbeitsplatz.unten-zu{grid-template-rows:minmax(0,1fr) auto}
 .arbeitsplatz.unten-zu .unten>[role=tabpanel]{display:none!important}
-.ap-zurueck,.ap-jetzt{display:none}
+.ap-zurueck{display:none}
 .mini-fortschritt{display:none}
 
 /* Schmalere Bildschirme (iPad quer): Fortschritt wird zur Kopfzeile, sobald der Arbeitsplatz offen ist */
@@ -429,7 +450,6 @@ body.ap-offen .ap-auf{display:none}
   .arbeitsplatz{border-left:0}
   .ap-zurueck{display:inline-block;border:2px solid var(--ink);background:#fff;color:var(--ink);border-radius:10px;padding:4px 12px;font-weight:800;font-size:14px;order:-1}
   .ap-zu{display:none}
-  .ap-jetzt{display:block;margin:0}
   .j-kopf h2{font-size:16px}
   .kapitel{padding:18px 16px 90px}
 }
@@ -442,7 +462,6 @@ body.ap-offen .ap-auf{display:none}
   .k-reiter [role=tab]{padding:9px 14px}
 }
 @media (max-height:900px){
-  .j-env{max-height:92px}
   .j-kopf{padding-top:6px;padding-bottom:4px}
   .j-leiste{padding-bottom:5px}
   .j-status{display:none}
@@ -493,13 +512,8 @@ pre,code,kbd,textarea,.wk-back,.wk-nr,.k-log,.einfuegen button,.jc-kopf .lbl{fon
 .ac-detail span{font-size:11.5px;color:var(--mute)}
 .ac-sig{border-top:0}
 
-/* v7: Environment und History wie RStudio aufgebaut, im Look des Statistikatlas (Baukasten) */
-.rs-env{padding:0;max-height:34vh;display:flex;flex-direction:column;background:#fff;font-family:var(--sans);border-bottom:2px solid var(--line)}
-.rs-env>[role=tabpanel]{display:flex;flex-direction:column;min-height:0;flex:1}
-.rs-tabs{display:flex;gap:2px;align-items:center;background:#FBF6EE;border-top:2px solid var(--line);border-bottom:2px solid var(--line);padding:4px 10px 0;flex:none}
-.rs-tabs [role=tab]{border:0;background:none;padding:5px 12px;font:800 13.5px/1.3 var(--sans);color:var(--mute);border-bottom:3px solid transparent;margin-bottom:-2px;border-radius:0}
-.rs-tabs [role=tab][aria-selected=true]{color:var(--ink);border-bottom-color:var(--gruen)}
-.rs-tabs [role=tab]:hover{color:var(--ink)}
+/* v7: Environment und History wie RStudio aufgebaut, im Look des Statistikatlas (Baukasten); seit v21 als Reiter im unteren Bereich */
+.k-env,.k-hist{flex:1;display:flex;flex-direction:column;min-height:0;background:#fff;font-family:var(--sans)}
 .rs-leiste{display:flex;gap:6px;align-items:center;padding:6px 10px;border-bottom:1.5px solid var(--line);background:#fff;flex:none;font-size:12.5px}
 .rs-ikon{width:30px;height:28px;border:1.5px solid var(--line2);border-radius:9px;background:#fff;padding:0;display:grid;place-items:center;box-shadow:0 2px 0 var(--line)}
 .rs-ikon:hover{border-color:#9a8f80;background:var(--paper)}
@@ -566,45 +580,27 @@ body:not(.ap-offen) .viewer{right:0}
 .rs-view-tab thead th small{display:block;font:italic 12px/1.3 var(--sans);color:var(--kd);max-width:170px;white-space:normal}
 .rs-view-tab .rn{color:var(--mute);background:var(--side);position:sticky;left:0;text-align:right;font-family:var(--sans);font-size:12px}
 .rs-view-tab thead .rn{z-index:2}
-.rs-view-tab td.na{color:#b0a796;font-style:italic}
+.rs-view-tab td.na{color:#756b5f;font-style:italic} /* fehlender Wert: blass, aber 5,1:1 (Stufe 4) */
 .rs-view-tab tbody tr:nth-child(even) td{background:var(--paper)}
 .rs-view-tab tbody tr:hover td{background:var(--gelbh)}
 
 /* v7: Verstehen-Reiter */
 body.reiter-verstehen #mini-fortschritt{visibility:hidden}
-.rs-env *,.viewer *{font-variant-ligatures:none!important;font-feature-settings:"liga" 0,"calt" 0!important}
+.k-env *,.k-hist *,.viewer *{font-variant-ligatures:none!important;font-feature-settings:"liga" 0,"calt" 0!important}
 @media (max-width:1023px){
   .viewer{right:0!important;left:0;z-index:50;border-right:0}
 }
 
-/* v8: Ziehgriffe zum Größerziehen (Konsole/Plots/Help, Environment) */
+/* v8: Ziehgriff zum Größerziehen des unteren Bereichs (Konsole, Environment, History, Plots, Help) */
 .zieh{flex:none;height:12px;display:grid;place-items:center;cursor:row-resize;touch-action:none;background:transparent;position:relative;z-index:3}
 .zieh span{width:44px;height:5px;border-radius:999px;background:var(--line2);transition:background .15s,width .15s}
 .zieh:hover span,.zieh:focus-visible span,.zieh.zieht span{background:var(--k2);width:64px}
 .zieh:focus-visible{outline-offset:-3px}
 .zieh-unten{position:absolute;left:0;right:0;top:-8px}
-.zieh-env{margin:-6px 0 -6px}
-.arbeitsplatz.env-fest .rs-env{height:var(--env-h);max-height:none}
 body.zieht-gerade{cursor:row-resize;user-select:none}
 body.zieht-gerade iframe{pointer-events:none}
 @media (pointer:coarse){.zieh{height:22px}.zieh-unten{top:-12px}.zieh span{width:56px;height:6px}}
 
-/* v11: Auftragskarte im Arbeitsplatz (nur schmal, < 1024 px) */
-.auftrag{flex:none;background:var(--gelbh);border-bottom:2px solid #E0C46A;padding:4px 8px 6px}
-.af-kopf{display:flex;align-items:center;gap:6px}
-.af-pfeil{flex:none;width:40px;height:40px;border-radius:10px;border:2px solid #E0C46A;background:#fff;font:700 22px/1 var(--sans);color:var(--ink)}
-.af-pfeil:disabled{opacity:.35}
-.af-titel{flex:1;min-width:0;display:flex;align-items:center;gap:8px;text-align:left;border:0;background:none;padding:4px 2px;font-size:15px;color:var(--ink);min-height:40px}
-.af-titel .st.s{width:30px;height:22px;font-size:12px}
-.af-text{flex:1;min-width:0;line-height:1.3}
-.af-ok{color:var(--gruend);font-weight:800}
-.af-auf{flex:none;transition:transform .2s;color:var(--gelbd)}
-.auftrag.offen .af-auf{transform:rotate(180deg)}
-.af-inhalt{max-height:4.6em;overflow:hidden;position:relative;font-size:15.5px;padding:0 4px;-webkit-mask-image:linear-gradient(#000 55%,transparent);mask-image:linear-gradient(#000 55%,transparent)}
-.auftrag.offen .af-inhalt{max-height:min(46vh,520px);overflow:auto;-webkit-mask-image:none;mask-image:none;background:#fff;border-radius:12px;padding:6px 10px;margin-top:4px;border:1.5px solid var(--line)}
-.af-inhalt .schritt{padding:0;border:0;margin:0;list-style:none}
-.af-inhalt .s-nr,.af-inhalt .s-kopf h3{display:none}
-.af-inhalt .cb{margin-top:8px}
 /* Mit offenem Journal: neben dem Journal nur so breit, wie Platz ist; unter 1280 px (Journal als Überlagerung) über dem Journal */
 body.ap-offen .mehr-panel{width:min(470px,calc(100vw - var(--dock-w) - 30px))}
 @media (max-width:1279px){
@@ -628,14 +624,7 @@ body.ap-offen .mehr-panel{width:min(470px,calc(100vw - var(--dock-w) - 30px))}
 .einfuegen::-webkit-scrollbar{display:none}
 .einfuegen button{flex:none}
 .kuerzel{flex:none;margin-left:0}
-#k-einfuegen,.k-konsole>.einfuegen{padding:4px 8px}
-/* Environment: Zähler und Einklappen */
-.rs-tabs{align-items:center}
-.env-zahl{margin-left:auto;font:700 12px var(--sans);color:var(--mute);padding:0 4px}
-.env-klapp{border:0;background:none;color:var(--mute);font-size:15px;padding:2px 8px;min-height:28px}
-.arbeitsplatz.env-zu .rs-env>[role=tabpanel]{display:none!important}
-.arbeitsplatz.env-zu .rs-env{max-height:none;height:auto!important}
-.arbeitsplatz.env-zu #zieh-env{display:none}
+#k-einfuegen,.k-konsole>.einfuegen{padding:4px 8px;flex:none}   /* in der Konsole nicht in die Höhe wachsen (Spalte); flex:1 gilt nur in der Journal-Werkzeugzeile */
 @container ap (max-width:620px){
   .rs-drop,.rs-trenn{display:none}
   .rs-such{width:90px}
@@ -647,15 +636,15 @@ body.ap-offen .mehr-panel{width:min(470px,calc(100vw - var(--dock-w) - 30px))}
   .j-modus button{padding:3px 8px;font-size:12.5px}
 }
 /* Bildschirmtastatur offen (iPad): nur noch Journal und Eingabe */
-body.tastatur .rs-env>[role=tabpanel],body.tastatur #zieh-env,body.tastatur .af-inhalt{display:none!important}
 body.tastatur .arbeitsplatz:not(:has(.unten :focus)) .unten>[role=tabpanel]{display:none!important}
 body.tastatur .arbeitsplatz:not(:has(.unten :focus)){grid-template-rows:minmax(0,1fr) auto}
-/* v12: Auftragskarte zugeklappt = der ganze Arbeitsauftrag gut lesbar, aufgeklappt = alles mit Vorlage und Fragen */
-.af-titel{font-size:16px}
-.auftrag:not(.offen) .af-inhalt{max-height:none;overflow:visible;-webkit-mask-image:none;mask-image:none;padding:0 6px 2px 48px}
-.auftrag:not(.offen) .af-inhalt .schritt:has(>.s-text)>:not(.s-text){display:none}
-.auftrag:not(.offen) .af-inhalt .schritt:not(:has(>.s-text)){max-height:7em;overflow:hidden;-webkit-mask-image:linear-gradient(#000 60%,transparent);mask-image:linear-gradient(#000 60%,transparent)}
-.auftrag:not(.offen) .af-inhalt .s-text{margin:0;font-size:16px;line-height:1.45;color:var(--ink)}
+/* Tippen in der Konsole bei offener Tastatur (iPad, v. a. quer: nur gut 260 px sichtbar): Das Journal darüber tritt zurück,
+   die Konsole bekommt den ganzen sichtbaren Bereich; der Hinweis oben in der Konsole entfällt, Ausgabe und Eingabe bleiben. */
+body.tastatur .arbeitsplatz:has(.unten :focus){grid-template-rows:minmax(0,1fr)}
+body.tastatur .arbeitsplatz:has(.unten :focus)>.journal,
+body.tastatur .arbeitsplatz:has(.unten :focus) .zieh-unten,
+body.tastatur .arbeitsplatz:has(.unten :focus) .k-log>.info:first-child{display:none!important}
+body.tastatur .arbeitsplatz:has(.unten :focus) .unten{height:auto;min-height:0}
 /* v12: bis 1439 px mit offenem Journal: Fortschritt als Kopfzeile, damit die Aufgabe Platz hat */
 @media (max-width:1439px){
   body.ap-offen{--rechts:0px}
@@ -667,11 +656,6 @@ body.tastatur .arbeitsplatz:not(:has(.unten :focus)){grid-template-rows:minmax(0
 .einfuegen.weiter{-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent);mask-image:linear-gradient(90deg,#000 88%,transparent)}
 
 /* v13: Befunde der Plattform-Prüfung */
-/* kurze Bildschirme (Laptops mit Skalierung): Environment knapper, damit das Journal Platz behält */
-@media (max-height:800px){
-  .arbeitsplatz .rs-env{max-height:110px}
-  .arbeitsplatz:not(.unten-zu) .rs-env{max-height:84px}
-}
 @media (max-width:1023px){
   :root{--dock-w:100vw!important}
   .arbeitsplatz{left:0;width:auto}
@@ -681,7 +665,7 @@ body.tastatur .arbeitsplatz:not(:has(.unten :focus)){grid-template-rows:minmax(0
 .zieh{-webkit-touch-callout:none;-webkit-user-select:none}
 @media (pointer:coarse){
   .ap-griff{width:20px;left:-10px;background:linear-gradient(90deg,transparent 8px,var(--line2) 8px,var(--line2) 12px,transparent 12px)}
-  .ap-zu,.rs-auf,.rs-view,.rs-ikon,.env-klapp,.unten-klapp,.jn .weg,.j-modus button,.rs-tabs [role=tab],.j-speichern summary,.af-pfeil,.rs-ansicht button{min-height:36px;min-width:36px}
+  .ap-zu,.rs-auf,.rs-view,.rs-ikon,.unten-klapp,.jn .weg,.j-modus button,.j-speichern summary,.rs-ansicht button{min-height:36px;min-width:36px}
 }
 /* Rätsel: im schmalen Aufgabenbereich (Journal offen) zwei Spalten */
 .kapitel{container-type:inline-size}
@@ -703,7 +687,7 @@ body.tastatur .arbeitsplatz:not(:has(.unten :focus)){grid-template-rows:minmax(0
   [aria-pressed=true],[role=tab][aria-selected=true],.balken div,.mf-balken span,.punkte span.f{forced-color-adjust:none;background:Highlight;color:HighlightText}
   .wk-feld{forced-color-adjust:none}
   .wk-feld textarea:focus-visible,.k-eingabe textarea:focus-visible{outline:2px solid Highlight}
-  .rs-tabs [role=tab],.k-reiter [role=tab]{border-bottom-color:Canvas}
+  .k-reiter [role=tab]{border-bottom-color:Canvas}
 }
 @media (max-height:800px){.arbeitsplatz{grid-template-rows:minmax(0,1fr) var(--unten-h,32%)}}
 
@@ -722,7 +706,6 @@ body.tastatur .arbeitsplatz:not(:has(.unten :focus)){grid-template-rows:minmax(0
   .ap-lasche{display:grid;place-items:center;position:absolute;left:-30px;top:50%;transform:translateY(-50%);width:30px;height:84px;border:2px solid var(--line2);border-right:0;border-radius:14px 0 0 14px;background:#fff;color:var(--ink);font:800 22px/1 var(--sans);box-shadow:-6px 0 14px rgba(30,45,60,.12);touch-action:none;cursor:grab;z-index:3}
   .ap-zurueck{display:inline-block;border:2px solid var(--ink);background:#fff;color:var(--ink);border-radius:10px;padding:4px 12px;font-weight:800;font-size:14px;order:-1}
   .ap-zu{display:none}
-  .ap-jetzt{display:block;margin:0}
   /* Geschlossen: senkrechte Lasche am rechten Rand statt Knopf unten */
   body:not(.ap-offen) .ap-auf{right:0;bottom:auto;top:50%;transform:translateY(-50%);writing-mode:vertical-rl;border-radius:14px 0 0 14px;border-right:0;padding:14px 8px;font-size:15px}
   body:not(.ap-offen) .ap-auf>span:first-child{writing-mode:horizontal-tb;margin-bottom:6px}
@@ -734,10 +717,6 @@ body.tastatur .arbeitsplatz:not(:has(.unten :focus)){grid-template-rows:minmax(0
 }
 @media (prefers-reduced-motion:reduce){.arbeitsplatz{animation:none}}
 
-/* v15: eigener Knopf zum Aufklappen der Schrittkarte */
-.af-mehr{display:inline-flex;align-items:center;gap:4px;margin:6px 0 2px 48px;border:2px solid #E0C46A;background:#fff;color:var(--gelbd);border-radius:999px;padding:4px 14px;font:800 14px/1.2 var(--sans);min-height:36px;box-shadow:0 2px 0 #E0C46A}
-.af-mehr:hover{background:var(--gelbh)}
-.auftrag.offen .af-mehr{margin-top:8px}
 
 /* Lernpfad: linke Leiste mit Links zu den anderen Kapiteln */
 .sitzungen li a{display:flex;gap:10px;align-items:center;color:inherit;text-decoration:none;flex:1;min-width:0}
@@ -786,7 +765,7 @@ body.ap-offen .kap-menue{display:inline-flex}
 }
 @media (forced-colors:active){.j-zw-plus{opacity:1}}
 
-/* v17: Passt der Journal-Kopf (aufgeklappte Auftragskarte, Environment) nicht in seine Zeile, scrollt das Journal als Ganzes,
+/* v17: Passt der Journal-Kopf nicht in seine Zeile, scrollt das Journal als Ganzes,
    statt unter Konsole und Plots durchzuscheinen; die Blöcke behalten eine Mindesthöhe. */
 .journal{overflow-y:auto;overscroll-behavior:contain}
 .j-inhalt{min-height:140px}
@@ -864,3 +843,77 @@ body.ap-offen .mehr-panel.breit{width:min(620px,calc(100vw - var(--dock-w) - 30p
   .bp-zu{border:1px solid ButtonText}
   .begriff-pop:focus-visible{outline:2px solid Highlight}
 }
+
+/* v21: Environment und History als Reiter unten (Konsole | Environment | History | Plots | Help), wie die Fenster in RStudio,
+   aber in einer Leiste. Das Journal oben bleibt frei. Die Reiterleiste wischt seitlich, wenn sie nicht passt. */
+.k-reiter.weiter{-webkit-mask-image:linear-gradient(90deg,#000 85%,transparent);mask-image:linear-gradient(90deg,#000 85%,transparent)}
+/* Neue Objekte, während ein anderer Reiter offen ist: Environment-Reiter leuchtet kurz auf (kein Wechsel) */
+.k-reiter [role=tab].k-neu{animation:k-neu 1.8s ease-out}
+.k-reiter [role=tab].k-neu .k-zahl{color:var(--ink)}
+@keyframes k-neu{0%,30%{background:var(--gelb);color:var(--ink)}100%{background:transparent}}
+.k-env .rs-body{min-height:0}
+.k-hist .rs-histbox{flex:1}
+@container ap (max-width:640px){
+  .k-kopf{flex-wrap:wrap;padding-left:4px;row-gap:0}
+  .k-reiter{order:1;flex:1 1 0}
+  .unten-klapp{order:2}
+  .r-status{order:3;flex:1 0 100%;margin:0;padding:1px 8px 3px;font-size:12px}
+  .k-reiter [role=tab]{padding:5px 9px}
+}
+@container ap (max-width:430px){
+  .k-reiter{gap:0}
+  .k-reiter [role=tab]{padding:5px 6px;font-size:13px}
+}
+@media (pointer:coarse){.k-reiter [role=tab]{min-height:40px}}
+@media (forced-colors:active){.k-reiter [role=tab].k-neu{forced-color-adjust:none;outline:2px solid Highlight}}
+/* Code-Blöcke scrollen in sich, statt die Seite zu verbreitern (Zeilen werden nie umgebrochen) */
+pre{max-width:100%;overflow-x:auto}
+.cb,.cb pre,.wk-editor,.wk-feld,.mehr-inhalt,.vorschau,.aufgabe,.schritt,.frei,.frei>*{min-width:0}
+.frei{grid-template-columns:auto minmax(0,1fr)}
+.frei details code{white-space:normal;overflow-wrap:anywhere}
+.s-kopf h3 .bekannt{white-space:normal}
+@media (max-width:600px){:not(pre)>code{white-space:normal;overflow-wrap:anywhere}}
+
+/* Barrierefreiheit, Stufe 1 (28.11.2026) */
+/* Sprunglinks: erst sichtbar, wenn sie den Fokus haben */
+.sprung{position:fixed;left:12px;top:-80px;z-index:100;background:#fff;color:var(--ink);border:2px solid var(--ink);border-radius:10px;padding:8px 14px;font-weight:800;text-decoration:none;box-shadow:0 6px 18px rgba(30,45,60,.18)}
+.sprung:focus{top:8px}
+.sprung+.sprung:focus{left:150px}
+#inhalt:focus{outline:none}
+#j-titel:focus:not(:focus-visible),.wk-aus-titel:focus:not(:focus-visible){outline:none}
+/* Kontrast: Das Grau #6E7882 der Atlas-Bilder hat auf Weiß nur 4,49:1; im Lernpfad dunkler (Atlas-Seite unverändert) */
+body .chapter .s2-mass,body .chapter .s2-kopf small{color:#5F6A74}
+body .chapter .s11-pfeil .zurueck{color:#5F6A74;opacity:1}
+body .chapter .s2-aufkleber.blass{opacity:.8} /* fehlender Wert: bleibt blasser, aber mit 5,3:1 statt 3,0:1 */
+/* Ziele mindestens 24 × 24 px (WCAG 2.5.8) */
+.kuerzel summary{display:inline-flex;align-items:center;justify-content:center;min-width:24px;min-height:24px}
+.jn .weg,.jc-kopf button.weg{min-width:24px;min-height:24px}
+.j-zw-plus{width:24px;height:24px}
+/* Finger: kleine Knöpfe auf 44 px (✕, ?, Reiter, Umschalter) */
+@media (pointer:coarse){
+  .zu,.ap-zu,.weg,.jn .weg,.jc-kopf button.weg,.bp-zu,.rs-ikon,.rs-auf,.rs-view,.unten-klapp,.j-zw-plus,.viewer-kopf .zu,.mehr-kopf .zu,.einfuegen .ins-undo{min-width:44px;min-height:44px}
+  .knopf,.klein-knopf,.mehr-knopf,.cb-kopf button,.jc-kopf button,.j-plus,.ins-frei,.wahl button,.einfuegen button,.j-modus button,.rs-ansicht button,.ap-zurueck,.kap-menue,.j-speichern summary,.kuerzel summary,.reiter [role=tab],.k-reiter [role=tab],.j-zw-wahl button,.h-leiste button,.viewer-leiste button,.plot-nav button{min-height:44px}
+  .app-reiter a{display:inline-flex;align-items:center;min-height:44px}
+  .frage .radios label,.erledigt{min-height:44px;display:inline-flex;align-items:center;gap:8px}
+  .jn textarea{padding-right:50px}
+  /* Auswahllisten: Safari/WebKit übergeht min-height bei nativen select, achtet aber auf height (Stufe 3, WebKit-Test 28.11.2026) */
+  select:not([multiple]):not([size]){height:44px}
+}
+/* iPad: Safari zoomt beim Fokus auf ein Feld mit Schrift unter 16 px hinein. Darum auf Touch alle Felder mindestens 16 px;
+   der Code-Editor (Feld und Hervorhebung dahinter, Zeilennummern) und die Konsole bekommen dieselbe Größe, sonst verrutscht die Hervorhebung. */
+@supports (-webkit-touch-callout:none){
+  input,select,textarea,.wk-back,.wk-nr,.k-eingabe .prompt{font-size:16px!important}
+}
+@media (pointer:coarse){
+  input,select,textarea,.wk-back,.wk-nr,.k-eingabe .prompt{font-size:16px!important}
+}
+
+/* Barrierefreiheit Stufe 4 (28.11.2026): übrige Funktionen von Lernpfad und Lernjournal */
+.ap-griff:focus-visible{outline:3px solid var(--blaud);outline-offset:-3px;background:var(--k2)}
+.datei-hinweis.fehler{border-color:#C2410C}
+.datei-hinweis.fehler #datei-text{color:#7C2D12;font-weight:700}
+.jc-kopf h4.lbl,.jc-kopf .lbl{margin:0}
+.h-tab th.h-name{font-weight:inherit;text-align:left;vertical-align:top;padding:4px 6px;border-bottom:1px solid var(--line)}
+/* Links in der Help (Pakete, Vignetten, Hilfeseiten): mindestens 24 px hoch, auf Touch 44 px (WCAG 2.5.8; Stufe 4, gefunden mit R) */
+.h-link{min-height:24px}
+@media (pointer:coarse){.h-link{min-height:44px}}

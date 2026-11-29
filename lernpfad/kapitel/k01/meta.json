@@ -1,24 +1,62 @@
 {
   "nr": 1,
   "titel": "Einstieg",
-  "leitfrage": "Wie kommt der ALLBUS in R, und wie findest du darin die Frage, die dich interessiert?",
+  "leitfrage": "Wie sind die Daten des ALLBUS aufgebaut, und wie findest du darin die Frage, die dich interessiert?",
   "ziele": [
-    "in RStudio die vier Fenster unterscheiden: Wo schreibe ich Code, wo antwortet R, wo sehe ich meine Daten?",
-    "ein Projekt anlegen und die ALLBUS-Datei so ablegen, dass R sie findet",
-    "den Startblock lesen und ausführen: Pakete laden, die Datei einlesen und unter dem Namen <code>allbus</code> ablegen",
-    "eine Zeile R lesen: Objekt, Pfeil <code>&lt;-</code>, Funktion, Argumente, Text in Anführungszeichen",
-    "mit <code>find_var()</code> Variablen suchen und erklären, warum „kein Treffer“ nicht „gibt es nicht“ heißt und ein Treffer noch nicht passen muss",
-    "mit dem Codebuch (<code>codebook()</code>) und einem ersten Blick in <code>frequency()</code> lesen, was eine Variable misst: Variablenlabel, Codes, Wertelabels, fehlende Werte",
-    "sagen, wem eine Frage gestellt wurde und wie viele gültig geantwortet haben",
-    "eine Fehlermeldung lesen und die häufigsten Fehler selbst beheben"
+    "<b>Verstehen:</b> den ALLBUS als Datenmatrix lesen: Jede Zeile ist eine befragte Person (ein Fall), jede Spalte eine Variable, in jeder Zelle steht ein Wert, gespeichert als Code mit Wertelabel; wissen, dass die Befragten eine Stichprobe sind, die für viel mehr Menschen sprechen soll (die Grundgesamtheit)",
+    "<b>Verfahren:</b> von einer Idee zur passenden Variable kommen: in Variablennamen und Variablenlabels suchen und anders suchen, wenn nichts kommt; eine Variable auszählen und gültige Antworten von fehlenden Werten trennen",
+    "<b>Deuten und berichten:</b> entscheiden und begründen, ob eine Variable misst, was du meinst; sagen, wem eine Frage gestellt wurde und wie viele gültig geantwortet haben; in Übung 3 eine Variable in einem Satz beschreiben",
+    "<b>Voraussetzungen und Grenzen:</b> wissen, dass „kein Treffer“ nicht „gibt es nicht“ heißt und ein Treffer noch nicht passt; „nicht gefragt“ (TNZ) von „gefragt, aber keine Antwort“ unterscheiden; die Zahlen sind ungewichtet und gelten zuerst für die Befragten",
+    "<b>Werkzeug in R:</b> eine Zeile lesen (Funktion und Argumente), die Größe einer Tabelle im Environment ablesen, <code>find_var()</code> und <code>frequency()</code> im Lernjournal, eine Variable mit <code>codebook()</code> nachschlagen; in den Übungen R als Taschenrechner und Ablegen mit <code>&lt;-</code> (Objekt), RStudio mit Projekt und Startblock (<code>library()</code>, <code>read_spss()</code>), das ganze Codebuch mit <code>codebook(allbus)</code> und Fehlermeldungen lesen"
   ],
-  "bekannt": "Variable, Fall und Wert aus Methoden Ia; im Sommer hast du 30 Blobs von Hand ausgezählt. R ist neu: Alles, was du hier brauchst, wird Schritt für Schritt eingeführt.",
+  "bekannt": "nichts; hier fängst du an. Auch R ist neu: Alles, was du brauchst, wird Schritt für Schritt eingeführt.",
   "content": "s01",
   "ersetzungen": [
-    ["In der Code-Werkstatt hier auf der Seite ist das schon für dich erledigt.", "Hier ist das schon erledigt: Der Startblock steht ganz oben in deinem Lernjournal."],
-    ["In der Werkstatt steht ‚Error in‘ statt ‚Fehler in‘;", "Im Lernjournal steht nur ‚Fehler:‘, ohne Funktion;"],
-    ["Du arbeitest hier in der Werkstatt.", "Du arbeitest hier im Lernjournal."],
-    ["zeigt Thema 3.", "zeigt Verstehen zu Aufgabe 3."]
+    [
+      "In der Code-Werkstatt hier auf der Seite ist das schon für dich erledigt.",
+      "Hier ist das schon erledigt: Der Startblock steht ganz oben in deinem Lernjournal."
+    ],
+    [
+      "In der Werkstatt steht ‚Error in‘ statt ‚Fehler in‘;",
+      "Im Lernjournal steht nur ‚Fehler:‘, ohne Funktion;"
+    ],
+    [
+      "Du arbeitest hier in der Werkstatt.",
+      "Du arbeitest hier im Lernjournal."
+    ],
+    [
+      "(Vorweg: R lesen)",
+      "(Werkzeug: R lesen)"
+    ],
+    [
+      "zeigt Thema 3.",
+      "zeigt Verstehen zu Aufgabe 3."
+    ]
   ],
-  "begriffe": ["datenmatrix","fall","variable","wert","auspraegung","objekt","funktion","argument","paket","variablenlabel","code","wertelabel","codebuch","fehlende-werte","tnz","gueltige-werte","validitaet","operationalisierung","konsole","skript","environment","stichprobe","erhebungsweg"]
+  "begriffe": [
+    "datenmatrix",
+    "fall",
+    "variable",
+    "wert",
+    "code",
+    "wertelabel",
+    "codebuch",
+    "fehlende-werte",
+    "gueltige-werte",
+    "tnz",
+    "stichprobe",
+    "grundgesamtheit",
+    "variablenlabel",
+    "validitaet",
+    "operationalisierung",
+    "auspraegung",
+    "objekt",
+    "funktion",
+    "argument",
+    "paket",
+    "konsole",
+    "skript",
+    "environment",
+    "erhebungsweg"
+  ]
 }

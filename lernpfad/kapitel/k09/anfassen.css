@@ -1,0 +1,59 @@
+/* Kapitel 9, „Zum Anfassen“ (anfassen.tsx, Kursplan 26.11.2026): nur die Zeichen dieses Kapitels. Rahmen, Knöpfe, Regler, Achsen, Punkte (af-punkt a)
+   und Fokusring kommen aus dem Baukasten (lernpfad/react/anfassen/anfassen.css). Farben wie die Bilder in Verstehen (s09/figures):
+   eigene Gerade dunkel gestrichelt, beste Gerade grün, Mittelwert grau gepunktet, Residuen und Quadrate orange.
+   Formen tragen die Bedeutung mit: gestrichelt / durchgezogen / gepunktet, senkrechte Linie, Quadrat. */
+.af-svg .k9-du{stroke:#1E2D3C;stroke-width:2.5;stroke-dasharray:8 6;stroke-linecap:round;fill:none}
+.af-svg .k9-beste{stroke:#2f7a4f;stroke-width:3.5;stroke-linecap:round;fill:none}
+.af-svg .k9-mittel{stroke:#5F6A74;stroke-width:3;stroke-dasharray:1 5;stroke-linecap:round;fill:none}
+.af-svg .k9-residuum{stroke:#c97b55;stroke-width:2.5}
+.af-svg .k9-residuum.dick{stroke-width:4.5}
+.af-svg .k9-quadrat{fill:#F0A27E;fill-opacity:.24;stroke:#c97b55;stroke-width:1}
+.af-svg .k9-erklaert{stroke:#2f7a4f;stroke-width:4.5;stroke-dasharray:6 3}
+.af-svg .k9-gesamt{fill:none;stroke:#1E2D3C;stroke-width:1.8}
+.af-svg .k9-ring{fill:none;stroke:#1E2D3C;stroke-width:1.8;stroke-dasharray:3 3}
+.af-svg .k9-b0{fill:#2f7a4f;stroke:#fff;stroke-width:1.5}
+.af-svg .k9-dreieck{fill:none;stroke:#1E2D3C;stroke-width:1.6}
+.af-svg .k9-punkt,.af-svg .k9-residuum,.af-svg .k9-quadrat,.af-svg .k9-du,.af-svg .k9-beste,.af-svg .k9-mittel{pointer-events:none}
+/* Griffe der eigenen Geraden: weißer Knopf mit dunklem Rand, große Trefferfläche, senkrecht ziehen (kein Scrollen auf dem Griff) */
+.af-svg .k9-griff-knopf{fill:#fff;stroke:#1E2D3C;stroke-width:3}
+.af-svg .k9-griff-ziel{fill:transparent;cursor:ns-resize;touch-action:none}
+.af-svg .k9-spalte{fill:transparent;cursor:pointer}
+/* Balken der Quadratsummen */
+.af-svg .k9-balken.du{fill:#F0A27E;fill-opacity:.55;stroke:#c97b55;stroke-width:1.2}
+.af-svg .k9-balken.beste{fill:#8FCBA6;stroke:#2f7a4f;stroke-width:1.2}
+.af-svg .k9-balken.mittel{fill:#cfd5da;stroke:#5F6A74;stroke-width:1.2}
+.af-svg .k9-gespart{fill:none;stroke:#5F6A74;stroke-width:1.2;stroke-dasharray:4 3}
+.af-svg .k9-klammer{fill:none;stroke:#2f7a4f;stroke-width:2}
+.af-legende .k9-du,.af-legende .k9-beste,.af-legende .k9-mittel{fill:none}
+.af-svg .k9-beste.verlaengert{stroke-dasharray:2 5;stroke-width:3}
+.af-svg .af-gitter.k9-gitter-fein{stroke:#F6F0E7}
+/* Quadrate der zweiten Linie blass dahinter (Aufgabe 2, Teil 2) */
+.af-svg .k9-quadrat.geist{fill:#cfd5da;fill-opacity:.35;stroke:#8a939c;stroke-dasharray:3 2}
+/* Das Band (Form und Klasse af-band wie im Baukasten): grau um den Mittelwert, grün um die Gerade */
+.af-svg .af-band.k9-band.mittel{fill:#e9ecef;fill-opacity:.7;stroke:#5F6A74;stroke-width:1.5;stroke-dasharray:5 4}
+.af-svg .af-band.k9-band.gerade{fill:#CDEFD9;fill-opacity:.7;stroke:#2f7a4f;stroke-width:1.5;stroke-dasharray:5 4}
+.af-svg .k9-band{pointer-events:none}
+/* Durchschnittsquadrate: Fläche = Varianz, Seite = Standardabweichung bzw. typischer Fehler */
+.af-svg .k9-flaeche.mittel{fill:#cfd5da;stroke:#5F6A74;stroke-width:1.8}
+.af-svg .k9-flaeche.beste{fill:#8FCBA6;stroke:#2f7a4f;stroke-width:1.8}
+.af .k9-richtig{font-weight:800;color:#2f7a4f;margin-left:4px}
+.af .af-wahl.k9-lang label{border-radius:12px}
+
+@media (forced-colors:active){
+  .af-svg .k9-du,.af-svg .k9-gesamt,.af-svg .k9-ring,.af-svg .k9-dreieck{stroke:CanvasText}
+  .af-svg .k9-beste,.af-svg .k9-erklaert,.af-svg .k9-klammer{stroke:Highlight}
+  .af-svg .k9-mittel{stroke:GrayText}
+  .af-svg .k9-residuum{stroke:CanvasText}
+  .af-svg .k9-quadrat{fill:none;stroke:CanvasText}
+  .af-svg .k9-b0{fill:Highlight;stroke:Canvas}
+  .af-svg .k9-griff-knopf{fill:Canvas;stroke:CanvasText}
+  .af-svg .k9-balken.du,.af-svg .k9-balken.mittel{fill:Canvas;stroke:CanvasText}
+  .af-svg .k9-balken.beste{fill:Highlight;stroke:CanvasText}
+  .af-svg .k9-gespart{stroke:CanvasText}
+  .af-svg .k9-quadrat.geist{fill:none;stroke:GrayText}
+  .af-svg .af-band.k9-band.mittel{fill:none;stroke:GrayText}
+  .af-svg .af-band.k9-band.gerade{fill:none;stroke:Highlight}
+  .af-svg .k9-flaeche.mittel{fill:Canvas;stroke:CanvasText}
+  .af-svg .k9-flaeche.beste{fill:Highlight;stroke:CanvasText}
+  .af .k9-richtig{color:CanvasText}
+}

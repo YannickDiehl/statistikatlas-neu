@@ -3,15 +3,15 @@
   "titel": "Regression vertiefen",
   "leitfrage": "Was bleibt von einem Zusammenhang, wenn man mehr berücksichtigt?",
   "ziele": [
-    "eine lineare Regression mit mehreren Prädiktoren rechnen und Gruppen als Dummyvariablen mit einer Referenzgruppe ins Modell nehmen",
-    "einen Regressionskoeffizienten B in einem Modell mit mehreren Prädiktoren als „bei gleichen Werten der anderen Prädiktoren“ lesen und erklären, warum sich B ändert, wenn ein zweiter Prädiktor dazukommt",
-    "B einer Dummyvariable als Unterschied zur Referenzgruppe lesen und die Konstante als Mittelwert der Referenzgruppe",
-    "Prädiktoren mit dem standardisierten Koeffizienten Beta vergleichen und R² gegen das korrigierte R² abwägen",
-    "die Voraussetzungen einer multiplen Regression nennen und prüfen: keine starke Multikollinearität (VIF), keine Dummyfalle, keine einzelnen Fälle mit großem Einfluss, ein Zusammenhang, der für alle gleich gilt oder als Interaktion ins Modell kommt; dazu, was man kontrollieren sollte und was nicht",
-    "<code>y ~ x1 + x2</code> in <code>linear_regression()</code> lesen und anpassen, mit <code>to_dummy()</code> Dummies bilden, in der Ausgabe von <code>summary()</code> Model Summary, Coefficients und Collinearity Statistics finden; <code>*</code> für eine Interaktion lesen"
+    "<b>Verstehen:</b> an einem Beispiel selbst sehen, was <b>kontrollieren</b> heißt: In einem Modell mit mehreren Prädiktoren gilt jedes B bei gleichen Werten der anderen; erklären, warum sich B dabei ändern kann (eine <b>Drittvariable</b>, die mit beiden zusammenhängt) und warum auch viele Kontrollen keine Ursache beweisen",
+    "<b>Verfahren:</b> eine multiple Regression aufstellen und Gruppen als <b>Dummyvariablen</b> (0/1) mit einer <b>Referenzgruppe</b> ins Modell nehmen; in den Übungsaufgaben: die Referenzgruppe wechseln, Prädiktoren mit Beta vergleichen und eine Interaktion ergänzen, wenn ein Unterschied nicht für alle gleich groß sein muss",
+    "<b>Deuten und berichten:</b> Brutto- und Nettoeffekt unterscheiden; das B einer Dummyvariable als Unterschied zur Referenzgruppe lesen (bei zwei Gruppen der Unterschied der beiden Mittelwerte aus Sitzung 7) und die Konstante als ihren Mittelwert; mit dem Konfidenzintervall jedes B sagen, wie sicher ein Unterschied ist; im Bericht sagen, was konstant gehalten wurde",
+    "<b>Voraussetzungen und Grenzen:</b> wissen, dass kleine Gruppen breite Intervalle haben und dass eine Regression Zusammenhänge zeigt, keine Ursachen; in den Übungsaufgaben: korrigiertes R², Multikollinearität (VIF) und Dummyfalle prüfen, einflussreiche Fälle erkennen, wissen, was man kontrollieren sollte und was nicht",
+    "<b>Werkzeug in R:</b> <code>linear_regression()</code> mit mehreren Prädiktoren (<code>+</code>) und <code>summary()</code> (Model Summary, Coefficients), Dummies mit <code>to_dummy()</code>, zur Kontrolle einen Dummy mit <code>frequency()</code> auszählen; in den Übungsaufgaben Collinearity Statistics und die Interaktion mit <code>*</code>"
   ],
-  "bekannt": "der Startblock und TNZ: SPLIT (Sitzung 1), <code>filter()</code> und dass Codes oft nur Namen sind (Sitzung 2), die Standardabweichung (Sitzung 3), die Pipe <code>%&gt;%</code> und Ausreißer im Boxplot (Sitzung 4), AV und UV, <code>mutate()</code> mit <code>rec()</code>, <code>rules = \"rev\"</code> zum Umpolen und Dummyvariablen mit 0 und 1 (Sitzung 5), Gewichten mit <code>weights = wghtpew</code> und die Drittvariable (Sitzung 6), t-Test, Konfidenzintervall und p-Wert (Sitzung 7), der Index (Sitzung 8), <code>linear_regression()</code> mit <code>summary()</code>, Prädiktor, Konstante, Steigung B, Beta bei einer UV, Residuum, R², Linearität, Ausreißer und gleiche Fehlervarianz sowie die Variablen <code>demo</code> und <code>lage</code> (Sitzung 9).",
+  "bekannt": "der Startblock, <code>frequency()</code> und TNZ: SPLIT (Sitzung 1); dass Codes oft nur Namen sind (Sitzung 2); der Mittelwert (Sitzung 3); die Standardabweichung als Band, Ketten mit <code>%&gt;%</code> und <code>drop_na()</code> (Sitzung 4); AV und UV, der p-Wert und „ein Zusammenhang ist keine Ursache“ (Sitzung 5); Gewichten mit <code>weights = wghtpew</code> und das Umpolen mit <code>rec(…, rules = \"rev\")</code> in <code>mutate()</code> (Sitzung 6); der Unterschied zweier Mittelwerte, der Standardfehler und das Konfidenzintervall (Sitzung 7); <code>linear_regression()</code> mit <code>summary()</code>, Prädiktor, Konstante, Steigung B, Vorhersage und R² (Sitzung 9) sowie die Variable <code>demo</code>.",
   "content": "s10",
+  "speicher": "2",
   "ersetzungen": [
     [
       "In der Code-Werkstatt hier auf der Seite ist das schon erledigt, und jede Werkstatt beginnt mit dem frisch geladenen <code>allbus</code>.",
@@ -19,7 +19,7 @@
     ],
     [
       "<a href=\"#g4\">Grundlage 4</a>",
-      "<a href=\"#g4\">Verstehen zu Aufgabe 4</a>"
+      "<a href=\"#g4\">Verstehen zu Übung 2</a>"
     ],
     [
       "<a href=\"#g2\">Grundlage 2</a>",
@@ -35,7 +35,7 @@
     ],
     [
       "(Grundlage 3)",
-      "(Verstehen zu Aufgabe 3)"
+      "(Verstehen zu Übung 1)"
     ],
     [
       "(in 2a: 7,042 + 0,652 = 7,694, hier 7,695)",
@@ -54,5 +54,60 @@
       "{`So sieht die Ausgabe aus: Zeile 0"
     ]
   ],
-  "begriffe": ["kontrollvariable","suppression","mediator","referenzgruppe","dummyfalle","multikollinearitaet","interaktion","einfluss","bruttoeffekt","nettoeffekt","korrigiertes-r2","lineare-regression","praediktor","konstante","regressionskoeffizient","vorhersage","beta","r-quadrat","residuum","ausreisser","linear","gleiche-fehlervarianz","dummy","abhaengige-variable","unabhaengige-variable","standardabweichung","drittvariable","confounding","kausalitaet","konfidenzintervall","p-wert","signifikanzniveau","kreuztabelle","umpolen","gewichte","ausschluss","pipe","datenmatrix","fall","variable","wert","code","wertelabel","codebuch","tnz","fehlende-werte","skalenniveau","metrisch","relative-haeufigkeit","mittelwert","streuung","zusammenhang","pearson","t-test","standardfehler","skript"]
+  "begriffe": [
+    "kontrollvariable",
+    "bruttoeffekt",
+    "nettoeffekt",
+    "drittvariable",
+    "dummy",
+    "referenzgruppe",
+    "kausalitaet",
+    "standardfehler",
+    "konfidenzintervall",
+    "mittelwert",
+    "suppression",
+    "mediator",
+    "dummyfalle",
+    "multikollinearitaet",
+    "interaktion",
+    "einfluss",
+    "korrigiertes-r2",
+    "lineare-regression",
+    "praediktor",
+    "konstante",
+    "regressionskoeffizient",
+    "vorhersage",
+    "beta",
+    "r-quadrat",
+    "residuum",
+    "ausreisser",
+    "linear",
+    "gleiche-fehlervarianz",
+    "abhaengige-variable",
+    "unabhaengige-variable",
+    "standardabweichung",
+    "confounding",
+    "p-wert",
+    "signifikanzniveau",
+    "kreuztabelle",
+    "umpolen",
+    "gewichte",
+    "ausschluss",
+    "pipe",
+    "datenmatrix",
+    "fall",
+    "variable",
+    "wert",
+    "code",
+    "wertelabel",
+    "codebuch",
+    "tnz",
+    "fehlende-werte",
+    "skalenniveau",
+    "metrisch",
+    "relative-haeufigkeit",
+    "pearson",
+    "t-test",
+    "skript"
+  ]
 }

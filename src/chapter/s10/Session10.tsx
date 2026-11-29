@@ -1,4 +1,4 @@
-// Sitzung 10 „Regression vertiefen“ als Kapitel (Spec §5, Variante B): Vorweg R lesen → Thema 1–4 je Grundlage und Aufgabe → Überblick → Mitnehmen.
+// Sitzung 10 „Regression vertiefen“ als Kapitel (Spec §5, Variante B; Ziele nach „Verfahren zuerst“ 25.11.2026): Vorweg R lesen → Thema 1–4 je Grundlage und Aufgabe → Überblick → Mitnehmen.
 import { workshopUrl } from '../../domain/curriculum';
 import { ChapterLayout, Part, type TocGroup } from '../blocks/ChapterLayout';
 import { TopicHeading } from '../blocks/Foundation';
@@ -25,7 +25,7 @@ const TAKE_AWAY = [
   <>Beta vergleicht Prädiktoren in derselben Einheit. Das größte B ist nicht automatisch der stärkste Prädiktor.</>,
   <>R² steigt mit jedem Prädiktor; das korrigierte R² nur, wenn er mehr erklärt als Zufall.</>,
   <>VIF ab 10 heißt: Prädiktoren sagen fast dasselbe (Multikollinearität). Einflussreiche Fälle können B stark verschieben, vor allem in kleinen Gruppen. Gilt ein Unterschied nicht für alle, gehört eine Interaktion mit <code>*</code> ins Modell.</>,
-  <>In R: <code>linear_regression(y ~ x1 + x2, weights = wghtpew) %&gt;% summary()</code>, Dummies mit <code>to_dummy()</code>, Interaktion mit <code>*</code>.</>,
+  <>In R: <code>linear_regression(&lt;AV&gt; ~ &lt;Prädiktor 1&gt; + &lt;Prädiktor 2&gt;, weights = wghtpew) %&gt;% summary()</code>, Dummies mit <code>to_dummy()</code>, Interaktion mit <code>*</code>.</>,
 ];
 
 /** The whole session 10 chapter. Expects a `ChapterStateProvider` (sessionId 10) around it; LearningPath keeps the h2 title. */
@@ -39,12 +39,11 @@ export function Session10() {
       { href: '#ueberblick', title: 'Zum Schluss', note: 'Überblick, Wichtigstes, Selbsttest, Skript' },
     ]}
     goals={[
-      'eine lineare Regression mit mehreren Prädiktoren rechnen und Gruppen als Dummyvariablen mit einer Referenzgruppe ins Modell nehmen',
-      'einen Regressionskoeffizienten B in einem Modell mit mehreren Prädiktoren als „bei gleichen Werten der anderen Prädiktoren“ lesen und erklären, warum sich B ändert, wenn ein zweiter Prädiktor dazukommt',
-      'B einer Dummyvariable als Abstand zur Referenzgruppe lesen und die Konstante als Mittelwert der Referenzgruppe',
-      'Prädiktoren mit dem standardisierten Koeffizienten Beta vergleichen und R² gegen das korrigierte R² abwägen',
-      'die Voraussetzungen einer multiplen Regression nennen und prüfen: keine starke Multikollinearität (VIF), keine Dummyfalle, keine einzelnen Fälle mit großem Einfluss, ein Zusammenhang, der für alle gleich gilt oder als Interaktion ins Modell kommt; dazu, was man kontrollieren sollte und was nicht',
-      <><code>y ~ x1 + x2</code> in <code>linear_regression()</code> lesen und anpassen, mit <code>to_dummy()</code> Dummies bilden, in der Ausgabe von <code>summary()</code> Model Summary, Coefficients und Collinearity Statistics finden; <code>*</code> für eine Interaktion lesen</>,
+      <><b>Verstehen:</b> sehen, dass sich ein Zusammenhang ändern kann, wenn man weitere Merkmale berücksichtigt, und warum: In einem Modell mit mehreren Prädiktoren gilt jedes B bei gleichen Werten der anderen</>,
+      <><b>Verfahren:</b> eine multiple Regression aufstellen, Gruppen als Dummyvariablen mit einer Referenzgruppe ins Modell nehmen und eine Interaktion ergänzen, wenn ein Unterschied nicht für alle gleich groß sein muss</>,
+      <><b>Deuten und berichten:</b> Brutto- und Nettoeffekt unterscheiden, B einer Dummyvariable als Unterschied zur Referenzgruppe und die Konstante als ihren Mittelwert lesen, Prädiktoren mit Beta vergleichen und in einem Bericht sagen, was konstant gehalten wurde</>,
+      <><b>Voraussetzungen und Grenzen:</b> korrigiertes R², Multikollinearität (VIF) und Dummyfalle prüfen, einflussreiche Fälle erkennen, wissen, was man kontrollieren sollte und was nicht, und dass auch viele Kontrollen keine Ursache beweisen</>,
+      <><b>Werkzeug in R:</b> <code>linear_regression()</code> mit mehreren Prädiktoren (<code>+</code>) und <code>summary()</code> (Model Summary, Coefficients, Collinearity Statistics), Dummies mit <code>to_dummy()</code>, Interaktion mit <code>*</code></>,
     ]}
     known={<>der Startblock und TNZ: SPLIT (Sitzung 1), <code>filter()</code> und dass Codes oft nur Namen sind (Sitzung 2), die Standardabweichung (Sitzung 3), die Pipe <code>%&gt;%</code> und Ausreißer im Boxplot (Sitzung 4), AV und UV, <code>mutate()</code> mit <code>rec()</code>, <code>rules = "rev"</code> zum Umpolen und Dummyvariablen mit 0 und 1 (Sitzung 5), Gewichten mit <code>weights = wghtpew</code> und die Drittvariable (Sitzung 6), t-Test, Konfidenzintervall und p-Wert (Sitzung 7), der Index (Sitzung 8), <code>linear_regression()</code> mit <code>summary()</code>, Prädiktor, Konstante, Steigung B, Beta bei einer UV, Residuum, R², Linearität, Ausreißer und gleiche Fehlervarianz sowie die Variablen <code>demo</code> und <code>lage</code> (Sitzung 9).</>}
     jumps={[1, 2, 3, 4].map(n => ({ href: `#a${n}`, label: `Aufgabe ${n}` }))}

@@ -14,7 +14,7 @@
       "Bauplatte",
       "Bauplatten"
     ],
-    "karte": "k1-dim",
+    "karte": "k1-matrix",
     "kapitel": 1
   },
   "fall": {
@@ -32,7 +32,7 @@
       "Bogen",
       "Bögen"
     ],
-    "karte": "k1-dim",
+    "karte": "k1-matrix",
     "kapitel": 1
   },
   "variable": {
@@ -46,7 +46,7 @@
       "Turm",
       "Türme"
     ],
-    "karte": "k1-dim",
+    "karte": "k1-matrix",
     "kapitel": 1
   },
   "wert": {
@@ -58,12 +58,12 @@
       "Werten"
     ],
     "fach": "Ein Wert ist die Ausprägung, die ein bestimmter Fall bei einer bestimmten Variable hat; er steht in einer Zelle der Datenmatrix.",
-    "kurz": "Ein Wert ist die Antwort einer Person auf eine Frage. Er steht dort, wo sich ihre Zeile und die Spalte der Frage kreuzen.",
+    "kurz": "Ein Wert ist das, was in einer Zelle steht: meist die Antwort einer Person, gespeichert als Code. Fehlt die Antwort, steht dort ein fehlender Wert.",
     "bild": [
       "Stein",
       "Steine"
     ],
-    "karte": "k1-rechnen",
+    "karte": "k1-matrix",
     "kapitel": 1
   },
   "auspraegung": {
@@ -167,7 +167,7 @@
     ],
     "fach": "Ein Codebuch dokumentiert für jede Variable Namen, Variablenlabel, Codes mit ihren Wertelabels und die Codes für fehlende Werte.",
     "kurz": "Das Codebuch ist der Beipackzettel deiner Daten. Es sagt zu jeder Spalte, was gefragt wurde und was die Zahlen bedeuten.",
-    "karte": "k3-codebuch",
+    "karte": "k1-matrix",
     "kapitel": 1
   },
   "fehlende-werte": {
@@ -183,7 +183,7 @@
       "Missings"
     ],
     "fach": "Ein fehlender Wert heißt, dass ein Fall bei einer Variable keine gültige Antwort hat; R markiert ihn als NA und lässt ihn beim Rechnen weg.",
-    "kurz": "Ein fehlender Wert ist keine Null, sondern eine leere Stelle. Er zählt bei Rechnungen nicht mit.",
+    "kurz": "Ein fehlender Wert heißt: Hier gibt es keine Antwort, mit der du rechnen kannst. Im ALLBUS steht dort ein negativer Code, der sagt, warum; bei Rechnungen zählt er nicht mit.",
     "bild": [
       "leerer Stein"
     ],
@@ -267,7 +267,7 @@
     ],
     "fach": "Eine Stichprobe ist die Teilmenge der Grundgesamtheit, die tatsächlich untersucht wird und über die Grundgesamtheit Auskunft geben soll.",
     "kurz": "Eine Stichprobe ist der Teil der Menschen, die du tatsächlich befragst. Sie soll über alle Auskunft geben, über die du etwas wissen willst.",
-    "karte": "k05:k5-chi",
+    "karte": "k01:k1-stichprobe",
     "kapitel": 1
   },
   "konsole": {
@@ -301,7 +301,7 @@
     ],
     "fach": "Das Environment ist die Arbeitsumgebung einer R-Sitzung; das gleichnamige Fenster in RStudio listet alle Objekte, die R gerade kennt.",
     "kurz": "Im Environment siehst du alles, was R sich gerade gemerkt hat. Jedes Objekt, das du mit dem Pfeil ablegst, taucht dort auf.",
-    "karte": "k1-fenster",
+    "karte": "k1-groesse",
     "kapitel": 1
   },
   "datenreihe": {
@@ -324,7 +324,7 @@
       "Richtung einer Skala"
     ],
     "fach": "Die Polung einer Antwortskala legt fest, ob ein höherer Code mehr oder weniger von dem gemessenen Merkmal bedeutet.",
-    "kurz": "Die Polung sagt dir, wofür eine hohe Zahl steht: für mehr oder für weniger. Das legt der Fragebogen fest, nicht die Zahl.",
+    "kurz": "Die Polung sagt dir, wofür eine hohe Zahl steht: für mehr oder für weniger. Das steht im Codebuch, nicht auf dem Fragebogen.",
     "karte": "k2-richtung",
     "kapitel": 2
   },
@@ -351,7 +351,7 @@
     ],
     "fach": "Das Skalenniveau gibt an, welche Beziehungen zwischen den Werten einer Variable inhaltlich sinnvoll sind (nominal, ordinal, metrisch), und damit, welche Kennwerte zulässig sind.",
     "kurz": "Das Skalenniveau sagt dir, was die Zahlen einer Variable können: nur unterscheiden, auch ordnen oder auch Abstände messen. Davon hängt ab, was du rechnen darfst.",
-    "karte": "k2-namen",
+    "karte": "k2-tafel",
     "kapitel": 2
   },
   "nominal": {
@@ -365,7 +365,7 @@
     ],
     "fach": "Nominale Merkmale unterscheiden Kategorien ohne Rangfolge; sinnvoll sind nur Vergleiche auf gleich oder verschieden, etwa Häufigkeiten, Anteile und der Modus.",
     "kurz": "Nominale Kategorien unterscheiden sich, haben aber keine Rangfolge. Ihre Codes sind nur Namen, deshalb zählst du sie, statt mit ihnen zu rechnen.",
-    "karte": "k2-namen",
+    "karte": "k2-tafel",
     "kapitel": 2
   },
   "ordinal": {
@@ -379,7 +379,7 @@
     ],
     "fach": "Bei ordinalen Merkmalen ist die Reihenfolge der Kategorien sinnvoll, die Abstände zwischen benachbarten Kategorien sind aber nicht festgelegt.",
     "kurz": "Geordnete Kategorien haben eine Reihenfolge, aber keine festen Abstände. Du darfst sagen, wer weiter oben liegt, aber nicht, um wie viel.",
-    "karte": "k2-namen",
+    "karte": "k2-tafel",
     "kapitel": 2
   },
   "metrisch": {
@@ -391,8 +391,8 @@
       "metrisches"
     ],
     "fach": "Bei metrischen Merkmalen sind gleiche Zahlenabstände überall gleich viel wert, sodass Abstände und damit auch Mittelwerte inhaltlich interpretierbar sind.",
-    "kurz": "Metrisch heißt: Gleiche Zahlenabstände bedeuten überall gleich viel, wie bei Stunden, Euro oder Jahren. Nur dann darfst du mit Abständen rechnen.",
-    "karte": "k2-namen",
+    "kurz": "Metrisch heißt: Gleiche Zahlenabstände bedeuten überall gleich viel, wie bei Euro, Jahren oder Kilometern. Nur dann darfst du mit Abständen rechnen.",
+    "karte": "k2-tafel",
     "kapitel": 2
   },
   "missing-code": {
@@ -416,8 +416,8 @@
     ],
     "fach": "Der Datentyp legt fest, in welcher Form R die Werte einer Variable speichert, etwa als Zahl (dbl), Text (chr) oder Zahl mit Wertelabels (dbl+lbl).",
     "kurz": "Der Datentyp sagt, was in einer Spalte steckt: Zahlen, Text oder Zahlen mit Wörtern daneben. Ob du damit rechnen darfst, sagt er nicht.",
-    "karte": "k4-typen",
-    "kapitel": 2
+    "karte": "k1-woerter",
+    "kapitel": 4
   },
   "faktor": {
     "name": "Faktor",
@@ -427,8 +427,8 @@
     ],
     "fach": "Ein Faktor ist ein Datentyp in R, der eine Variable als feste Liste benannter Kategorien speichert statt als Zahlen mit Wertelabels.",
     "kurz": "Ein Faktor speichert Wörter statt Codes, etwa JA und NEIN. Rechnen kannst du mit ihm nicht mehr, nur zählen.",
-    "karte": "k4-umwandeln",
-    "kapitel": 2
+    "karte": "k1-woerter",
+    "kapitel": 4
   },
   "pipe": {
     "name": "Pipe",
@@ -460,8 +460,8 @@
     "bild": [
       "Schwerpunkt"
     ],
-    "karte": "k03:k3-reihe",
-    "kapitel": 2
+    "karte": "k03:km-wippe",
+    "kapitel": 3
   },
   "absolute-haeufigkeit": {
     "name": "Absolute Häufigkeit",
@@ -546,6 +546,17 @@
     "karte": "k1-mitte",
     "kapitel": 3
   },
+  "abweichung": {
+    "name": "Abweichung vom Mittelwert",
+    "alias": [
+      "Abweichung",
+      "Abweichungen"
+    ],
+    "fach": "Die Abweichung ist die Differenz zwischen dem Wert einer Person und dem Mittelwert; die Summe aller Abweichungen ist null.",
+    "kurz": "Die Abweichung sagt, wie weit eine Person vom Mittelwert entfernt liegt, links negativ, rechts positiv. Zusammengezählt ergeben alle Abweichungen null.",
+    "karte": "km-wippe",
+    "kapitel": 3
+  },
   "standardabweichung": {
     "name": "Standardabweichung",
     "alias": [
@@ -553,9 +564,9 @@
       "SD"
     ],
     "fach": "Die Standardabweichung s ist die Quadratwurzel der Varianz, also der Summe der quadrierten Abweichungen vom Mittelwert geteilt durch n − 1.",
-    "kurz": "Die Standardabweichung sagt dir grob, wie weit die Antworten typischerweise vom Mittelwert entfernt sind. Kleine Zahl: alle nah beieinander; große Zahl: weit verstreut.",
-    "karte": "k3-describe",
-    "kapitel": 3
+    "kurz": "Die Standardabweichung sagt dir, wie weit die Antworten typischerweise vom Mittelwert entfernt sind. Bei Verteilungen mit einem Gipfel, die nicht stark schief sind, liegen im Band Mittelwert ± eine Standardabweichung etwa zwei von drei.",
+    "karte": "k4-band",
+    "kapitel": 4
   },
   "fallzahl": {
     "name": "Fallzahl",
@@ -564,7 +575,7 @@
     ],
     "fach": "Die Fallzahl n gibt an, wie viele Fälle in eine Rechnung eingehen; Fälle mit fehlenden Werten bei den verwendeten Variablen zählen nicht mit.",
     "kurz": "n zählt die Personen, die in eine Rechnung wirklich eingehen. Wer keine gültige Antwort hat, fällt heraus.",
-    "karte": "k3-describe",
+    "karte": "km-describe",
     "kapitel": 3
   },
   "schiefe": {
@@ -609,7 +620,7 @@
     ],
     "fach": "Ein Ausreißer ist ein Wert, der weit abseits der übrigen liegt; der Boxplot markiert so Werte, die mehr als 1,5 Interquartilsabstände außerhalb der Box liegen.",
     "kurz": "Ein Ausreißer ist eine Antwort, die weit weg von allen anderen liegt. Ob er ein Fehler ist oder echt, musst du erst prüfen.",
-    "karte": "k04:k4-lineal",
+    "karte": "km-ausreisser",
     "kapitel": 3
   },
   "prozentpunkte": {
@@ -781,6 +792,41 @@
     "karte": "r2",
     "kapitel": 4
   },
+  "grammar-of-graphics": {
+    "name": "Grammar of Graphics",
+    "alias": [
+      "Grammatik der Grafik",
+      "Grammatik einer Grafik"
+    ],
+    "fach": "Die Grammar of Graphics (Leland Wilkinson, 1999) beschreibt jede Grafik als Verbindung derselben Bausteine: Daten, Zuordnung der Variablen zu Achsen und Merkmalen (aesthetics), Geometrie, dazu Koordinaten, Felder und Beschriftung. Das R-Paket ggplot2 setzt sie um.",
+    "kurz": "Jede Grafik ist ein Satz aus denselben Bausteinen: Daten, Zuordnung, Geometrie. Wer einen Baustein tauscht, bekommt aus denselben Daten eine neue Grafik.",
+    "karte": "r2",
+    "kapitel": 4
+  },
+  "aesthetic": {
+    "name": "Zuordnung (aes)",
+    "alias": [
+      "Ästhetik",
+      "aes",
+      "aesthetic",
+      "aesthetics"
+    ],
+    "fach": "Eine Zuordnung (aesthetic mapping, in ggplot2 aes()) legt fest, welche Variable auf welche Achse oder welches Merkmal einer Grafik kommt, etwa x, y, Farbe oder Gruppe.",
+    "kurz": "Die Zuordnung sagt, welche Variable wohin kommt, zum Beispiel das Alter auf die x-Achse. In R schreibst du sie in aes().",
+    "karte": "r2",
+    "kapitel": 4
+  },
+  "geometrie": {
+    "name": "Geometrie (geom)",
+    "alias": [
+      "Geometrien",
+      "geom"
+    ],
+    "fach": "Die Geometrie (in ggplot2 eine geom_…()-Schicht) legt fest, in welcher Form die zugeordneten Daten gezeichnet werden, etwa als Balken, Säulen, Punkte oder Box.",
+    "kurz": "Die Geometrie ist die Form, in der gezeichnet wird: Balken, Säulen, Punkte. In R heißt sie geom_…(), etwa geom_bar().",
+    "karte": "r2",
+    "kapitel": 4
+  },
   "achsenausschnitt": {
     "name": "Achsenausschnitt",
     "alias": [
@@ -829,8 +875,8 @@
     "bild": [
       "Mischpult"
     ],
-    "karte": "k06:k1-gewicht",
-    "kapitel": 4
+    "karte": "k1-gewicht",
+    "kapitel": 6
   },
   "rundungsspitzen": {
     "name": "Rundungsspitzen (Heaping)",
@@ -866,7 +912,7 @@
     ],
     "fach": "Zeilenprozente teilen jede Zelle einer Kreuztabelle durch die Summe ihrer Zeile; jede Zeile ergibt dann 100 Prozent.",
     "kurz": "Bei Zeilenprozenten ist jede Zeile für sich 100 %. Du liest ab, wie sich die Antworten innerhalb einer Zeile aufteilen.",
-    "karte": "k2-drei",
+    "karte": "k3-vergleich",
     "kapitel": 5
   },
   "spaltenprozente": {
@@ -877,7 +923,7 @@
     ],
     "fach": "Spaltenprozente teilen jede Zelle einer Kreuztabelle durch die Summe ihrer Spalte; jede Spalte ergibt dann 100 Prozent.",
     "kurz": "Bei Spaltenprozenten ist jede Spalte für sich 100 %. Du liest ab, wie sich die Antworten innerhalb einer Spalte aufteilen.",
-    "karte": "k2-drei",
+    "karte": "k3-vergleich",
     "kapitel": 5
   },
   "gesamtprozente": {
@@ -889,7 +935,7 @@
     ],
     "fach": "Gesamtprozente teilen jede Zelle einer Kreuztabelle durch die Zahl aller Fälle der Tabelle; alle Zellen zusammen ergeben 100 Prozent.",
     "kurz": "Bei Gesamtprozenten ist die ganze Tabelle 100 %. Jede Zelle sagt, welcher Teil aller Personen genau diese Kombination hat.",
-    "karte": "k2-drei",
+    "karte": "k3-vergleich",
     "kapitel": 5
   },
   "rekodieren": {
@@ -927,8 +973,8 @@
     "bild": [
       "Skala umdrehen"
     ],
-    "karte": "k4-umpolen",
-    "kapitel": 5
+    "karte": "k3-umpolen",
+    "kapitel": 6
   },
   "dummy": {
     "name": "Dummyvariablen",
@@ -939,9 +985,9 @@
       "Dummies"
     ],
     "fach": "Eine Dummyvariable hat den Wert 1, wenn ein Fall zu einer bestimmten Kategorie gehört, und sonst den Wert 0.",
-    "kurz": "Eine Dummyvariable beantwortet eine Ja-Nein-Frage mit 1 oder 0, etwa: Wohnt diese Person im Osten? So kannst du Gruppen in Rechnungen aufnehmen.",
-    "karte": "k1-regel",
-    "kapitel": 5
+    "kurz": "Eine Dummyvariable beantwortet eine Ja-Nein-Frage mit 1 oder 0, etwa: Wohnt diese Person im Osten? In einer Regression ist ihr B der Unterschied zur Gruppe mit 0, ohne weitere Prädiktoren der Unterschied der beiden Mittelwerte.",
+    "karte": "k2-zwei",
+    "kapitel": 10
   },
   "abhaengige-variable": {
     "name": "Abhängige Variable",
@@ -1005,8 +1051,8 @@
     ],
     "fach": "Die Grundgesamtheit umfasst alle Personen oder Einheiten, über die eine Untersuchung Aussagen machen will.",
     "kurz": "Die Grundgesamtheit sind alle, über die du etwas wissen willst, etwa alle Erwachsenen in Deutschland. Befragt wird meist nur eine Stichprobe daraus.",
-    "karte": "k5-chi",
-    "kapitel": 5
+    "karte": "k01:k1-stichprobe",
+    "kapitel": 1
   },
   "chi-quadrat": {
     "name": "Chi-Quadrat (Unabhängigkeit)",
@@ -1019,7 +1065,7 @@
     ],
     "fach": "Der Chi-Quadrat-Test vergleicht die beobachteten Häufigkeiten einer Kreuztabelle mit den Häufigkeiten, die bei Unabhängigkeit der beiden Variablen zu erwarten wären.",
     "kurz": "Der Test prüft, ob die Zahlen einer Kreuztabelle zu der Annahme passen, dass die beiden Fragen nichts miteinander zu tun haben. Große Abweichungen sprechen gegen diese Annahme.",
-    "karte": "k5-chi",
+    "karte": "kz-chi",
     "kapitel": 5
   },
   "p-wert": {
@@ -1031,7 +1077,7 @@
     ],
     "fach": "Der p-Wert ist die Wahrscheinlichkeit, unter der Nullhypothese und den Annahmen des Tests ein mindestens so extremes Ergebnis wie das beobachtete zu erhalten.",
     "kurz": "Gäbe es keinen Unterschied, wie oft käme ein so großer oder größerer Unterschied trotzdem vor? Das sagt der p-Wert, nicht die Wahrscheinlichkeit, dass die Nullhypothese stimmt.",
-    "karte": "k07:k1c",
+    "karte": "kz-p",
     "kapitel": 5
   },
   "signifikanzniveau": {
@@ -1046,20 +1092,32 @@
     ],
     "fach": "Das Signifikanzniveau α ist die vorab festgelegte Schwelle für den p-Wert; liegt p darunter, verwirft man die Nullhypothese und nennt das Ergebnis signifikant.",
     "kurz": "α ist die Schwelle, die du vor der Auswertung festlegst, meist 5 %. Liegt p darunter, nennst du das Ergebnis signifikant.",
-    "karte": "k07:k1c",
+    "karte": "kz-p",
     "kapitel": 5
   },
   "randhaeufigkeit": {
-    "name": "Randhäufigkeit",
+    "name": "Randverteilung",
     "alias": [
+      "Randverteilungen",
+      "Randhäufigkeit",
       "Randhäufigkeiten",
       "Randsumme",
-      "Randsummen",
-      "Randverteilung"
+      "Randsummen"
     ],
-    "fach": "Randhäufigkeiten sind die Zeilen- und Spaltensummen einer Kreuztabelle; sie geben die Häufigkeitsverteilung jeder der beiden Variablen für sich an.",
-    "kurz": "Am Rand einer Kreuztabelle steht, wie viele Personen eine Zeile oder Spalte insgesamt hat. In der Ausgabe von R heißt diese Zeile oder Spalte Total.",
-    "karte": "k2-drei",
+    "fach": "Die Randverteilungen sind die Zeilen- und Spaltensummen einer Kreuztabelle (Randhäufigkeiten); sie geben die Häufigkeitsverteilung jeder der beiden Variablen für sich an.",
+    "kurz": "Am Rand einer Kreuztabelle steht jede Frage für sich: wie viele Personen eine Zeile oder Spalte insgesamt hat. In der Ausgabe von R heißt diese Zeile oder Spalte Total.",
+    "karte": "k1-tabelle",
+    "kapitel": 5
+  },
+  "gemeinsame-verteilung": {
+    "name": "Gemeinsame Verteilung",
+    "alias": [
+      "gemeinsamen Verteilung",
+      "gemeinsame Verteilungen"
+    ],
+    "fach": "Die gemeinsame Verteilung zweier Variablen gibt an, wie häufig jede Kombination ihrer Ausprägungen vorkommt; in einer Kreuztabelle steht sie in den Zellen.",
+    "kurz": "Die gemeinsame Verteilung steht im Inneren einer Kreuztabelle: wie viele Personen jede Kombination aus zwei Antworten haben. Nur sie zeigt, wie die beiden Fragen zusammenhängen.",
+    "karte": "k1-tabelle",
     "kapitel": 5
   },
   "disproportionale-stichprobe": {
@@ -1087,7 +1145,7 @@
     ],
     "fach": "Phi beschreibt die Stärke des Zusammenhangs zweier Variablen mit je zwei Ausprägungen in einer Vierfeldertafel und liegt zwischen −1 und +1.",
     "kurz": "Phi sagt dir, wie stark zwei Ja-Nein-Fragen zusammenhängen. Je weiter der Wert von 0 entfernt ist, desto stärker.",
-    "karte": "k2-chi",
+    "karte": "k2-staerke",
     "kapitel": 6
   },
   "cramers-v": {
@@ -1098,7 +1156,7 @@
     ],
     "fach": "Cramér-V beschreibt die Stärke des Zusammenhangs zweier kategorialer Variablen in einer Kreuztabelle beliebiger Größe; es beruht auf χ² und ist auf Fallzahl und Tabellengröße normiert.",
     "kurz": "Cramér-V sagt dir, wie stark zwei Fragen mit Kategorien zusammenhängen. Ein Wert nahe 0 heißt: kaum Zusammenhang.",
-    "karte": "k2-chi",
+    "karte": "k2-staerke",
     "kapitel": 6
   },
   "faustregel-cohen": {
@@ -1203,6 +1261,19 @@
     "karte": "k4-pearson",
     "kapitel": 6
   },
+  "z-wert": {
+    "name": "z-Wert",
+    "alias": [
+      "z-Werte",
+      "z-Werts",
+      "z-Wertes",
+      "z-Werten"
+    ],
+    "fach": "Der z-Wert eines Werts ist seine Abweichung vom Mittelwert geteilt durch die Standardabweichung: z = (x − Mittelwert) ÷ s. Er hat keine Einheit mehr; Pearson-r ist die Summe der Produkte der z-Werte geteilt durch n − 1.",
+    "kurz": "Der z-Wert sagt dir, wie viele Standardabweichungen jemand über oder unter dem Mittelwert liegt. So lassen sich Merkmale mit ganz verschiedenen Einheiten vergleichen.",
+    "karte": "k4-pearson",
+    "kapitel": 6
+  },
   "spearman": {
     "name": "Spearman-Korrelation",
     "alias": [
@@ -1213,7 +1284,7 @@
     ],
     "fach": "Die Spearman-Korrelation ist die Pearson-Korrelation der Ränge beider Variablen und beschreibt, wie gut sich zwei Reihenfolgen entsprechen.",
     "kurz": "Spearman ersetzt jede Antwort durch ihren Platz in der Reihenfolge und rechnet dann wie Pearson. So zählt nur, wer vor wem liegt, nicht wie weit.",
-    "karte": "k4-ausreisser",
+    "karte": "ku2-rho",
     "kapitel": 6
   },
   "linear": {
@@ -1254,9 +1325,9 @@
       "dritte Variable"
     ],
     "fach": "Eine Drittvariable ist ein weiteres Merkmal, das mit beiden betrachteten Variablen zusammenhängt und deshalb einen Teil ihres Zusammenhangs erklären kann.",
-    "kurz": "Eine Drittvariable ist ein drittes Merkmal, das hinter einem Zusammenhang stecken kann. Du prüfst sie, indem du den Zusammenhang in ihren Gruppen getrennt ansiehst.",
-    "karte": "k4-dritt",
-    "kapitel": 6
+    "kurz": "Eine Drittvariable ist ein drittes Merkmal, das mit beiden Variablen eines Zusammenhangs zusammenhängt. Kontrollierst du sie, siehst du, was vom Zusammenhang bleibt.",
+    "karte": "k1-dritt",
+    "kapitel": 10
   },
   "confounding": {
     "name": "Confounding (gemeinsame Ursachen)",
@@ -1269,8 +1340,8 @@
     ],
     "fach": "Confounding liegt vor, wenn eine gemeinsame Ursache zwei Merkmale beeinflusst und dadurch einen Zusammenhang zwischen ihnen erzeugt oder verändert.",
     "kurz": "Confounding heißt: Eine gemeinsame Ursache steckt hinter zwei Merkmalen und lässt sie zusammenhängen. Ein Zusammenhang allein beweist deshalb noch keine Ursache.",
-    "karte": "k4-dritt",
-    "kapitel": 6
+    "karte": "k1-kontrolle",
+    "kapitel": 10
   },
   "erwartete-haeufigkeit": {
     "name": "Erwartete Häufigkeit",
@@ -1279,12 +1350,14 @@
       "erwarteten Häufigkeit",
       "erwarteten Häufigkeiten",
       "erwartete Zellhäufigkeit",
-      "erwartete Zellhäufigkeiten"
+      "erwartete Zellhäufigkeiten",
+      "Indifferenztabelle",
+      "Indifferenztabellen"
     ],
     "fach": "Die erwartete Häufigkeit einer Zelle ist die Anzahl, die bei statistischer Unabhängigkeit der beiden Variablen zu erwarten wäre: Zeilensumme mal Spaltensumme geteilt durch die Fallzahl.",
     "kurz": "So viele Personen stünden in einer Zelle, wenn die beiden Fragen nichts miteinander zu tun hätten. Der Chi-Quadrat-Test vergleicht sie mit den tatsächlich gezählten.",
-    "karte": "k2-erwartet",
-    "kapitel": 6
+    "karte": "kz-null",
+    "kapitel": 5
   },
   "stichprobenverteilung": {
     "name": "Stichprobenverteilung",
@@ -1296,8 +1369,8 @@
     "bild": [
       "Stichproben-Maschine"
     ],
-    "karte": "k1a",
-    "kapitel": 7
+    "karte": "kz-ziehen",
+    "kapitel": 5
   },
   "standardfehler": {
     "name": "Standardfehler",
@@ -1326,7 +1399,7 @@
     "bild": [
       "Glocke"
     ],
-    "karte": "k1a",
+    "karte": "k1-abstand",
     "kapitel": 7
   },
   "t-test": {
@@ -1356,9 +1429,9 @@
       "H₁"
     ],
     "fach": "Die Nullhypothese legt fest, was ohne Unterschied oder Zusammenhang in der Grundgesamtheit gälte; die Alternativhypothese beschreibt die Abweichung davon, die man nachweisen möchte.",
-    "kurz": "Die Nullhypothese ist die Annahme, dass es in der Grundgesamtheit keinen Unterschied gibt. Der Test prüft, wie gut deine Daten zu dieser Annahme passen.",
-    "karte": "k1c",
-    "kapitel": 7
+    "kurz": "Die Nullhypothese ist die Annahme, dass es in der Grundgesamtheit keinen Unterschied oder Zusammenhang gibt. Der Test prüft, wie gut deine Daten zu dieser Annahme passen.",
+    "karte": "kz-null",
+    "kapitel": 5
   },
   "konfidenzintervall": {
     "name": "Konfidenzintervall",
@@ -1414,10 +1487,10 @@
       "Effektgröße",
       "Effektgrößen"
     ],
-    "fach": "Eine Effektstärke beschreibt, wie groß ein Unterschied oder Zusammenhang ist, unabhängig von der Signifikanz; Beispiele sind Hedges' g für zwei Mittelwerte und η².",
-    "kurz": "Die Effektstärke sagt dir, wie groß ein Unterschied ist, nicht nur, ob es ihn gibt. Anders als p hängt sie kaum von der Zahl der Befragten ab.",
-    "karte": "k1d",
-    "kapitel": 7
+    "fach": "Eine Effektstärke beschreibt, wie groß ein Unterschied oder Zusammenhang ist, unabhängig von der Signifikanz und weitgehend unabhängig von der Fallzahl; Beispiele sind Cramér-V für Kreuztabellen, Hedges' g für zwei Mittelwerte und η².",
+    "kurz": "Die Effektstärke sagt dir, wie groß ein Unterschied oder Zusammenhang ist, nicht nur, ob es ihn gibt. Anders als p hängt sie kaum von der Zahl der Befragten ab.",
+    "karte": "k2-staerke",
+    "kapitel": 6
   },
   "welch-test": {
     "name": "Welch-Test",
@@ -1444,15 +1517,16 @@
     "kapitel": 7
   },
   "varianz": {
-    "name": "Korrigierte Stichprobenvarianz",
+    "name": "Varianz",
     "alias": [
       "Varianz",
       "Varianzen",
-      "s²"
+      "s²",
+      "Korrigierte Stichprobenvarianz"
     ],
     "fach": "Die Varianz s² ist die Summe der quadrierten Abweichungen vom Mittelwert geteilt durch n − 1.",
-    "kurz": "Die Varianz misst, wie stark die Werte um den Mittelwert streuen, in quadrierten Einheiten. Ziehst du die Wurzel, erhältst du die Standardabweichung.",
-    "karte": "k3b",
+    "kurz": "Die Varianz ist das Durchschnittsquadrat der Abweichungen vom Mittelwert, also eine Fläche in quadrierten Einheiten. Ihre Seite, die Wurzel, ist die Standardabweichung.",
+    "karte": "k1-band",
     "kapitel": 7
   },
   "anova": {
@@ -1492,8 +1566,8 @@
     ],
     "fach": "Eine Korrelationsmatrix zeigt die paarweisen Korrelationen mehrerer Variablen in einer Tabelle, deren Zeilen und Spalten dieselben Variablen in derselben Reihenfolge enthalten.",
     "kurz": "Eine Korrelationsmatrix ist eine Tabelle mit Pearson-r für jedes Paar von Variablen. Sie ist spiegelgleich, und auf der Diagonale steht immer 1.",
-    "karte": "k4a",
-    "kapitel": 7
+    "karte": "v2-trenn",
+    "kapitel": 8
   },
   "ausschluss": {
     "name": "Fallweiser & paarweiser Ausschluss",
@@ -1508,8 +1582,8 @@
     ],
     "fach": "Fallweise zählen nur Fälle, die bei allen Variablen gültig sind; paarweise zählen für jedes Variablenpaar alle Fälle, die bei diesen beiden gültig sind.",
     "kurz": "Fallweise heißt: Wer bei einer Frage keine gültige Antwort hat, fällt ganz heraus. Paarweise heißt: Jede Rechnung nimmt alle, die bei den gerade gebrauchten Fragen geantwortet haben.",
-    "karte": "k4a",
-    "kapitel": 7
+    "karte": "k1-formel",
+    "kapitel": 10
   },
   "freiheitsgrade": {
     "name": "Freiheitsgrade",
@@ -1520,7 +1594,7 @@
       "Freiheitsgrade der Streuung"
     ],
     "fach": "Die Freiheitsgrade (df) geben an, wie viele Werte bei der Schätzung einer Prüfgröße frei variieren können; sie legen fest, mit welcher t- oder F-Verteilung ein Test die Prüfgröße vergleicht.",
-    "kurz": "Die Freiheitsgrade stehen in der Ausgabe in Klammern hinter t oder F. Sie hängen vor allem an der Zahl der Befragten und legen den Maßstab für den Test fest.",
+    "kurz": "Die Freiheitsgrade sagen, wie viele Werte noch frei sind, wenn etwas aus denselben Daten schon festliegt, etwa der Mittelwert: bei n Befragten n − 1. In der Ausgabe stehen sie in Klammern hinter t oder F und legen den Maßstab für den Test fest.",
     "karte": "k1b",
     "kapitel": 7
   },
@@ -1671,9 +1745,9 @@
       "Trennschärfen",
       "Item-Total-Korrelation"
     ],
-    "fach": "Die Trennschärfe eines Items ist seine Korrelation mit dem Index aus den übrigen Items.",
+    "fach": "Die Trennschärfe eines Items ist seine Korrelation mit dem Index aus den übrigen Items, etwa ihrem Mittelwert oder ihrer Summe.",
     "kurz": "Die Trennschärfe sagt, wie gut ein Item zu den anderen Fragen der Skala passt. Hohe Werte: Es misst mit; niedrige Werte: Es fällt aus der Reihe.",
-    "karte": "v2c",
+    "karte": "v2-trenn",
     "kapitel": 8
   },
   "summenindex": {
@@ -1827,7 +1901,7 @@
     "bild": [
       "typischer Fehler"
     ],
-    "karte": "k2-residuen",
+    "karte": "kv-band",
     "kapitel": 9
   },
   "gleiche-fehlervarianz": {
@@ -1871,8 +1945,8 @@
     "bild": [
       "Würfel"
     ],
-    "karte": "k10:k3-r2",
-    "kapitel": 9
+    "karte": "k3-r2",
+    "kapitel": 10
   },
   "kontrollvariable": {
     "name": "Kontrollvariable",
@@ -2035,6 +2109,16 @@
     "karte": "k1-null-eins",
     "kapitel": 11
   },
+  "wahrscheinlichkeit": {
+    "name": "Wahrscheinlichkeit",
+    "alias": [
+      "Wahrscheinlichkeiten"
+    ],
+    "fach": "Die Wahrscheinlichkeit eines Ereignisses ist der Anteil, mit dem es auf lange Sicht eintritt, eine Zahl zwischen 0 und 1 (0 bis 100 %).",
+    "kurz": "Wie oft etwas auf lange Sicht passiert, als Anteil: 0,7 heißt, von 100 Fällen etwa 70. So hast du in Sitzung 5 gelesen, wie selten ein Unterschied ist: „in weniger als 5 von 100 Stichproben“.",
+    "karte": "k1-gerade",
+    "kapitel": 11
+  },
   "odds": {
     "name": "Odds",
     "alias": [
@@ -2134,7 +2218,7 @@
     ],
     "fach": "Die vorhergesagte Wahrscheinlichkeit ist der Wert, den ein logistisches Modell für bestimmte Prädiktorwerte berechnet, wenn man den Logit in eine Wahrscheinlichkeit zurückübersetzt.",
     "kurz": "Für eine Beispielperson rechnest du erst den Logit aus und übersetzt ihn dann zurück in Prozent. Heraus kommt, wie wahrscheinlich das Modell ein Ja für sie hält.",
-    "karte": "k3-rueckweg",
+    "karte": "k2-wahrsch",
     "kapitel": 11
   },
   "marginale-effekte": {

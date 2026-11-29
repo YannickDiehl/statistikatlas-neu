@@ -24,7 +24,7 @@ export function ReadR() {
       <MoreDetail summary="Plus in der Formel und Plus bei ggplot">
         <ul>
           <li>Das <code>+</code> in der Formel heißt „und dieser Prädiktor auch“. Es rechnet nichts zusammen. Mit dem <code>+</code> zwischen ggplot-Schichten aus Sitzung 4 hat es nur das Zeichen gemeinsam.</li>
-          <li>Die Reihenfolge der Prädiktoren ändert an den Zahlen nichts. <code>ls01 ~ gesund + age</code> ergibt dieselben B wie <code>ls01 ~ age + gesund</code>.</li>
+          <li>Die Reihenfolge der Prädiktoren ändert an den Zahlen nichts. Mit <code>gesund</code> wie in der Vorlage ergibt <code>ls01 ~ gesund + age</code> dieselben B wie <code>ls01 ~ age + gesund</code>.</li>
           <li>In <a href="#a4">Aufgabe 4</a> (Zusatz) kommt <code>*</code> statt <code>+</code> vor. Das heißt: beide Prädiktoren und dazu ihre Interaktion. Was das ist, steht in <a href="#g4">Grundlage 4</a>.</li>
           <li>Mehr dazu im R-Workshop, Kapitel 9.4 (Multiple lineare Regression).</li>
         </ul>

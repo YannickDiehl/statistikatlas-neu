@@ -171,23 +171,30 @@ const CODING_TEXT: Record<Coding, { label: string; gamma: number; tau: number; t
   data: { label: 'Gesundheit wie im Datensatz (1 = sehr gut)', gamma: -0.36, tau: -0.24, text: 'Negativ: Höhere Schicht geht mit kleineren Gesundheitscodes einher. Kleinere Codes heißen hier bessere Gesundheit.' },
   flipped: { label: 'Gesundheit umgedreht (höher = besser)', gamma: 0.36, tau: 0.24, text: 'Positiv: Je höher die Schicht, desto besser im Schnitt die Gesundheit. Derselbe Zusammenhang, nur das Vorzeichen hat sich gedreht.' },
 };
-export const directionText = (c: Coding) => `Gamma ${de(CODING_TEXT[c].gamma, 2)}, Tau-b ${de(CODING_TEXT[c].tau, 2)}. ${CODING_TEXT[c].text}`;
+export const directionText = (c: Coding, neutral = false) => neutral
+  ? `Ein Zusammenhangsmaß: ${de(CODING_TEXT[c].gamma, 2)}. ${CODING_TEXT[c].text}`
+  : `Gamma ${de(CODING_TEXT[c].gamma, 2)}, Tau-b ${de(CODING_TEXT[c].tau, 2)}. ${CODING_TEXT[c].text}`;
 
-/** 3c: Schalter für die Kodierung der Gesundheit; Gamma und Tau-b als Marken auf dem Lineal von −1 bis +1. */
-export function Direction() {
+/**
+ * 3c: Schalter für die Kodierung der Gesundheit; Gamma und Tau-b als Marken auf dem Lineal von −1 bis +1.
+ * `neutral` (Lernpfad, vor der Maßwahl in Aufgabe 3): nur eine Marke „ein Zusammenhangsmaß“, ohne Namen der Maße.
+ */
+export function Direction({ neutral = false }: { neutral?: boolean } = {}) {
   const [c, setC] = useState<Coding>('data');
   const t = CODING_TEXT[c];
   return <div className="s6-richtung">
     <Toggle label="Kodierung der Gesundheit" value={c} onChange={setC}
       options={(['data', 'flipped'] as Coding[]).map(v => ({ value: v, label: CODING_TEXT[v].label }))} />
     <div className="grafik">
-      <Ruler from={-1} to={1} ticks={[-1, -0.5, 0, 0.5, 1]} marks={[
-        { value: t.gamma, label: `Gamma ${de(t.gamma, 2)}`, color: CAT_DARK[0], row: 1 },
-        { value: t.tau, label: `Tau-b ${de(t.tau, 2)}`, color: CAT[1], shape: 'diamond' },
-      ]} height={130} />
+      <Ruler from={-1} to={1} ticks={[-1, -0.5, 0, 0.5, 1]} marks={neutral
+        ? [{ value: t.gamma, label: `Maß ${de(t.gamma, 2)}`, color: CAT_DARK[0], row: 1 }]
+        : [
+          { value: t.gamma, label: `Gamma ${de(t.gamma, 2)}`, color: CAT_DARK[0], row: 1 },
+          { value: t.tau, label: `Tau-b ${de(t.tau, 2)}`, color: CAT[1], shape: 'diamond' },
+        ]} height={130} />
     </div>
-    <p className="rueck text" aria-live="polite">{directionText(c)}</p>
-    <p className="sr-only">{`Textfassung beider Stellungen. ${CODING_TEXT.data.label}: ${directionText('data')} ${CODING_TEXT.flipped.label}: ${directionText('flipped')}`}</p>
+    <p className="rueck text" aria-live="polite">{directionText(c, neutral)}</p>
+    <p className="sr-only">{`Textfassung beider Stellungen. ${CODING_TEXT.data.label}: ${directionText('data', neutral)} ${CODING_TEXT.flipped.label}: ${directionText('flipped', neutral)}`}</p>
   </div>;
 }
 

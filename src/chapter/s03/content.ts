@@ -3,6 +3,7 @@
 // Geprüft in allbus.local.test.ts. Dozentenentscheid: kein Filter-Code für fehlende Werte.
 import { answerNumbers, type Question } from '../answers';
 import { parseMarks } from '../workshop/editor';
+import { ziehenEineGruppe } from '../../tasks/kit/stichproben';
 
 /* ---------- Daten: Häufigkeitstabellen, wie frequency() sie druckt ---------- */
 
@@ -118,6 +119,14 @@ export const LA01_LABELS: Record<number, string> = { 1: 'TAEGLICH', 2: 'MIND. 1X
 /** Bild B8: neun Haushalte, von oben nach unten; dazu die WG mit 12 Personen. */
 export const HOUSEHOLDS9 = [2, 1, 4, 2, 3, 2, 5, 1, 2];
 export const WG = 12;
+
+/**
+ * Lernpfad „Zum Anfassen“ (Aufgabe 1 und 2): zwanzig Befragte zu den Büchern (Codes wie la01), in der Reihenfolge der Datenreihe.
+ * −8 WEISS NICHT (4), −9 KEINE ANGABE (1). Gültig 15: je Code 3, 2, 4, 5, 1. Modus 4, Median 3 (Person 8 der sortierten Reihe).
+ * „weiß nicht“ hat Raw % 20,00, weit weg von der Festlegung a2-p (Lösung 11,49 %, Option „5 bis 15 %“).
+ * Geprüft in content.test.ts und sitzung03-zahlen.R.
+ */
+export const BUECHER20: number[] = [4, 1, 3, 4, -8, 2, -8, 4, 3, 1, -9, 4, 3, 2, 1, 4, -8, 5, 3, -8];
 
 /* ---------- Textfassungen der Bilder ---------- */
 
@@ -289,6 +298,23 @@ frauen %>%
   frei_a4: { tryOut: true, title: 'Deine Probier-Werkstatt', code: `# Eine Idee: dieselbe Dauer in sechs Stufen zusammengefasst
 allbus %>%
   frequency(dw19c)
+` },
+  a5: { title: 'Aufgabe 3 im Lernpfad: dw15 nachschlagen und beschreiben', code: `# Was misst dw15? Variablenlabel, Werte und fehlende Werte
+codebook(allbus, dw15)
+
+# Kennwerte: Arbeitsstunden pro Woche
+allbus %>%
+  describe(dw15)
+
+# Dieselben Kennwerte nur für die neuen Bundesländer (eastwest == 2)
+osten <- allbus %>%
+  filter(eastwest == 2)
+
+osten %>%
+  describe(dw15)` },
+  frei_a5: { tryOut: true, title: 'Deine Probier-Werkstatt', code: `# Eine Idee: Mit wie vielen Jahren haben die Befragten ihren Beruf aufgegeben?
+allbus %>%
+  describe(dw12a)
 ` },
 };
 
@@ -604,5 +630,133 @@ export const SELF_TEST: { question: string; options: string[]; answer: number; w
 export const SCRIPT_FILE = 'sitzung3.R';
 export const SCRIPT_PARTS = ['start', 'r_frequency', 'r_describe', 'r_rechnen', 'a1', 'a1r', 'a2', 'a2r', 'a3', 'a3f', 'a4', 'a4r'];
 /** Skript sitzung3.R: alle Vorlagen ohne Probier-Werkstätten, Marken stehen mit ihrem Beispielwert. */
-export const SCRIPT = '# Sitzung 3: Erste Auszählung\n# Statistikatlas, Methoden Ib, ALLBUS 2023 (ZA8831 v1.3.0)\n# Markierte Stellen aus dem Atlas stehen hier mit ihrem Beispielwert.\n\n'
-  + SCRIPT_PARTS.map(k => `# ---- ${TEMPLATES[k].title} ----\n${parseMarks(TEMPLATES[k].code).code}\n`).join('\n');
+const skript = (teile: string[]) => '# Sitzung 3: Erste Auszählung\n# Statistikatlas, Methoden Ib, ALLBUS 2023 (ZA8831 v1.3.0)\n# Markierte Stellen aus dem Atlas stehen hier mit ihrem Beispielwert.\n\n'
+  + teile.map(k => `# ---- ${TEMPLATES[k].title} ----\n${parseMarks(TEMPLATES[k].code).code}\n`).join('\n');
+export const SCRIPT = skript(SCRIPT_PARTS);
+/** Vorlagen, die nur der Lernpfad zeigt (Kursplan 26.11.2026); die Atlas-Seite rendert sie nicht. */
+export const NUR_LERNPFAD = ['a5', 'frei_a5'];
+/** Skript zum Mitnehmen im Lernpfad: in der Reihenfolge der Seite (Kern, dann Übungen), mit describe(dw15) aus Aufgabe 3. */
+export const SCRIPT_LERNPFAD = skript(['start', 'r_frequency', 'r_describe', 'r_rechnen', 'a1', 'a2', 'a5', 'a1r', 'a2r', 'a3', 'a3f', 'a4', 'a4r']);
+
+/* ---------- Lernpfad, Kursplan (26.11.2026): Kern und Übungen ----------
+   Plan docs/entwicklung/plaene/2026-11-26-begriffsaufbau-kurs.md §3.5. Gilt nur für den Lernpfad (lernpfad/kapitel/k03);
+   die Atlas-Seite nutzt diese Exporte nicht. Geprüft in content.test.ts und sitzung03-zahlen.R. */
+
+/**
+ * Aufgabe 3, „Die Wippe“ (konstruiertes Beispiel): zehn Personen mit ihren Arbeitsstunden pro Woche. Mittelwert 37 (Summe 370),
+ * Median 39 (zwischen 38 und 40). Abweichungen links zusammen 32 Stunden, rechts ebenso. Teil 2: Die Person mit 52 Stunden
+ * rückt auf 82 (Ausreißer); der Mittelwert steigt auf 40, der Median bleibt 39.
+ */
+export const WIPPE = {
+  werte: [20, 28, 32, 36, 38, 40, 40, 40, 44, 52],
+  mittel: 37, median: 39, summe: 370, links: 32, rechts: 32,
+  ausreisser: { index: 9, vorher: 52, nachher: 82 },
+  mittelNachher: 40, medianNachher: 39,
+  /** Achse in Stunden; Toleranz der Marke (± Stunden) und VoiceOver-Schritt (höchstens doppelt so groß). */
+  von: 0, bis: 90, tol: 1, vSchritt: 0.5,
+};
+
+/** Aufgabe 3, Code-Schritt: describe(dw15), Arbeitsstunden pro Woche (ungewichtet). Cum. % bis 30 Stunden: 20,98. */
+export const DW15 = { mean: 37.889, median: 40, sd: 9.936, n: 2945, missing: 2301, filter: 2263, cum30: 20.98 };
+/** Aufgabe 3, dritter Teil der Vorlage (27.11.2026): describe(dw15) nur für die neuen Bundesländer (eastwest == 2), ungewichtet.
+ *  Steht nur in der Rückmeldung zu a5a, falls jemand die zweite Ausgabe abliest. */
+export const DW15_OST = { mean: 38.462, median: 40, n: 911, missing: 768 };
+
+/**
+ * Übung 5 „Dieselbe Frage, 30 andere Befragte“: Stichproben aus der Verteilung von ep04 (Häufigkeiten der fünf gültigen Antworten,
+ * ungewichtet), Kennwert ist der Anteil „etwas schlechter“ (Index 3) in Prozent. Je 50 Stichproben mit 30 und mit 1.000 Befragten,
+ * fester Startwert. `loesung`: Grenzen, zwischen denen fast alle Punkte liegen (Lösung zum Vergleich nach dem Prüfen).
+ */
+export const STICHPROBEN = {
+  anteile: EP04.rows.map(r => r.n),
+  kategorie: 3,
+  wahr: 39.84,
+  anzahl: 50,
+  klein: { n: 30, seed: 30, loesung: [25, 58] as [number, number] },
+  gross: { n: 1000, seed: 31, loesung: [36.9, 42.15] as [number, number] },
+  /** Achse in Prozent. */
+  von: 10, bis: 70,
+};
+const ziehe = (g: { n: number; seed: number }) => ziehenEineGruppe({
+  anteile: STICHPROBEN.anteile, n: g.n, anzahl: STICHPROBEN.anzahl, seed: g.seed, kennwert: { art: 'anteil', kategorien: [STICHPROBEN.kategorie] },
+});
+/** Anteile „etwas schlechter“ in Prozent je Stichprobe von 30 bzw. 1.000 Befragten, in fester Folge. */
+export const ZUEGE_30 = ziehe(STICHPROBEN.klein);
+export const ZUEGE_1000 = ziehe(STICHPROBEN.gross);
+
+/** Fragen, die der Lernpfad im Kern und in den Übungen 1 und 2 zeigt. a1b und a2b (Total missing) stehen seit dem Aufgaben-Abgleich
+ *  (28.11.2026) in Übung 1 und 2; im Kern liest der Code-Schritt Total missing nur mit. */
+export const KERN_FRAGEN: Record<'a1' | 'a2' | 'u1' | 'u2', string[]> = {
+  a1: ['a1a', 'a1c', 'a1d'], a2: ['a2a', 'a2c', 'a2d'], u1: ['a1b', 'a1e', 'a1f'], u2: ['a2b', 'a2e', 'a2f'],
+};
+
+/** Aufgabe 3 im Lernpfad (neu): Mittelwert der Arbeitsstunden und warum er unter dem Median liegt. */
+export const QUESTIONS_LERNPFAD: Record<'a5', TaskQuestion[]> = {
+  a5: [
+    number('a5a', 'Mittelwert (Mean) der Arbeitsstunden pro Woche, alle Befragten:', 37.889,
+      '37,9 Stunden. R schreibt 37.889.', 'Lies in der ersten Ausgabe von `describe(dw15)`, für alle Befragten, die Spalte Mean.',
+      { tolerance: 0.3, short: 'Mittelwert', help: 'Stunden, eine Kommazahl reicht.', special: [
+        { at: 40, text: 'Das ist der Median. Gefragt ist die Spalte Mean.' },
+        { at: 38.462, tolerance: 0.05, text: 'Das ist der Mittelwert der neuen Bundesländer, aus der zweiten Ausgabe. Gefragt ist der Mittelwert aller Befragten, in der ersten Ausgabe.' },
+      ] }),
+    choice('a5b', 'Der Mittelwert liegt unter dem Median von 40 Stunden. Woran liegt das?', [
+      ['teilzeit', 'An den Teilzeitstellen: Viele arbeiten deutlich weniger als 40 Stunden, nur wenige deutlich mehr.'],
+      ['fehlend', 'An den fehlenden Angaben: Sie zählen als 0 Stunden.'],
+      ['viel', 'An den wenigen, die 60 Stunden und mehr arbeiten: Sie ziehen den Mittelwert unter den Median.'],
+    ], 'teilzeit',
+      'Genau. Jede fünfte Person arbeitet 30 Stunden oder weniger. Diese Werte liegen weit links vom Median und ziehen den Mittelwert nach unten, wie die Person mit 20 Stunden auf der Wippe. Der Median schaut nur auf die Person in der Mitte: Sie arbeitet 40 Stunden.',
+      'Denk an die Wippe: Werte weit weg von der Mitte ziehen den Mittelwert zu sich. Auf welcher Seite des Medians liegen bei den Arbeitsstunden Werte weit weg?',
+      { short: 'warum unter dem Median', wrongBy: {
+        fehlend: 'Fehlende Angaben gehen gar nicht in die Rechnung ein, weder in den Mittelwert noch in den Median. Sie zählen nicht als 0.',
+        viel: 'Werte weit rechts ziehen den Mittelwert nach rechts, also über den Median. Hier liegt er darunter: Wo liegen die vielen Werte weit weg von der Mitte?',
+      } }),
+  ],
+};
+
+/** Hilfe in drei Stufen für die neu geschnittenen Aufgaben und Übungen des Lernpfads (Schrittnummern wie auf der Lernpfad-Seite). */
+export const HINTS_LERNPFAD: Record<'a1' | 'a2' | 'a5' | 'u1' | 'u2' | 'u5', [string, string, string]> = {
+  a1: [
+    'Die Tabelle hat zwei Teile: oben die gültigen Antworten 1 bis 5, unten die fehlenden mit ihrem Grund. Der Modus ist die Kategorie mit der größten absoluten Häufigkeit, der Median die Kategorie der Person in der Mitte.',
+    'Alles steht in der Ausgabe von `allbus %>% frequency(ep04)`: Total valid in der Spalte N, den Modus an der größten Zahl in N, den Median in Cum. %, die erste Zeile mit 50 oder mehr.',
+    '5.188 gültige Antworten (Total valid). Modus: „etwas schlechter“ (2.067, 39,84 %). Median: „gleichbleibend“ (Cum. % 51,72).',
+  ],
+  a2: [
+    'Unter der Linie stehen die Gründe für fehlende Antworten, jeder mit seiner Zahl. Raw % teilt durch alle Befragten, Valid % nur durch die mit gültiger Antwort.',
+    'Die Gründe stehen unten in `allbus %>% frequency(pv01)`, Spalte N. Die Prozente für CDU/CSU stehen in der Zeile CDU-CSU, Spalten Raw % und Valid %.',
+    'Häufigster Grund: „weiß nicht“ (603). CDU/CSU: Raw % 18,83, Valid % 24,80.',
+  ],
+  a5: [
+    'Der Mittelwert ist der Schwerpunkt: Werte weit weg von der Mitte ziehen ihn zu sich. Der Median ist der Wert der Person in der Mitte der sortierten Werte.',
+    'Mean und Median stehen in der Ausgabe von `allbus %>% describe(dw15)`. Für die zweite Frage: Wo liegen bei den Arbeitsstunden die Werte, die weit vom Median entfernt sind, links oder rechts?',
+    'Mittelwert 37,9 Stunden (R: 37.889), Median 40. Viele arbeiten in Teilzeit, etwa 20 oder 30 Stunden. Diese Werte liegen weit links und ziehen den Mittelwert unter den Median.',
+  ],
+  u1: [
+    'Valid % rechnet nur mit den gültigen Antworten; wie viele fehlen, steht ganz unten in der Tabelle. Für „schlechter“ gibt es keine eigene Zeile: Du zählst die Anteile von „etwas schlechter“ und „wesentlich schlechter“ zusammen, in Valid %. Prüf bei jedem Satz, was seine Wörter versprechen: „die meisten“, „im Mittel“ und für wen.',
+    'Total missing steht in `frequency(ep04)` aus Aufgabe 1 unter der Linie, Spalte N. Die Valid % stehen in derselben Tabelle. Tausch in der Vorlage aus Schritt 1 die beiden markierten Zahlen. Für den Satz: Prüf, was „die meisten“ und „im Mittel“ heißen.',
+    'Es fehlen 58 Antworten (Total missing): 37 ohne Angabe, 16 „weiß nicht“, 5 Datenfehler. Schlechter: `39.84 + 8.44` ergibt 48.28, also 48,28 %; besser 16,33 %. Richtig ist der Satz „Knapp die Hälfte der Befragten mit gültiger Antwort (48 %) erwartet eine schlechtere Lage, nur 16 % eine bessere.“',
+  ],
+  u2: [
+    'Eine eigene Basis legst du selbst fest: Wer soll mitzählen? Die Unentschlossenen gehören selbst zu der Basis, die du festlegst. Ein Satz mit einer Prozentzahl muss sagen, für wen sie gilt.',
+    'Wie viele keine gültige Antwort haben, steht in `frequency(pv01)` aus Aufgabe 2 in der Zeile Total missing, Spalte N. Führ die Vorlage aus Schritt 2 aus, mit 603 statt 988 vorne; die Klammer bleibt. Für den Zeitungssatz: Mit welcher Basis wurde „ein Viertel“ gerechnet, und von wem spricht der Satz?',
+    'Keine gültige Antwort haben 1.262 Befragte (Total missing), fast jede vierte Person. Unentschlossene: `603 / (3984 + 603) * 100` ergibt 13.14585, also 13,15 %. Der Zeitungssatz ist ungenau: Ein Viertel gilt nur für die 3.984 mit gültiger Antwort (Valid %), von allen Befragten sind es weniger (Raw %).',
+  ],
+  u5: [
+    'Jeder Punkt ist eine Stichprobe: so viele Befragte, zufällig aus allen gezogen. Fast alle Punkte sollen zwischen deinen Grenzen liegen; ein paar dürfen draußen bleiben.',
+    'Zieh erst alle Stichproben. Dann rückst du die linke Grenze knapp an die äußersten Punkte heran, danach die rechte. Der Hinweis nach dem Prüfen zählt mit.',
+    'Bei 30 Befragten liegen fast alle Anteile zwischen etwa 25 und 57 %; nur die zwei kleinsten (23 %) bleiben draußen. Bei 1.000 Befragten liegen fast alle zwischen etwa 37 und 42 %. Mit mehr Befragten liegen die Grenzen viel enger: Das Ergebnis schwankt weniger.',
+  ],
+};
+
+/** Prüf dich selbst im Lernpfad: die fünf Fragen der Atlas-Seite mit Verweisen in „Verstehen“ und eine zur Wippe. */
+const VERWEIS_LERNPFAD: [string, string][] = [
+  ['(Grundlage 2b)', '(Verstehen zu Aufgabe 2, „Prozent wovon?“)'],
+  ['(Grundlage 1b)', '(Verstehen zu Aufgabe 1, „Die Spalten von frequency()“)'],
+  ['(Grundlage 3b)', '(Überblick in Verstehen, „Die Tafel: welche Mitte?“)'],
+  ['(Grundlage 3a)', '(Verstehen zu Aufgabe 3, „Mittelwert oder Median?“)'],
+];
+export const SELF_TEST_LERNPFAD: typeof SELF_TEST = [
+  ...SELF_TEST.map(f => ({ ...f, why: VERWEIS_LERNPFAD.reduce((t, [alt, neu]) => t.replace(alt, neu), f.why) })),
+  { question: 'Auf einer Wippe liegen zehn Personen. Links vom Mittelwert sind ihre Abweichungen zusammen 32 Stunden lang. Was gilt rechts?',
+    options: ['Rechts sind sie zusammen ebenfalls 32 Stunden lang.', 'Rechts sind sie kürzer, weil dort mehr Personen liegen.', 'Das hängt davon ab, wie viele Personen rechts liegen.'],
+    answer: 0, why: 'Am Mittelwert ist die Wippe im Gleichgewicht: Die Abweichungen links und rechts sind zusammen gleich lang, egal wie viele Personen auf jeder Seite liegen (Verstehen zu Aufgabe 3, „Die Wippe: Mittelwert und Abweichung“).' },
+];

@@ -1,4 +1,6 @@
 // Sitzung 2 „Vom Fragebogen zum Datensatz“: die vier Grundlagen und der Überblick nach Plan sitzung02.md (Abschnitte 3 bis 7).
+// „Verfahren zuerst“ (25.11.2026): Grundlage 1 führt vom Fragebogen zur Zeile (Datenmatrix, Codes und Labels) und gehört zu Aufgabe 1;
+// Grundlage 2 zeigt den ALLBUS als Datenmatrix und gehört zu Aufgabe 2 (Papierbögen).
 import { useChapterState } from '../ChapterContext';
 import { Badge, Card, InShort, Known, Mixup, MoreDetail } from '../blocks/Card';
 import { Foundation } from '../blocks/Foundation';
@@ -8,12 +10,12 @@ import { CONVENTION, G1_TURM, G1_TURM_WRONG, G2_EINS, G2_MITTEL, G4_VERLUST, PV0
 import { CellAssign, Convert, Flow, SheetsToPlate } from './figures/Interactive';
 import { DreiBeschriftungen, Luecken, Pa02a, Pv01, SmallSheet, Typen } from './figures/Pictures';
 
-/** Grundlage 1: Die Datenmatrix (1a Vom Bogen zur Zeile, 1b Die ALLBUS-Bauplatte). */
+/** Grundlage 1: Vom Fragebogen zur Zeile (1a Datenmatrix, 1b 1 oder 5?, 1c drei Beschriftungen, 1d Codes sind Namen). Zu Aufgabe 1. */
 export function Foundation1() {
-  return <Foundation id="g1" n={1} title="Die Datenmatrix: Fall, Variable, Wert" taskHref="#a1"
-    intro="Was steht in einem Datensatz, und wie hängt er mit dem Fragebogen zusammen? Zwei kurze Schritte, etwa 10 Minuten.">
+  return <Foundation id="g1" n={1} title="Vom Fragebogen zur Zeile" taskHref="#a1"
+    intro="Was steht in einem Datensatz, wie wird aus einem Kreuz eine Zahl, und woher weißt du, was die Zahl bedeutet? Vier kurze Schritte, etwa 25 Minuten.">
 
-    <Card id="g1a" step="1a" title="Vom Fragebogen zur Zeile" badge={<Badge>Datenmatrix: kennst du aus Methoden Ia</Badge>} tag={{ kind: 'picture', label: 'Im Bild' }}>
+    <Card id="g1a" step="1a" title="Die Datenmatrix: Fall, Variable, Wert" badge={<Badge>Datenmatrix: kennst du aus Methoden Ia</Badge>} tag={{ kind: 'picture', label: 'Im Bild' }}>
       <p className="lead">Drei Menschen haben einen Fragebogen ausgefüllt. Aus jedem Fragebogen wird eine <b>Zeile</b> im Datensatz, aus jeder Frage eine <b>Spalte</b>. Im Bild ist jede Zelle ein Stein. Tipp auf einen Stein, um zu sehen, was er ist.</p>
       <SheetsToPlate />
       <InShort>Ein Datensatz ist eine <b>Datenmatrix</b>: Jede Zeile ist ein <b>Fall</b> (im ALLBUS eine befragte Person), jede Spalte eine <b>Variable</b> (meist eine Frage), jede Zelle ein <b>Wert</b>. Im Bild ist der Datensatz eine Bauplatte: jeder Fall eine Reihe, jede Variable ein Turm, jeder Wert ein Stein.</InShort>
@@ -30,20 +32,7 @@ export function Foundation1() {
       <MapLink concept="series">„Datenreihe“</MapLink>
     </Card>
 
-    <Card id="g1b" step="1b" title="Der ALLBUS als Datenmatrix" badge={<Known session={1} />} tag={{ kind: 'estimate', label: 'Kurz überlegen' }}>
-      <p className="lead">Der ALLBUS 2023 ist dieselbe Datenmatrix, nur größer: <b>5.246 Fälle</b> (Zeilen), einer für jede befragte Person, und <b>579 Variablen</b> (Spalten). Die Zahlen kennst du aus Sitzung 1, ebenso die 3.037.434 Zellen, die du dort ausgerechnet hast. R zeigt die Größe als <code>5,246 × 579</code> (R schreibt Tausender mit Komma: 5,246 heißt 5.246).</p>
-      <ChoiceCheck question={G1_TURM} wrong={G1_TURM_WRONG} />
-      <InShort>Der ALLBUS 2023 hat 5.246 Fälle und 579 Variablen. Ein Datensatz ist rechteckig: Jeder Fall hat in jeder Variable genau einen Wert, notfalls einen fehlenden.</InShort>
-    </Card>
-  </Foundation>;
-}
-
-/** Grundlage 2: Codes und Labels (2a 1 oder 5?, 2b drei Beschriftungen, 2c Codes sind Namen). */
-export function Foundation2() {
-  return <Foundation id="g2" n={2} title="Codes und Labels" taskHref="#a2"
-    intro="Wie wird aus einem Kreuz eine Zahl, und woher weißt du, was die Zahl bedeutet? Drei kurze Schritte, etwa 15 Minuten.">
-
-    <Card id="g2a" step="2a" title="1 oder 5?" tag={{ kind: 'estimate', label: 'Schätzen' }}>
+    <Card id="g1b" step="1b" title="1 oder 5?" tag={{ kind: 'estimate', label: 'Schätzen' }}>
       <p className="lead">Im ALLBUS steht die Frage: <em>„Wie stark interessieren Sie sich für Politik?“</em> Angekreuzt wird eine von fünf Antwortkategorien: sehr stark, stark, mittel, wenig, überhaupt nicht. Im Datensatz steht aber kein Wort, sondern eine Zahl. Welche Zahl bekommt „sehr stark“?</p>
       <ChoiceCheck question={G2_EINS} wrong={{ '5': G2_EINS.hint }}
         after={<Pa02a caption={<>Im Bild kleben die Wertelabels als gelbe Aufkleber an den Steinen, also an den Werten. Unter „fehlende Werte“ stehen leere Steine mit ihrem Grund. <span>Codes, Wertelabels und Anzahlen aus dem ALLBUS 2023.</span></>} />} />
@@ -51,7 +40,7 @@ export function Foundation2() {
       <Mixup>Höher heißt nicht mehr. Bei <code>pa02a</code> heißt die höchste Zahl am wenigsten Interesse. Schau vor jeder Deutung ins Codebuch, wie eine Skala gepolt ist.</Mixup>
     </Card>
 
-    <Card id="g2b" step="2b" title="Drei Beschriftungen" badge={<Known session={1} what="Variablenlabel und Wertelabel" />} tag={{ kind: 'picture', label: 'Im Bild' }}>
+    <Card id="g1c" step="1c" title="Drei Beschriftungen" badge={<Known session={1} what="Variablenlabel und Wertelabel" />} tag={{ kind: 'picture', label: 'Im Bild' }}>
       <p className="lead">Jede Variable trägt drei Beschriftungen. Der <b>Variablenname</b> ist kurz und für R gemacht: <code>pa02a</code>. Das <b>Variablenlabel</b> sagt in Worten, was gefragt wurde: POLITISCHES INTERESSE, BEFR. (ORDINAL). Die <b>Wertelabels</b> sagen, was jeder Code bedeutet. Im Bild kleben sie als gelbe Aufkleber an den Steinen.</p>
       <DreiBeschriftungen />
       <p>Nicht jeder Code hat ein Wort. Bei der Lebenszufriedenheit <code>ls01</code> haben nur die Enden ein Wertelabel: 0 GANZ UNZUFRIEDEN und 10 GANZ ZUFRIEDEN. Dazwischen steht im Codebuch nur „..“: Die Zahlen 1 bis 9 sprechen für sich. Und manche Variablen haben für ihre gültigen Werte gar keine Wertelabels; dort ist die Zahl selbst die Antwort.</p>
@@ -82,7 +71,7 @@ export function Foundation2() {
       <MapLink concept="codebook">„Codebuch & Variablensuche“</MapLink>
     </Card>
 
-    <Card id="g2c" step="2c" title="Codes sind Namen" tag={{ kind: 'estimate', label: 'Kurz überlegen' }}>
+    <Card id="g1d" step="1d" title="Codes sind Namen" tag={{ kind: 'estimate', label: 'Kurz überlegen' }}>
       <p className="lead">Bei der Wahlabsicht <code>pv01</code> („Wenn am nächsten Sonntag Bundestagswahl wäre …“) hat jede Partei einen Code. Sieh dir die Codes an:</p>
       <Pv01 codes={PV01.codes} />
       <p>Die AfD hat den Code 42, die Linke die 6, eine 5 gibt es nicht. Die Codes sind wie Rückennummern: Sie benennen, sie zählen nichts ab.</p>
@@ -92,6 +81,19 @@ export function Foundation2() {
         <p>Welche Zahl eine Partei bekommt, legen die Macherinnen und Macher der Befragung fest; Lücken und große Zahlen sind dabei erlaubt. Wichtig ist nur: Gleicher Code heißt gleiche Antwort, und welche Antwort das ist, steht im Codebuch. Zählen darfst du die Codes: Im ALLBUS 2023 nennen 480 Befragte die AfD und 260 die Linke.</p>
       </MoreDetail>
       <Mixup>Platz auf dem Fragebogen und Code. Steht die Linke auf dem Papierbogen an fünfter Stelle, ist ihr Code trotzdem 6. Wer Listenplätze abzählt, statt im Codebuch nachzusehen, kodiert falsch.</Mixup>
+    </Card>
+  </Foundation>;
+}
+
+/** Grundlage 2: Der ALLBUS als Datenmatrix (2a Wie viele Werte hat eine Variable?). Zu Aufgabe 2. */
+export function Foundation2() {
+  return <Foundation id="g2" n={2} title="Der ALLBUS als Datenmatrix" taskHref="#a2"
+    intro="Wie groß ist der ALLBUS, und warum ist ein Datensatz immer ein Rechteck? Ein kurzer Schritt, etwa 5 Minuten.">
+
+    <Card id="g2a" step="2a" title="Der ALLBUS als Datenmatrix" badge={<Known session={1} />} tag={{ kind: 'estimate', label: 'Kurz überlegen' }}>
+      <p className="lead">Der ALLBUS 2023 ist eine Datenmatrix wie die in Grundlage 1a, nur größer: <b>5.246 Fälle</b> (Zeilen), einer für jede befragte Person, und <b>579 Variablen</b> (Spalten). Die Zahlen kennst du aus Sitzung 1, ebenso die 3.037.434 Zellen, die du dort ausgerechnet hast. R zeigt die Größe als <code>5,246 × 579</code> (R schreibt Tausender mit Komma: 5,246 heißt 5.246).</p>
+      <ChoiceCheck question={G1_TURM} wrong={G1_TURM_WRONG} />
+      <InShort>Der ALLBUS 2023 hat 5.246 Fälle und 579 Variablen. Ein Datensatz ist rechteckig: Jeder Fall hat in jeder Variable genau einen Wert, notfalls einen fehlenden.</InShort>
     </Card>
   </Foundation>;
 }
@@ -177,7 +179,7 @@ export function Foundation4() {
         <ul>
           <li><code>dbl</code> steht für double, eine Zahl. <code>lbl</code> steht für labelled: An der Zahl klebt ihr Wertelabel. So reist das Codebuch mit den Daten mit.</li>
           <li>Dieser Typ entsteht beim Einlesen einer SPSS-Datei mit <code>read_spss()</code>. SPSS speichert Zahlen und Wertelabels getrennt, R klebt sie zusammen.</li>
-          <li>Im Codebuch der Werkstatt heißt derselbe Typ <code>haven_labelled&lt;double&gt;</code>, im Viewer <code>lbl+dbl</code>. Gemeint ist immer: Zahl mit Wertelabel.</li>
+          <li>Im Codebuch der Werkstatt heißt derselbe Typ <code>haven_labelled&lt;double&gt;</code>, im Viewer „lbl+dbl“. Gemeint ist immer: Zahl mit Wertelabel.</li>
           <li>Mehr im R-Workshop, Abschnitt 4 „Datentypen verstehen mit class()“.</li>
         </ul>
       </MoreDetail>

@@ -64,7 +64,7 @@ codebook(allbus, sex)
 frauen <- allbus %>%
   filter(sex == 2)
 
-# Die neue Bauplatte anzeigen
+# Den neuen Datensatz anzeigen
 print(frauen, n = 0)   # im Kapitel: frauen
 # ---- Ende Vorlage ----
 
@@ -75,73 +75,23 @@ check("frauen Variablen", ncol(frauen), 579)
 
 # =====================================================================
 # Grundlage 1: Datenmatrix (nur Aggregate; die Bauplatte im Bild ist konstruiert)
+# „Verfahren zuerst“ (25.11.2026): Aufgabe 1 ist der Fragebogen, Aufgabe 2 die Papierbögen (Vorlagen a1, a2a–a2c).
 # =====================================================================
 cat("\n==== Grundlage 1 ====\n")
 # 5.246 x 579 = 3.037.434 Steine (oben geprüft)
 
 # =====================================================================
-# Aufgabe 1: Wer hat auf Papier geantwortet? (mode, filter)
+# Grundlage 1 (Teil 2): Codes und Labels (pa02a, pv01, ls01)
 # =====================================================================
-cat("\n==== Aufgabe 1 ====\n")
-
-# ---- VORLAGE a1a ----
-# Die ganze Bauplatte anzeigen
-print(allbus, n = 0)   # im Kapitel: allbus
-# ---- Ende Vorlage ----
-
-# ---- VORLAGE a1b ----
-# Welcher Code steht für den Papierbogen?
-codebook(allbus, mode)
-# ---- Ende Vorlage ----
-details(allbus, mode)
-
-# ---- VORLAGE a1c (Beispielwert 2 an der markierten Stelle) ----
-# Nur die Befragten mit einem Code in mode behalten
-auswahl <- allbus %>%
-  filter(mode == 2)
-
-# Die neue Bauplatte anzeigen
-print(auswahl, n = 0)   # im Kapitel: auswahl
-# ---- Ende Vorlage ----
-check("auswahl mode 2 (CAPI)", nrow(auswahl), 2003)
-
-# a1c gelöst: markierte Stelle 4
-auswahl <- allbus %>%
-  filter(mode == 4)
-print(auswahl, n = 0)
-
-lab_mode <- attr(allbus$mode, "labels")
-check("mode: Code MAIL", unname(lab_mode["MAIL"]), 4)
-check("mode: Code CAPI", unname(lab_mode["CAPI"]), 2)
-check("mode: Code CAWI", unname(lab_mode["CAWI"]), 3)
-check("mode: Code PAPI (kommt nicht vor)", n_code(allbus, "mode", 1), 0)
-check("A1 Reihen Papier", nrow(auswahl), 1656)
-check("A1 Variablen Papier", ncol(auswahl), 579)
-check("CAPI n", n_code(allbus, "mode", 2), 2003)
-check("CAWI n", n_code(allbus, "mode", 3), 1587)
-check("Anteil Papier in %", round(100 * 1656 / 5246, 1), 31.6)
-
-# ---- Probier-Werkstatt A1 ----
-# Eine Idee: nur die Online-Befragten (mode 3 = CAWI)
-online <- allbus %>%
-  filter(mode == 3)
-
-print(online, n = 0)   # im Kapitel: online
-check("Probier A1 online Reihen", nrow(online), 1587)
-
-# Fehlerbeispiel: Code 1 (PAPI) kommt nicht vor -> 0 Reihen
-check("filter(mode == 1) Reihen", nrow(allbus %>% filter(mode == 1)), 0)
-
-# =====================================================================
-# Grundlage 2: Codes und Labels (pa02a, pv01, ls01)
-# =====================================================================
-cat("\n==== Grundlage 2 ====\n")
+cat("\n==== Grundlage 1, Codes und Labels ====\n")
 details(allbus, pa02a, pv01, ls01)
 lab_pa02a <- attr(allbus$pa02a, "labels")
 check("pa02a: SEHR STARK", unname(lab_pa02a["SEHR STARK"]), 1)
 check("pa02a: UEBERHAUPT NICHT", unname(lab_pa02a["UEBERHAUPT NICHT"]), 5)
 check("pa02a -42", n_code(allbus, "pa02a", -42), 4)
 check("pa02a -9", n_code(allbus, "pa02a", -9), 17)
+# Lernpfad K02, Verstehen „Einen Eintrag im Codebuch lesen“ (28.11.2026): die Spalte Freq. von codebook(allbus, pa02a)
+for (k in 1:5) check(paste0("pa02a Freq. Code ", k), n_code(allbus, "pa02a", k), c(527, 1542, 2303, 663, 190)[k])
 lab_pv01 <- attr(allbus$pv01, "labels")
 check("pv01: AFD", unname(lab_pv01["AFD"]), 42)
 check("pv01: DIE LINKE", unname(lab_pv01["DIE LINKE"]), 6)
@@ -156,12 +106,12 @@ check("ls01: Label 10", names(lab_ls01)[which(lab_ls01 == 10)], "GANZ ZUFRIEDEN"
 check("ls01: Label 5", names(lab_ls01)[which(lab_ls01 == 5)], "..")
 
 # =====================================================================
-# Aufgabe 2: Ein Bogen wird zur Zeile (age, educ, ep03, id02)
+# Aufgabe 1: Ein Fragebogen wird zur Zeile (age, educ, ep03, id02)
 # =====================================================================
-cat("\n==== Aufgabe 2 ====\n")
+cat("\n==== Aufgabe 1 ====\n")
 
-# ---- VORLAGE a2 ----
-# Codes und Wertelabels für die vier Fragen des Bogens
+# ---- VORLAGE a1 ----
+# Codes und Wertelabels für die vier Fragen des Fragebogens
 codebook(allbus, age, educ, ep03, id02)
 # ---- Ende Vorlage ----
 details(allbus, age, educ, ep03, id02)
@@ -182,16 +132,69 @@ nf_id02 <- na_frequencies(allbus$id02)
 check("id02: Code KEINER DER SCHICHTEN", nf_id02$code[nf_id02$label == "KEINER DER SCHICHTEN"], -50)
 check("id02 -50 n", n_code(allbus, "id02", -50), 15)
 
-# Der Bogen in A2 ist ausgedacht: Keine befragte Person hat diese vier Angaben zugleich.
+# Der Bogen in A1 ist ausgedacht: Keine befragte Person hat diese vier Angaben zugleich.
 bogen <- allbus %>%
   filter(age == 19, educ == 7, ep03 == 4, id02 == 2)
-check("A2-Bogen: echte Befragte mit dieser Zeile", nrow(bogen), 0)
+check("A1-Bogen: echte Befragte mit dieser Zeile", nrow(bogen), 0)
 
-# ---- Probier-Werkstatt A2 ----
+# ---- Probier-Werkstatt A1 ----
 # Eine Idee: Wie ist der Familienstand gespeichert?
 codebook(allbus, mstat)
 details(allbus, mstat)
 check("mstat: LEDIG", unname(attr(allbus$mstat, "labels")["LEDIG"]), 5)
+
+# =====================================================================
+# Aufgabe 2: Wer hat auf Papier geantwortet? (mode, filter); Grundlage 2: der ALLBUS als Datenmatrix
+# =====================================================================
+cat("\n==== Aufgabe 2 ====\n")
+
+# ---- VORLAGE a2a ----
+# Den ganzen Datensatz anzeigen
+print(allbus, n = 0)   # im Kapitel: allbus
+# ---- Ende Vorlage ----
+
+# ---- VORLAGE a2b ----
+# Welcher Code steht für den Papierbogen?
+codebook(allbus, mode)
+# ---- Ende Vorlage ----
+details(allbus, mode)
+
+# ---- VORLAGE a2c (Beispielwert 2 an der markierten Stelle) ----
+# Nur die Befragten mit einem Code in mode behalten
+auswahl <- allbus %>%
+  filter(mode == 2)
+
+# Den neuen Datensatz anzeigen
+print(auswahl, n = 0)   # im Kapitel: auswahl
+# ---- Ende Vorlage ----
+check("auswahl mode 2 (CAPI)", nrow(auswahl), 2003)
+
+# a2c gelöst: markierte Stelle 4
+auswahl <- allbus %>%
+  filter(mode == 4)
+print(auswahl, n = 0)
+
+lab_mode <- attr(allbus$mode, "labels")
+check("mode: Code MAIL", unname(lab_mode["MAIL"]), 4)
+check("mode: Code CAPI", unname(lab_mode["CAPI"]), 2)
+check("mode: Code CAWI", unname(lab_mode["CAWI"]), 3)
+check("mode: Code PAPI (kommt nicht vor)", n_code(allbus, "mode", 1), 0)
+check("A2 Reihen Papier", nrow(auswahl), 1656)
+check("A2 Variablen Papier", ncol(auswahl), 579)
+check("CAPI n", n_code(allbus, "mode", 2), 2003)
+check("CAWI n", n_code(allbus, "mode", 3), 1587)
+check("Anteil Papier in %", round(100 * 1656 / 5246, 1), 31.6)
+
+# ---- Probier-Werkstatt A2 ----
+# Eine Idee: nur die Online-Befragten (mode 3 = CAWI)
+online <- allbus %>%
+  filter(mode == 3)
+
+print(online, n = 0)   # im Kapitel: online
+check("Probier A2 online Reihen", nrow(online), 1587)
+
+# Fehlerbeispiel: Code 1 (PAPI) kommt nicht vor -> 0 Reihen
+check("filter(mode == 1) Reihen", nrow(allbus %>% filter(mode == 1)), 0)
 
 # =====================================================================
 # Grundlage 3: Fehlende Werte haben Gründe (ls01, ps03, dw15, rh08b)
@@ -340,10 +343,10 @@ check("ps03 -11 in Version A", sum(v == 1 & ps == -11), 0)
 check("Version B: alle ohne ps03", sum(v == 2), 1596)
 check("Label splt23_1 = 2", names(attr(allbus$splt23_1, "labels"))[which(attr(allbus$splt23_1, "labels") == 2)], "SPLIT B")
 
-# A1 Probier: drei Wege ergeben alle Befragten
+# A2 Probier: drei Wege ergeben alle Befragten
 check("2003 + 1587 + 1656", n_code(allbus, "mode", 2) + n_code(allbus, "mode", 3) + n_code(allbus, "mode", 4), 5246)
 
-# A1 a1_wer: mittleres Alter nach Erhebungsweg (gerundet)
+# A2 a2_wer: mittleres Alter nach Erhebungsweg (gerundet)
 alter <- allbus %>%
   group_by(weg = as.numeric(mode)) %>%
   summarise(m = mean(age, na.rm = TRUE))
@@ -383,14 +386,14 @@ stopifnot(grepl("Column `Age` doesn't exist", f2))
 # Nachtrag „Jede Vorlage läuft für sich“: jede Vorlage in einer frischen Umgebung, die nur allbus kennt
 vorlagen <- list(
   rlesen = "codebook(allbus, sex)\nfrauen <- allbus %>%\n  filter(sex == 2)\nfrauen",
-  a1a = "allbus",
-  a1b = "codebook(allbus, mode)",
-  a1c = "auswahl <- allbus %>%\n  filter(mode == 2)\nauswahl",
-  a2 = "codebook(allbus, age, educ, ep03, id02)",
+  a1 = "codebook(allbus, age, educ, ep03, id02)",
+  a2a = "allbus",
+  a2b = "codebook(allbus, mode)",
+  a2c = "auswahl <- allbus %>%\n  filter(mode == 2)\nauswahl",
   a3 = "papier <- allbus %>%\n  filter(mode == 4)\ncodebook(papier, pa01, st01, pt03)",
   a4 = "papier <- allbus %>%\n  filter(mode == 4)\npapier",
-  probier_a1 = "online <- allbus %>%\n  filter(mode == 3)\nonline",
-  probier_a2 = "codebook(allbus, mstat)",
+  probier_a1 = "codebook(allbus, mstat)",
+  probier_a2 = "online <- allbus %>%\n  filter(mode == 3)\nonline",
   probier_a3 = "online <- allbus %>%\n  filter(mode == 3)\ncodebook(online, st01, pt03)",
   probier_a4 = "codebook(allbus, respid)"
 )
@@ -400,5 +403,41 @@ for (nm in names(vorlagen)) {
   invisible(capture.output(eval(parse(text = vorlagen[[nm]]), envir = e)))
   cat("Vorlage für sich:", nm, "ok\n")
 }
+
+# =====================================================================
+# Lernpfad, Kursplan (26.11.2026): Aufgabe 1, Teil 2 „Name, Reihenfolge oder Zahl?“ (SKALEN_KARTEN in content.ts)
+# Nur Codebuch-Fakten: Wertelabels der gültigen Codes und der Bereich der gültigen Werte. Teil 1 nutzt nur das konstruierte
+# Beispiel (ANFASSEN_BOGEN, ANFASSEN_PERSON; geprüft in content.test.ts), Teil 3 keine Zahlen.
+# =====================================================================
+cat("\n==== Lernpfad, Kursplan: sechs Variablen für die Tafel ====\n")
+gueltige_labels <- function(var) {
+  lab <- attr(allbus[[var]], "labels")
+  lab <- lab[!is.na(lab) & lab >= 0]
+  paste(paste(unname(lab), names(lab), sep = " = "), collapse = "; ")
+}
+check("la01 Wertelabels", gueltige_labels("la01"),
+      "1 = TAEGLICH; 2 = MIND. 1X PRO WOCHE; 3 = MIND. 1X PRO MONAT; 4 = SELTENER; 5 = NIE")
+check("rd01 Wertelabels", gueltige_labels("rd01"),
+      "1 = EVANG.OHNE FREIKIRCH; 2 = EVANG.FREIKIRCHE; 3 = ROEMISCH-KATHOLISCH; 4 = AND.CHRISTL.RELIGION; 5 = AND.NICHT-CHRISTLICH; 6 = KEINER RELIGIONSGEM.")
+check("pd11 Wertelabels", gueltige_labels("pd11"),
+      "1 = STIMME VOLL ZU; 2 = STIMME EHER ZU; 3 = STIMME EHER NICHT ZU; 4 = STIMME GAR NICHT ZU")
+check("mstat Wertelabels", gueltige_labels("mstat"),
+      "1 = VERHEIRAT.ZUSAM.LEB.; 2 = VERH.GETRENNT LEBEND; 3 = VERWITWET; 4 = GESCHIEDEN; 5 = LEDIG")
+check("dw15 Wertelabels gültig", gueltige_labels("dw15"), "")
+check("dh04 Wertelabels gültig", gueltige_labels("dh04"), "")
+check("dw15 Bereich", range(unclass(allbus$dw15), na.rm = TRUE), c(0, 90))
+check("dh04 Bereich", range(unclass(allbus$dh04), na.rm = TRUE), c(1, 12))
+for (v in c("la01", "rd01", "pd11", "mstat", "dw15", "dh04")) {
+  check(paste(v, "Variablenlabel"), attr(allbus[[v]], "label"),
+        c(la01 = "FREIZEIT: BUECHER LESEN", rd01 = "KONFESSION, BEFRAGTE(R)", pd11 = "IN DEUTSCHLAND KANN MAN SEHR GUT LEBEN",
+          mstat = "FAMILIENSTAND, BEFRAGTE(R)", dw15 = "BEFRAGTER: ARBEITSSTUNDEN PRO WOCHE", dh04 = "ANZAHL DER HAUSHALTSPERSONEN")[[v]])
+}
+# Übung 1 im Lernpfad (Gegenlesung K02, Befund 6): die Online-Befragten statt der Papierbögen (UEBUNG1_FRAGEN, ONLINE)
+check("Übung 1: Code CAWI", unname(attr(allbus$mode, "labels")["CAWI"]), 3)
+online_lp <- allbus %>%
+  filter(mode == 3)
+check("Übung 1: Fälle online", nrow(online_lp), 1587)
+check("Übung 1: Variablen online", ncol(online_lp), 579)
+check("Übung 1: Anteil online in %", round(100 * 1587 / 5246, 1), 30.3)
 
 cat("\nAlle Prüfungen bestanden.\n")

@@ -51,9 +51,9 @@ test('headings in the order of spec §5 (Variante B)', () => {
     'Vorweg: R lesen', 'Eine Zeile R lesen: der Startblock', 'Die Code-Werkstatt',
     'Thema 1: Startklar: R, RStudio und deine Datei', 'R, RStudio und deine Datei', 'Schritt 1a Vier Fenster: R und RStudio',
     'Schritt 1b Woher die Datei kommt: ALLBUS und GESIS', 'Schritt 1c Ein Projekt für das ganze Semester', 'Schritt 1d Pakete: einmal installieren, jedes Mal laden',
-    'Aufgabe 1: Startklar',
+    'Aufgabe 1: Was steckt im ALLBUS?',
     'Thema 2: Variablen finden', 'Variablen finden', 'Schritt 2a Name und Variablenlabel', 'Schritt 2b Suchen mit find_var()', 'Aufgabe 2: Schon gefragt?',
-    'Thema 3: Eine Variable lesen', 'Codebuch und erster Blick', 'Schritt 3a Codes und Wertelabels', 'Aufgabe 3: Belegen',
+    'Thema 3: Eine Variable lesen', 'Codebuch und erster Blick', 'Schritt 3a Codes und Wertelabels', 'Aufgabe 3: Was misst die Variable genau?',
     'Thema 4: Wenn R sich beschwert', 'Fehlermeldungen lesen', 'Schritt 4a So liest du eine Fehlermeldung', 'Schritt 4b Die häufigsten Meldungen', 'Aufgabe 4: Reparieren',
     'Überblick: Welches Werkzeug für welche Frage?', 'Vom Rechner bis zur passenden Variable',
     'Zum Schluss: Mitnehmen', 'Das Wichtigste aus dieser Sitzung', 'Prüf dich selbst', 'Dein Skript zum Mitnehmen',
@@ -165,7 +165,7 @@ test('task 1, step 1: the drop zone of the atlas without a file, the stored stat
     return a1.slice(a1.indexOf('<ol class="schritte">'), a1.indexOf('Wie groß ist der ALLBUS?'));
   };
   const without = step(html);
-  assert.match(without, /Deine ALLBUS-Datei laden\./);
+  assert.match(without, /Die Daten: deine ALLBUS-Datei\./);
   assert.match(without, /class="sandbox-drop-wrap"/);
   assert.match(textOf(without), /ALLBUS-Datei hierher ziehen oder auswählen/);
   assert.match(textOf(without), /ZA8831_v1-3-0\.sav, bleibt auf deinem Rechner/);

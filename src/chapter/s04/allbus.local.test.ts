@@ -4,7 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { isMissingCode, readSav, type SavFile } from '../../sandbox/readSav';
-import { AGE, DW15, FORMS, HS01, LS01, RIDDLE, WEST_EAST, XT10 } from './content';
+import { AGE, AGE_BOX, DW15, FORMS, HS01, LS01, RIDDLE, WEST_EAST, XT10 } from './content';
 
 const file = process.env.ALLBUS_SAV;
 const skip = !file && 'ALLBUS_SAV nicht gesetzt';
@@ -154,4 +154,11 @@ test('west and east: life satisfaction and age boxplots', { skip }, () => {
   }
   assert.deepEqual([WEST_EAST.ls01.west.n, WEST_EAST.ls01.east.n], [3510, 1654]);
   assert.deepEqual([WEST_EAST.ls01.west.mean.toFixed(2), WEST_EAST.ls01.east.mean.toFixed(2)], ['7.44', '7.18']);
+});
+
+test('age boxplot of all respondents (Lernpfad „Zum Anfassen“)', { skip }, () => {
+  const age = validValues('age'), q1 = quantile7(age, 0.25), q3 = quantile7(age, 0.75), fence = 1.5 * (q3 - q1);
+  assert.deepEqual(AGE_BOX, {
+    n: age.length, lo: Math.min(...age.filter(x => x >= q1 - fence)), q1, median: median(age), q3, hi: Math.max(...age.filter(x => x <= q3 + fence)),
+  });
 });

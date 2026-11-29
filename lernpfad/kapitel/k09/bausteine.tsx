@@ -1,44 +1,31 @@
-// Kapitel 9, Bausteine in Aufgaben und eigene Antwortprüfung.
+// Kapitel 9, Bausteine in Aufgaben und eigene Antwortprüfung (Kursplan 26.11.2026).
 // PRUEFEN: die Prüfung des Kapitels (feedbackFor aus src/chapter/s09/check.tsx) mit Sonderfällen je falscher Zahl (special)
 // und je falscher Option (wrong). Die Engine nutzt sie für alle Fragen dieser Seite.
-// LinksRechts: das Bild zu Aufgabe 4 (Mittelwerte gegen Gerade). Es zeigt die Antworten und erscheint darum erst,
-// wenn eine Antwort zu Aufgabe 4 geprüft ist (beim Laden: gespeicherter Stand; danach: Ereignis der Engine), oder auf Knopfdruck.
-import { useEffect, useState } from 'react';
+// LinksRechts: das Bild zu Übung 2 (Mittelwerte gegen Gerade). Es zeigt die Antworten und erscheint darum erst,
+// wenn alle Fragen von Übung 2 richtig sind (useAufdecken aus dem Baukasten; Gegenlesung K09, F4).
+// AnfassenGerade (Aufgabe 1, Schritt 1) und AnfassenGuete (Aufgabe 2, Schritt 1): siehe anfassen.tsx.
+import { useEffect } from 'react';
+import { useAufdecken } from '@lernpfad/anfassen';
 import type { Baustein } from '../../react/typen';
 import { feedbackFor } from '@atlas/chapter/s09/check';
-import type { S9Question } from '@atlas/chapter/s09/content';
+import { QUESTIONS, type S9Question } from '@atlas/chapter/s09/content';
 import { LeftRight } from '@atlas/chapter/s09/figures/LeftRight';
+import { AnfassenGerade, AnfassenGuete } from './anfassen';
 
 export function PRUEFEN(q: S9Question, input: string | undefined) {
   return feedbackFor(q, input);
 }
 
-const A4_IDS = ['a4a', 'a4b', 'a4c', 'a4d', 'a4e'];
-/** Hat die Engine schon eine Antwort zu Aufgabe 4 gespeichert? (Stand der Seite: k09-fokus-v1, Feld antwort) */
-function a4Geprueft(): boolean {
-  try {
-    const s = JSON.parse(localStorage.getItem('k09-fokus-v1') || '{}') as { antwort?: Record<string, string> };
-    return A4_IDS.some(id => (s.antwort?.[id] ?? '').trim() !== '');
-  } catch { return false; }
-}
-
+/** Übung 2, Schritt 6: Das Bild zeigt die Antworten und öffnet sich erst, wenn alle Fragen von Übung 2 richtig sind (useAufdecken). */
 function LinksRechts({ fertig }: { fertig: () => void }) {
-  const [zeigen, setZeigen] = useState(a4Geprueft);
-  useEffect(() => {
-    if (zeigen) { fertig(); return; }
-    // Die Engine meldet jedes Prüfen mit „lernpfad:antworten“ (detail: { schritt, antworten }).
-    const pruefen = (e: Event) => {
-      const a = (e as CustomEvent<{ schritt: string; antworten: Record<string, string> }>).detail?.antworten ?? {};
-      if (A4_IDS.some(id => (a[id] ?? '').trim() !== '')) setZeigen(true);
-    };
-    document.addEventListener('lernpfad:antworten', pruefen);
-    return () => document.removeEventListener('lernpfad:antworten', pruefen);
-  }, [zeigen, fertig]);
-  if (zeigen) return <LeftRight />;
-  return <div className="reihe-knoepfe">
-    <button type="button" className="knopf hell" onClick={() => setZeigen(true)}>Bild zeigen</button>
-    <span className="hilfe-zeile">Das Bild erscheint auch, sobald du deine Antworten in Schritt 5 prüfst.</span>
-  </div>;
+  const offen = useAufdecken(QUESTIONS.a4, (q, e) => feedbackFor(q, e).result === 'right');
+  useEffect(() => { if (offen) fertig(); }, [offen, fertig]);
+  if (offen) return <LeftRight />;
+  return <p className="hilfe-zeile">Das Bild erscheint, sobald alle Fragen in Schritt 5 richtig sind.</p>;
 }
 
-export const BAUSTEINE: Record<string, Baustein> = { LinksRechts };
+export const BAUSTEINE: Record<string, Baustein> = {
+  LinksRechts,
+  AnfassenGerade,
+  AnfassenGuete,
+};

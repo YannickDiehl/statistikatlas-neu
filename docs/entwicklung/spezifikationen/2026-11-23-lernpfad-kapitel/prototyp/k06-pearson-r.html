@@ -1,0 +1,666 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Prototyp K06: Wie Pearson-r rechnet</title>
+<style>
+:root{--ink:#1E2D3C;--txt:#2B3540;--paper:#FFFDF9;--side:#FFF6EC;--line:#EFE6DA;--line2:#E3D6C4;--mute:#5F6A74;
+  --blau:#86B9DE;--blaud:#2C6CA8;--blauh:#EAF5FC;--gruen:#8FCBA6;--gruend:#2f7a4f;--gruenh:#EDF8F1;--gelb:#FFE7A3;--gelbd:#7a5c0c;--gelbh:#FFF6DA;
+  --lila:#A79FE2;--lilad:#5b4fb0;--lilah:#F1EFFC;--rot:#a0452f;--roth:#fdeeea}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--txt);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:920px;margin:0 auto;padding:24px 16px 80px}
+h1{font-size:26px;color:var(--ink);margin:0 0 4px}
+h2{font-size:21px;color:var(--ink);margin:36px 0 6px;padding-top:12px;border-top:2px solid var(--line)}
+h3{font-size:17px;color:var(--ink);margin:0}
+.hinweis{background:var(--gelbh);border:1.5px solid var(--gelb);border-radius:12px;padding:10px 14px;font-size:14.5px}
+.aenderung{background:var(--blauh);border:1.5px solid var(--blau);border-radius:12px;padding:10px 14px;margin:12px 0;font-size:14.5px}
+.aenderung h2{border:0;margin:0 0 4px;padding:0;font-size:17px}
+.aenderung ol{margin:4px 0 0;padding-left:20px}.aenderung li{margin:3px 0}
+.info{background:var(--side);border-radius:12px;padding:12px 16px;margin:10px 0 14px}
+.af{border:2px solid var(--line2);border-radius:16px;padding:16px;margin:14px 0;background:#fff}
+.marke{display:inline-block;background:var(--gelb);color:var(--gelbd);font-weight:700;font-size:13px;border-radius:6px;padding:1px 8px;margin-right:6px}
+.auftrag{margin:8px 0 12px}
+.satz{background:var(--gruenh);border-left:4px solid var(--gruen);padding:8px 12px;border-radius:8px;margin-top:10px}
+.satz b{color:var(--gruend)}
+.meldung{min-height:1.4em;margin:6px 0;font-weight:600}
+.meldung.ok{color:var(--gruend)} .meldung.nein{color:var(--rot)}
+button{font:inherit;cursor:pointer}
+.knopf{background:var(--ink);color:#fff;border:0;border-radius:10px;padding:8px 16px;font-weight:600;min-height:44px}
+.knopf.hell{background:#fff;color:var(--ink);border:1.5px solid var(--line2)}
+.knoepfe{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+table.kt{border-collapse:collapse;margin:8px 0;font-variant-numeric:tabular-nums}
+.kt caption{font-weight:700;color:var(--ink);text-align:left;padding-bottom:4px}
+.kt th,.kt td{border:1.5px solid var(--line2);padding:4px 6px;text-align:center;min-width:58px}
+.kt thead th{background:var(--side);font-size:13.5px}
+.kt th[scope=row]{background:var(--side);text-align:left}
+.kt .rand{background:#FAF6EF;font-weight:700;color:var(--mute)}
+.kt tr.gewaehlt th,.kt tr.gewaehlt td{outline:2px solid var(--rot);outline-offset:-2px}
+.skizze{color:var(--mute);font-size:14px;font-style:italic}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.rahmen{overflow-x:auto;max-width:100%}
+table.ueb{border-collapse:collapse;width:100%;font-size:14px;margin:8px 0}
+.ueb caption{font-weight:700;color:var(--ink);text-align:left;padding-bottom:4px}
+.ueb th,.ueb td{border:1.5px solid var(--line2);padding:4px 7px;text-align:left;vertical-align:top}
+.ueb thead th{background:var(--side)}
+.ueb td.min{white-space:nowrap;text-align:right;font-variant-numeric:tabular-nums}
+.ueb tr.aufg th,.ueb tr.aufg td{background:#FAF6EF;font-weight:700}
+.ueb tr.summe th,.ueb tr.summe td{background:var(--gruenh);font-weight:700}
+.ueb .neu{color:var(--blaud);font-weight:700}
+@media (max-width:620px){.ueb thead{display:none}.ueb tr{display:block;border:1.5px solid var(--line2);border-radius:8px;margin:6px 0;padding:4px 6px}.ueb th,.ueb td{display:block;border:0;padding:2px 0}.ueb td.min{text-align:left}.ueb td.min::before{content:"Minuten: ";font-weight:400}.ueb td[data-k]::before{content:attr(data-k) ": ";font-weight:600;color:var(--mute)}}
+
+/* ---------- Formel zum Einsetzen ---------- */
+.formel-karte{border:2px solid var(--line2);border-radius:14px;background:#FCFAF6;padding:14px 12px 10px;margin:10px 0}
+.formel{display:flex;align-items:center;justify-content:safe center;gap:10px;font-size:22px;color:var(--ink);flex-wrap:nowrap;overflow-x:auto;padding:4px 0 8px}
+.f-lhs{font-weight:700;white-space:nowrap}
+.f-bruch{display:inline-flex;flex-direction:column;align-items:center}
+.f-z{border-bottom:2.5px solid var(--ink);padding:2px 8px 6px;display:flex;align-items:center;gap:6px}
+.f-n{padding-top:6px;display:flex;align-items:center;gap:6px;white-space:nowrap}
+.f-op{color:var(--mute);font-weight:400}
+.slot{--f:var(--lila);--fh:var(--lilah);display:inline-flex;flex-direction:column;align-items:center;justify-content:center;min-width:64px;min-height:52px;
+  border:2.5px dashed var(--f);border-radius:10px;background:#fff;padding:2px 8px;line-height:1.1;color:var(--ink)}
+.slot .slot-wert{font-size:19px;font-weight:700;font-variant-numeric:tabular-nums}
+.slot .slot-name{font-size:11.5px;color:var(--mute);font-weight:600}
+.slot.voll{border-style:solid;background:var(--fh)}
+.slot.aktiv{outline:3px solid var(--ink);outline-offset:2px}
+.slot.falsch{border-color:var(--rot);background:var(--roth)}
+.slot.f-lila{--f:var(--lilad);--fh:var(--lilah)} .slot.f-blau{--f:var(--blaud);--fh:var(--blauh)} .slot.f-gelb{--f:#c99a1c;--fh:var(--gelbh)} .slot.f-gruen{--f:var(--gruend);--fh:var(--gruenh)}
+.bausteine{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:6px 14px;margin:6px 0 0;padding:0;list-style:none;font-size:14px}
+.bausteine li{display:flex;gap:8px;align-items:flex-start}
+.punkt{flex:none;width:14px;height:14px;border-radius:4px;margin-top:4px}
+.punkt.f-lila{background:var(--lilad)} .punkt.f-blau{background:var(--blaud)} .punkt.f-gelb{background:#c99a1c} .punkt.f-gruen{background:var(--gruend)}
+.formel-text{font-size:13.5px;color:var(--mute);text-align:center;margin:2px 0 6px}
+.quelle{min-width:44px;min-height:44px;border:1.5px solid transparent;border-radius:8px;background:transparent;font-weight:600;font-variant-numeric:tabular-nums;color:var(--ink);padding:2px 6px}
+.quelle:hover,.quelle:focus-visible{border-color:var(--ink);background:#fff}
+.kt td.q{padding:2px}
+.kt td.q .quelle{width:100%;border-color:var(--line2);background:#fff}
+.quellen-chips{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0}
+.quellen-chips .quelle{border:1.5px solid var(--line2);background:#fff;border-radius:999px;padding:6px 14px;min-height:44px}
+.rechenweg{margin:10px 0 0;padding:0;list-style:none}
+.rechenweg li{display:grid;grid-template-columns:minmax(0,1fr);gap:2px;border-left:4px solid var(--line2);padding:6px 12px;margin:6px 0;background:#fff;border-radius:0 8px 8px 0}
+.rechenweg .rw-rechnung{font-variant-numeric:tabular-nums;font-weight:700;color:var(--ink)}
+.rechenweg .rw-warum{font-size:14.5px}
+.rechenweg li.f-lila{border-color:var(--lilad)} .rechenweg li.f-blau{border-color:var(--blaud)} .rechenweg li.f-gelb{border-color:#c99a1c} .rechenweg li.f-gruen{border-color:var(--gruend)}
+svg text{font:12px system-ui,sans-serif;fill:var(--txt)}
+/* ---------- So steht es im Lehrbuch ---------- */
+.lehrbuch{border:2px dashed var(--line2);border-radius:14px;background:#fff;padding:12px 14px;margin:12px 0}
+.lehrbuch h4{margin:0 0 6px;font-size:15px;color:var(--ink)}
+.lb-formel{display:flex;align-items:center;justify-content:safe center;gap:8px;font:italic 22px/1.2 "Times New Roman",Georgia,serif;color:var(--ink);padding:6px 0 10px;overflow-x:auto;flex-wrap:nowrap}
+.lb-formel .lb-gleich{font-style:normal}
+.lb-bruch{display:inline-flex;flex-direction:column;align-items:center}
+.lb-bruch>.lb-z{border-bottom:1.8px solid var(--ink);padding:0 6px 3px;white-space:nowrap}
+.lb-bruch>.lb-n{padding:3px 6px 0;white-space:nowrap}
+.lb-formel sub,.lb-formel sup{font-size:.6em}
+.lb-sigma{font-style:normal;font-size:1.25em}
+.lb-c-lila{color:var(--lilad)}.lb-c-blau{color:var(--blaud)}.lb-c-gelb{color:#a77f10}.lb-c-gruen{color:var(--gruend)}
+.lb-legende{list-style:none;margin:0;padding:0;font-size:14px;display:grid;gap:4px}
+.lb-legende b{font:italic 700 16px "Times New Roman",Georgia,serif}
+.lehrbuch details{margin-top:8px;font-size:14px}
+.lehrbuch summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600;color:var(--ink)}
+@media (max-width:520px){.lb-formel{font-size:17px;gap:5px}}
+
+@media (max-width:520px){.kt th,.kt td{min-width:0;padding:3px 4px;font-size:14px}.kt thead th{font-size:12px;hyphens:auto}.kt td.q .quelle{padding:2px 4px}.formel.umbruch{flex-wrap:wrap;justify-content:center}.formel.umbruch .f-lhs{flex-basis:100%;text-align:center;max-width:none}}
+.f-op{white-space:nowrap}
+.formel-neben{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px;align-items:start}
+.formel-neben>.formel-karte,.formel-neben>.lehrbuch{margin:10px 0 0}
+.lb-zeile{display:inline-flex;align-items:center;gap:6px}
+.ganz-formel .lb-formel{font-size:20px}
+@media (max-width:520px){.ganz-formel .lb-formel{font-size:15px}}
+
+/* ---------- Pearson-r ---------- */
+.plot{width:100%;max-width:660px;height:auto;display:block;margin:6px 0}
+.plot .feld-plus{fill:#EDF8F1}.plot .feld-minus{fill:#FBEFEA}
+.plot .gitter{stroke:#EFE6DA;stroke-width:1}
+.plot .achse{stroke:#5F6A74;stroke-width:1.5}
+.plot .kreuz{stroke:#1E2D3C;stroke-width:1.6;stroke-dasharray:6 4}
+.plot .band-x{fill:#86B9DE;opacity:.18}.plot .band-y{fill:#FFE7A3;opacity:.45}
+.plot .punkt-p{fill:#1E2D3C}.plot .punkt-p.hervor{fill:#a0452f}.plot .ring{fill:none;stroke:#a0452f;stroke-width:1.5;stroke-dasharray:3 2}
+.plot .pname{font-weight:700;font-size:13px;fill:#1E2D3C;paint-order:stroke;stroke:#fff;stroke-width:3px}.plot .pname.hervor{font-size:15px;fill:#a0452f}
+.plot .pfeil-x{stroke:#2C6CA8;stroke-width:4}.plot .pfeil-y{stroke:#7a5c0c;stroke-width:4}
+.plot .pfeil-sd-x{stroke:#2C6CA8;stroke-width:5;opacity:.85}.plot .pfeil-sd-y{stroke:#c99a1c;stroke-width:5;opacity:.9}
+.plot .ptext{font-size:12.5px;font-weight:700;paint-order:stroke;stroke:#fff;stroke-width:3px}
+.plot .ptext.x{fill:#2C6CA8}.plot .ptext.y{fill:#7a5c0c}
+.plot .re-plus{fill:#8FCBA6;opacity:.55;stroke:#2f7a4f;stroke-width:1.5}
+.plot .re-minus{fill:#F3B8A8;opacity:.6;stroke:#a0452f;stroke-width:1.5;stroke-dasharray:5 3}
+.plot .re-blass{opacity:.28}
+.plot .flaeche{font-size:13px;font-weight:800;fill:#1E2D3C;paint-order:stroke;stroke:#fff;stroke-width:3px}
+.plot .tick{stroke:#1E2D3C;stroke-width:1.5}
+.plot .tlabel{font-size:11px;fill:#2C6CA8;font-weight:700;paint-order:stroke;stroke:#fff;stroke-width:3px}.plot .tlabel.y{fill:#7a5c0c}
+.plot .klammer{stroke-width:1.6}.plot .klammer.x{stroke:#2C6CA8}.plot .klammer.y{stroke:#7a5c0c}
+.plot .ktext{font-size:12.5px;font-weight:700;paint-order:stroke;stroke:#fff;stroke-width:3px}.plot .ktext.x{fill:#2C6CA8}.plot .ktext.y{fill:#7a5c0c}
+.plot .mittel{font-size:12px;font-weight:700;fill:#1E2D3C;paint-order:stroke;stroke:#fff;stroke-width:3px}
+.regler{display:grid;grid-template-columns:minmax(0,1fr);gap:2px;margin:8px 0;max-width:600px}
+.regler label{font-weight:700;color:var(--ink)}
+.regler .zeile{display:grid;grid-template-columns:44px 1fr 44px 230px;gap:10px;align-items:center;min-height:44px}
+.regler input{width:100%;min-height:44px}
+.regler .fein{min-width:44px;min-height:44px;border:1.5px solid var(--line2);background:#fff;border-radius:10px;font-weight:700;font-size:18px}
+.regler output{font-weight:700;font-variant-numeric:tabular-nums}
+.regler.x label{color:var(--blaud)}.regler.y label{color:var(--gelbd)}
+table.kt td.plus{background:var(--gruenh);color:var(--gruend);font-weight:700}
+table.kt td.minus{background:var(--roth);color:var(--rot);font-weight:700}
+.personen{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
+.personen button{min-width:44px;min-height:44px;border:1.5px solid var(--line2);background:#fff;border-radius:10px;font-weight:700}
+.personen button[aria-pressed=true]{background:var(--gelb);border-color:var(--gelbd)}
+details.werte summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600}
+@media (max-width:520px){.regler .zeile{grid-template-columns:44px 1fr 44px}.regler output{grid-column:1/-1}.f-lhs.lang{white-space:normal;text-align:right;max-width:6.5em;line-height:1.2}.formel{font-size:18px;gap:6px}.slot{min-width:52px}}
+</style>
+</head>
+<body>
+<main>
+<h1>Prototyp Sitzung 6: Gewichtung und Zusammenhang</h1>
+<p class="hinweis"><b>Prototyp zum Einschätzen</b> (29.11.2026, neue Fassung nach der Entscheidung für Variante A). Oben der Überblick über die ganze Sitzung, darunter Aufgabe 3, Schritt 1 („Zum Anfassen: Streudiagramm und Pearson-r“) zum Durchklicken, vereinfacht gestaltet, ohne Lernjournal und ohne Fortschritt. Tipp nach dem 1. Fehlversuch und „Zeig es mir“ nach dem 2. funktionieren. Teil 1 und Teil 6 sind als Skizze beschrieben.</p>
+
+<section class="aenderung" aria-labelledby="aend-titel">
+  <h2 id="aend-titel">Was sich gegenüber dem letzten Stand ändert und warum</h2>
+  <ol>
+    <li><b>Der Schritt zu den Standardabweichungen ist wieder ein eigener Teil</b> (Teil 3), im Bild mit Bändern und Strichen je halbe Standardabweichung. Neu ist eine Klammer am Band („eine Standardabweichung = 16,5 Jahre“), damit sichtbar wird, wo die Standardabweichung im Bild liegt. Die Regler zählen jetzt in Standardabweichungen, daneben steht die Umrechnung in Jahre und Minuten. Teil 2 bleibt dafür einfach: nur Jahre und Minuten, noch ohne Bänder. Grund: Der zusammengelegte Teil war zu dicht, der Zwischenschritt fehlte.</li>
+    <li><b>Teil 4 rechnet die z-Werte selbst:</b> Die Formel hat vier Plätze, (Abweichung ÷ Standardabweichung) mal (Abweichung ÷ Standardabweichung), statt nur 0,61 × 1,35. Grund: So ist jede Rechnung eine Formel zum Einsetzen, und der Weg von Jahren zu Standardabweichungen steht einmal ausgeschrieben da.</li>
+    <li><b>Das Ende von Teil 5 sagt n − 1 ehrlich und ohne Freiheitsgrade:</b> r ist ungefähr das durchschnittliche Rechteck; mit n überall käme genau dasselbe r heraus. Die Verweise auf Sitzung 7 entfallen. Woher die 16,5 kommt, sagt Teil 3: die Spalte SD von <code>describe()</code> aus Sitzung 4; gerechnet wird sie in Sitzung 9.</li>
+    <li><b>Bedienung:</b> Im Bild wird nichts mehr gezogen, auch nicht in Teil 6 (Skizze unten). Ein Tipp auf einen Punkt zeichnet das Rechteck dieser Person (Teil 4) oder hebt es hervor (Teil 5), gleichwertig zu den Knöpfen A bis H.</li>
+    <li><b>Ein Wort, ein Begriff:</b> Die Pfeile heißen „Abweichung“, wie die Pfeile an der Wippe aus Sitzung 3, nicht mehr „Abstand“.</li>
+    <li><b>Cramér-V:</b> „Und mit drei Gruppen?“ bleibt im Kern. „Probier es aus“ mit 100, 1.000 und 2.000 Befragten wird nur gezeigt; das spart etwa eine Minute.</li>
+  </ol>
+</section>
+
+<h2>Überblick: ganze Sitzung 6</h2>
+<p>Zeiten für schwache Studierende, Maßstab wie in den Sitzungsplänen: Teil mit neuem Begriff 4 bis 5, leichter Teil 1 bis 3, Code-Schritt 5 bis 7, Frage 1. Blau: geändert gegenüber dem gebauten Stand.</p>
+<div class="rahmen" role="region" aria-label="Überblick Sitzung 6" tabindex="0">
+<table class="ueb">
+  <caption>Kern von Sitzung 6</caption>
+  <thead><tr><th scope="col">Aufgabe und Teil</th><th scope="col">Was die Studierenden tun</th><th scope="col">Min.</th></tr></thead>
+  <tbody>
+    <tr class="aufg"><th scope="row" colspan="3">Aufgabe 1: Wie zufrieden ist Deutschland mit der Demokratie? (unverändert)</th></tr>
+    <tr><th scope="row">Teil 1 Gewicht</th><td data-k="Tun">Regler, bis der Osten so breit ist wie in Deutschland (0,53)</td><td class="min">4–5</td></tr>
+    <tr><th scope="row">Teil 2 Was ändert das Gewicht?</th><td data-k="Tun">wählen „steigt“</td><td class="min">2–3</td></tr>
+    <tr><th scope="row">Schritt 2 Code, Schritt 3 Fragen</th><td data-k="Tun"><code>frequency()</code> ohne und mit Gewicht; 2 Fragen</td><td class="min">7–8</td></tr>
+    <tr class="aufg"><th scope="row" colspan="3">Aufgabe 2: Wie weit weg von „kein Zusammenhang“?</th></tr>
+    <tr><th scope="row">Teil 1 und 2</th><td data-k="Tun">Tabelle ohne Zusammenhang; größter Abstand, Chi-Quadrat 18,95</td><td class="min">5–7</td></tr>
+    <tr><th scope="row">Teil 3 Warum reicht Chi-Quadrat nicht?</th><td data-k="Tun">Tabelle A oder B wählen; <span class="neu">„Probier es aus“ (100/1.000/2.000) nur gezeigt</span></td><td class="min">3–4</td></tr>
+    <tr><th scope="row">Teil 4 Höchstwert, zwei Gruppen</th><td data-k="Tun">vier Regler, Chi-Quadrat so groß wie möglich (100)</td><td class="min">3–4</td></tr>
+    <tr><th scope="row">Teil 5 Und mit drei Gruppen?</th><td data-k="Tun">bleibt im Kern (Dozent): Höchstwert 200 = 2 × n, k und n × (k − 1)</td><td class="min">4–5</td></tr>
+    <tr><th scope="row">Teil 6 Cramér-V zum Einsetzen</th><td data-k="Tun">drei Plätze, Wurzelbild, Lineal, p gegen V</td><td class="min">5–7</td></tr>
+    <tr><th scope="row">Schritt 2 Code, Schritt 3 Fragen</th><td data-k="Tun"><code>chi_square()</code>, <code>cramers_v()</code>; 3 Fragen</td><td class="min">8,5–9,5</td></tr>
+    <tr class="aufg"><th scope="row" colspan="3">Aufgabe 3: Je mehr, desto mehr? (Schritt 1 unten zum Durchklicken)</th></tr>
+    <tr><th scope="row">Teil 1 Das Kreuz der Mittelwerte</th><td data-k="Tun">Personen in den Plus-Feldern antippen (unverändert)</td><td class="min">3–4</td></tr>
+    <tr><th scope="row">Teil 2 Wie weit liegt F vom Kreuz entfernt?</th><td data-k="Tun"><span class="neu">nur Regler mit − und +</span>, in Jahren und Minuten</td><td class="min">3–4</td></tr>
+    <tr><th scope="row">Teil 3 Jahre und Minuten vergleichbar machen</th><td data-k="Tun"><span class="neu">im Bild mit Bändern, Strichen und Klammer; Regler in Standardabweichungen mit Umrechnung</span>; neuer Begriff z-Wert</td><td class="min">4–5</td></tr>
+    <tr><th scope="row">Teil 4 Das Rechteck von F</th><td data-k="Tun"><span class="neu">Formel mit vier Plätzen</span>; danach Punkte antippen</td><td class="min">3–4</td></tr>
+    <tr><th scope="row">Teil 5 Aus acht Rechtecken wird r</th><td data-k="Tun">Summe und n einsetzen; <span class="neu">n − 1 als Buchführung erklärt</span></td><td class="min">3–4</td></tr>
+    <tr><th scope="row">Teil 6 Was r nicht sieht</th><td data-k="Tun"><span class="neu">gekürzt, ohne Ziehen: zwei Wolken antippen, bei denen r täuscht</span> (bisher 4–5)</td><td class="min">2–3</td></tr>
+    <tr><th scope="row">Schritt 2 Code, Schritt 3 Frage</th><td data-k="Tun">Streudiagramm, <code>pearson_cor()</code>, drei ordinale Maße nur ausführen; 1 Frage</td><td class="min">7,5–9,5</td></tr>
+    <tr class="summe"><th scope="row">Kern zusammen</th><td data-k="Umfang">14 Teile zum Anfassen, 3 Code-Schritte, 6 Fragen, 5 neu gebaute Begriffe</td><td class="min">67–86, typisch etwa 70</td></tr>
+  </tbody>
+</table>
+</div>
+<p class="skizze">Zum Vergleich: gebauter Stand 73–92, typisch etwa 76; letzter Prototyp typisch etwa 72. Gespart wird bei „Probier es aus“ in Aufgabe 2 Teil 3 (1), beim einfacheren Teil 2 ohne Ziehen (1) und beim gekürzten Teil 6 (2); der eigene Teil 3 kostet wieder etwa 1 bis 2. Weitere Kürzungen nur nach einem Testlauf: Aufgabe 2 Teil 5 als Kurzform (siehe Skizze, spart 2), Aufgabe 1 Teil 2 in die Frage <code>a1-warum</code> falten (2–3), Frage <code>a2-staerke</code> streichen (1). Mit allen dreien typisch etwa 65.</p>
+
+<h3 style="margin-top:18px">Skizze: was sich an Cramér-V ändert</h3>
+<ul class="skizze">
+  <li><b>Teil 3:</b> Unter „Probier es aus“ stehen die drei Fälle als feste Zeile: 100 Befragte χ² 18,95, 1.000 Befragte 189,45, 2.000 Befragte 378,91. Kein Regler, keine Handlung; die geprüfte Handlung bleibt die Wahl zwischen Tabelle A und B.</li>
+  <li><b>Teil 5 „Und mit drei Gruppen?“</b> bleibt wie gebaut im Kern. Möglich wäre eine <b>Kurzform</b>: statt sechs Reglern drei Auswahlfelder „Welche Antwort bekommt Nord, Süd, Ost ganz für sich?“. Gibt man jeder Gruppe eine eigene Antwort, wird die Tabelle 30/0/0, 0/30/0, 0/0/40, χ² = 200; danach wählen „2 × n“, dann dieselbe Erklärung mit k und n × (k − 1). Das Erlebnis aus Teil 4 („jede Gruppe ihre eigene Antwort“) trägt; spart etwa 2 Minuten.</li>
+  <li>Teil 1, 2, 4 und 6 bleiben wie gebaut.</li>
+</ul>
+
+<h2>Aufgabe 3, Schritt 1: Streudiagramm und Pearson-r</h2>
+<p class="skizze"><b>Teil 1</b> (Kreuz der Mittelwerte, Personen in den Plus-Feldern antippen) bleibt wie gebaut. Sein Erklärsatz endet: „Wie viel jede Person zählt, zeigen die nächsten Teile, angefangen mit Person F.“</p>
+
+<div class="info">Nach Teil 1 kennst du das Kreuz der Mittelwerte: <b>45 Jahre</b> und <b>28,4 Minuten</b>. Rechts oben und links unten liegen die Plus-Felder, links oben und rechts unten die Minus-Felder. Jetzt geht es darum, <b>wie viel</b> jede Person zählt. Wir fangen mit Person F an.</div>
+
+<!-- ---------- Teil 2 ---------- -->
+<section class="af" id="t2" aria-labelledby="t2-titel">
+  <h3 id="t2-titel">Teil 2 von 6: Wie weit liegt F vom Kreuz entfernt?</h3>
+  <p class="auftrag"><span class="marke">Deine Aufgabe</span> Zeichne ein, wie weit Person F von den beiden Mittelwerten entfernt liegt. Der blaue Pfeil zeigt, wie viele Jahre F älter oder jünger ist als der Durchschnitt, der braune, wie viele Minuten F mehr oder weniger Nachrichten sieht; er steht immer unter oder über F. Stell die Pfeile mit den Reglern ein; mit − und + geht es in kleinen Schritten.</p>
+  <svg class="plot" id="t2-plot" viewBox="0 0 640 400" role="img" aria-labelledby="t2-plot-text"></svg>
+  <p class="sr" id="t2-plot-text" aria-live="polite"></p>
+  <div class="regler x"><label for="t2-x">Blauer Pfeil: Abweichung im Alter</label><div class="zeile"><input type="range" id="t2-x" min="-30" max="30" step="1" value="0"><output id="t2-x-out" for="t2-x"></output></div></div>
+  <div class="regler y"><label for="t2-y">Brauner Pfeil: Abweichung bei den Minuten</label><div class="zeile"><input type="range" id="t2-y" min="-30" max="30" step="0.1" value="0"><output id="t2-y-out" for="t2-y"></output></div></div>
+  <details class="werte"><summary>Werte als Tabelle</summary>
+    <table class="kt"><caption>Acht Personen</caption><thead><tr><th scope="col">Person</th><th scope="col">Alter</th><th scope="col">Minuten</th></tr></thead><tbody id="t2-tab"></tbody>
+    <tfoot><tr><th scope="row" class="rand">Mittelwert</th><td class="rand">45</td><td class="rand">28,4</td></tr></tfoot></table>
+  </details>
+  <div class="knoepfe"><button class="knopf" id="t2-pruefen">Prüfen</button><button class="knopf hell" id="t2-zeig" hidden>Zeig es mir</button></div>
+  <p class="meldung" id="t2-meldung" role="status"></p>
+  <div id="t2-danach" hidden>
+    <ol class="rechenweg">
+      <li class="f-blau"><span class="rw-rechnung">Alter: 55 − 45 = 10 Jahre</span><span class="rw-warum">Wert von F minus Mittelwert: F ist 10 Jahre älter als der Durchschnitt.</span></li>
+      <li class="f-gelb"><span class="rw-rechnung">Minuten: 45 − 28,4 = 16,6 Minuten</span><span class="rw-warum">F sieht 16,6 Minuten mehr Nachrichten als der Durchschnitt.</span></li>
+    </ol>
+    <div class="satz">Die beiden Pfeile sind die <b>Abweichungen</b> von F, wie die Pfeile an der Wippe aus Sitzung 3: Wert minus Mittelwert. Sie sind positiv rechts vom und über dem Kreuz, negativ links und darunter. Zusammen sind sie die Seiten eines Rechtecks vom Kreuz bis F. Aber die eine Seite misst Jahre, die andere Minuten: Liegt F beim Alter oder bei den Minuten weiter vom Durchschnitt weg? Das klärt Teil 3.</div>
+    <div class="lehrbuch">
+      <h4>So steht es im Lehrbuch</h4>
+      <div class="lb-formel" aria-label="Abweichung gleich x i minus x quer"><span>Abweichung</span><span class="lb-gleich">=</span><span class="lb-c-blau">x<sub>i</sub> − x̄</span></div>
+      <ul class="lb-legende">
+        <li><b>x<sub>i</sub></b>: der Wert einer Person; i zählt die Personen durch, für F das Alter 55</li>
+        <li><b>x̄</b> („x quer“): der Mittelwert, 45; der Strich oben heißt „gemittelt“</li>
+        <li><b class="lb-c-blau">x<sub>i</sub> − x̄</b>: die Abweichung, dein blauer Pfeil, 10 Jahre. Für die Minuten schreibt man dasselbe mit y: y<sub>i</sub> − ȳ</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ---------- Teil 3 ---------- -->
+<section class="af" id="t3" aria-labelledby="t3-titel">
+  <h3 id="t3-titel">Teil 3 von 6: Jahre und Minuten vergleichbar machen</h3>
+  <p class="auftrag"><span class="marke">Deine Aufgabe</span> Jahre und Minuten kann man nicht direkt vergleichen. Darum misst man beide Abweichungen mit einem gemeinsamen Maßstab: der <b>Standardabweichung</b>, dem halben Band aus Sitzung 4. Im Bild liegen jetzt die beiden Bänder. Beim Alter reicht eine Standardabweichung vom Kreuz bis zum Rand des blauen Bands, <b>16,5 Jahre</b>; bei den Minuten bis zum Rand des gelben Bands, <b>12,3 Minuten</b>. Auf dem Kreuz ist jede halbe Standardabweichung als Strich abgetragen. Stell die Pfeile wieder bis zu F ein. Diesmal zählen die Regler in Standardabweichungen; daneben steht, wie viele Jahre oder Minuten das sind.</p>
+  <svg class="plot" id="t3-plot" viewBox="0 0 640 400" role="img" aria-labelledby="t3-plot-text"></svg>
+  <p class="sr" id="t3-plot-text" aria-live="polite"></p>
+  <div class="regler x"><label for="t3-x">Blauer Pfeil: Alter in Standardabweichungen</label><div class="zeile"><input type="range" id="t3-x" min="-2" max="2" step="0.05" value="0"><output id="t3-x-out" for="t3-x"></output></div></div>
+  <div class="regler y"><label for="t3-y">Brauner Pfeil: Minuten in Standardabweichungen</label><div class="zeile"><input type="range" id="t3-y" min="-2" max="2" step="0.05" value="0"><output id="t3-y-out" for="t3-y"></output></div></div>
+  <div class="knoepfe"><button class="knopf" id="t3-pruefen">Prüfen</button><button class="knopf hell" id="t3-zeig" hidden>Zeig es mir</button></div>
+  <p class="meldung" id="t3-meldung" role="status"></p>
+  <div id="t3-danach" hidden>
+    <div class="satz">F liegt beim Alter <b>0,61</b> Standardabweichungen über dem Durchschnitt, bei den Minuten <b>1,35</b>. In Jahren und Minuten sah es so aus, als lägen die beiden nicht weit auseinander; gemessen am Band liegt F bei den Minuten mehr als doppelt so weit weg. Eine Abweichung, gemessen in Standardabweichungen, heißt <b>z-Wert</b>. Kurz gesagt: wie viele halbe Bänder jemand über oder unter dem Mittelwert liegt. So werden Merkmale mit ganz verschiedenen Einheiten vergleichbar.</div>
+    <p style="margin:10px 0 0;font-size:15px">Die 16,5 und die 12,3 rechnest du hier nicht selbst. Es sind die Zahlen, die R in der Spalte SD von <code>describe()</code> druckt, wie in Sitzung 4. Wie R sie aus den Abweichungen ausrechnet, baust du in Sitzung 9.</p>
+    <div class="lehrbuch">
+      <h4>So steht es im Lehrbuch</h4>
+      <div class="lb-formel" aria-label="z gleich x i minus x quer, geteilt durch s"><span>z</span><span class="lb-gleich">=</span><span class="lb-bruch"><span class="lb-z"><span class="lb-c-blau">x<sub>i</sub> − x̄</span></span><span class="lb-n"><span class="lb-c-gruen">s</span></span></span></div>
+      <ul class="lb-legende">
+        <li><b class="lb-c-blau">x<sub>i</sub> − x̄</b>: die Abweichung, dein Pfeil aus Teil 2 (10 Jahre)</li>
+        <li><b class="lb-c-gruen">s</b>: die Standardabweichung, das halbe Band (16,5 Jahre); in R die Spalte SD</li>
+        <li><b>z</b>: wie oft das halbe Band in den Pfeil passt (0,61)</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ---------- Teil 4 ---------- -->
+<section class="af" id="t4" aria-labelledby="t4-titel">
+  <h3 id="t4-titel">Teil 4 von 6: Das Rechteck von F</h3>
+  <p class="auftrag"><span class="marke">Deine Aufgabe</span> Die beiden z-Werte von F sind die Seiten eines Rechtecks zwischen Kreuz und F. Seine Fläche sagt, wie viel F zu r beiträgt. Setz die Formel zusammen: Tipp einen Platz an und dann die passende Zahl in der Tabelle.</p>
+  <div id="t4f">
+    <div class="formel-karte">
+      <div class="formel umbruch"><span class="f-lhs lang">Rechteck von F =</span>
+        <span class="f-bruch"><span class="f-z"><button class="slot f-blau" data-slot="aA"><span class="slot-wert">?</span><span class="slot-name">Abweichung</span></button></span><span class="f-n"><button class="slot f-blau" data-slot="sA"><span class="slot-wert">?</span><span class="slot-name">SD</span></button></span></span>
+        <span class="f-op">×</span>
+        <span class="f-bruch"><span class="f-z"><button class="slot f-gelb" data-slot="aM"><span class="slot-wert">?</span><span class="slot-name">Abweichung</span></button></span><span class="f-n"><button class="slot f-gelb" data-slot="sM"><span class="slot-wert">?</span><span class="slot-name">SD</span></button></span></span>
+      </div>
+      <p class="formel-text">In Worten: Alter in Standardabweichungen mal Minuten in Standardabweichungen.</p>
+      <ul class="bausteine">
+        <li><span class="punkt f-blau"></span><span><b>Blau, das Alter:</b> oben die Abweichung, unten die Standardabweichung (SD)</span></li>
+        <li><span class="punkt f-gelb"></span><span><b>Gelb, die Minuten:</b> oben die Abweichung, unten die Standardabweichung (SD)</span></li>
+      </ul>
+    </div>
+    <div class="rahmen" role="region" aria-label="Zahlen von Person F" tabindex="0">
+    <table class="kt"><caption>Person F: Zahlen zur Auswahl</caption>
+      <thead><tr><th scope="col">Merkmal</th><th scope="col">Wert von F</th><th scope="col">Mittel&shy;wert</th><th scope="col">Abwei&shy;chung</th><th scope="col">Standard&shy;abwei&shy;chung (SD)</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Alter</th><td class="q"><button class="quelle" data-wert="55" data-text="55" aria-label="Alter, Wert von F: 55">55</button></td><td class="q"><button class="quelle" data-wert="45" data-text="45" aria-label="Alter, Mittelwert: 45">45</button></td><td class="q"><button class="quelle" data-wert="10" data-text="10" aria-label="Alter, Abweichung: 10">10</button></td><td class="q"><button class="quelle" data-wert="16.5" data-text="16,5" aria-label="Alter, Standardabweichung: 16,5">16,5</button></td></tr>
+        <tr><th scope="row">Minuten</th><td class="q"><button class="quelle" data-wert="45.01" data-text="45" aria-label="Minuten, Wert von F: 45">45</button></td><td class="q"><button class="quelle" data-wert="28.4" data-text="28,4" aria-label="Minuten, Mittelwert: 28,4">28,4</button></td><td class="q"><button class="quelle" data-wert="16.6" data-text="16,6" aria-label="Minuten, Abweichung: 16,6">16,6</button></td><td class="q"><button class="quelle" data-wert="12.3" data-text="12,3" aria-label="Minuten, Standardabweichung: 12,3">12,3</button></td></tr>
+      </tbody></table>
+    </div>
+    <div class="knoepfe"><button class="knopf" data-rolle="pruefen">Prüfen</button><button class="knopf hell" data-rolle="zeig" hidden>Zeig es mir</button><button class="knopf hell" data-rolle="leeren">Formel leeren</button></div>
+    <p class="meldung" data-rolle="meldung" role="status"></p>
+    <div data-rolle="danach" hidden>
+      <ol class="rechenweg" data-rolle="rechenweg"></ol>
+      <div class="satz">Liegt eine Person bei beidem über dem Mittel, sind beide Seiten positiv: plus mal plus gibt plus. Liegt sie bei beidem darunter, links unten, sind beide negativ, und <b>minus mal minus gibt auch plus</b>. Nur in den Minus-Feldern, links oben und rechts unten, hat eine Seite ein Minus: Das Rechteck zählt <b>minus</b>. Darum heißen die Felder so. Personen nahe am Kreuz haben kleine Rechtecke und zählen kaum.</div>
+      <svg class="plot" id="t4-plot" viewBox="0 0 640 400" role="img" aria-labelledby="t4-plot-text"></svg>
+      <p class="sr" id="t4-plot-text"></p>
+      <p style="margin:10px 0 2px"><b>Probier es aus:</b> Tipp einen Punkt im Bild oder einen Knopf an. Das Rechteck dieser Person erscheint, von ihrem Punkt bis zum Kreuz. Es ist bei jeder Person dieselbe Rechnung.</p>
+      <div class="personen" role="group" aria-label="Person wählen" id="t4-personen"></div>
+      <p aria-live="polite" id="t4-rechnung" style="font-variant-numeric:tabular-nums;font-weight:600"></p>
+      <div class="lehrbuch">
+        <h4>So steht es im Lehrbuch</h4>
+        <div class="lb-formel" aria-label="Rechteck gleich z x mal z y, gleich x i minus x quer durch s x, mal y i minus y quer durch s y"><span>Rechteck</span><span class="lb-gleich">=</span><span class="lb-c-blau">z<sub>x</sub></span><span class="lb-gleich">·</span><span class="lb-c-gelb">z<sub>y</sub></span><span class="lb-gleich">=</span><span class="lb-bruch lb-c-blau"><span class="lb-z">x<sub>i</sub> − x̄</span><span class="lb-n">s<sub>x</sub></span></span><span class="lb-gleich">·</span><span class="lb-bruch lb-c-gelb"><span class="lb-z">y<sub>i</sub> − ȳ</span><span class="lb-n">s<sub>y</sub></span></span></div>
+        <ul class="lb-legende">
+          <li><b class="lb-c-blau">z<sub>x</sub></b>: der z-Wert beim Alter (x), 10 ÷ 16,5 ≈ 0,61</li>
+          <li><b class="lb-c-gelb">z<sub>y</sub></b>: der z-Wert bei den Minuten (y), 16,6 ÷ 12,3 ≈ 1,35</li>
+          <li><b>s<sub>x</sub></b>, <b>s<sub>y</sub></b>: die beiden Standardabweichungen; das kleine x und y sagt, zu welchem Merkmal sie gehören</li>
+          <li><b>·</b>: mal</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ---------- Teil 5 ---------- -->
+<section class="af" id="t5" aria-labelledby="t5-titel">
+  <h3 id="t5-titel">Teil 5 von 6: Aus acht Rechtecken wird r</h3>
+  <p class="auftrag"><span class="marke">Deine Aufgabe</span> So wie bei F hat jede Person ihr Rechteck; Bild und Tabelle zeigen alle acht. Pearson-r ist ungefähr das <b>durchschnittliche Rechteck</b>: alle Rechtecke zusammengezählt, Plus-Rechtecke plus und Minus-Rechtecke minus, geteilt durch die Zahl der Personen. R nimmt dabei die Zahl der Personen minus 1; warum, steht nach dem Prüfen. Setz ein.</p>
+  <svg class="plot" id="t5-plot" viewBox="0 0 640 400" role="img" aria-labelledby="t5-plot-text"></svg>
+  <p class="sr" id="t5-plot-text"></p>
+  <div class="personen" role="group" aria-label="Person hervorheben" id="t5-personen"></div>
+  <table class="kt"><caption>Die Rechtecke der acht Personen</caption>
+    <thead><tr><th scope="col">Person</th><th scope="col">Alter in SD</th><th scope="col">Minuten in SD</th><th scope="col">Rechteck</th></tr></thead>
+    <tbody id="t5-tab"></tbody></table>
+  <div id="t5f">
+    <div class="formel-neben">
+    <div class="formel-karte">
+      <div class="formel"><span class="f-lhs">r =</span><span class="f-bruch"><span class="f-z"><button class="slot f-lila" data-slot="s"><span class="slot-wert">?</span><span class="slot-name">Summe</span></button></span><span class="f-n"><button class="slot f-blau" data-slot="n"><span class="slot-wert">?</span><span class="slot-name">n</span></button><span class="f-op">−</span> 1</span></span></div>
+      <p class="formel-text">In Worten: die Summe aller Rechtecke geteilt durch die Zahl der Personen minus 1.</p>
+      <ul class="bausteine">
+        <li><span class="punkt f-lila"></span><span><b>Summe</b>: alle Rechtecke zusammen, Minus-Rechtecke abgezogen</span></li>
+        <li><span class="punkt f-blau"></span><span><b>n</b>: wie viele Personen in der Wolke sind</span></li>
+      </ul>
+    </div>
+    <div class="lehrbuch ganz-formel">
+      <h4>Die ganze Formel: Darin steckt alles, was du gebaut hast</h4>
+      <div class="lb-formel" aria-label="r gleich: Summe über alle Personen von, Abweichung im Alter geteilt durch s x, mal Abweichung bei den Minuten geteilt durch s y; das Ganze geteilt durch n minus 1">
+        <span>r</span><span class="lb-gleich">=</span>
+        <span class="lb-bruch"><span class="lb-z lb-zeile"><span class="lb-sigma lb-c-lila">Σ</span>
+          <span class="lb-bruch"><span class="lb-z lb-c-blau">x<sub>i</sub> − x̄</span><span class="lb-n lb-c-gruen">s<sub>x</sub></span></span>
+          <span class="lb-gleich">·</span>
+          <span class="lb-bruch"><span class="lb-z lb-c-gelb">y<sub>i</sub> − ȳ</span><span class="lb-n lb-c-gruen">s<sub>y</sub></span></span></span>
+        <span class="lb-n lb-c-blau">n − 1</span></span>
+      </div>
+      <ul class="lb-legende">
+        <li><b class="lb-c-blau">x<sub>i</sub> − x̄</b>, <b class="lb-c-gelb">y<sub>i</sub> − ȳ</b>: die Abweichungen einer Person vom Mittelwert, deine Pfeile aus Teil 2</li>
+        <li><b class="lb-c-gruen">s<sub>x</sub></b>, <b class="lb-c-gruen">s<sub>y</sub></b>: die Standardabweichungen; geteilt durch sie werden die Pfeile zu z-Werten (Teil 3)</li>
+        <li>der Bruch mal dem Bruch: das Rechteck einer Person (Teil 4)</li>
+        <li><b class="lb-c-lila">Σ</b> („Summe“): die Rechtecke aller Personen zusammengezählt. Das ist der lila Platz „Summe“ links</li>
+        <li><b class="lb-c-blau">n − 1</b>: unten, wie der blaue Platz links</li>
+      </ul>
+      <p style="margin:6px 0 0;font-size:14px">Kurz gesagt: Die Formel links ist dieselbe, nur hat sie die Teile, die du schon ausgerechnet hast, zu „Summe“ zusammengefasst. Kein Hexenwerk, nur die Schritte von Teil 2 bis 5 in einer Zeile.</p>
+    </div>
+    </div>
+    <p style="margin:8px 0 2px"><b>Zahlen zur Auswahl</b></p>
+    <div class="quellen-chips">
+      <button class="quelle" data-wert="5.23" data-text="5,23">Summe der Plus-Rechtecke: 5,23</button>
+      <button class="quelle" data-wert="-0.38" data-text="−0,38">Summe der Minus-Rechtecke: −0,38</button>
+      <button class="quelle" data-wert="4.85" data-text="4,85">Summe aller Rechtecke: 4,85</button>
+      <button class="quelle" data-wert="5" data-text="5">Personen in den Plus-Feldern: 5</button>
+      <button class="quelle" data-wert="8" data-text="8">Personen: 8</button>
+    </div>
+    <div class="knoepfe"><button class="knopf" data-rolle="pruefen">Prüfen</button><button class="knopf hell" data-rolle="zeig" hidden>Zeig es mir</button><button class="knopf hell" data-rolle="leeren">Formel leeren</button></div>
+    <p class="meldung" data-rolle="meldung" role="status"></p>
+    <div data-rolle="danach" hidden>
+      <ol class="rechenweg" data-rolle="rechenweg"></ol>
+      <p style="margin:12px 0 2px"><b>Zahlenstrahl von −1 bis +1</b></p>
+      <svg class="plot" id="t5-lineal" viewBox="0 0 640 90" role="img" aria-label="Zahlenstrahl von −1 bis +1, r = 0,69 als Kreis."></svg>
+      <div class="satz"><b>Pearson-r</b> ist das durchschnittliche Rechteck, gemessen in Standardabweichungen: r ≈ 0,69. Die Plus-Rechtecke überwiegen deutlich, die Wolke steigt, liegt aber nicht ganz eng an einer Geraden. Bei +1 lägen alle Punkte auf einer steigenden Geraden, bei −1 auf einer fallenden, bei 0 wäre keine Gerade zu sehen.<br>Eine zweite Lesart, die dir in Sitzung 9 an der Geraden wieder begegnet: Wer eine Standardabweichung älter ist als der Durchschnitt, sieht nach der Geraden, die am besten durch die Wolke passt, im Schnitt 0,69 Standardabweichungen mehr Nachrichten, gut 8 Minuten.</div>
+      <div class="lehrbuch">
+        <h4>So steht es im Lehrbuch: die ganze Formel</h4>
+        <div class="lb-formel" aria-label="r gleich Summe über alle i von z x i mal z y i, geteilt durch n minus 1"><span>r</span><span class="lb-gleich">=</span><span class="lb-bruch"><span class="lb-z"><span class="lb-sigma lb-c-lila">Σ</span> <span class="lb-c-blau">z<sub>x,i</sub></span> · <span class="lb-c-gelb">z<sub>y,i</sub></span></span><span class="lb-n"><span class="lb-c-blau">n</span> − 1</span></span></div>
+        <ul class="lb-legende">
+          <li><b class="lb-c-lila">Σ</b> („Summe“, ein großes griechisches S): über alle Personen zusammenzählen, i = 1 bis n</li>
+          <li><b>z<sub>x,i</sub> · z<sub>y,i</sub></b>: das Rechteck der Person i, wie in Teil 4</li>
+          <li><b class="lb-c-blau">n − 1</b>: die Zahl der Personen minus 1, hier 7</li>
+        </ul>
+        <details><summary>Dieselbe Formel, wie sie in manchen Lehrbüchern steht</summary>
+          <div class="lb-formel" aria-label="r gleich Summe von x i minus x quer mal y i minus y quer, geteilt durch n minus 1 mal s x mal s y"><span>r</span><span class="lb-gleich">=</span><span class="lb-bruch"><span class="lb-z"><span class="lb-sigma lb-c-lila">Σ</span> (x<sub>i</sub> − x̄)(y<sub>i</sub> − ȳ)</span><span class="lb-n">(n − 1) · s<sub>x</sub> · s<sub>y</sub></span></span></div>
+          <p style="margin:0">Das ist dieselbe Rechnung, nur in anderer Reihenfolge: Erst werden die Abweichungen in Jahren und Minuten malgenommen und zusammengezählt, die Teilung durch die beiden Standardabweichungen kommt erst am Ende.</p>
+        </details>
+      </div>
+    </div>
+  </div>
+</section>
+
+<p class="skizze"><b>Teil 6 „Was r nicht sieht“</b> (gekürzt, Skizze): Statt eine Person im Bild zu ziehen, sehen die Studierenden die Lehrbuch-Reihe mit Wolken von r = −0,9 bis 0,9 und darunter drei besondere Wolken: die eigene (r = 0,69), dieselbe Wolke mit Person A ganz oben bei 60 Minuten (r = −0,10) und einen Bogen, der erst steigt und dann fällt (r = 0). Auftrag: „Tipp die beiden Wolken an, bei denen r über den Zusammenhang täuscht.“ Richtig sind der Ausreißer und der Bogen; Tipp nach dem 1. Fehlversuch: „Schau, ob die Punkte einer Geraden folgen und ob eine einzige Person das Bild bestimmt.“ Danach derselbe Satz wie gebaut (drei Gründe für ein kleines r, erst ins Streudiagramm schauen). Etwa 2 bis 3 statt 4 bis 5 Minuten.</p>
+</main>
+<script>
+const de = (x, d = 2) => x.toLocaleString('de-DE', { minimumFractionDigits: d, maximumFractionDigits: d });
+const dm = (x, d = 2) => (x < 0 ? '−' : '') + de(Math.abs(x), d);
+const vz = (x, d) => (x > 0 ? '+' : x < 0 ? '−' : '') + de(Math.abs(x), d);
+
+/* ---------- Daten (in R geprüft: Mittelwerte 45 und 28,375, SD 16,510 und 12,293, Summe der gerundeten Rechtecke 4,85, r 0,6926) ---------- */
+const P = [['A', 22, 10], ['B', 28, 30], ['C', 35, 15], ['D', 41, 35], ['E', 48, 20], ['F', 55, 45], ['G', 62, 32], ['H', 69, 40]].map(([n, x, y]) => ({ n, x, y }));
+const MX = 45, MY = 28.375, SX = 16.50974, SY = 12.29329;
+const ZXF = (55 - MX) / SX, ZYF = (45 - MY) / SY; // 0,6057 und 1,3524
+/* gerundete z-Werte und Rechtecke (Produkt der gerundeten z-Werte; Summe 4,85, plus 5,23, minus −0,38) */
+const Z = { A: [-1.39, -1.49, 2.07], B: [-1.03, 0.13, -0.13], C: [-0.61, -1.09, 0.66], D: [-0.24, 0.54, -0.13], E: [0.18, -0.68, -0.12], F: [0.61, 1.35, 0.82], G: [1.03, 0.29, 0.30], H: [1.45, 0.95, 1.38] };
+
+/* ---------- Formel zum Einsetzen ---------- */
+function formel(rootId, cfg) {
+  const root = document.getElementById(rootId);
+  const slots = [...root.querySelectorAll('.slot')];
+  const quellen = [...root.querySelectorAll('.quelle')];
+  const q = r => root.querySelector(`[data-rolle=${r}]`);
+  const meldung = q('meldung'), zeig = q('zeig'), danach = q('danach');
+  let werte = {}, aktiv = null, versuche = 0, fertig = false;
+  const sag = (t, art) => { meldung.textContent = t; meldung.className = 'meldung' + (art ? ' ' + art : ''); };
+  const naechsterFreier = (ab) => { const r = cfg.reihenfolge; const s = ab ? r.indexOf(ab) : -1; for (let i = 1; i <= r.length; i++) { const n = r[(s + i + r.length) % r.length]; if (!werte[n]) return n; } return null; };
+  function zeichne() {
+    slots.forEach(b => {
+      const n = b.dataset.slot, w = werte[n];
+      b.querySelector('.slot-wert').textContent = w ? w.text : '?';
+      b.classList.toggle('voll', !!w); b.classList.toggle('aktiv', n === aktiv && !fertig);
+      b.setAttribute('aria-label', `Platz ${cfg.slots[n].label}: ${w ? w.text : 'leer'}${n === aktiv && !fertig ? ', ausgewählt, wähl jetzt eine Zahl' : ''}`);
+    });
+  }
+  slots.forEach(b => b.addEventListener('click', () => { if (fertig) return; aktiv = b.dataset.slot; slots.forEach(s => s.classList.remove('falsch')); zeichne(); sag(`Wähl jetzt die Zahl für ${cfg.slots[aktiv].label}.`); }));
+  quellen.forEach(b => b.addEventListener('click', () => {
+    if (fertig) return;
+    const ziel = aktiv || naechsterFreier(null); if (!ziel) { sag('Alle Plätze sind voll. Tipp einen Platz an, um ihn zu ändern, oder prüf.'); return; }
+    werte[ziel] = { wert: +b.dataset.wert, text: b.dataset.text || b.textContent.trim() };
+    aktiv = naechsterFreier(ziel); slots.forEach(s => s.classList.remove('falsch')); zeichne();
+    sag(`${cfg.slots[ziel].label}: ${werte[ziel].text} eingesetzt.${aktiv ? ` Weiter mit ${cfg.slots[aktiv].label}.` : ' Alle Plätze voll: Prüf deine Formel.'}`);
+  }));
+  q('leeren').addEventListener('click', () => { if (fertig) return; werte = {}; aktiv = null; slots.forEach(s => s.classList.remove('falsch')); zeichne(); sag(''); });
+  function fertigZeigen() {
+    fertig = true; aktiv = null; zeichne(); zeig.hidden = true; q('leeren').hidden = true; q('pruefen').hidden = true;
+    q('rechenweg').innerHTML = cfg.rechenweg().map(([f, r, w]) => `<li class="${f}"><span class="rw-rechnung">${r}</span><span class="rw-warum">${w}</span></li>`).join('');
+    danach.hidden = false; cfg.danach && cfg.danach();
+  }
+  q('pruefen').addEventListener('click', () => {
+    const leer = cfg.reihenfolge.filter(n => !werte[n]);
+    if (leer.length) { sag(`Füll zuerst alle Plätze. Es fehlt noch: ${leer.map(n => cfg.slots[n].label).join(', ')}.`, 'nein'); return; }
+    const falsch = cfg.reihenfolge.filter(n => Math.abs(werte[n].wert - cfg.slots[n].richtig) > (cfg.slots[n].tol ?? 1e-6));
+    if (!falsch.length) { sag('Richtig!', 'ok'); fertigZeigen(); return; }
+    versuche++;
+    slots.forEach(s => s.classList.toggle('falsch', falsch.includes(s.dataset.slot)));
+    sag(`Noch nicht. ${cfg.tipp(falsch[0], werte[falsch[0]].wert)}${versuche >= 2 ? ' Oder lass es dir zeigen.' : ''}`, 'nein');
+    if (versuche >= 2) zeig.hidden = false;
+  });
+  zeig.addEventListener('click', () => {
+    cfg.reihenfolge.forEach(n => { werte[n] = { wert: cfg.slots[n].richtig, text: cfg.slots[n].text }; });
+    slots.forEach(s => s.classList.remove('falsch')); sag('So sieht es richtig aus. Die Rechnung steht darunter.', 'ok'); fertigZeigen();
+  });
+  zeichne();
+}
+
+/* ---------- Aufgabe mit Prüfen, Tipp, „Zeig es mir“ ---------- */
+function aufgabe({ id, istOk, tipp, zeigen, ok }) {
+  let v = 0; const m = document.getElementById(id + '-meldung'), zk = document.getElementById(id + '-zeig'), pk = document.getElementById(id + '-pruefen');
+  const fertig = () => { pk.hidden = true; zk.hidden = true; ok(); };
+  pk.addEventListener('click', () => {
+    const r = istOk();
+    if (r === 'leer') { m.textContent = 'Stell zuerst die Pfeile ein.'; m.className = 'meldung nein'; return; }
+    if (r === true) { m.textContent = 'Richtig!'; m.className = 'meldung ok'; fertig(); return; }
+    v++; m.className = 'meldung nein'; m.textContent = 'Noch nicht. ' + tipp(r) + (v >= 2 ? ' Oder lass es dir zeigen.' : ''); if (v >= 2) zk.hidden = false;
+  });
+  zk.addEventListener('click', () => { zeigen(); m.textContent = 'So sieht es richtig aus.'; m.className = 'meldung ok'; fertig(); });
+}
+
+/* ---------- Streudiagramm ---------- */
+const W = 640, H = 400, PL = 62, PR = 18, TOP = 34, PH = 304, XMIN = 18, XMAX = 75, YMIN = 0, YMAX = 60;
+const sx = v => PL + (v - XMIN) / (XMAX - XMIN) * (W - PL - PR), sy = v => TOP + (YMAX - v) / (YMAX - YMIN) * PH;
+function pfeil(id, x1, y1, x2, y2, cls, farbe) {
+  if (Math.abs(x2 - x1) < 0.5 && Math.abs(y2 - y1) < 0.5) return '';
+  return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" class="${cls}" marker-end="url(#${id}-${farbe})"/>`;
+}
+function plot(svg, o) {
+  const id = svg.id, cx = sx(MX), cy = sy(MY), xr = W - PR, yu = TOP + PH;
+  let s = `<defs>${[['b', '#2C6CA8'], ['g', '#7a5c0c'], ['h', '#c99a1c'], ['k', '#2C6CA8'], ['ky', '#7a5c0c']].map(([k, c]) => `<marker id="${id}-${k}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="${c}"/></marker>`).join('')}</defs>`;
+  if (o.felder) s += `<rect x="${cx}" y="${TOP}" width="${xr - cx}" height="${cy - TOP}" class="feld-plus"/><rect x="${PL}" y="${cy}" width="${cx - PL}" height="${yu - cy}" class="feld-plus"/><rect x="${PL}" y="${TOP}" width="${cx - PL}" height="${cy - TOP}" class="feld-minus"/><rect x="${cx}" y="${cy}" width="${xr - cx}" height="${yu - cy}" class="feld-minus"/>`;
+  if (o.band) s += `<rect x="${sx(MX - SX)}" y="${TOP}" width="${sx(MX + SX) - sx(MX - SX)}" height="${PH}" class="band-x"/><rect x="${PL}" y="${sy(MY + SY)}" width="${xr - PL}" height="${sy(MY - SY) - sy(MY + SY)}" class="band-y"/>`;
+  if (o.achse === 'sd') {
+    for (let k = -1.5; k <= 1.51; k += 0.5) s += `<line x1="${sx(MX + k * SX)}" x2="${sx(MX + k * SX)}" y1="${TOP}" y2="${yu}" class="gitter"/><text x="${sx(MX + k * SX)}" y="${yu + 17}" text-anchor="middle">${k === 0 ? '0' : vz(k, Number.isInteger(k) ? 0 : 1)}</text>`;
+    for (let k = -2; k <= 2.51; k += 0.5) s += `<line x1="${PL}" x2="${xr}" y1="${sy(MY + k * SY)}" y2="${sy(MY + k * SY)}" class="gitter"/><text x="${PL - 7}" y="${sy(MY + k * SY) + 4}" text-anchor="end">${k === 0 ? '0' : vz(k, Number.isInteger(k) ? 0 : 1)}</text>`;
+    s += `<text x="${PL}" y="16" font-weight="700">Minuten, in Standardabweichungen vom Mittelwert ↑</text><text x="${(PL + xr) / 2}" y="${yu + 38}" text-anchor="middle" font-weight="700">Alter, in Standardabweichungen vom Mittelwert →</text>`;
+  } else {
+    for (let v = 20; v <= 70; v += 10) s += `<text x="${sx(v)}" y="${yu + 17}" text-anchor="middle">${v}</text>`;
+    for (let v = 0; v <= 60; v += 10) s += `<line x1="${PL}" x2="${xr}" y1="${sy(v)}" y2="${sy(v)}" class="gitter"/><text x="${PL - 7}" y="${sy(v) + 4}" text-anchor="end">${v}</text>`;
+    s += `<text x="${PL}" y="16" font-weight="700">Minuten Nachrichten am Tag ↑</text><text x="${(PL + xr) / 2}" y="${yu + 38}" text-anchor="middle" font-weight="700">Alter in Jahren →</text>`;
+  }
+  s += `<line x1="${PL}" x2="${xr}" y1="${yu}" y2="${yu}" class="achse"/><line x1="${PL}" x2="${PL}" y1="${TOP}" y2="${yu}" class="achse"/>`;
+  (o.rechtecke || []).forEach(n => {
+    const p = P.find(q => q.n === n), z = Z[n], plus = z[2] > 0, blass = o.betont && o.betont !== n;
+    s += `<rect x="${Math.min(sx(p.x), cx)}" y="${Math.min(sy(p.y), cy)}" width="${Math.abs(sx(p.x) - cx)}" height="${Math.abs(sy(p.y) - cy)}" class="${plus ? 're-plus' : 're-minus'}${blass ? ' re-blass' : ''}"/>`;
+  });
+  (o.rechtecke || []).forEach(n => {
+    if (o.flaecheNur ? o.flaecheNur !== n : o.ohneFlaeche) return;
+    const p = P.find(q => q.n === n), z = Z[n], amPunkt = !!o.flaecheNur; // in Teil 5 neben dem Punkt, sonst in der Mitte des Rechtecks
+    s += amPunkt ? `<text x="${sx(p.x) + (p.x < MX ? 8 : -8)}" y="${sy(p.y) + (p.y < MY ? 20 : -14)}" text-anchor="${p.x < MX ? 'start' : 'end'}" class="flaeche">Rechteck ${vz(z[2], 2)}</text>`
+      : `<text x="${(sx(p.x) + cx) / 2}" y="${(sy(p.y) + cy) / 2 + 5}" text-anchor="middle" class="flaeche">${vz(z[2], 2)}</text>`;
+  });
+  s += `<line x1="${cx}" x2="${cx}" y1="${TOP}" y2="${yu}" class="kreuz"/><line x1="${PL}" x2="${xr}" y1="${cy}" y2="${cy}" class="kreuz"/>`;
+  if (o.mittel) s += `<text x="${cx + 6}" y="${yu - 8}" class="mittel">Mittelwert 45 Jahre</text><text x="${PL + 4}" y="${cy + 16}" class="mittel">Mittelwert 28,4 Minuten</text>`;
+  if (o.lineal) {
+    for (let k = -2; k <= 2.01; k += 0.5) { if (k === 0) continue; const X = sx(MX + k * SX); if (X < PL || X > xr) continue;
+      s += `<line x1="${X}" x2="${X}" y1="${cy - (Number.isInteger(k) ? 9 : 5)}" y2="${cy + (Number.isInteger(k) ? 9 : 5)}" class="tick"/>${Number.isInteger(k) ? `<text x="${X}" y="${cy + 24}" text-anchor="middle" class="tlabel">${vz(k, 0)} SD</text>` : ''}`; }
+    for (let k = -2; k <= 2.51; k += 0.5) { if (k === 0) continue; const Y = sy(MY + k * SY); if (Y < TOP || Y > yu) continue;
+      s += `<line x1="${cx - (Number.isInteger(k) ? 9 : 5)}" x2="${cx + (Number.isInteger(k) ? 9 : 5)}" y1="${Y}" y2="${Y}" class="tick"/>${Number.isInteger(k) ? `<text x="${cx - 12}" y="${Y + 4}" text-anchor="end" class="tlabel y">${vz(k, 0)} SD</text>` : ''}`; }
+  }
+  if (o.klammer) { // zeigt, wo eine Standardabweichung im Bild liegt: vom Kreuz bis zum Rand des Bands
+    const yk = TOP + 22, x2 = sx(MX + SX), xk = PL + 14, y2 = sy(MY + SY);
+    s += `<line x1="${cx + 2}" x2="${x2 - 2}" y1="${yk}" y2="${yk}" class="klammer x" marker-start="url(#${id}-k)" marker-end="url(#${id}-k)"/><text x="${(cx + x2) / 2}" y="${yk - 7}" text-anchor="middle" class="ktext x">eine Standardabweichung = 16,5 Jahre</text>`;
+    s += `<line x1="${xk}" x2="${xk}" y1="${cy - 2}" y2="${y2 + 2}" class="klammer y" marker-start="url(#${id}-ky)" marker-end="url(#${id}-ky)"/><text x="${xk + 8}" y="${y2 + 13}" class="ktext y">eine Standardabweichung</text><text x="${xk + 8}" y="${y2 + 28}" class="ktext y">= 12,3 Minuten</text>`;
+  }
+  if (o.pf) { // Pfeile: dx in Jahren, dy in Minuten; der Minuten-Pfeil steht unter oder über F (ankerX)
+    const x2 = sx(MX + o.pf.dx), y2 = sy(MY + o.pf.dy), xa = sx(o.pf.ankerX);
+    s += pfeil(id, cx, cy, x2, cy, o.pf.sd ? 'pfeil-sd-x' : 'pfeil-x', 'b') + pfeil(id, xa, cy, xa, y2, o.pf.sd ? 'pfeil-sd-y' : 'pfeil-y', o.pf.sd ? 'h' : 'g');
+    s += `<circle cx="${xa}" cy="${cy}" r="3.5" fill="#7a5c0c"/>`;
+    if (o.pf.tx && Math.abs(x2 - cx) > 2) s += `<text x="${(cx + x2) / 2}" y="${o.lineal ? cy - 10 : cy + 18}" text-anchor="middle" class="ptext x">${o.pf.tx}</text>`;
+    if (o.pf.ty && Math.abs(y2 - cy) > 2) s += `<text x="${xa + 10}" y="${(cy + y2) / 2 + 4}" class="ptext y">${o.pf.ty}</text>`;
+  }
+  P.forEach(p => { const hv = (o.hervor || []).includes(p.n);
+    s += `${hv ? `<circle cx="${sx(p.x)}" cy="${sy(p.y)}" r="9" class="ring"/>` : ''}<circle cx="${sx(p.x)}" cy="${sy(p.y)}" r="${hv ? 5 : 4.5}" class="punkt-p${hv ? ' hervor' : ''}"/><text x="${sx(p.x) + 9}" y="${sy(p.y) - 8}" class="pname${hv ? ' hervor' : ''}">${p.n}</text>`; });
+  svg.innerHTML = s;
+}
+/* Tipp auf einen Punkt: die nächste Person in SVG-Koordinaten (Trefferkreis 30 Einheiten, bei voller Breite gut 44 px) */
+function punktTipp(svg, waehle) {
+  svg.style.cursor = 'pointer';
+  svg.addEventListener('click', ev => { const pt = svg.createSVGPoint(); pt.x = ev.clientX; pt.y = ev.clientY; const q = pt.matrixTransform(svg.getScreenCTM().inverse());
+    let best = null, d0 = 30; P.forEach(p => { const d = Math.hypot(sx(p.x) - q.x, sy(p.y) - q.y); if (d < d0) { d0 = d; best = p.n; } });
+    if (best) waehle(best); });
+}
+function personenKnoepfe(box, waehle) {
+  box.innerHTML = P.map(p => `<button type="button" aria-label="Person ${p.n}" aria-pressed="false">${p.n}</button>`).join('');
+  box.querySelectorAll('button').forEach(b => b.addEventListener('click', () => waehle(b.textContent)));
+  return n => box.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.textContent === n));
+}
+
+/* ---------- Feinknöpfe − und + neben jedem Regler ---------- */
+document.querySelectorAll('.regler input[type=range]').forEach(inp => {
+  const name = document.querySelector(`label[for=${inp.id}]`).textContent;
+  const knopf = (t, d) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'fein'; b.textContent = t; b.setAttribute('aria-label', `${t} ${name}: ${d > 0 ? 'ein Schritt mehr' : 'ein Schritt weniger'}`);
+    b.addEventListener('click', () => { if (inp.disabled) return; const st = +inp.step, v = Math.round((+inp.value + d * st) / st) * st;
+      inp.value = Math.min(+inp.max, Math.max(+inp.min, v)); inp.dispatchEvent(new Event('input')); }); return b; };
+  inp.before(knopf('−', -1)); inp.after(knopf('+', 1));
+});
+
+/* ---------- Teil 2: Abweichungen in Jahren und Minuten ---------- */
+(function () {
+  document.getElementById('t2-tab').innerHTML = P.map(p => `<tr><th scope="row">${p.n}</th><td>${p.x}</td><td>${p.y}</td></tr>`).join('');
+  const ix = document.getElementById('t2-x'), iy = document.getElementById('t2-y'), svg = document.getElementById('t2-plot'), txt = document.getElementById('t2-plot-text');
+  const male = () => {
+    const dx = +ix.value, dy = +iy.value;
+    const ax = `${vz(dx, 0)} Jahre`, ay = `${vz(dy, 1)} Minuten`;
+    ix.setAttribute('aria-valuetext', ax); iy.setAttribute('aria-valuetext', ay);
+    document.getElementById('t2-x-out').textContent = ax; document.getElementById('t2-y-out').textContent = ay;
+    plot(svg, { felder: true, mittel: true, hervor: ['F'], pf: { dx, dy, ankerX: 55, tx: dx ? ax : '', ty: dy ? ay : '' } });
+    txt.textContent = `Streudiagramm, Alter von 20 bis 70 Jahren nach rechts, Minuten von 0 bis 60 nach oben, mit dem gestrichelten Kreuz der Mittelwerte bei 45 Jahren und 28,4 Minuten. Person F ist rot hervorgehoben. Deine Pfeile vom Kreuz aus: blau ${ax}, braun ${ay}. Die Werte aller Personen stehen in „Werte als Tabelle“.`;
+  };
+  ix.addEventListener('input', male); iy.addEventListener('input', male); male();
+  aufgabe({ id: 't2',
+    istOk: () => { const dx = +ix.value, dy = +iy.value; if (!dx && !dy) return 'leer';
+      if (Math.abs(dx - 10) <= 1 && Math.abs(dy - 16.625) <= 1) return true;
+      if (dx < 0 || dy < 0) return 'vorzeichen'; return Math.abs(dx - 10) > 1 ? 'x' : 'y'; },
+    tipp: r => r === 'vorzeichen' ? 'F liegt rechts vom Kreuz und darüber: Beide Abweichungen sind positiv.'
+      : r === 'x' ? 'Lies das Alter von F unten an der Achse oder in „Werte als Tabelle“ ab und zieh den Mittelwert ab, der am Kreuz steht.'
+      : 'Lies die Minuten von F links an der Achse oder in „Werte als Tabelle“ ab und zieh den Mittelwert ab, der am Kreuz steht.',
+    zeigen: () => { ix.value = 10; iy.value = 16.6; male(); },
+    ok: () => { ix.disabled = iy.disabled = true; document.querySelectorAll('#t2 .fein').forEach(b => b.disabled = true); document.getElementById('t2-danach').hidden = false; },
+  });
+})();
+
+/* ---------- Teil 3: in Standardabweichungen messen ---------- */
+(function () {
+  const ix = document.getElementById('t3-x'), iy = document.getElementById('t3-y'), svg = document.getElementById('t3-plot'), txt = document.getElementById('t3-plot-text');
+  const male = () => {
+    const zx = +ix.value, zy = +iy.value;
+    const ax = `${vz(zx, 2)} SD = ${vz(zx * SX, 1)} Jahre`, ay = `${vz(zy, 2)} SD = ${vz(zy * SY, 1)} Minuten`;
+    ix.setAttribute('aria-valuetext', ax); iy.setAttribute('aria-valuetext', ay);
+    document.getElementById('t3-x-out').textContent = ax; document.getElementById('t3-y-out').textContent = ay;
+    plot(svg, { band: true, lineal: true, klammer: true, hervor: ['F'], pf: { dx: zx * SX, dy: zy * SY, ankerX: 55, sd: true, tx: zx ? `${vz(zx, 2)} SD` : '', ty: zy ? `${vz(zy, 2)} SD` : '' } });
+    txt.textContent = `Dasselbe Streudiagramm ohne Plus- und Minus-Felder. Blau das Band des Alters, 45 ± 16,5 Jahre, gelb das Band der Minuten, 28,4 ± 12,3 Minuten. Klammern zeigen: Eine Standardabweichung reicht vom Kreuz bis zum Rand des Bands. Auf dem Kreuz ein Strich je halbe Standardabweichung, an den ganzen „+1 SD“ und „−1 SD“ beschriftet. Person F ist rot hervorgehoben. Deine Pfeile: blau ${ax}, braun ${ay}.`;
+  };
+  ix.addEventListener('input', male); iy.addEventListener('input', male); male();
+  aufgabe({ id: 't3',
+    istOk: () => { const zx = +ix.value, zy = +iy.value; if (!zx && !zy) return 'leer';
+      if (Math.abs(zx - ZXF) <= 0.06 && Math.abs(zy - ZYF) <= 0.06) return true;
+      if (zx < 0 || zy < 0) return 'vorzeichen'; return Math.abs(zx - ZXF) > 0.06 ? 'x' : 'y'; },
+    tipp: r => r === 'vorzeichen' ? 'F liegt rechts vom Kreuz und darüber: Beide Pfeile zeigen ins Plus.'
+      : r === 'x' ? 'Der blaue Pfeil soll so lang sein wie in Teil 2. Neben dem Regler steht, wie viele Jahre er gerade lang ist; vergleich mit deinem Pfeil aus Teil 2. Oder zähl die Striche auf dem Kreuz bis unter F.'
+      : 'Der braune Pfeil soll so lang sein wie in Teil 2. Neben dem Regler steht, wie viele Minuten er gerade lang ist; vergleich mit deinem Pfeil aus Teil 2. Oder zähl die Striche auf dem Kreuz bis neben F.',
+    zeigen: () => { ix.value = 0.6; iy.value = 1.35; male(); },
+    ok: () => { ix.disabled = iy.disabled = true; document.querySelectorAll('#t3 .fein').forEach(b => b.disabled = true); document.getElementById('t3-danach').hidden = false; },
+  });
+})();
+
+/* ---------- Teil 4: das Rechteck von F ---------- */
+formel('t4f', {
+  slots: { aA: { label: 'Abweichung im Alter', richtig: 10, text: '10' }, sA: { label: 'SD des Alters', richtig: 16.5, text: '16,5' },
+           aM: { label: 'Abweichung bei den Minuten', richtig: 16.6, text: '16,6' }, sM: { label: 'SD der Minuten', richtig: 12.3, text: '12,3' } },
+  reihenfolge: ['aA', 'sA', 'aM', 'sM'],
+  tipp: (f, w) => {
+    const alter = f === 'aA' || f === 'sA', oben = f === 'aA' || f === 'aM';
+    if (alter && [45.01, 28.4, 16.6, 12.3].includes(w)) return 'Achte auf die Farben: Die blauen Plätze gehören zum Alter, nimm die Zeile Alter.';
+    if (!alter && [55, 45, 10, 16.5].includes(w)) return 'Achte auf die Farben: Die gelben Plätze gehören zu den Minuten, nimm die Zeile Minuten.';
+    if (oben && (w === 55 || w === 45.01)) return 'Oben im Bruch steht die Abweichung, der Pfeil vom Kreuz bis F, nicht der Wert von F selbst.';
+    if (w === 45 || w === 28.4) return 'Der Mittelwert ist der Ort des Kreuzes. In die Formel gehören der Pfeil und der Maßstab.';
+    if (oben) return 'Oben steht der Pfeil, unten der Maßstab, das halbe Band. Tausch die beiden.';
+    return 'Unten steht der Maßstab, die Standardabweichung, das halbe Band aus Teil 3.';
+  },
+  rechenweg: () => [
+    ['f-blau', 'Alter: 10 ÷ 16,5 ≈ 0,61', 'Wie oft passt eine Standardabweichung in den blauen Pfeil? Gut eine halbe: der z-Wert beim Alter, wie in Teil 3.'],
+    ['f-gelb', 'Minuten: 16,6 ÷ 12,3 ≈ 1,35', 'Bei den Minuten passt eine Standardabweichung mehr als einmal hinein: der z-Wert bei den Minuten.'],
+    ['f-gruen', 'Rechteck von F = 0,61 × 1,35 ≈ 0,82', 'Beide Seiten sind positiv, F liegt im Plus-Feld rechts oben: Das Rechteck zählt plus. Weil beide Seiten in Standardabweichungen gemessen sind, hat die Fläche keine Einheit mehr und lässt sich mit jeder anderen Person vergleichen.'],
+  ],
+  danach: () => {
+    const svg = document.getElementById('t4-plot'), aus = document.getElementById('t4-rechnung');
+    let markiere;
+    const waehle = wahl => {
+      plot(svg, { achse: 'sd', rechtecke: [wahl], hervor: [wahl] });
+      markiere(wahl);
+      const [a, m, r] = Z[wahl];
+      aus.textContent = `Person ${wahl}: ${dm(a)} × ${dm(m)} ≈ ${dm(r)}. ${r > 0 ? (a < 0 ? 'Minus mal minus: Das Rechteck zählt plus.' : 'Das Rechteck zählt plus.') : 'Eine Seite ist negativ: Das Rechteck zählt minus.'}`;
+      document.getElementById('t4-plot-text').textContent = `Streudiagramm mit Achsen in Standardabweichungen vom Mittelwert, das Kreuz bei 0 und 0. Das Rechteck von Person ${wahl} reicht von ihrem Punkt bis zum Kreuz. ${aus.textContent}`;
+    };
+    markiere = personenKnoepfe(document.getElementById('t4-personen'), waehle);
+    punktTipp(svg, waehle);
+    waehle('F');
+  },
+});
+
+/* ---------- Teil 5: aus acht Rechtecken wird r ---------- */
+(function () {
+  const svg = document.getElementById('t5-plot'), tab = document.getElementById('t5-tab');
+  tab.innerHTML = P.map(p => { const [a, m, r] = Z[p.n];
+    return `<tr data-p="${p.n}"><th scope="row">${p.n}</th><td>${dm(a)}</td><td>${dm(m)}</td><td class="${r > 0 ? 'plus' : 'minus'}">${vz(r, 2)}</td></tr>`; }).join('');
+  let markiere;
+  const male = wahl => {
+    plot(svg, { achse: 'sd', rechtecke: P.map(p => p.n), betont: wahl, flaecheNur: wahl || '-', hervor: wahl ? [wahl] : [] });
+    if (markiere) markiere(wahl);
+    tab.querySelectorAll('tr').forEach(tr => tr.classList.toggle('gewaehlt', tr.dataset.p === wahl));
+    document.getElementById('t5-plot-text').textContent = `Streudiagramm mit Achsen in Standardabweichungen; jede der acht Personen hat ihr Rechteck zum Kreuz, grün für plus (A, C, F, G, H), rot gestrichelt für minus (B, D, E). Die Rechtecke von B, D und E sind klein, weil diese Personen nahe am Kreuz liegen; das größte hat A links unten.${wahl ? ` Hervorgehoben: Person ${wahl}, Rechteck ${vz(Z[wahl][2], 2)}.` : ''} Die Zahlen stehen in der Tabelle darunter.`;
+  };
+  markiere = personenKnoepfe(document.getElementById('t5-personen'), male);
+  punktTipp(svg, male);
+  male(null);
+})();
+formel('t5f', {
+  slots: { s: { label: 'Summe', richtig: 4.85, text: '4,85' }, n: { label: 'n', richtig: 8, text: '8' } },
+  reihenfolge: ['s', 'n'],
+  tipp: (f, w) => f === 's'
+    ? (w === 5.23 ? 'Die Minus-Rechtecke zählen mit, aber abziehend: Nimm die Summe aller Rechtecke, plus und minus zusammen.'
+      : w === -0.38 ? 'Das sind nur die Minus-Rechtecke. Oben steht die Summe aller Rechtecke.'
+      : 'Oben steht die Summe der Rechtecke, nicht eine Zahl von Personen.')
+    : (w === 5 ? 'n sind alle Personen in der Wolke, nicht nur die in den Plus-Feldern.' : 'Unten steht die Zahl der Personen.'),
+  rechenweg: () => [
+    ['f-lila', 'Summe = 5,23 + (−0,38) = 4,85', 'Die Plus-Rechtecke (5,23) überwiegen die Minus-Rechtecke (−0,38) deutlich.'],
+    ['f-blau', 'n − 1 = 8 − 1 = 7', 'Ein Durchschnitt teilt durch die Zahl der Personen. R teilt durch n − 1, weil es auch die Standardabweichungen, durch die du in Teil 3 geteilt hast, mit n − 1 rechnet (so stehen sie in der Spalte SD). Die beiden gleichen sich aus: Rechnet man überall mit n = 8, auch bei den Standardabweichungen, kommt genau dasselbe r heraus. Für r ist das n − 1 also nur Buchführung.'],
+    ['f-lila', 'r = 4,85 ÷ 7 ≈ 0,69', 'Das durchschnittliche Rechteck: So weit liegen die acht Personen im Schnitt gemeinsam auf der Plus-Seite der beiden Mittelwerte, gemessen in Standardabweichungen.'],
+  ],
+  danach: () => {
+    const svg = document.getElementById('t5-lineal'), x = v => 40 + (v + 1) / 2 * 560;
+    let s = `<line x1="40" x2="600" y1="40" y2="40" class="achse"/>`;
+    [-1, -0.5, 0, 0.5, 1].forEach(v => { s += `<line x1="${x(v)}" x2="${x(v)}" y1="33" y2="47" class="achse"/><text x="${x(v)}" y="66" text-anchor="middle">${v === 0 ? '0' : vz(v, v % 1 ? 1 : 0)}</text>`; });
+    s += `<circle cx="${x(0.693)}" cy="40" r="8" fill="#5b4fb0"/><text x="${x(0.693)}" y="22" text-anchor="middle" font-weight="700">r = 0,69</text>`;
+    svg.innerHTML = s;
+  },
+});
+</script>
+</body>
+</html>

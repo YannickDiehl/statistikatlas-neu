@@ -5,7 +5,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { isMissingCode, readSav, type SavFile, type SavVariable } from '../../sandbox/readSav';
-import { A2_CODES, A3, ALLBUS, LS01, MISSING, MODE, PA02A, PRINT, PV01, SEX, TYPES } from './content';
+import { A1_CODES, A3, ALLBUS, LS01, MISSING, MODE, PA02A, PRINT, PV01, SEX, TYPES } from './content';
 
 const file = process.env.ALLBUS_SAV;
 const skip = !file && 'ALLBUS_SAV nicht gesetzt';
@@ -55,7 +55,7 @@ test('R lesen: sex codes and filter(sex == 2)', { skip }, () => {
   assert.equal(count('sex', 2), SEX.femaleRows);
 });
 
-test('task 1: mode codes, rows per mode, share on paper, mean age paper and online', { skip }, () => {
+test('task 2: mode codes, rows per mode, share on paper, mean age paper and online', { skip }, () => {
   assert.equal(v('mode').label, MODE.label);
   for (const [code, label] of MODE.labels) assert.equal(labelOf('mode', code), label);
   for (const [code, n] of Object.entries(MODE.n)) assert.equal(count('mode', Number(code)), n, `mode ${code}`);
@@ -64,7 +64,7 @@ test('task 1: mode codes, rows per mode, share on paper, mean age paper and onli
   assert.deepEqual([meanAge(4), meanAge(3)], [MODE.meanAge.paper, MODE.meanAge.online]);
 });
 
-test('foundation 2: pa02a, pv01 and ls01 in the codebook', { skip }, () => {
+test('foundation 1: pa02a, pv01 and ls01 in the codebook', { skip }, () => {
   const f = load();
   assert.equal(f.variables.indexOf(v('pa02a')) + 1, PA02A.position);
   assert.equal(v('pa02a').label, PA02A.label);
@@ -73,6 +73,8 @@ test('foundation 2: pa02a, pv01 and ls01 in the codebook', { skip }, () => {
     assert.equal(labelOf('pa02a', m.code), m.label);
     assert.equal(count('pa02a', m.code), m.n);
   }
+  // Spalte Freq. von codebook(allbus, pa02a) im Lernpfad (K02, Verstehen, 28.11.2026)
+  assert.deepEqual(PA02A.labels.map(([code]) => count('pa02a', code)), PA02A.freq);
   for (const [code, label] of PV01.codes) assert.equal(labelOf('pv01', code), label);
   assert.equal(labelOf('pv01', 5), undefined, 'no code 5');
   assert.deepEqual([count('pv01', 42), count('pv01', 6), count('pv01', -8)], [PV01.afd, PV01.linke, PV01.dontKnow]);
@@ -81,7 +83,7 @@ test('foundation 2: pa02a, pv01 and ls01 in the codebook', { skip }, () => {
   assert.deepEqual([labelOf('ls01', 0), labelOf('ls01', 10), labelOf('ls01', 5)], [LS01.low, LS01.high, '..']);
 });
 
-test('foundation 1b and 3: empty stones and reasons', { skip }, () => {
+test('foundation 2a and 3: empty stones and reasons', { skip }, () => {
   assert.deepEqual([count('ls01', 0), count('ls01', -9), count('ls01', -42)], [LS01.zero, LS01.noAnswer, LS01.multiple]);
   const ls = v('ls01');
   assert.equal(ls.values.length, ALLBUS.rows);
@@ -101,24 +103,24 @@ test('foundation 1b and 3: empty stones and reasons', { skip }, () => {
   assert.equal(codes.size, MISSING.distinctCodes);
 });
 
-test('task 2: codebook facts of the made-up sheet; nobody has this row', { skip }, () => {
+test('task 1: codebook facts of the made-up sheet; nobody has this row', { skip }, () => {
   const age = v('age');
   assert.deepEqual([...age.valueLabels.keys()].filter(k => k > 0), [], 'age has no labels for valid values');
-  assert.equal(labelOf('age', A2_CODES.age.missing.code), A2_CODES.age.missing.label);
+  assert.equal(labelOf('age', A1_CODES.age.missing.code), A1_CODES.age.missing.label);
   const ages = validValues('age');
-  assert.deepEqual([Math.min(...ages), Math.max(...ages)], [A2_CODES.age.min, A2_CODES.age.max]);
-  assert.equal(codeOf('educ', A2_CODES.educ.pupilLabel), A2_CODES.educ.pupil);
-  assert.equal(codeOf('educ', A2_CODES.educ.abiturLabel), A2_CODES.educ.abitur);
-  assert.equal(codeOf('ep03', 'SCHLECHT'), A2_CODES.ep03.bad);
-  assert.equal(codeOf('ep03', 'SEHR GUT'), A2_CODES.ep03.veryGood);
-  assert.equal(codeOf('id02', 'ARBEITERSCHICHT'), A2_CODES.id02.working);
-  assert.equal(codeOf('id02', 'KEINER DER SCHICHTEN'), A2_CODES.id02.none);
-  assert.equal(count('id02', -50), A2_CODES.id02.noneN);
-  assert.equal(codeOf('mstat', 'LEDIG'), A2_CODES.mstatSingle);
+  assert.deepEqual([Math.min(...ages), Math.max(...ages)], [A1_CODES.age.min, A1_CODES.age.max]);
+  assert.equal(codeOf('educ', A1_CODES.educ.pupilLabel), A1_CODES.educ.pupil);
+  assert.equal(codeOf('educ', A1_CODES.educ.abiturLabel), A1_CODES.educ.abitur);
+  assert.equal(codeOf('ep03', 'SCHLECHT'), A1_CODES.ep03.bad);
+  assert.equal(codeOf('ep03', 'SEHR GUT'), A1_CODES.ep03.veryGood);
+  assert.equal(codeOf('id02', 'ARBEITERSCHICHT'), A1_CODES.id02.working);
+  assert.equal(codeOf('id02', 'KEINER DER SCHICHTEN'), A1_CODES.id02.none);
+  assert.equal(count('id02', -50), A1_CODES.id02.noneN);
+  assert.equal(codeOf('mstat', 'LEDIG'), A1_CODES.mstatSingle);
   const [a, e, p, d] = ['age', 'educ', 'ep03', 'id02'].map(n => v(n).values);
   let same = 0;
   for (let i = 0; i < a.length; i++) if (a[i] === 19 && e[i] === 7 && p[i] === 4 && d[i] === 2) same++;
-  assert.equal(same, A2_CODES.sameRow);
+  assert.equal(same, A1_CODES.sameRow);
 });
 
 test('task 3: −42 and −11 on paper and for everybody, versions A and B, the whole file', { skip }, () => {

@@ -1,4 +1,5 @@
-// Sitzung 4 „Daten sehen“ als Kapitel (Spec §5, Variante B): Vorweg R lesen → Thema 1–4 je Grundlage und Aufgabe → Überblick → Mitnehmen.
+// Sitzung 4 „Daten sehen“ als Kapitel (Spec §5, Variante B; „Verfahren zuerst“ 25.11.2026: Ziele nach Verfahren, Aufgabentitel inhaltlich):
+// Vorweg R lesen → Thema 1–4 je Grundlage und Aufgabe → Überblick → Mitnehmen.
 import { workshopUrl } from '../../domain/curriculum';
 import { ChapterLayout, Part, type TocGroup } from '../blocks/ChapterLayout';
 import { TopicHeading } from '../blocks/Foundation';
@@ -39,13 +40,11 @@ export function Session4() {
       { href: '#ueberblick', title: 'Zum Schluss', note: 'Überblick, Wichtigstes, Selbsttest, Skript' },
     ]}
     goals={[
-      'eine Verteilung lesen: Wo liegt der Modus, wie stark streut sie, ist sie schief?',
-      'typische Formen erkennen: symmetrisch, linksschief, rechtsschief, mehrgipflig',
-      'Mittelwert, Median und Boxplot im Bild verstehen und wissen, wann der Mittelwert in die Irre führt',
-      'zur Frage die passende Grafik wählen: Balken, Histogramm, Boxplots, Balken auf 100 %, Punkte',
-      'erkennen, wann eine Grafik mehr verspricht als die Daten',
-      <>eine Pipe-Kette in R lesen und anpassen: mit <code>%&gt;%</code> Daten weiterreichen, mit <code>to_label()</code> Codes in Wörter übersetzen, ab <code>ggplot()</code> mit <code>+</code> Schichten auflegen, mit <code>drop_na()</code> fehlende Werte ausdrücklich weglassen</>,
-      'erklären, warum Hineinzoomen und Abschneiden zu verschiedenen Ergebnissen führen',
+      <><b>Verstehen:</b> an einer Grafik sehen, wie sich Antworten verteilen: wo der Modus liegt, wie stark sie streuen und welche Form sie haben (symmetrisch, linksschief, rechtsschief, mehrgipflig)</>,
+      <><b>Verfahren:</b> zur Frage die passende Grafik wählen und lesen: ein Balkendiagramm bei wenigen Ausprägungen, ein Histogramm mit Klassen bei vielen Werten, Boxplots mit Median und Quartilen beim Vergleich von Gruppen</>,
+      <><b>Deuten und berichten:</b> Mittelwert und Median im Bild unterscheiden und eine Grafik ehrlich beschriften und berichten: Quelle, n, ungewichtet und ein gewählter Ausschnitt</>,
+      <><b>Voraussetzungen und Grenzen:</b> erkennen, wann eine Grafik mehr verspricht als die Daten (abgeschnittene Achse, Klassenbreite, fehlende Werte), und erklären, warum Hineinzoomen und Abschneiden zu verschiedenen Ergebnissen führen</>,
+      <><b>Werkzeug in R:</b> <code>ggplot()</code> mit <code>geom_bar()</code>, <code>geom_histogram()</code> und <code>geom_boxplot()</code>, Schichten mit <code>+</code> und <code>labs()</code>; davor in der Pipe <code>%&gt;%</code> die Schritte <code>to_label()</code>, <code>drop_na()</code> und <code>filter()</code>; ein Ausschnitt mit <code>coord_cartesian()</code></>,
     ]}
     known={<>der Startblock (Sitzung 1), die Pipe mit einem Schritt wie <code>allbus %&gt;% filter(mode == 4)</code> (Sitzung 2), <code>frequency()</code>, <code>describe()</code>, Median und fehlende Werte (Sitzung 3).</>}
     jumps={[1, 2, 3, 4].map(n => ({ href: `#a${n}`, label: `Aufgabe ${n}` }))}

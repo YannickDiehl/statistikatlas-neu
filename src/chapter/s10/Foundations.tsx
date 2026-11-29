@@ -97,7 +97,7 @@ export function Foundation2() {
       <InShort>Eine Variable mit k Gruppen kommt als <b>k − 1 Dummies</b> ins Modell. Die weggelassene Gruppe ist die <b>Referenzgruppe</b>: Die Konstante ist ihr Mittelwert, jedes B der Abstand einer Gruppe zu ihr. Andere Referenz, andere B, aber dieselben Vorhersagen.</InShort>
       <MoreDetail summary="Welche Referenz wählen?">
         <ul>
-          <li>Nimm als Referenz die Gruppe, mit der du vergleichen willst. Oft ist das die größte Gruppe oder eine, die man als „normal“ ansieht. Sag im Bericht immer, welche Gruppe die Referenz ist.</li>
+          <li>Nimm als Referenz die Gruppe, mit der du vergleichen willst. Oft ist das die größte Gruppe. Referenz heißt nur Vergleichspunkt, nicht „normal“ oder „besser“: Die Vorhersagen sind mit jeder Referenz dieselben. Sag im Bericht immer, welche Gruppe die Referenz ist.</li>
           <li>Eine sehr kleine Referenzgruppe ist ungünstig: Ihr Mittelwert ist unsicher, und damit werden alle B unsicher. Mit „getrennt lebend“ (85 Befragte gewichtet) als Referenz sind die Konfidenzintervalle viel breiter als mit „verheiratet“ (2.823).</li>
           <li>Signifikanz gilt immer für den Abstand zur Referenz. „Geschieden ist nicht signifikant“ heißt nur: nicht deutlich anders als die Referenz.</li>
           <li>Es gibt eine Abkürzung: Mit <code>to_label(mstat)</code> vor <code>linear_regression()</code> macht R die Dummies selbst und nimmt die erste Gruppe als Referenz. Darauf weist die Notiz „Use to_label() first …“ in der Ausgabe hin. Heute nutzt du <code>to_dummy()</code>, weil du dann selbst siehst und wählst, wer die Referenz ist.</li>

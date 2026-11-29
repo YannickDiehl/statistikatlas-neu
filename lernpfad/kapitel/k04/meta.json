@@ -1,17 +1,95 @@
 {
   "nr": 4,
   "titel": "Daten sehen",
-  "leitfrage": "Welche Formen können Antworten haben – und wie zeigst du sie, ohne dass die Grafik mehr verspricht als die Daten?",
+  "leitfrage": "Wie verteilen sich Antworten, wie zeigst du sie, ohne dass die Grafik mehr verspricht als die Daten, und wie stark streuen sie?",
   "ziele": [
-    "eine Verteilung lesen: Wo liegt der Modus, wie stark streut sie, ist sie schief?",
-    "typische Formen erkennen: symmetrisch, linksschief, rechtsschief, mehrgipflig",
-    "Mittelwert, Median und Boxplot im Bild verstehen",
-    "zur Frage die passende Grafik wählen",
-    "eine Pipe-Kette in R lesen und anpassen: <code>%&gt;%</code>, <code>to_label()</code>, <code>+</code>, <code>drop_na()</code>",
-    "erklären, warum Hineinzoomen und Abschneiden zu verschiedenen Ergebnissen führen"
+    "<b>Verstehen:</b> warum Grafiken in der Statistik so viel leisten (sie verdichten die Zahlen noch einmal zu einer Form, die das Auge auf einen Blick erfasst) und nach welcher Grammatik sie gebaut sind, der Grammar of Graphics; an einer Grafik sehen, wie sich Antworten verteilen, und wie stark sie streuen: die Box als mittlere Hälfte und das Band einer Standardabweichung, in dem bei Verteilungen mit einem Gipfel etwa zwei von drei liegen",
+    "<b>Verfahren:</b> eine Grafik Schicht für Schicht aus Daten, Zuordnung und Geometrie bauen; ein Balkendiagramm lesen; Median, Quartile, Box, Mittelwert und Standardabweichung selbst einzeichnen und je Gruppe ablesen; die Form je Gruppe als Histogramm und als Violine ansehen; in den Übungen Klassenbreite, Boxplots und die Normalverteilung",
+    "<b>Deuten und berichten:</b> Mitte und Streuung zusammen nennen und begründen, ob Median und Box oder Mittelwert und Standardabweichung eine Verteilung ehrlicher beschreiben; eine Grafik ehrlich beschriften: Quelle, n, ungewichtet",
+    "<b>Voraussetzungen und Grenzen:</b> erkennen, wann eine Grafik mehr verspricht als die Daten (fehlende Werte), und wann wenige sehr hohe Werte die Standardabweichung aufblähen; in den Übungen die abgeschnittene Achse, Klassenbreite, Hineinzoomen und Abschneiden und die Gründe fehlender Werte",
+    "<b>Werkzeug in R:</b> <code>ggplot()</code> mit der Zuordnung <code>aes()</code> und der Geometrie <code>geom_bar()</code>, Schichten mit <code>+</code>, <code>labs()</code> und <code>coord_flip()</code>; davor in der Pipe <code>%&gt;%</code> die Schritte <code>to_label()</code> und <code>drop_na()</code>; <code>group_by()</code> mit <code>describe()</code> für Mittelwert, Median, SD und IQR je Gruppe; fertige Grafiken mit den Schichten <code>geom_histogram()</code>, <code>geom_vline()</code> und <code>facet_wrap()</code> sowie <code>geom_violin()</code>, <code>geom_point()</code> und <code>coord_flip()</code>; in den Übungen <code>binwidth</code>, <code>geom_boxplot()</code> und <code>coord_cartesian()</code>"
   ],
-  "bekannt": "Startblock (Sitzung 1), die Pipe mit einem Schritt (Sitzung 2), <code>frequency()</code>, <code>describe()</code>, Median und fehlende Werte (Sitzung 3).",
+  "bekannt": "Startblock (Sitzung 1), das Skalenniveau und die Pipe mit einem Schritt (Sitzung 2), <code>filter()</code> (Sitzung 2 und 3), <code>frequency()</code>, <code>describe()</code>, fehlende Werte, Median, den Mittelwert als Schwerpunkt und die Abweichung (Sitzung 3). Wie weit die Antworten vom Mittelwert entfernt liegen, die Standardabweichung, baust du hier selbst auf.",
   "content": "s04",
-  "ersetzungen": [["In der Code-Werkstatt hier auf der Seite ist das schon erledigt.", "Hier ist das schon erledigt: Der Startblock steht ganz oben in deinem Lernjournal."]],
-  "begriffe": ["diskret-stetig","balkendiagramm","histogramm","klasse","boxplot","quartil","interquartilsabstand","spannweite","streuung","mehrgipflig","layer","achsenausschnitt","verzerrung","gewichte","rundungsspitzen","verteilung","ausreisser","fall","variable","auspraegung","wertelabel","faktor","fehlende-werte","pipe","funktion","erhebungsweg","absolute-haeufigkeit","relative-haeufigkeit","modus","median","mittelwert","standardabweichung","schiefe","skalenniveau","nominal","ordinal","metrisch","fallzahl","datenmatrix","wert","objekt","argument","code","datentyp","gueltige-werte","skript"]
+  "speicher": "2",
+  "ersetzungen": [
+    [
+      "In der Code-Werkstatt hier auf der Seite ist das schon erledigt.",
+      "Hier ist das schon erledigt: Der Startblock steht ganz oben in deinem Lernjournal."
+    ],
+    [
+      "Wie der Datensatz dabei Zeile für Zeile weiterwandert, zeigt das Bild in <a href=\"#a1\">Aufgabe 1</a>, Schritt 4.",
+      "Wie der Datensatz dabei Zeile für Zeile weiterwandert, zeigt das Bild in <a href=\"#k1-kette\">Werkzeug: Pipe und Plus</a> (Verstehen zu Aufgabe 1)."
+    ],
+    [
+      "(Vorweg: „Eine Grafik entsteht in Schichten“, und Aufgabe 1)",
+      "(Werkzeug: R lesen, „Die Grammatik einer Grafik“, und Aufgabe 1)"
+    ],
+    [
+      "title=\"Eine Grafik entsteht in Schichten\"",
+      "title=\"Die Grammatik einer Grafik\""
+    ],
+    [
+      "<p className=\"lead\">So entsteht in R ein <Begriff id=\"balkendiagramm\">Balkendiagramm</Begriff> der Lebenszufriedenheit, wie im Input heute beim Vertrauen in den Bundestag. Geh die Schritte durch: Bei jedem kommt eine Zeile dazu.</p>",
+      "<p className=\"lead\">Jede Grafik in R ist nach einer Grammatik gebaut, der <Begriff id=\"grammar-of-graphics\">Grammar of Graphics</Begriff>. Kurz gesagt: Eine Grafik ist kein fertiges Bild, sondern ein Satz aus Bausteinen. Wer einen Baustein tauscht, bekommt aus denselben Daten eine neue Grafik.</p><p style={{ margin: '12px 0 0' }}>Die Idee stammt von dem Statistiker Leland Wilkinson, der sie 1999 in seinem Buch „The Grammar of Graphics“ beschrieben hat. Hadley Wickham hat sie in das R-Paket ggplot2 übertragen; das „gg“ im Namen steht für sie. Darum sind alle Grafiken in diesem Kurs gleich aufgebaut: Daten, eine <Begriff id=\"aesthetic\">Zuordnung</Begriff>, welche Variable wohin kommt, und eine <Begriff id=\"geometrie\">Geometrie</Begriff>, die Form, in der gezeichnet wird. Jeder Baustein ist eine Zeile Code, jede Zeile eine Schicht.</p>"
+    ],
+    [
+      "<Layers />",
+      "<MoreDetail summary=\"die Bausteine Zeile für Zeile (zum Nachlesen nach Schritt 4 in Aufgabe 1)\"><ul className=\"v-liste\"><li><b>Daten:</b> <code>allbus %&gt;%</code>, vorbereitet in der Pipe, etwa mit <code>drop_na()</code> oder <code>filter()</code>.</li><li><b>Zuordnung:</b> <code>ggplot(aes(x = ls01))</code> legt die Fläche an und sagt, welche Variable wohin kommt.</li><li><b>Geometrie:</b> <code>+ geom_bar()</code> zeichnet Balken; andere Formen sind <code>geom_histogram()</code>, <code>geom_violin()</code> und <code>geom_point()</code>.</li><li><b>Beschriftung:</b> <code>+ labs()</code> mit Titel und Bildunterschrift.</li><li><b>Koordinaten:</b> <code>+ coord_flip()</code> legt die Grafik quer, <code>+ coord_cartesian()</code> zoomt in einen Ausschnitt.</li><li><b>Felder:</b> <code>+ facet_wrap()</code> zeichnet ein Feld je Gruppe.</li></ul><p>Geh die Schritte durch: Bei jedem kommt eine Zeile dazu.</p><Layers /></MoreDetail>"
+    ]
+  ],
+  "begriffe": [
+    "diskret-stetig",
+    "balkendiagramm",
+    "histogramm",
+    "klasse",
+    "boxplot",
+    "quartil",
+    "interquartilsabstand",
+    "spannweite",
+    "streuung",
+    "mehrgipflig",
+    "layer",
+    "grammar-of-graphics",
+    "aesthetic",
+    "geometrie",
+    "achsenausschnitt",
+    "verzerrung",
+    "gewichte",
+    "rundungsspitzen",
+    "verteilung",
+    "ausreisser",
+    "fall",
+    "variable",
+    "auspraegung",
+    "wertelabel",
+    "faktor",
+    "fehlende-werte",
+    "pipe",
+    "funktion",
+    "erhebungsweg",
+    "absolute-haeufigkeit",
+    "relative-haeufigkeit",
+    "modus",
+    "median",
+    "mittelwert",
+    "standardabweichung",
+    "schiefe",
+    "skalenniveau",
+    "nominal",
+    "ordinal",
+    "metrisch",
+    "fallzahl",
+    "datenmatrix",
+    "wert",
+    "objekt",
+    "argument",
+    "code",
+    "datentyp",
+    "gueltige-werte",
+    "skript",
+    "abweichung",
+    "varianz",
+    "normalverteilung"
+  ]
 }

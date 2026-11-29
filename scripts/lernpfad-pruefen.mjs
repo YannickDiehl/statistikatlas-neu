@@ -26,9 +26,9 @@ for (const k of kapitel) {
   await page.goto(basis + k + '/'); await page.waitForTimeout(1200);
   const bericht = await page.evaluate(async () => {
     const $$ = (s, el = document) => [...el.querySelectorAll(s)];
-    const aufgaben = $$('#aufgaben .aufgabe').map(a => ({ id: a.id, schritte: $$('.schritt', a).map(s => s.id) }));
+    const aufgaben = $$('#aufgaben .aufgabe, #uebungen .aufgabe').map(a => ({ id: a.id, schritte: $$('.schritt', a).map(s => s.id) }));
     const schrittIds = new Set(aufgaben.flatMap(a => a.schritte));
-    const leereCode = $$('#aufgaben .cb').filter(c => !c.querySelector('pre')?.textContent.trim()).length;
+    const leereCode = $$('#aufgaben .cb, #uebungen .cb').filter(c => !c.querySelector('pre')?.textContent.trim()).length;
     // Verstehen: jedes Thema einmal zeigen
     const themen = $$('.v-themen button');
     const karten = new Set(); const verweise = []; const eingaben = [];
@@ -47,7 +47,7 @@ for (const k of kapitel) {
     const mitVerweise = $$('#p-mitnehmen .m-nachlesen').map(a => a.getAttribute('href').slice(1)).filter(id => !karten.has(id));
     const selbst = $$('#p-mitnehmen #selbsttest form').length;
     // Aufgaben-Verweise nach Verstehen (Warum-Einträge mit grund) prüft die Engine beim Öffnen; hier: grund-Ziele der Aufgaben
-    return { titel: document.title, aufgaben: aufgaben.map(a => `${a.id}:${a.schritte.length}`).join(' '), codeBloecke: $$('#aufgaben .cb').length, leereCode,
+    return { titel: document.title, aufgaben: aufgaben.map(a => `${a.id}:${a.schritte.length}`).join(' '), codeBloecke: $$('#aufgaben .cb, #uebungen .cb').length, leereCode,
       themen: themen.length, karten: karten.size, toteVerweise, eingabenInVerstehen: eingaben, mitnehmenOhneKarte: mitVerweise, selbsttest: selbst,
       bausteineOhneInhalt: $$('[data-baustein]').filter(b => !b.children.length).map(b => b.dataset.baustein) };
   });

@@ -264,6 +264,24 @@ cat("  ok  Faustregel aus Sitzung 7 (mehr als doppelt): bei lage erfüllt\n")
 # =============================================================================================
 abschnitt("Aufgabe 1: demo ~ pt03")
 # =============================================================================================
+# Schritt 1 („Verfahren zuerst“): erst hinschauen, Punktwolke mit Gerade (ungewichtet, nur zum Ansehen)
+a1p <- vorlage("a1p", '# Erst hinschauen: Vertrauen in den Bundestag und Zufriedenheit mit der Demokratie
+# (ps03 umpolen: hohe Zahl = zufrieden), als Punktwolke mit Gerade
+allbus %>%
+  mutate(
+    demo = rec(ps03, rules = "rev")
+  ) %>%
+  drop_na(demo, pt03) %>%
+  ggplot(aes(x = pt03, y = demo)) +
+  geom_jitter(alpha = 0.2) +
+  geom_smooth(method = "lm")')
+txt <- suppressMessages(laufen("a1p", a1p))
+# Die gezeichnete Gerade ist die ungewichtete (2,168 + 0,479 × pt03, unten als Diagnosevariante geprüft).
+d1p <- .za %>% mutate(demo = rec(ps03, rules = "rev")) %>% drop_na(demo, pt03)
+g1p <- lm(demo ~ as.numeric(pt03), data = d1p)
+ok("a1p: Konstante der gezeichneten Geraden (ungewichtet)", round(unname(coef(g1p)[1]), 3), 2.168)
+ok("a1p: Steigung der gezeichneten Geraden (ungewichtet)", round(unname(coef(g1p)[2]), 3), 0.479)
+
 a1 <- vorlage("a1", '# Zufriedenheit mit der Demokratie umpolen (hohe Zahl = zufrieden),
 # dann aus dem Vertrauen in den Bundestag vorhersagen
 allbus %>%
@@ -542,6 +560,115 @@ meldet(m, "Unknown `show` value")
 x <- .za %>% mutate(vorhersage = 2,288 + 0.465 * pt03)
 stopifnot("288 + 0.465 * pt03" %in% names(x), all(x$vorhersage == 2))
 cat("  ok  Komma in mutate(): Spalte „288 + 0.465 * pt03“, vorhersage = 2 für alle\n")
+
+# =============================================================================================
+abschnitt("Lernpfad: Schritte „Zum Anfassen“ (acht Befragte, Aufgabe 1 und 2)")
+# =============================================================================================
+# Eigene Gerade durch zwei Griffe: Höhe h1 bei Lage 1, h5 bei Lage 5
+gerade_sse <- function(h1, h5) sum((acht$y - (h1 + (h5 - h1) * (acht$x - 1) / 4))^2)
+ok("Anfassen: Startgerade waagerecht bei 5, Quadratsumme", gerade_sse(5, 5), 50)
+ok("Anfassen: beste Gerade bei Lage 1", unname(predict(f8, tibble(x = 1))), 5)
+ok("Anfassen: beste Gerade bei Lage 5", unname(predict(f8, tibble(x = 5))), 9)
+ok("Anfassen: Griffe 5 und 9 ergeben die kleinste Quadratsumme", gerade_sse(5, 9), 6)
+gitter <- expand_grid(h1 = seq(3, 7, by = 0.1), h5 = seq(7, 11, by = 0.1)) %>% mutate(s = map2_dbl(h1, h5, gerade_sse))
+ok("Anfassen: kleinste Summe im Gitter (Schritt 0,1)", round(min(gitter$s), 9), 6)
+stopifnot(identical(as.numeric(round(resid(f8), 9)), c(-1, 0, 1, -1, 1, 0, 1, -1)))
+cat("  ok  Anfassen: Residuen der besten Geraden −1, 0, 1, −1, 1, 0, 1, −1\n")
+stopifnot(identical(acht$y - 7, c(-3, -1, 0, -1, 1, 1, 2, 1)))
+cat("  ok  Anfassen: Residuen der Mittelwert-Geraden −3, −1, 0, −1, 1, 1, 2, 1\n")
+ok("Anfassen: erklärte Quadratsumme Σ(ŷ − ȳ)²", sum((fitted(f8) - 7)^2), 12)
+ok("Anfassen: R² in Prozent", round(100 * sum((fitted(f8) - 7)^2) / sum((acht$y - 7)^2)), 67)
+ok("Anfassen: Person (1 | 4), Abstand zum Mittelwert", acht$y[1] - mean(acht$y), -3)
+ok("Anfassen: Person (1 | 4), erklärt ŷ − ȳ", unname(fitted(f8)[1]) - 7, -2)
+ok("Anfassen: Person (1 | 4), Residuum y − ŷ", unname(resid(f8)[1]), -1)
+
+# =============================================================================================
+abschnitt("Lernpfad, Kursplan (26.11.2026): Zum Anfassen im Kern, Varianz als Bild, Band um die Gerade")
+# =============================================================================================
+# ANFASSEN_KURSPLAN in content.ts; Aufgabe 1 (eigene Gerade, Quadratsumme, Steigung und Konstante),
+# Aufgabe 2 (waagerechte Linie, Varianz, R², Band um die Gerade). Nur die acht konstruierten Personen.
+ok("Kursplan A1 T1: passt, wenn Quadratsumme höchstens 2 x 6 = 12", 2 * sum(resid(f8)^2), 12)
+stopifnot(gerade_sse(5, 5) > 12, gerade_sse(7, 7) > 12)
+cat("  ok  Kursplan A1 T1: Startgerade (50) und waagerechte Linie bei 7 (18) reichen nicht\n")
+halb <- expand_grid(h1 = seq(0, 10, by = 0.5), h5 = seq(0, 10, by = 0.5)) %>% mutate(s = map2_dbl(h1, h5, gerade_sse))
+stopifnot(any(halb$s <= 6.5), min(halb$s) == 6)
+cat("  ok  Kursplan A1 T2: Quadratsumme höchstens 6,5 mit Griffen in Schritten von 0,5 erreichbar (VoiceOver), kleinste 6\n")
+zehntel <- expand_grid(h1 = seq(0, 10, by = 0.1), h5 = seq(0, 10, by = 0.1)) %>% mutate(s = map2_dbl(h1, h5, gerade_sse))
+ok("Kursplan A1 T2: Griffstellungen (Schritt 0,1) mit Quadratsumme höchstens 6,5", sum(zehntel$s <= 6.5 + 1e-9), 61)
+ok("Kursplan A1 T3: Steigung der grünen Geraden", unname(coef(f8)[2]), 1)
+ok("Kursplan A1 T3: Konstante der grünen Geraden (Höhe bei Lage 0)", unname(coef(f8)[1]), 4)
+ok("Kursplan A2 T1: waagerechte Linie mit den kleinsten Quadraten = Mittelwert", optimize(function(c) sum((acht$y - c)^2), c(0, 10))$minimum, 7, tol = 1e-4)
+ok("Kursplan A2 T1: Quadratsumme um den Mittelwert", sum((acht$y - mean(acht$y))^2), 18)
+ok("Kursplan A2 T1: Varianz 18 / (8 - 1)", round(var(acht$y), 3), 2.571)
+ok("Kursplan A2 T1: Standardabweichung = Seite des Durchschnittsquadrats", round(sd(acht$y), 3), 1.604)
+ok("Kursplan A2 T1: Start 5 liegt außerhalb der Toleranz 0,25", abs(5 - 7) > 0.25, TRUE)
+ok("Kursplan A2 T2: R² in Prozent (12 von 18)", round(100 * (18 - 6) / 18), 67)
+ok("Kursplan A2 T2: r der acht", round(cor(acht$x, acht$y), 3), 0.816)
+ok("Kursplan A2 T2: r² = R²", round(cor(acht$x, acht$y)^2, 3), round(summary(f8)$r.squared, 3))
+ok("Kursplan A2 T2: 0,82 × 0,82 ≈ 0,67", round(0.82 * 0.82, 2), 0.67)
+sch <- seq(0, 100, by = 5)
+stopifnot(identical(sch[abs(sch - 200 / 3) <= 10], c(60, 65, 70, 75)))
+cat("  ok  Kursplan A2 T2: richtige Schätzungen am Regler 60, 65, 70, 75 %\n")
+ok("Kursplan A2 T3: Fehlervarianz 6 / (8 - 2)", sum(resid(f8)^2) / (8 - 2), 1)
+ok("Kursplan A2 T3: typischer Fehler = Residual standard error von lm()", summary(f8)$sigma, 1)
+ok("Kursplan A2 T3: im Band ± 1,604 um den Mittelwert", sum(abs(acht$y - 7) <= 1.604), 6)
+ok("Kursplan A2 T3: im Band ± 1 um die Gerade", sum(abs(resid(f8)) <= 1 + 1e-9), 8)
+ok("Kursplan A2 T3: davon genau auf dem Rand", sum(abs(abs(resid(f8)) - 1) < 1e-9), 6)
+ok("Kursplan A2 T3: Band um die Gerade schmaler als um den Mittelwert", summary(f8)$sigma < sd(acht$y), TRUE)
+# Verstehen, Karte „Varianz“: drei Personen 3, 5, 7; Selbsttest-Frage 6: Abweichungen −2, −1, +1, +2
+ok("Verstehen kv-varianz: Varianz von 3, 5, 7 (÷ n − 1)", var(c(3, 5, 7)), 4)
+ok("Verstehen kv-varianz: Standardabweichung von 3, 5, 7", sd(c(3, 5, 7)), 2)
+ok("Selbsttest 6: Varianz von −2, −1, 1, 2 = 10 / 3", round(var(c(-2, -1, 1, 2)), 2), 3.33)
+# Frage a1g: Sig. und Konfidenzintervall der Steigung pt03 (Zeile oben geprüft: <.001, 0.444 bis 0.486)
+ki_pt03 <- unlist(m1$coef_table[m1$coef_table$Term == "pt03", c("CI_lower", "CI_upper")])
+ok("a1g: 95%-KI der Steigung pt03 (aus dem Modell) ganz über 0", min(ki_pt03) > 0, TRUE)
+ok("a1g: 95%-KI der Steigung pt03, untere Grenze", round(ki_pt03[[1]], 3), 0.444)
+ki_lage <- unlist(gm$coef_table[gm$coef_table$Term == "lage", c("CI_lower", "CI_upper")])
+ok("Verstehen k1-ablesen: KI der Steigung lage (aus dem Modell) ganz über 0", min(ki_lage) > 0, TRUE)
+ok("Verstehen k1-ablesen: KI der Steigung lage, untere Grenze 1,015", round(ki_lage[[1]], 3), 1.015)
+ok("Verstehen k1-ablesen: KI der Steigung lage, obere Grenze 1,131", round(ki_lage[[2]], 3), 1.131)
+ok("Verstehen kv-band: R² über typische Fehler, Beispiel Lage", round(1 - (1.720 / 1.926)^2, 2), 0.20)
+
+# =============================================================================================
+abschnitt("Lernpfad, Funktionen im Kern (27.11.2026): TEMPLATES_LERNPFAD in content.ts, wörtlich")
+# =============================================================================================
+# Nicht im Plan (sitzung09.md): Der Abgleich unten kennt nur die Atlas-Vorlagen in `vorlagen`.
+a2b_lp <- r"(# Beispiel aus Verstehen: Lebenszufriedenheit je Stufe der wirtschaftlichen Lage
+# (ep03 umpolen: hohe Zahl = gute Lage), ohne Gewicht
+# Je Stufe ein Boxplot, der rote Punkt ist der Mittelwert
+allbus %>%
+  mutate(
+    lage = rec(ep03, rules = "rev")
+  ) %>%
+  drop_na(ls01, lage) %>%
+  to_label(lage) %>%
+  ggplot(aes(x = lage, y = ls01)) +
+  geom_boxplot() +
+  stat_summary(fun = mean, geom = "point", colour = "red", size = 3) +
+  labs(x = "wirtschaftliche Lage", y = "Lebenszufriedenheit"))"
+warnungen <- character()
+bild <- withCallingHandlers({
+  txt <- laufen("a2b_lp", a2b_lp)
+  umg <- new.env(parent = globalenv()); assign("allbus", .za, envir = umg)
+  eval(parse(text = a2b_lp)[[1]], envir = umg)
+}, warning = function(w) { warnungen <<- c(warnungen, conditionMessage(w)); invokeRestart("muffleWarning") })
+stopifnot(length(warnungen) == 0)
+cat("  ok  Kern A2 Vorlage 2: läuft ohne Warnung\n")
+box <- layer_data(bild, 1); punkte <- layer_data(bild, 2)
+stopifnot(identical(levels(bild$data$lage), c("SEHR SCHLECHT", "SCHLECHT", "TEILS/TEILS", "GUT", "SEHR GUT")))
+cat("  ok  Kern A2 Vorlage 2: to_label(lage) schreibt die fünf Stufen von SEHR SCHLECHT bis SEHR GUT an die Achse\n")
+ok("Kern A2 Vorlage 2: Befragte im Bild (ohne Gewicht)", nrow(bild$data), 5133)
+mittel_soll <- c(4.51, 5.63, 6.79, 7.87, 8.65)
+for (i in 1:5) ok(sprintf("Kern A2 Vorlage 2: roter Punkt Stufe %d (ungewichteter Mittelwert)", i), round(punkte$y[i], 2), mittel_soll[i])
+# Text: „Steigen die roten Punkte etwa gleichmäßig, passt eine Gerade“ — Abstände 1,12; 1,16; 1,08; 0,78, alle steigend.
+stopifnot(all(diff(punkte$y) > 0.7 & diff(punkte$y) < 1.2))
+cat("  ok  Kern A2 Vorlage 2: die Mittelwerte steigen in jeder Stufe um 0,7 bis 1,2 Punkte\n")
+# „Die Boxen zeigen, wie weit die Befragten derselben Stufe trotzdem auseinanderliegen“: jede Box mindestens 2 Punkte hoch.
+stopifnot(all(box$upper - box$lower >= 2))
+cat("  ok  Kern A2 Vorlage 2: jede Box ist mindestens 2 Punkte hoch (Quartile 3/6,5, 4/7, 6/8, 7/9, 8/10)\n")
+# Lösungsschutz: Die Vorlage nutzt weder demo noch pt03 (Boxen je Stufe von pt03 nähmen a3a aus Übung 1 vorweg).
+stopifnot(!grepl("pt03|ps03|demo", a2b_lp))
+cat("  ok  Kern A2 Vorlage 2: ohne pt03, ps03 und demo\n")
 
 # =============================================================================================
 abschnitt("Abgleich: jede Vorlage steht wörtlich in sitzung09.md")

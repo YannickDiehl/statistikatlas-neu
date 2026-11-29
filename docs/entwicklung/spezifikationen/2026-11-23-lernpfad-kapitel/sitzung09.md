@@ -8,6 +8,77 @@ Stand: 23.11.2026. Teil B des Rollouts (`docs/entwicklung/plaene/2026-11-23-lern
 - **Bausteine:** wie Sitzung 4 (`src/chapter/blocks/`, `src/chapter/workshop/`). Texte und Daten in `src/chapter/s09/content.ts`, feste Zielwerte in `allbus.local.test.ts`.
 - **Schreibweise in diesem Plan:** Texte in „…“ oder als Absatz sind Volltext fürs Kapitel. `code` bleibt im Kapitel Code. ⟦…⟧ markiert anzupassende Stellen in Vorlagen. Im Kapitel steht für die Multiplikation „mal“ oder „×“, nie „·“.
 
+
+## Kursplan (26.11.2026)
+
+Nach `docs/entwicklung/plaene/2026-11-26-begriffsaufbau-kurs.md`, §3.1, §3.2 und §3.11, und `docs/entwicklung/arbeitsregeln/regeln.md`. **Maßgeblich für den Lernpfad ist dieser Abschnitt.** Die Abschnitte „Zum Anfassen (25.11.2026)“ und die Zeitangaben in Abschnitt 2 sind für den Lernpfad **überholt** (Aufgabenfolge, Teile, Zeiten); sie bleiben als Herleitung und für die Atlas-Seite stehen, die unverändert bleibt.
+
+**Neu gebaut** im Kern (vier Begriffe, gebündelt nach Plan §3.11):
+1. Die Regressionsgerade nach der Methode der kleinsten Quadrate, mit dem Residuum (Aufgabe 1, Teil 1 und 2).
+2. Steigung und Konstante, mit der Vorhersage ŷ = b₀ + b₁ × x (Aufgabe 1, Teil 3).
+3. Die Varianz als Bild: das Durchschnittsquadrat der Abweichungen vom Mittelwert, seine Seite die Standardabweichung (Aufgabe 2, Teil 1).
+4. R² als Anteil der Quadratfläche, den die Gerade gegenüber dem Mittelwert spart (Aufgabe 2, Teil 2).
+
+Der Standardfehler der Schätzung kommt als **Band um die Gerade** (Aufgabe 2, Teil 3): dasselbe Band wie um den Mittelwert in Sitzung 4, nur aus den Residuen gerechnet; gezählt als Auffrischen des Bands, nicht als fünfter neuer Begriff. **Aufgefrischt:** Mittelwert als Wippe und Abweichung (Sitzung 3), Standardabweichung als Band (Sitzung 4), Streudiagramm (Sitzung 6), p-Wert und Konfidenzintervall an der Steigung (Sitzung 5 und 7, eine Frage `a1g`), Umpolen (Sitzung 6). **In den Übungen:** Übung 1 „Für wen liegt die Gerade daneben?“ (bisher Aufgabe 3), Übung 2 „Links, Mitte, rechts“ (bisher Aufgabe 4), Übung 3 „Die Gerade sehen und von Hand vorhersagen“ (Streudiagramm, Vorhersage von Hand, Deutung der Konstante, N), Übung 4 „Vertrauen oder Schicht: steil heißt nicht gut“ (bisher der Tausch in Aufgabe 2).
+
+### Kern (Reiter „Aufgaben“), Zeit für schwache Studierende
+
+Maßstab wie in K06 bis K08: Teil mit neuem Begriff 4–5, leichter Teil 2–3, Code-Schritt 5–6, Frage 1, Einleitung 1–2. Keine Festlegung im Kern (`a1-p`, `a2-p` stehen jetzt in Übung 3 und 4). Zahlen: das konstruierte Beispiel mit acht Personen (`EIGHT`, `ANFASSEN_KURSPLAN` in `content.ts`), keine Zahl der echten Befragten, darum keine Sperre.
+
+| Teil | Was die Studierenden tun | Min. |
+|---|---|---|
+| **Aufgabe 1** (`a1`) Einleitung | ps03 und pt03, Umpolen zu `demo` | 1–2 |
+| a1-z Teil 1 Eine eigene Gerade | zwei Griffe über Lage 1 und 5 ziehen; geprüft: Quadratsumme höchstens 12 (die beste hat 6), Rückmeldung nur mit der Richtung (höher, tiefer, kippen); danach die Residuen | 4–5 |
+| a1-z Teil 2 Die kleinste Quadratsumme | Quadrate und Balken live; die Griffe verschieben, bis die Quadratsumme höchstens 6,5 ist (61 Griffstellungen im Raster 0,1; mit VoiceOver in Schritten von 0,5 genau bei 5 und 9); hat die Gerade aus Teil 1 das schon, bestätigt Prüfen sie nur; danach kleinste Quadrate und die grüne Gerade mit 6 | 4–6 |
+| a1-z Teil 3 Steigung und Konstante | Gerade bis Lage 0 gepunktet verlängert; Steigung (½, 1, 4, 5) und Höhe bei 0 (0, 4, 5, 6) wählen; danach das Lehrbuch-Bild ŷ = b₀ + b₁ × x mit Steigungsdreieck und Residuum | 3–4 |
+| a1-1 Code `a1` (Schritt 2) | `linear_regression(demo ~ pt03, weights = wghtpew) %>% summary()`; B, Sig. und Konfidenzintervall in der Zeile `pt03` (lange Ausgabe) | 6–8 |
+| a1-5 Fragen (Schritt 3) | `a1a` Konstante, `a1b` Steigung, `a1d` Steigung in Worten, `a1g` Sig. und Konfidenzintervall (neu, nur Lernpfad, lange Optionen) | 5–6 |
+| **Summe Aufgabe 1** | 3 Teile, 1 Code-Schritt, 4 Fragen | **22–29, typisch 25** |
+| **Aufgabe 2** (`a2`) Einleitung | Maßstab: allen denselben Wert vorhersagen | 1 |
+| a2-z Teil 1 Ohne die Lage | waagerechte Linie mit Griff ziehen, Quadrate und Summe live; geprüft: 7 ± 0,25; danach Mittelwert, Quadratsumme 18, Varianz 18 ÷ 7 = 2,57 (n − 1 mit dem Grund aus Sitzung 4) als graues Durchschnittsquadrat unter dem Bild, Seite 1,60 = Standardabweichung | 4–5 |
+| a2-z Teil 2 Mit der Lage | blasse Quadrate um den Mittelwert, orange um die Gerade, zwei Balken mit den Summen 18 und 6; gesparten Anteil schätzen oder rechnen und am Regler einstellen (Schritte 5 %, richtig 60 bis 75 %); danach R² = 12 ÷ 18 ≈ 0,67 und r ≈ 0,82 aus Sitzung 6 | 3–4 |
+| a2-z Teil 3 Das Band um die Gerade | Band ± 1,60 um den Mittelwert und ± 1 um die Gerade; wählen, welches schmaler ist und was das heißt; danach Standardfehler der Schätzung (6 ÷ (8 − 2) = 1), beide Durchschnittsquadrate unter dem Bild, die Abgrenzung zum Standardfehler aus Sitzung 7. „Zwei von drei“ mit Gegenbeispiel und das Lehrbuch-Bild der Zerlegung stehen jetzt in Verstehen (`kv-band`, `k2-r2`) | 3–4 |
+| a2-1 Code `a2` (Schritt 2) | dieselbe Regression, Model Summary lesen | 4–5 |
+| a2-4 Fragen (Schritt 3) | `a2a` R², `a2b` R² in Worten, `a2c` Std. Error of the Estimate | 3 |
+| **Summe Aufgabe 2** | 3 Teile, 1 Code-Schritt, 3 Fragen | **18–22, typisch 20** |
+| **Kern zusammen** | 6 Teile zum Anfassen, 2 Code-Schritte, 7 Fragen, 4 neu gebaute Begriffe | **40–51, typisch 45** |
+
+Nach der Gegenlesung (26.11.2026) neu geschätzt; gekürzt wurden dafür in A2 Teil 3 das zweite Lehrbuch-Bild (Zerlegung, jetzt Verstehen `k2-r2`) und der Absatz zur Faustregel (jetzt Verstehen `kv-band`). Gekürzt gegenüber der Fassung vom 25.11.: die Festlegungen (nach Übung 3 und 4), die Lesen-Schritte `a1-2` (im Text von `a1-1`) und `a1-4` (im Text der Fragen), das Streudiagramm `a1-w`, die Vorhersage von Hand `a1-3` mit `a1c`, die Deutung der Konstante `a1e` und N `a1f` (alle Übung 3), der Tausch zur Schicht mit `a2d` bis `a2f` (Übung 4). Alle Fragen eines Blocks stehen gleichzeitig da; darum nennt kein Text einer Frage die Antwort einer anderen (`TEXT_LERNPFAD`, Test mit `src/tasks/kit/antwortLecks.ts` in `content.test.ts`, Kern und Übungen).
+
+### Übungsaufgaben (`uebung: true`)
+
+| Übung | Inhalt | Min. |
+|---|---|---|
+| Übung 1 (`a3`) | Für wen liegt die Gerade daneben? Festlegung, `a3` mit Konstante und Steigung aus Aufgabe 1, SD je Stufe, Levene und Faustregel, Bericht, Fragen `a3a` bis `a3e`; unverändert bis auf den Wortlaut (keine Zahlen aus Aufgabe 1 im Text) | 20–25 |
+| Übung 2 (`a4`) | Links, Mitte, rechts, unverändert; das Bild mit den Mittelwerten öffnet sich erst, wenn alle Fragen richtig sind (`useAufdecken`, kein Knopf „Bild zeigen“ mehr); Rückmeldungen von a4c, a4d und Option a von a4e ohne Antworten der Nachbarfragen | 15–18 |
+| Übung 3 (`u3`) | Festlegung `a1-p` (Auflösung ohne Zahlen aus Aufgabe 1), Streudiagramm `a1-w`, Vorhersage von Hand `a1-3`, Fragen `a1c`, `a1e`, `a1f` | 12–15 |
+| Übung 4 (`u4`) | Festlegung `a2-p`, Tausch pt03 → id02 im Block aus Aufgabe 2 (`a2-2`, Schrittart `aendern`), Vergleich `a2-3`, Fragen `a2d`, `a2e`, `a2f` | 12–15 |
+
+Fachbegriffe (`lernpfad/begriffe.json`): `varianz` steht jetzt bei Kapitel 9 (Karte `kv-varianz`, bisher Kapitel 4, `k4-band`), weil K09 sie nach dem Spiralplan baut (§3.2: Wort in K04, Bild in K09); `standardfehler-schaetzung` zeigt auf `kv-band`. Neue Zahlen und Texte: `ANFASSEN_KURSPLAN`, `QUESTIONS_LERNPFAD` (`a1g`), `KERN_FRAGEN`, `TEXT_LERNPFAD`, `HINTS_LERNPFAD`, `PREDICTIONS_LERNPFAD`, `SELF_TEST_LERNPFAD` in `content.ts`, geprüft in `content.test.ts` und `sitzung09-zahlen.R` (Abschnitt „Lernpfad, Kursplan“).
+
+### Nachtrag 27.11.2026: Funktionen im Kern
+
+Auftrag `.superpowers/sdd/funktionen/auftrag.md`: `to_label()`, `geom_boxplot()` und `stat_summary()` standen in Sitzung 9 bisher nur in Probier-Werkstätten und „Weiter, wenn du magst“. Jetzt stehen alle drei in einer kleinen zusätzlichen Vorlage im Kern, nur im Lernpfad (`TEMPLATES_LERNPFAD` in `content.ts`, geprüft in `sitzung09-zahlen.R`, Abschnitt „Funktionen im Kern“; nicht als `r`-Block in diesem Plan). Kein neuer Schritt, kein neuer Teil zum Anfassen, kein neu gebauter Begriff, keine neue Frage.
+
+- **Aufgabe 2, Schritt 2 (`a2-1`), `a2b_lp` „Vorlage 2: Mittelwert und Streuung je Stufe im Bild“:** das durchgehende Beispiel aus Verstehen, `ls01` je Stufe von `lage = rec(ep03, rules = "rev")`, ohne Gewicht (5.133 Befragte): `to_label(lage)`, `geom_boxplot()`, `stat_summary(fun = mean, geom = "point", colour = "red", size = 3)`. Mittelwerte 4,51; 5,63; 6,79; 7,87; 8,65 (Abstände 0,78 bis 1,16), jede Box mindestens 2 Punkte hoch. Ein Absatz: Steigen die roten Punkte etwa gleichmäßig, passt eine Gerade; die Boxen zeigen, wie weit die Befragten derselben Stufe trotzdem auseinanderliegen.
+- **Warum nicht `demo` je Stufe von `pt03`:** Die Boxen wären dort in Stufe 6 nur ein Strich (Quartile 5 und 5) und in Stufe 1 am höchsten; das nähme `a3a` (Übung 1, kleinste Streuung des Residuums: Stufe 6) und die Festlegung von Übung 1 vorweg. Das Beispiel aus Verstehen zeigt nur, was Verstehen ohnehin offen zeigt.
+- **Übungen:** FREI zu Übung 1 (Boxplots des Residuums) und Übung 2 (`stat_summary()`-Linie) verweisen auf „Aufgabe 2, Schritt 2“. **Verstehen:** `k2-vorlage` „Und Vorlage 2, das Bild?“, ohne Zahlen. `meta.json`: Ziel „Werkzeug“, „bekannt“ (`to_label()` und Boxplot aus Sitzung 4).
+- Im Journal (webR) geprüft: Die Vorlage zeichnet ein Bild ohne Warnung.
+
+| Teil | vorher | nachher |
+|---|---|---|
+| a2-1 Code (+ `a2b_lp`, ein Bild) | 4–5 | 6–7 |
+| **Kern zusammen** | **40–51, typisch 45** | **42–53, typisch 47** |
+
+Nachbesserung (Gegenlesung Nr. 14): Der Wechsel des Beispiels ist im Schritttext angekündigt, ohne dass man Verstehen gelesen haben muss: „an einem anderen Paar als in Vorlage 1: die Lebenszufriedenheit nach der eigenen wirtschaftlichen Lage (das Beispiel aus Verstehen) … Für das Vertrauen schaust du in Übung 1 selbst nach, bei wem die Gerade weiter danebenliegt.“ (Der Vorschlag „das Bild für das Vertrauen zeichnest du in Übung 1“ ist abgewandelt: Übung 1 rechnet die Streuung des Residuums je Stufe, Boxplots dazu stehen dort nur als Probier-Idee.) Zeit unverändert, typisch 47.
+
+## Zum Anfassen (25.11.2026) — für den Lernpfad überholt, siehe „Kursplan (26.11.2026)“
+
+Nach `docs/entwicklung/spezifikationen/2026-11-25-lernpfad-anfassen-design.md`. Nur im Lernpfad (`lernpfad/kapitel/k09/bausteine.tsx`, Stile `anfassen.css`), mit den acht Befragten aus Grundlage 2 (`EIGHT`, beste Gerade 4 + 1 × Lage); keine Zahl der echten Daten, darum keine Sperre.
+
+- **A1 Schritt 3 „Zum Anfassen: die Gerade mit den kleinsten Quadraten“** (Baustein `AnfassenGerade`, nach „Erst hinschauen“): eigene Gerade über zwei senkrechte Griffe bei Lage 1 und 5 (Start waagerecht bei 5, Quadratsumme 50) → Residuen → Quadrate → Quadratsumme (bis hier verschiebbar, Balken live) → kleinste Quadrate (4 + 1 × Lage, Quadratsumme 6, Residuen −1, 0, +1, −1, +1, 0, +1, −1) → Vergleichen (eigene Summe und Höhen neben 6, 5 und 9; erste Gerade) → Im Lehrbuch (Punktwolke, ŷ = b₀ + b₁ × x bis x = 0 verlängert, b₀ = 4, Steigungsdreieck b₁ = 1, Residuum e = y − ŷ; Modell-Hinweis: gleich viel je Stufe, ein Wert je Lage).
+- **A2 Schritt 2 „Zum Anfassen: um wie viel besser als der Mittelwert?“** (Baustein `AnfassenGuete`, nach „Erst festlegen“): Schätzen (Regler 0 bis 100 %) → nur der Mittelwert (7, Quadratsumme 18) → mit der Geraden (6) → R² (gespart 12 von 18, 0,67) → Vergleichen → Im Lehrbuch (Zerlegung für Person (1 | 4): y − ȳ = −3 = (ŷ − ȳ) −2 + (y − ŷ) −1; über alle 18 = 12 + 6).
+- Zahlen in `ANFASSEN_GERADE` (content.ts), geprüft in `sitzung09-zahlen.R` (Abschnitt „Lernpfad: Schritte Zum Anfassen“) und `content.test.ts`. Schrittnummern: A1 ab Atlas-Schritt 2 und A2 ganz rücken im Lernpfad um zwei nach (`plus()` in kapitel.js).
 ---
 
 ## 1 Kopf
@@ -21,15 +92,14 @@ Stand: 23.11.2026. Teil B des Rollouts (`docs/entwicklung/plaene/2026-11-23-lern
 - „Vier Themen“ – „je erst die Grundlage, dann die Aufgabe; im Seminar direkt zur Aufgabe springen“
 - „Zum Schluss“ – „Überblick, Wichtigstes, Selbsttest, Skript“
 
-**Was du nach dieser Sitzung kannst** (Lernziele, als Liste):
-1. erklären, was eine lineare Regression tut: Sie legt die Gerade durch eine Punktwolke, die im Mittel am nächsten an den Punkten liegt (kleinste Quadrate) *(Verfahren)*
-2. Konstante und Steigung (Regressionskoeffizient B) in einfachen Worten deuten und damit eine Vorhersage von Hand ausrechnen *(Interpretation)*
-3. Residuen als „wie weit daneben“ lesen und R² als „um wie viel besser als der Mittelwert“ deuten; sagen, warum eine steile Gerade nicht dasselbe ist wie eine gute Vorhersage *(Interpretation)*
-4. drei Voraussetzungen prüfen und in Worten erklären: ein gerader Zusammenhang (Linearität), keine einzelnen Punkte, die die Gerade wegziehen (Ausreißer), gleich große Fehler für alle (gleiche Fehlervarianz) *(Voraussetzungen)*
-5. wissen, dass eine Regression einen Zusammenhang beschreibt und keine Ursache belegt *(Interpretation)*
-6. `linear_regression(y ~ x, weights = wghtpew)` lesen und anpassen, in der Ausgabe von `summary()` B, Beta, R² und N finden, mit `group_by()` getrennt nach Gruppen rechnen und `levene_test()` lesen *(Code lesen)*
+**Was du nach dieser Sitzung kannst** (Lernziele, als Liste; „Verfahren zuerst“, 25.11.2026: Präfixe wie Kapitel 5, das Werkzeug in R zuletzt):
+1. **Verstehen:** in einem Streudiagramm sehen, wie eine Gerade den Zusammenhang zweier Merkmale zusammenfasst; erklären, was eine lineare Regression tut: Sie legt die Gerade so durch die Punkte, dass die quadrierten Abstände am kleinsten sind (kleinste Quadrate)
+2. **Verfahren:** Konstante und Steigung (Regressionskoeffizient B) ablesen, damit eine Vorhersage von Hand rechnen und mit R² und dem Standardfehler der Schätzung prüfen, wie gut die Gerade vorhersagt
+3. **Deuten und berichten:** Steigung und Konstante in einem Satz deuten; R² als „um wie viel besser als der Mittelwert“ lesen und sagen, warum eine steile Gerade nicht dasselbe ist wie eine gute Vorhersage; berichten, für wen die Vorhersage ungenau ist
+4. **Voraussetzungen und Grenzen:** einen geraden Zusammenhang (Linearität), keine Ausreißer, die die Gerade wegziehen, und gleiche Fehlervarianz prüfen und in Worten erklären; wissen, dass eine Regression einen Zusammenhang beschreibt und keine Ursache belegt
+5. **Werkzeug in R:** `linear_regression(<AV> ~ <UV>, weights = wghtpew)` mit `summary()`, `group_by()` für getrennte Rechnungen je Gruppe, `levene_test()`
 
-**Hinweis „schon bekannt“ (grau):** „Schon bekannt und hier nur kurz erinnert: R als Taschenrechner und TNZ: SPLIT (Sitzung 1); `describe()` (Sitzung 3); Ketten mit `%>%`, `drop_na()`, `show = …` und Ausreißer im Boxplot (Sitzung 4); abhängige und unabhängige Variable (AV und UV), das Umpolen mit `rec(…, rules = "rev")` in `mutate()` und „ein Zusammenhang ist keine Ursache“ (Sitzung 5); das Gewicht `weights = wghtpew`, die Punktwolke, die Pearson-Korrelation r und dass r nur gerade Zusammenhänge sieht (Sitzung 6); `summary()` für die ausführliche Ausgabe, der p-Wert und die Faustregel, ob Gruppen ähnlich stark streuen (Sitzung 7). Solche Stellen tragen ein graues Schild „kennst du aus Sitzung …“.“
+**Hinweis „schon bekannt“ (grau):** „Schon bekannt und hier nur kurz erinnert: R als Taschenrechner und TNZ: SPLIT (Sitzung 1); `describe()` (Sitzung 3); Ketten mit `%>%`, `drop_na()`, `show = …` und Ausreißer im Boxplot (Sitzung 4); abhängige und unabhängige Variable (AV und UV), das Umpolen mit `rec(…, rules = "rev")` in `mutate()` und „ein Zusammenhang ist keine Ursache“ (Sitzung 5); das Gewicht `weights = wghtpew`, die Punktwolke mit `geom_jitter()`, die Pearson-Korrelation r und dass r nur gerade Zusammenhänge sieht (Sitzung 6); `summary()` für die ausführliche Ausgabe, der p-Wert und die Faustregel, ob Gruppen ähnlich stark streuen (Sitzung 7). Solche Stellen tragen ein graues Schild „kennst du aus Sitzung …“.“
 
 **So arbeitest du mit dieser Seite:** die vier Zeilen wie in Sitzung 4 (Genauer erklärt, Kurz überlegen, Code-Werkstatt, markierte Stellen), unverändert.
 
@@ -49,7 +119,7 @@ Stand: 23.11.2026. Teil B des Rollouts (`docs/entwicklung/plaene/2026-11-23-lern
 | 4 Gerade oder Kurve? Linearität | 4 Gerade oder Kurve (zehn Räume, konstruiert; lage → ls01 als Gegenbeispiel) | A4 „Links, Mitte, rechts“ (demo, pa01; Taschenrechner) | Zusatz | G 5, A 10 Min. |
 | Überblick | Eine Regression berichten (fünf Zahlen), Voraussetzungen (vier kleine Bilder), Zusammenhang und Ursache | – | – | 5 Min. |
 
-Pflichtaufgaben zusammen etwa 41 Minuten (A1 13, A2 12, A3 16; gemessen an langsamer Bearbeitung: Vorlage ausführen und Ausgabe suchen etwa 3 Minuten je Werkstatt, je Frage etwa eine Minute). Lernpfad-Grundlagen nutzen ls01 und ep03 sowie konstruierte Beispiele; die Aufgaben nutzen ps03, pt03, id02 und pa01. Keine Aufgabenvariable kommt in einer Grundlage vor.
+Pflichtaufgaben zusammen etwa 41 Minuten (für den Lernpfad überholt, siehe die Zeittabelle in „Kursplan (26.11.2026)“; A1 13, A2 12, A3 16; gemessen an langsamer Bearbeitung: Vorlage ausführen und Ausgabe suchen etwa 3 Minuten je Werkstatt, je Frage etwa eine Minute). Lernpfad-Grundlagen nutzen ls01 und ep03 sowie konstruierte Beispiele; die Aufgaben nutzen ps03, pt03, id02 und pa01. Keine Aufgabenvariable kommt in einer Grundlage vor.
 
 **Wiederkehrende Kurzbegriffe:** `demo` = Zufriedenheit mit der Demokratie, umgepolt (1 = sehr unzufrieden … 6 = sehr zufrieden). `lage` = eigene wirtschaftliche Lage, umgepolt (1 = sehr schlecht … 5 = sehr gut). ls01 = Lebenszufriedenheit (0 = ganz unzufrieden … 10 = ganz zufrieden).
 
@@ -105,9 +175,9 @@ Linear Regression: ls01 ~ lage [Weighted]
 Use summary() for detailed output.
 ```
 
-Kurz gesagt: „`linear_regression(y ~ x)` sagt y aus x vorher. Die **abhängige Variable** (AV, das y) steht links von der Tilde, die **unabhängige Variable** (UV, das x) rechts. In der Regression heißt die UV auch **Prädiktor**, kurz gesagt: das, woraus vorhergesagt wird. Ohne `summary()` zeigt R eine Zeile mit R², Test und N.“
+Kurz gesagt: „`linear_regression(<AV> ~ <UV>)` sagt die AV aus der UV vorher. Die **abhängige Variable** (AV, im Titel das y) steht links von der Tilde, die **unabhängige Variable** (UV, im Titel das x) rechts. In der Regression heißt die UV auch **Prädiktor**, kurz gesagt: das, woraus vorhergesagt wird. Ohne `summary()` zeigt R eine Zeile mit R², Test und N.“
 
-Häufige Verwechslung: „Ein Komma statt der Tilde: `linear_regression(ls01, lage)`. R meldet dann „`formula` must be a formula object“. Zwischen AV und UV steht immer `~`.“
+Häufige Verwechslung: „Ein Komma statt der Tilde, in derselben Kette wie in der Vorlage oben: `linear_regression(ls01, lage)`. R meldet dann „`formula` must be a formula object“. Zwischen AV und UV steht immer `~`.“
 
 ### Karte R3 „Die Ausgabe von summary() lesen“ (Schilder: „summary(): kennst du aus Sitzung 7“, „Im Bild“)
 
@@ -282,19 +352,34 @@ Link „↑ Grundlage 1 nachlesen“.
 
 Leitfrage: „Wie viel zufriedener mit der Demokratie sind Menschen, die dem Bundestag mehr vertrauen?“
 
-Ziel: „Am Ende hast du die Gerade aus R abgelesen, kannst Konstante und Steigung in einem Satz deuten und hast eine Vorhersage von Hand ausgerechnet.“
+Ziel: „Am Ende hast du im Streudiagramm gesehen, wie die Gerade verläuft, hast ihre Zahlen aus R abgelesen, kannst Konstante und Steigung in einem Satz deuten und hast eine Vorhersage von Hand ausgerechnet.“
 
 Grundlage: „Grundlage 1, Die Gerade: Konstante und Steigung“.
 
-Einleitung: „Der ALLBUS fragt, wie zufrieden man mit der Demokratie in Deutschland ist (ps03, 1 = sehr zufrieden … 6 = sehr unzufrieden), und wie viel Vertrauen man in den Bundestag hat (pt03, 1 = gar kein Vertrauen … 7 = großes Vertrauen). Bei ps03 heißt eine kleine Zahl „zufrieden“. Die Vorlage polt darum um: In `demo` heißt 6 „sehr zufrieden“.“
+Einleitung: „Der ALLBUS fragt, wie zufrieden man mit der Demokratie in Deutschland ist (ps03, 1 = sehr zufrieden … 6 = sehr unzufrieden), und wie viel Vertrauen man in den Bundestag hat (pt03, 1 = gar kein Vertrauen … 7 = großes Vertrauen). Bei ps03 heißt eine kleine Zahl „zufrieden“. Die Vorlagen polen darum um: In `demo` heißt 6 „sehr zufrieden“.“
 
 **Erst festlegen** (Auswahl, „Tipp abgeben“; wird beim Prüfen zitiert): „Eine Person mit großem Vertrauen (7) und eine ganz ohne Vertrauen (1): Um wie viele Punkte auf der Zufriedenheitsskala von 1 bis 6 unterscheidet sich die Vorhersage wohl?“ Optionen: „kaum, weniger als einen halben Punkt“, „etwa 1 Punkt“, „etwa 3 Punkte“, „mehr als 4 Punkte“. Rückmeldung beim Festlegen: „Festgelegt: … Die Auflösung bekommst du, wenn du am Ende der Aufgabe deine Antworten prüfst.“ Auflösung beim Prüfen: „Von 1 bis 7 sind es sechs Stufen: 6 mal 0,465 = 2,79, also etwa 3 Punkte auf einer Skala von 1 bis 6.“
 
 Text: „Arbeite in der Code-Werkstatt direkt hier oder in RStudio. In RStudio führst du vorher den Startblock aus „R lesen“ aus.“
 
-**Schritte:**
+**Schritte** („Verfahren zuerst“, 25.11.2026: erst hinschauen, dann die Zahlen der Geraden):
 
-1. „Führe die Vorlage aus. Sie polt ps03 um und rechnet die Regression von `demo` auf pt03, gewichtet.“ Schilder „rec(…, rules = "rev"): kennst du aus Sitzung 5“, „summary(): kennst du aus Sitzung 7“.
+1. „Erst hinschauen: Steigt die Zufriedenheit mit dem Vertrauen? Die Vorlage zeichnet das Streudiagramm und legt die Gerade hinein, die R durch die Punkte legt. Wie steil steigt sie, und wie hoch liegt sie ungefähr über 1 und über 7?“ Schild „Streudiagramm mit geom_jitter(): kennst du aus Sitzung 6“. Hilfezeile: „Die Grafik zeigt alle Befragten ohne Gewicht; für einen ersten Blick reicht das.“
+
+```r
+# Erst hinschauen: Vertrauen in den Bundestag und Zufriedenheit mit der Demokratie
+# (ps03 umpolen: hohe Zahl = zufrieden), als Punktwolke mit Gerade
+allbus %>%
+  mutate(
+    demo = rec(ps03, rules = "rev")
+  ) %>%
+  drop_na(demo, pt03) %>%
+  ggplot(aes(x = pt03, y = demo)) +
+  geom_jitter(alpha = 0.2) +
+  geom_smooth(method = "lm")
+```
+
+2. „Damit du die Gerade genau beschreiben kannst, rechnet R sie aus. Die Vorlage polt ps03 um und rechnet die Regression von `demo` auf pt03, gewichtet.“ Schilder „rec(…, rules = "rev"): kennst du aus Sitzung 5“, „summary(): kennst du aus Sitzung 7“.
 
 ```r
 # Zufriedenheit mit der Demokratie umpolen (hohe Zahl = zufrieden),
@@ -307,9 +392,9 @@ allbus %>%
   summary()
 ```
 
-2. „Such in der Tabelle Coefficients die Spalte B: die Konstante in der Zeile `(Intercept)`, die Steigung in der Zeile `pt03`. Oben unter `- N:` steht, wie viele Befragte mitrechnen.“ Hinweis darunter: „ps03 und pt03 standen nur in einem Teil der Fragebögen; 1.596 Befragten wurden sie nicht gestellt (TNZ: SPLIT, kennst du aus Sitzung 1). Es rechnen nur die mit, die beide Fragen gültig beantwortet haben, gut 3.500.“
+3. „Such in der Tabelle Coefficients die Spalte B: die Konstante in der Zeile `(Intercept)`, die Steigung in der Zeile `pt03`. Oben unter `- N:` steht, wie viele Befragte mitrechnen.“ Hinweis darunter: „ps03 und pt03 standen nur in einem Teil der Fragebögen; 1.596 Befragten wurden sie nicht gestellt (TNZ: SPLIT, kennst du aus Sitzung 1). Es rechnen nur die mit, die beide Fragen gültig beantwortet haben, gut 3.500.“
 
-3. „Rechne die Vorhersage für Menschen mit großem Vertrauen (pt03 = 7) aus. Die Vorlage rechnet noch das Beispiel aus Grundlage 1 (Lage 4). Tausch die drei markierten Zahlen: Konstante, Steigung und den Wert 7.“ Schild „R als Taschenrechner: kennst du aus Sitzung 1“. Hilfezeile: „Kommazahlen schreibst du in R mit Punkt, etwa 2.288.“
+4. „Rechne die Vorhersage für Menschen mit großem Vertrauen (pt03 = 7) aus. Die Vorlage rechnet noch das Beispiel aus Grundlage 1 (Lage 4). Tausch die drei markierten Zahlen: Konstante, Steigung und den Wert 7.“ Schild „R als Taschenrechner: kennst du aus Sitzung 1“. Hilfezeile: „Kommazahlen schreibst du in R mit Punkt, etwa 2.288.“
 
 ```r
 # Vorhersage von Hand: Konstante + Steigung * Wert
@@ -317,7 +402,7 @@ allbus %>%
 ⟦3.570⟧ + ⟦1.073⟧ * ⟦4⟧
 ```
 
-4. „Deuten: Was bedeuten Steigung und Konstante? (Fragen a1d und a1e unten)“
+5. „Deuten: Was bedeuten Steigung und Konstante? (Fragen a1d und a1e unten)“
 
 **Weiterdenken in der Probier-Werkstatt (für die Aufgabe nicht nötig),** zugeklappt: „Für die Aufgabe reichen die Vorlagen oben. Hier ist Platz für eigene Fragen. Eine Idee: Was passiert, wenn du die Seiten tauschst und das Vertrauen aus der Zufriedenheit vorhersagst? Ist es dieselbe Gerade, nur rückwärts gelesen? Die Probier-Werkstatt startet mit einem Vorschlag.“
 
@@ -339,18 +424,18 @@ allbus %>%
 |---|---|---|---|---|---|---|---|---|
 | a1a | number | Wie groß ist die Konstante? | – | 2.288 | 0.001 | Konstante 2,288 (Zeile `(Intercept)`, Spalte B). | Lies in Coefficients die Zeile `(Intercept)`, Spalte B. Sonderfälle: 0,046 → „Das ist der Standardfehler (Std. Error). Gesucht ist B.“ 4,157 → „Das ist der Mittelwert von demo (Descriptive Statistics). Gesucht ist B in der Zeile (Intercept).“ 2,168 → „Das stimmt ohne Gewicht. Steht `weights = wghtpew` noch in deiner Vorlage?“ 4,712 → „Diese Zahl kommt heraus, wenn ps03 nicht umgepolt ist. Rechne mit `demo`.“ | Zahl aus Spalte B, so wie R sie zeigt. |
 | a1b | number | Wie groß ist die Steigung? | – | 0.465 | 0.001 | Steigung 0,465: Mit jeder Stufe mehr Vertrauen liegt die vorhergesagte Zufriedenheit um 0,465 Punkte höher. | Lies die Zeile `pt03`, Spalte B. Sonderfälle: 0,588 → „Das ist Beta, der standardisierte Koeffizient. Für die Gerade brauchst du B.“ 0,011 → „Das ist der Standardfehler.“ 0,479 → „Das stimmt ohne Gewicht. Steht `weights = wghtpew` noch in deiner Vorlage?“ −0,465 → „Das Vorzeichen ist gedreht: ps03 ist nicht umgepolt. Rechne mit `demo`.“ 0,743 → „Das ist die Gerade mit getauschten Seiten (pt03 ~ demo). Gesucht ist demo ~ pt03.“ | – |
-| a1c | number | Welche Zufriedenheit sagt die Gerade für Menschen mit großem Vertrauen (pt03 = 7) vorher? | – | 5.543 | 0.005 | 5,543: 2,288 + 0,465 × 7. Auf der Skala bis 6 ist das „ziemlich“ bis „sehr zufrieden“. | Setz in Schritt 3 Konstante, Steigung und 7 ein. Sonderfälle: 7,862 → „Das ist noch das Beispiel aus Grundlage 1. Tausch alle drei markierten Zahlen.“ 2,753 → „Das ist die Vorhersage für pt03 = 1. Gefragt ist großes Vertrauen, 7.“ 2,79 → „Das ist der Unterschied zwischen 1 und 7. Gefragt ist die Vorhersage selbst.“ 19,271 → „Erst mal, dann plus: (2,288 + 0,465) × 7 ist zu viel. In R rechnet `2.288 + 0.465 * 7` richtig.“ | Ergebnis aus Schritt 3. |
+| a1c | number | Welche Zufriedenheit sagt die Gerade für Menschen mit großem Vertrauen (pt03 = 7) vorher? | – | 5.543 | 0.005 | 5,543: 2,288 + 0,465 × 7. Auf der Skala bis 6 ist das „ziemlich“ bis „sehr zufrieden“. | Setz in Schritt 4 Konstante, Steigung und 7 ein. Sonderfälle: 7,862 → „Das ist noch das Beispiel aus Grundlage 1. Tausch alle drei markierten Zahlen.“ 2,753 → „Das ist die Vorhersage für pt03 = 1. Gefragt ist großes Vertrauen, 7.“ 2,79 → „Das ist der Unterschied zwischen 1 und 7. Gefragt ist die Vorhersage selbst.“ 19,271 → „Erst mal, dann plus: (2,288 + 0,465) × 7 ist zu viel. In R rechnet `2.288 + 0.465 * 7` richtig.“ | Ergebnis aus Schritt 4. |
 | a1d | choice | Was bedeutet die Steigung 0,465? | a: „Mit jeder Stufe mehr Vertrauen in den Bundestag liegt die vorhergesagte Zufriedenheit mit der Demokratie um knapp einen halben Punkt höher.“; b: „46,5 % der Befragten sind mit der Demokratie zufrieden.“; c: „Wer dem Bundestag eine Stufe mehr vertraut, wird dadurch um 0,465 Punkte zufriedener.“ | a | – | Genau: B ist die Änderung der Vorhersage pro Stufe der UV, in Punkten der AV. | b: „B ist kein Prozentwert. Es ist die Änderung in Punkten der Zufriedenheit pro Stufe Vertrauen.“ c: „„Wird dadurch zufriedener“ behauptet eine Ursache. Die Regression zeigt nur: Wer mehr vertraut, ist im Mittel zufriedener. Es kann auch umgekehrt sein, oder beides hat eine gemeinsame Ursache (Zusammenhang ist keine Ursache, kennst du aus Sitzung 5).“ | – |
 | a1e | choice | Was bedeutet hier die Konstante? | a: „die vorhergesagte Zufriedenheit bei Vertrauen 0, einer Stufe, die es nicht gibt“; b: „die Zufriedenheit der Menschen ganz ohne Vertrauen (Stufe 1)“; c: „die durchschnittliche Zufriedenheit aller Befragten“ | a | – | Genau. pt03 läuft von 1 bis 7; bei 0 gibt es niemanden. Die Konstante ist nur der Rechenanker der Geraden. | b: „Für Stufe 1 sagt die Gerade 2,288 + 0,465 = 2,753 vorher. Die Konstante gilt für den Wert 0.“ c: „Der Durchschnitt aller ist 4,157 (Descriptive Statistics).“ | – |
 | a1f | number | Wie viele Befragte rechnen mit (N)? | – | 3575 | 0 | 3.575: alle, die beide Fragen gültig beantwortet haben. | Lies oben die Zeile `- N:`. Sonderfall 5246 → „Das sind alle Befragten. ps03 und pt03 standen nur in einem Teil der Fragebögen (TNZ: SPLIT); es rechnen nur die mit, die beide gültig beantwortet haben.“ | Aus `summary()`, Zeile `- N:`. |
 
 **Hilfe, Stufe 1: Denkanstoß:** „Die Gerade braucht zwei Zahlen: ihre Höhe bei 0 (Konstante) und wie stark sie pro Stufe steigt (Steigung). Beide stehen in derselben Spalte der Ausgabe. Die Vorhersage ist Konstante plus Steigung mal Wert.“
 
-**Hilfe, Stufe 2: Wo schaue ich?:** „In der Ausgabe von Schritt 1, Abschnitt Coefficients, Spalte B: Zeile `(Intercept)` ist die Konstante, Zeile `pt03` die Steigung. Nicht Beta, nicht Std. Error. N steht oben unter `- N:`. In Schritt 3 tauschst du alle drei markierten Zahlen.“
+**Hilfe, Stufe 2: Wo schaue ich?:** „In der Ausgabe von Schritt 2, Abschnitt Coefficients, Spalte B: Zeile `(Intercept)` ist die Konstante, Zeile `pt03` die Steigung. Nicht Beta, nicht Std. Error. N steht oben unter `- N:`. In Schritt 4 tauschst du alle drei markierten Zahlen.“
 
-**Hilfe, Stufe 3: Lösung:** „Konstante 2,288, Steigung 0,465, N = 3.575. In Schritt 3: `2.288 + 0.465 * 7` ergibt 5.543. Die Steigung heißt: Mit jeder Stufe mehr Vertrauen liegt die vorhergesagte Zufriedenheit um knapp einen halben Punkt höher. Die Konstante ist die Höhe bei Vertrauen 0, das es nicht gibt; man deutet sie hier nicht. Von 1 bis 7 unterscheidet sich die Vorhersage um 6 × 0,465 = 2,79 Punkte.“
+**Hilfe, Stufe 3: Lösung:** „Konstante 2,288, Steigung 0,465, N = 3.575. In Schritt 4: `2.288 + 0.465 * 7` ergibt 5.543. Die Steigung heißt: Mit jeder Stufe mehr Vertrauen liegt die vorhergesagte Zufriedenheit um knapp einen halben Punkt höher. Die Konstante ist die Höhe bei Vertrauen 0, das es nicht gibt; man deutet sie hier nicht. Von 1 bis 7 unterscheidet sich die Vorhersage um 6 × 0,465 = 2,79 Punkte.“
 
-**Ohne Grafik lösbar:** „Diese Aufgabe hat keine Grafik. Alle Zahlen stehen in der Ausgabe von Schritt 1 und im Ergebnis von Schritt 3.“
+**Ohne Grafik lösbar:** „Das Streudiagramm in Schritt 1 ist nur ein erster Blick. Alle Zahlen, nach denen gefragt wird, stehen in der Ausgabe von Schritt 2 und im Ergebnis von Schritt 4.“
 
 ---
 
@@ -775,7 +860,7 @@ allbus %>%
 |---|---|
 | ``Variable not found in data: `demo` `` | `demo` gibt es nur, wenn ps03 vorher umgepolt wurde. Führe die ganze Vorlage aus, mit dem `mutate()`-Block. In der Code-Werkstatt startet jede Vorlage frisch; das Umpolen muss in jeder Vorlage stehen, die `demo` braucht. |
 | ``Variable not found in data: `pt3` `` | Der Variablenname ist vertippt. Prüf ihn Zeichen für Zeichen: pt03 mit Null, id02, pa01. |
-| `` `formula` must be a formula object (e.g., `y ~ x1 + x2`) `` | Zwischen AV und UV steht die Tilde: `demo ~ pt03`, kein Komma. Die Tilde tippst du auf dem Mac mit Alt + N (danach Leertaste), unter Windows mit AltGr + `+`. |
+| `` `formula` must be a formula object `` (R schreibt noch ein Beispiel dahinter) | Zwischen AV und UV steht die Tilde: `demo ~ pt03`, kein Komma. Die Tilde tippst du auf dem Mac mit Alt + N (danach Leertaste), unter Windows mit AltGr + `+`. |
 | ``Unknown argument `weight` of `linear_regression()` `` | Das Argument heißt `weights`, mit s. |
 | `` `group` is required for Levene's test `` | `levene_test()` braucht die Gruppe: `levene_test(residuum, group = pt03, weights = wghtpew)`. |
 | `Unerwartete(s) ','` (englisch: `unexpected ','`) | Kommazahlen schreibst du in R mit Punkt: `2.288 + 0.465 * 7`. |
@@ -862,6 +947,7 @@ Skriptteile in dieser Reihenfolge (Titel als Kopfkommentar `# ---- Titel ----`, 
 | `start` | Startblock |
 | `r_kurz` | Regression: Lebenszufriedenheit aus der Lage, kurz |
 | `r_summary` | Regression: Lebenszufriedenheit aus der Lage, ausführlich |
+| `a1p` | Aufgabe 1: Punktwolke mit Gerade |
 | `a1` | Aufgabe 1: Zufriedenheit mit der Demokratie aus dem Vertrauen |
 | `a1r` | Aufgabe 1: Vorhersage von Hand |
 | `a2` | Aufgabe 2: R² vergleichen (pt03, dann id02) |

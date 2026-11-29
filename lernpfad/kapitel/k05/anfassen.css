@@ -1,0 +1,148 @@
+/* Kapitel 5, „Zum Anfassen“ (bausteine.tsx): nur die Zeichen dieses Kapitels. Rahmen, Knöpfe, Regler, Achsen, Pfeil und die
+   Farben der zwei Gruppen kommen aus dem Baukasten (lernpfad/react/anfassen/anfassen.css).
+   Seit Auftrag 2 (29.11.2026): alle Befragten sehen gleich aus (graue Figur, Antworten nur in der Sprechblase); in der Tabelle stehen sie
+   als Nummern. Brillen rahmen ein, was 100 % ist; Zufallstabellen sind Punkte (unter der Schwelle Kreise, darüber rote Quadrate). */
+
+/* Wer ist an der Reihe (Einsortieren, Antippen) */
+.af-jetzt{margin:10px 0 0}
+.af-jetzt > p:first-child{display:flex;align-items:center;gap:8px;margin:0;padding:6px 10px;border:2px solid #9a8f80;border-radius:10px;background:#FBF8F3;font-size:15px;max-width:62ch}
+.af .af-jetzt .af-hilfe-zeile{min-height:1.4em}
+.k5-person{display:flex;align-items:flex-start;gap:10px;padding:8px 12px;border:2px solid #9a8f80;border-radius:12px;background:#FBF8F3;max-width:30em;font-size:15px}
+.k5-figur{width:34px;height:40px;flex:none}
+.k5-figur circle,.k5-figur path{fill:#9AA3AD}
+.af .k5-blase{position:relative;margin:6px 0 0;padding:5px 10px;background:#fff;border:1.5px solid #d9cfc1;border-radius:10px;line-height:1.4}
+.af .k5-blase::before{content:"";position:absolute;top:10px;left:-7px;border:6px solid transparent;border-left:0;border-right-color:#d9cfc1}
+
+/* Eine Person in der Tabelle: nur ihre Nummer */
+.k5-chip{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;background:#E5E9EE;border:1.5px solid #9AA3AD;
+  font:700 11.5px/1 var(--sans);font-variant-numeric:tabular-nums;color:#1E2D3C;flex:none;box-sizing:border-box}
+.k5-chip.k5-war-falsch{outline:2.5px dashed #8a3a1e;outline-offset:2px}
+
+/* Die Kreuztabelle */
+.af-kt-rahmen{overflow-x:auto}
+.af-kt{border-collapse:separate;border-spacing:0;font-variant-numeric:tabular-nums;margin:0;width:100%;max-width:560px;table-layout:fixed}
+.af-kt :is(th,td){border:1px solid #d9cfc1;padding:4px 6px;vertical-align:middle;text-align:center;font-size:14px}
+.af-kt thead th{background:#F4EEE6;font-weight:800;color:var(--ink)}
+.af-kt tbody th{background:#F4EEE6;text-align:left;font-weight:800;color:var(--ink)}
+.af-kt col.c1{width:4.6em}
+.af-kt col.ct{width:4.6em}
+.af-kt thead tr:first-child th{border-bottom:0}
+.af-kt td.af-kt-leer{border:0;background:none}
+.af-kt thead tr:last-child th:first-child{text-align:left}
+.af-kt tbody td{height:62px;background:#fff}
+.af-kt .af-kt-rand,.af-kt .af-kt-total :is(td,th){background:#FFF6DA}
+.af-kt .af-kt-rand,.af-kt .af-kt-total td{font-size:16px}
+.af-kt.lehrbuch tbody td{height:auto;padding:8px 6px;font-size:18px}
+.af-kt-leute{display:flex;flex-wrap:wrap;justify-content:center;gap:3px}
+.af-zelle{display:flex;flex-direction:column;align-items:center;gap:4px}
+.af-anzahl{font-size:18px;color:var(--ink)}
+.af-zelle-knopf{display:flex;align-items:center;justify-content:center;width:100%;min-height:56px;margin:0;padding:4px;border:2px dashed #9a8f80;border-radius:8px;
+  background:#FFFCF6;cursor:pointer;font:inherit}
+.af-zelle-knopf:hover{background:#FFF1CC;border-style:solid}
+.af-zelle-knopf:focus-visible,.af-fehlt-knopf:focus-visible{outline:3px solid #2C6CA8;outline-offset:2px}
+.af-kt-aktionen{align-items:center}
+.af-fehlt-knopf{display:inline-flex;flex-wrap:wrap;align-items:center;gap:6px;min-height:44px;padding:6px 12px;border:2px dashed #5F6A74;border-radius:10px;
+  background:#fff;cursor:pointer;font:600 14.5px/1.2 var(--sans);color:var(--ink)}
+.af-fehlt-knopf:hover{background:#F4EEE6}
+.af .af-kt-fehlt{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:8px 0 0;font-size:14px;color:var(--mute)}
+
+/* Mosaik (SVG, Übung 2) und Legende */
+.af-svg .af-kasten.a.ja{fill:#86B9DE;stroke:#2C6CA8;stroke-width:1.5}
+.af-svg .af-kasten.b.ja{fill:#A79FE2;stroke:#5b4fb0;stroke-width:1.5}
+.af-svg .af-kasten.a.nein{fill:#fff;stroke:#2C6CA8;stroke-width:1.5}
+.af-svg .af-kasten.b.nein{fill:#fff;stroke:#5b4fb0;stroke-width:1.5}
+
+/* A1 Teil 2: die Tabelle und zwei kleine Häufigkeitstabellen nebeneinander */
+.k5-reihe{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:flex-start}
+.k5-reihe > .af-kt-rahmen{flex:1 1 260px;max-width:420px}
+.af-kt.k5-klein{width:auto;min-width:150px;max-width:220px;table-layout:auto}
+.af-kt.k5-klein caption{caption-side:top;text-align:left;font-weight:800;color:var(--ink);font-size:14px;padding:0 0 4px}
+.af-kt.k5-klein tbody td{height:auto;padding:4px}
+.af .k5-feld{width:4.6em;max-width:100%;min-height:40px;padding:4px 6px;border:1.5px solid #9a8f80;border-radius:8px;background:#fff;
+  font:600 16px/1.2 var(--sans);font-variant-numeric:tabular-nums;text-align:center;color:var(--ink);box-sizing:border-box}
+.af .k5-feld:focus-visible{outline:3px solid #2C6CA8;outline-offset:2px}
+.af .k5-feld[readonly]{background:#F4EEE6;border-style:dashed}
+
+/* A1 Teil 3: jede Zahl der Tabelle mit Rand ist ein Knopf; die Nummern der Fragen, die auf sie zeigen, stehen als Marken daneben. */
+.af-kt.k5-tippen tbody td{padding:3px}
+.af .k5-tipp-knopf{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;min-height:44px;margin:0;padding:4px;
+  border:2px dashed #9a8f80;border-radius:8px;background:#FFFCF6;cursor:pointer;font:inherit;color:var(--ink)}
+.af .k5-tipp-knopf:hover{background:#FFF1CC;border-style:solid}
+.af .k5-tipp-knopf:focus-visible{outline:3px solid #2C6CA8;outline-offset:2px}
+.af .k5-tipp-knopf b,.af .k5-tipp-fest b{font-size:18px}
+.af .k5-tipp-fest{display:flex;align-items:center;justify-content:center;gap:6px;min-height:44px}
+.k5-tipp-zelle{display:flex;flex-direction:column;align-items:center;gap:3px}
+.k5-tipp-zelle .k5-wahl-marken:empty{display:none}
+.k5-wahl-marken{display:inline-flex;gap:3px}
+.k5-wahl-marke{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:6px;background:#1E2D3C;color:#fff;
+  font:800 12.5px/1 var(--sans);flex:none}
+.af .k5-tipp-liste{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:4px;font-size:14.5px;line-height:1.35}
+.af .k5-tipp-liste li{display:flex;align-items:flex-start;gap:8px;padding:3px 6px;border-radius:8px}
+.af .k5-tipp-liste li.jetzt{background:var(--gelbh);outline:2px solid var(--gelb)}
+.af .k5-tipp-liste li > span:last-child{min-width:0;overflow-wrap:anywhere}
+.af .af-jetzt .k5-wahl-marke{width:24px;height:24px}
+
+/* Auswahl mit langen Antworten untereinander */
+.af .k5-wahl-spalte{flex-direction:column;align-items:flex-start}
+.af .k5-wahl-spalte label{border-radius:12px;align-items:flex-start;line-height:1.35;padding:6px 12px}
+.af .k5-wahl-spalte label input{margin-top:3px}
+
+/* A2: die Brillen. Eingerahmt ist, was 100 % ist; unter jeder Anzahl ihr Prozent. */
+.af .k5-brillen{margin-top:10px}
+.af .k5-brillen .knopf[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.af-kt.k5-brille tbody td{height:auto;padding:6px 4px}
+.af-kt.k5-brille td.k5-basis{box-shadow:inset 0 0 0 3px #5b4fb0;background:#F1EFFC}
+.k5-pz{display:block;font-size:13.5px;font-weight:800;color:#5b4fb0}
+.k5-eingabe{display:flex;flex-direction:column;align-items:center;gap:4px}
+.k5-pfeil{display:inline-flex;align-items:center;gap:3px;font-size:14px;white-space:nowrap}
+.af .k5-erklaert{color:var(--ink);min-height:2.8em}
+
+/* A3: die Tabelle des Beispiels, beobachtet gegen erwartet, Beiträge zum Chi-Quadrat */
+.af-kt.k5-a3 td.k5-hervor{box-shadow:inset 0 0 0 3px #2C6CA8;background:#EAF5FC}
+.af-kt.k5-mehr tbody td,.af-kt.k5-chi tbody td{height:auto;padding:6px 4px;vertical-align:top}
+.k5-mehr-zelle,.k5-chi-zelle{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:14px;line-height:1.3}
+.k5-mehr-knoepfe{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;margin-top:4px}
+.af .k5-mehr-knoepfe .knopf{min-height:40px;padding:4px 10px;font-size:14px}
+.af .k5-mehr-knoepfe .knopf[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.k5-loesung{font-weight:800;color:#2f7a4f}
+.k5-plus{color:#2C6CA8;font-weight:700}
+.k5-minus{color:#a0452f;font-weight:700}
+.k5-balken{display:inline-block;height:12px;min-width:2px;background:#A79FE2;border:1px solid #5b4fb0;border-radius:3px;vertical-align:middle}
+.af .k5-chi-summe{margin:10px 0 0;font-size:16px;color:var(--ink)}
+.af .k5-chi-summe b{font-size:22px}
+.af .k5-ziehen{margin-top:10px}
+.af-svg .k5-punkt{fill:#A79FE2;stroke:#5b4fb0;stroke-width:1}
+.af-svg .k5-punkt.rot{fill:#d9644a;stroke:#8a3a1e}
+
+@media (max-width:520px){
+  .af-kt :is(th,td){padding:3px 3px;font-size:13px}
+  .af-kt col.c1{width:3.9em}
+  .af-kt col.ct{width:3.9em}
+  .k5-chip{width:21px;height:21px;font-size:10.5px}
+  .k5-mehr-zelle,.k5-chi-zelle{font-size:12.5px}
+  .af .k5-feld{width:3.6em}
+}
+
+/* Touch: eigene Ziele mindestens 44 px (Stufe 2b) */
+@media (pointer:coarse){
+  .af .k5-feld{min-height:44px}
+  .af .k5-mehr-knoepfe .knopf{min-height:44px}
+}
+
+@media (forced-colors:active){
+  .k5-figur circle,.k5-figur path{fill:CanvasText}
+  .k5-chip{forced-color-adjust:none;background:Canvas;color:CanvasText;border-color:CanvasText}
+  .k5-chip.k5-war-falsch{outline-color:Highlight}
+  .af-zelle-knopf,.af-fehlt-knopf,.af .k5-tipp-knopf,.af .k5-feld{border-color:ButtonText}
+  .af-zelle-knopf:focus-visible,.af-fehlt-knopf:focus-visible,.af .k5-tipp-knopf:focus-visible,.af .k5-feld:focus-visible{outline-color:Highlight}
+  .af-kt :is(th,td){border-color:CanvasText}
+  .k5-wahl-marke{forced-color-adjust:none;background:CanvasText;color:Canvas}
+  .af .k5-tipp-liste li.jetzt{outline-color:Highlight}
+  .af-kt.k5-brille td.k5-basis,.af-kt.k5-a3 td.k5-hervor{outline:3px solid Highlight;outline-offset:-3px}
+  .af .k5-brillen .knopf[aria-pressed=true],.af .k5-mehr-knoepfe .knopf[aria-pressed=true]{outline:3px solid Highlight}
+  .k5-balken{background:CanvasText;border-color:CanvasText}
+  .af-svg .af-kasten.a.ja,.af-svg .af-kasten.b.ja{fill:GrayText;stroke:CanvasText}
+  .af-svg .af-kasten.a.nein,.af-svg .af-kasten.b.nein{fill:Canvas;stroke:CanvasText}
+  .af-svg .k5-punkt{fill:Canvas;stroke:CanvasText}
+  .af-svg .k5-punkt.rot{fill:CanvasText}
+}

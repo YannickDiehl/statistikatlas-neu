@@ -8,7 +8,7 @@ import type { Question } from '../answers';
 export const ALLBUS_DIM = { rows: 5246, cols: 579 };
 
 export type WorkRow = { id: 'voll' | 'teil' | 'neben' | 'nicht' | 'ohne'; label: string; n: number };
-/** Erwerbsform `work`: Antworten mit Code und Zahl der Befragten (Grundlage 1, „Kategorien zusammenfassen“). */
+/** Erwerbsform `work`: Antworten mit Code und Zahl der Befragten (Grundlage 3, „Kategorien zusammenfassen“). */
 export const WORK: WorkRow[] = [
   { id: 'voll', label: 'Vollzeit, ganztags (1)', n: 2193 },
   { id: 'teil', label: 'Teilzeit (2)', n: 784 },
@@ -30,6 +30,23 @@ export const SEX_TEILZEIT: Cross = { rows: ['Mann', 'Frau', 'Divers'], cols: ['V
 
 /** crosstab(misstrauen, nichtwahl): Zeilen misstraut nicht, misstraut; Spalten würde wählen, würde nicht wählen. */
 export const MISS_NW: Cross = { rows: ['misstraut nicht', 'misstraut'], cols: ['würde wählen', 'würde nicht wählen'], cells: [[810, 19], [1829, 127]], missing: 2461 };
+
+/**
+ * Lernpfad, Schritte „Zum Anfassen“ (A1 Schritt 2, A3 Schritt 7; seit 25.11.2026): ein Beispiel mit 16 Befragten, keine ALLBUS-Daten.
+ * Zwei Fragen: Wohnort (Stadt, Land) und „Fährst du täglich Auto?“ (ja, nein; null = keine Angabe). Person 12 fehlt deshalb in der Tabelle.
+ * Geprüft in sitzung05-zahlen.R (crosstab() mit denselben 16 Personen) und content.test.ts.
+ */
+export const ANFASSEN_PERSONEN: { wohnort: 'Stadt' | 'Land'; auto: 'ja' | 'nein' | null }[] = [
+  { wohnort: 'Stadt', auto: 'nein' }, { wohnort: 'Land', auto: 'ja' }, { wohnort: 'Stadt', auto: 'ja' }, { wohnort: 'Stadt', auto: 'nein' },
+  { wohnort: 'Land', auto: 'ja' }, { wohnort: 'Stadt', auto: 'nein' }, { wohnort: 'Stadt', auto: 'nein' }, { wohnort: 'Land', auto: 'nein' },
+  { wohnort: 'Stadt', auto: 'ja' }, { wohnort: 'Stadt', auto: 'nein' }, { wohnort: 'Land', auto: 'ja' }, { wohnort: 'Stadt', auto: null },
+  { wohnort: 'Land', auto: 'ja' }, { wohnort: 'Stadt', auto: 'nein' }, { wohnort: 'Stadt', auto: 'ja' }, { wohnort: 'Stadt', auto: 'nein' },
+];
+/** Dasselbe Beispiel als Kreuztabelle in der Reihenfolge von crosstab(wohnort, auto): Zeilen Stadt, Land; Spalten nein (Code 0), ja (Code 1). */
+export const ANFASSEN_TABELLE: Cross = { rows: ['Stadt', 'Land'], cols: ['nein', 'ja'], cells: [[7, 3], [1, 4]], missing: 1 };
+
+/** Dieselbe Tabelle mit der engeren Regel (nur ‚stimme voll zu‘ = misstraut: 1=1, 2:4=0); Festlegung und Rückmeldungen in Aufgabe 3. */
+export const MISS_NW_VOLL: Cross = { rows: ['misstraut nicht', 'misstraut'], cols: ['würde wählen', 'würde nicht wählen'], cells: [[1879, 73], [760, 73]], missing: 2461 };
 
 /** frequency(pe01): Codes 1 bis 4, fehlend (TNZ: SPLIT und andere). */
 export const PE01 = {
@@ -88,7 +105,7 @@ export function percent(c: Cross, basis: Basis, i: number, j: number): number {
 /** Eine Nachkommastelle wie in der Ausgabe von crosstab(). */
 export const round1 = (x: number) => Math.round(x * 10) / 10;
 
-/* ---------- Kategorien zusammenfassen (Grundlage 1) ---------- */
+/* ---------- Kategorien zusammenfassen (Grundlage 3) ---------- */
 
 export type Group = '1' | '0' | 'na';
 export const GROUP_LABELS: Record<Group, string> = { '1': 'Kategorie 1: Teilzeit', '0': 'Kategorie 0: Vollzeit', na: 'leer (NA): zählt nicht mit' };
@@ -122,7 +139,7 @@ export const DIVERS_NOTE = 'Vorsicht: Die Basis sind nur 14 Menschen. Stünde ei
 export type Template = { title: string; code: string; tryOut?: boolean };
 const MISS = 'misstrauen = rec(pe01, rules = "1:2=1 [misstraut]; 3:4=0 [misstraut nicht]; else=NA")';
 const NW = 'rec(pv01, rules = "91=1 [würde nicht wählen]; 1:90=0 [würde wählen]; else=NA")';
-/** ⟦…⟧ markiert Stellen, die angepasst werden. Jede Vorlage bildet ihre neuen Variablen selbst (die Werkstatt startet frisch). */
+/** ⟦…⟧ markiert Stellen, die angepasst werden. Jede Vorlage läuft für sich mit dem frisch geladenen ALLBUS: Sie bildet die Variablen, die sie nutzt, selbst. */
 export const TEMPLATES: Record<string, Template> = {
   start: { title: 'Startblock', code: `# Pakete laden und Daten einlesen
 library(tidyverse)
@@ -142,23 +159,16 @@ allbus %>%
     teilzeit = rec(work, rules = "2:3=1 [Teilzeit]; 1=0 [Vollzeit]; else=NA")
   ) %>%
   crosstab(sex, teilzeit, percentages = "row")` },
-  a1_freq: { title: 'Die Codes von pe01', code: `# Welche Codes hat pe01?
-allbus %>%
-  frequency(pe01)` },
-  a1_misstrauen: { title: 'Die Variable misstrauen bilden', code: `# Neue Variable misstrauen bilden und gleich prüfen
+  a1_ct: { title: 'Misstrauende und übrige: die Anzahlen', code: `# Misstrauende und übrige: Wie viele würden nicht wählen?
+# Vorbereitung: zwei Gruppen bilden (wie das geht, entscheidest du in Aufgabe 3)
 allbus %>%
   mutate(
-    misstrauen = rec(pe01, rules = "⟦1⟧=1 [misstraut]; ⟦2:4⟧=0 [misstraut nicht]; else=NA")
+    ${MISS},
+    nichtwahl  = ${NW}
   ) %>%
-  frequency(misstrauen)` },
-  a1_nichtwahl: { title: 'Die Variable nichtwahl bilden', code: `# Neue Variable nichtwahl bilden und gleich prüfen
-allbus %>%
-  mutate(
-    nichtwahl = ${NW}
-  ) %>%
-  frequency(nichtwahl)` },
+  crosstab(misstrauen, nichtwahl, percentages = "none")` },
   frei_a1: { tryOut: true, title: 'Deine Probier-Werkstatt', code: `# Eine Idee: pe01 nur bei denen, die bei der Wahlabsicht eine gültige Angabe haben
-# nichtwahl bilden: wie in Schritt 3
+# nichtwahl bilden: wie in Aufgabe 1
 allbus %>%
   mutate(
     nichtwahl = ${NW}
@@ -167,7 +177,7 @@ allbus %>%
   frequency(pe01)
 ` },
   a2_ct: { title: 'Welche Prozentbasis ergibt die 87 %?', code: `# Kreuztabelle: Welche Prozentbasis ergibt die 87 %?
-# misstrauen und nichtwahl bilden: kennst du aus Aufgabe 1
+# Vorbereitung: zwei Gruppen bilden (wie das geht, entscheidest du in Aufgabe 3)
 allbus %>%
   mutate(
     ${MISS},
@@ -175,7 +185,7 @@ allbus %>%
   ) %>%
   crosstab(misstrauen, nichtwahl, percentages = "⟦row⟧")` },
   a2_all: { title: 'Alle drei Prozentbasen', code: `# Dieselbe Tabelle mit allen drei Prozentbasen
-# misstrauen und nichtwahl bilden: kennst du aus Aufgabe 1
+# Vorbereitung: zwei Gruppen bilden (wie das geht, entscheidest du in Aufgabe 3)
 allbus %>%
   mutate(
     ${MISS},
@@ -190,8 +200,23 @@ allbus %>%
   ) %>%
   crosstab(eastwest, misstrauen, percentages = "row")
 ` },
+  a3_freq: { title: 'Die Codes von pe01', code: `# Welche Codes hat pe01?
+allbus %>%
+  frequency(pe01)` },
+  a3_misstrauen: { title: 'Die Variable misstrauen bilden', code: `# Neue Variable misstrauen bilden und gleich prüfen
+allbus %>%
+  mutate(
+    misstrauen = rec(pe01, rules = "⟦1⟧=1 [misstraut]; ⟦2:4⟧=0 [misstraut nicht]; else=NA")
+  ) %>%
+  frequency(misstrauen)` },
+  a3_nichtwahl: { title: 'Die Variable nichtwahl bilden', code: `# Neue Variable nichtwahl bilden und gleich prüfen
+allbus %>%
+  mutate(
+    nichtwahl = ${NW}
+  ) %>%
+  frequency(nichtwahl)` },
   a3_ct: { title: 'Misstrauende und übrige vergleichen', code: `# Misstrauende und übrige vergleichen
-# misstrauen und nichtwahl bilden: kennst du aus Aufgabe 1
+# misstrauen und nichtwahl bilden: wie oben in dieser Aufgabe
 allbus %>%
   mutate(
     ${MISS},
@@ -199,7 +224,7 @@ allbus %>%
   ) %>%
   crosstab(misstrauen, nichtwahl, percentages = "⟦col⟧")` },
   frei_a3: { tryOut: true, title: 'Deine Probier-Werkstatt', code: `# Eine Idee: die Zeilenprozente als Balken auf 100 %
-# misstrauen und nichtwahl bilden: kennst du aus Aufgabe 1
+# misstrauen und nichtwahl bilden: wie oben in dieser Aufgabe
 allbus %>%
   mutate(
     ${MISS},
@@ -225,7 +250,7 @@ allbus %>%
     nichtwahl       = ${NW}
   ) %>%
   crosstab(misstrauen_pe05, nichtwahl, percentages = "row")` },
-  a4_ohne: { title: 'Zum Vergleich: ohne Umpolen', code: `# Zum Vergleich: die Regel aus Aufgabe 1 ohne Umpolen auf pe05
+  a4_ohne: { title: 'Zum Vergleich: ohne Umpolen', code: `# Zum Vergleich: die Regel aus Aufgabe 3 ohne Umpolen auf pe05
 # nichtwahl bilden: kennst du aus Aufgabe 1
 allbus %>%
   mutate(
@@ -244,6 +269,14 @@ allbus %>%
 ` },
   ueb_chi: { title: 'Wiederholung: Chi-Quadrat-Test', code: `# Wiederholung: Ist der Unterschied größer, als der Zufall erwarten lässt?
 # misstrauen und nichtwahl bilden: kennst du aus Aufgabe 1
+allbus %>%
+  mutate(
+    ${MISS},
+    nichtwahl  = ${NW}
+  ) %>%
+  chi_square(misstrauen, nichtwahl)` },
+  a5_chi: { title: 'Zufall oder Zusammenhang? Der Chi-Quadrat-Test', code: `# Zufall oder Zusammenhang? Der Chi-Quadrat-Test für die Tabelle aus Aufgabe 2
+# misstrauen und nichtwahl bilden: wie in Aufgabe 1
 allbus %>%
   mutate(
     ${MISS},
@@ -279,27 +312,43 @@ const A2D_HINT = 'Such die Kategorie nach ‚der‘: Sie ist die Basis. Misstrau
 
 export const QUESTIONS: Record<'a1' | 'a2' | 'a3' | 'a4', Q5[]> = {
   a1: [
-    count('a1a', 'Wie viele Befragte zählen nach deiner Regel als „misstraut“?', 2630,
-      '2.630 Befragte: 1.144 stimmen voll zu, 1.486 eher.',
-      'Lies in frequency(misstrauen) die Spalte N in der Zeile ‚misstraut‘. Steht in deiner Regel 1:2=1 und 3:4=0?',
-      { short: 'misstraut', help: 'Aus Schritt 2, Spalte N.', wrong: {
-        1144: '1.144 sind nur die mit ‚stimme voll zu‘. ‚Stimme eher zu‘ (Code 2) ist auch Zustimmung: Regel 1:2=1, dann 3:4=0.',
-        968: '968 ist die Kategorie ‚misstraut nicht‘. Gesucht ist die Zeile ‚misstraut‘.',
+    count('a1a', 'Wie viele Befragte in der Tabelle misstrauen den Politikern?', 1956,
+      '1.956 Befragte: Zeile ‚misstraut‘, Spalte Total.',
+      'Lies in der Zeile ‚misstraut‘ die Spalte Total.',
+      { short: 'Misstrauende in der Tabelle', help: 'Aus Schritt 1, Zeile ‚misstraut‘, Spalte Total.', wrong: {
+        1829: '1.829 ist nur eine Zelle dieser Zeile. Gesucht sind alle in der Zeile ‚misstraut‘: die Spalte Total.',
+        2785: '2.785 sind alle in der Tabelle. Gesucht ist nur die Zeile ‚misstraut‘.',
       } }),
-    count('a1b', 'Wie viele Befragte würden nicht wählen?', 236,
-      '236 Befragte sagen, sie würden nicht wählen, 3.748 würden wählen.',
-      'Lies in frequency(nichtwahl) die Spalte N in der Zeile ‚würde nicht wählen‘.',
-      { short: 'würde nicht wählen', help: 'Aus Schritt 3, Spalte N.', wrong: { 3748: '3.748 würden wählen. Gesucht ist die Zeile ‚würde nicht wählen‘.' } }),
-    choice('a1c', 'Was ist in `nichtwahl` mit den 186 nicht Wahlberechtigten passiert?',
-      [['nicht', 'Sie zählen als ‚würde nicht wählen‘'], ['waehlen', 'Sie zählen als ‚würde wählen‘'], ['na', 'Sie sind leer (NA) und zählen nicht mit']], 'na',
-      'Code −50 steht weder bei 91 noch bei 1:90, also greift else=NA. Sie sind jetzt ⟪fehlende Werte⟫ und stehen mit allen anderen in der Zeile ‚System‘ (1.262).',
-      'Schau in die Regel: Aus 91 wird 1, aus 1 bis 90 wird 0. Kommt −50 darin vor? Was macht else=NA mit allem anderen?',
-      { short: 'nicht Wahlberechtigte' }),
-    choice('a1d', 'Über der Tabelle von `misstrauen` steht `mean=0.73`. Was heißt das?',
-      [['anteil', '73 % der gültigen Antworten sind 1, also ‚misstraut‘'], ['skala', 'Die Befragten misstrauen im Schnitt mit 0,73 Punkten auf der Skala von 1 bis 4'], ['fehlen', '73 % der Antworten fehlen']], 'anteil',
-      'Bei einer ⟪Dummyvariable⟫ (nur 0 und 1) ist der Mittelwert der Anteil der Einsen: 0,73 heißt 73 %, wie Valid % 73,10 in der Zeile ‚misstraut‘.',
-      'Bei einer Variable mit nur 0 und 1 zählt jede 1 als eins, jede 0 als null. Der Mittelwert ist dann der Anteil der Einsen. Vergleiche mit Valid % in der Zeile ‚misstraut‘.',
-      { short: 'mean=0.73', help: 'Grundlage 1, Genauer erklärt.' }),
+    count('a1b', 'Wie viele der Misstrauenden würden nicht wählen?', 127,
+      '127 Befragte: Zeile ‚misstraut‘, Spalte ‚würde nicht wählen‘.',
+      'Geh in die Zeile ‚misstraut‘ und dort in die Spalte ‚würde nicht wählen‘.',
+      { short: 'Misstrauende, die nicht wählen würden', help: 'Aus Schritt 1, Zeile ‚misstraut‘.', wrong: {
+        146: '146 ist eine Summe am Rand, die Zeile Total. Gesucht ist nur die Zeile ‚misstraut‘.',
+        19: 'Das ist die andere Zeile. Gesucht ist die Zeile ‚misstraut‘.',
+      } }),
+    count('a1c', 'Und wie viele der übrigen (Zeile „misstraut nicht“) würden nicht wählen?', 19,
+      '19 Befragte: Zeile ‚misstraut nicht‘, Spalte ‚würde nicht wählen‘.',
+      'Geh in die Zeile ‚misstraut nicht‘ und dort in die Spalte ‚würde nicht wählen‘.',
+      { short: 'übrige, die nicht wählen würden', help: 'Aus Schritt 1, Zeile ‚misstraut nicht‘.', wrong: {
+        127: 'Das ist die Zeile ‚misstraut‘. Gesucht ist die Zeile ‚misstraut nicht‘.',
+        829: '829 ist die Summe der ganzen Zeile, die Spalte Total. Gesucht ist die Spalte ‚würde nicht wählen‘.',
+      } }),
+    choice('a1d', 'Bei den Misstrauenden stehen mehr Nichtwählende als bei den übrigen. Heißt das schon, dass Misstrauende häufiger nicht wählen würden?',
+      [['ja', 'Ja: Wo mehr Nichtwählende stehen, wird häufiger nicht gewählt.'], ['gross', 'Noch nicht: Die beiden Gruppen sind verschieden groß. Anzahlen aus ungleich großen Gruppen kann man nicht direkt vergleichen.'], ['nichts', 'Nein: Die Tabelle sagt nichts darüber, wer wählen würde.']], 'gross',
+      'In der Tabelle stehen 1.956 Misstrauende, aber nur 829 übrige. Eine größere Gruppe hat auch mehr Nichtwählende, selbst wenn der Anteil in beiden Gruppen gleich wäre. Für einen fairen Vergleich brauchst du Anteile, also Prozent. Worauf sich die Prozent beziehen, klären die Aufgaben 2 und 3.',
+      NO_HINT,
+      { short: 'Anzahlen vergleichen', wrong: {
+        ja: 'So wäre es nur, wenn beide Gruppen gleich groß wären. Schau in die Spalte Total: Wie viele Menschen stehen in jeder Zeile?',
+        nichts: 'Doch: Jede Zelle zählt, wie viele Befragte genau diese Kombination haben. Die Frage ist, ob du zwei Anzahlen direkt vergleichen kannst.',
+      } }),
+    choice('a1e', 'Angenommen, Misstrauende würden genauso häufig nicht wählen wie die übrigen. Wie viele misstrauende Nichtwählende würdest du dann in der Tabelle etwa erwarten?',
+      [['19', 'etwa 19'], ['45', 'etwa 45'], ['127', 'etwa 127']], '45',
+      'Etwa 45. Von den 829 übrigen würden 19 nicht wählen, und die 1.956 Misstrauenden sind gut doppelt so viele: 19 mal 1.956 durch 829 ergibt knapp 45. Es sind aber 127, also mehr als bei gleichem Anteil. Wie groß der Unterschied ist, misst du mit Anteilen in Aufgabe 2 und 3.',
+      NO_HINT,
+      { short: 'bei gleichem Anteil erwartet', wrong: {
+        19: 'So viele wären es nur, wenn beide Gruppen gleich groß wären. Die Misstrauenden sind aber mehr Menschen: Vergleich die beiden Zahlen in der Spalte Total.',
+        127: 'Das ist die Zahl, die tatsächlich in der Tabelle steht. Gefragt ist, wie viele es wären, wenn Misstrauende so häufig nicht wählen würden wie die übrigen.',
+      } }),
   ],
   a2: [
     choice('a2a', 'Bei welcher Einstellung steht in der Zelle „misstraut“ und „würde nicht wählen“ 87.0%?', BASES, 'col',
@@ -309,11 +358,13 @@ export const QUESTIONS: Record<'a1' | 'a2' | 'a3' | 'a4', Q5[]> = {
         row: 'Bei "row" sind die Misstrauenden 100 %. Gesucht ist die Einstellung, bei der die Nichtwählenden 100 % sind: "col".',
         total: 'Bei "total" sind alle 2.785 in der Tabelle 100 %. Gesucht ist die Einstellung, bei der die Nichtwählenden 100 % sind: "col".',
       } }),
-    count('a2b', 'Wie viele Befragte stecken in dieser Zelle?', 127,
-      '127 Befragte misstrauen und würden nicht wählen.', 'Die obere Zahl in der Zelle ist die Anzahl.',
-      { short: 'Anzahl in der Zelle', help: 'Die obere Zahl in der Zelle.', wrong: {
-        146: '146 ist eine Summe am Rand der Tabelle. Gesucht ist die Zelle selbst: ihre obere Zahl.',
-        1956: '1.956 sind alle Misstrauenden (Spalte Total). Gesucht ist die Zelle selbst.',
+    choice('a2b', 'Was ändert sich in dieser Zelle, wenn du die Einstellung wechselst?',
+      [['anzahl', 'die Anzahl'], ['prozent', 'nur das Prozent darunter'], ['beides', 'beides']], 'prozent',
+      'Die Anzahl bleibt: 127 Befragte misstrauen und würden nicht wählen. Nur das Prozent darunter wechselt, weil sich der Nenner ändert.',
+      NO_HINT,
+      { short: 'was sich ändert', help: 'Schau beim Umstellen in Schritt 1 auf beide Zahlen der Zelle.', wrong: {
+        anzahl: 'Die obere Zahl in der Zelle bleibt bei jeder Einstellung gleich. Schau, welche Zahl sich beim Umstellen bewegt.',
+        beides: 'Die obere Zahl, die Anzahl, bleibt bei jeder Einstellung gleich. Nur eine der beiden Zahlen bewegt sich.',
       } }),
     count('a2c', 'Wie viele Nichtwählende stehen in der Tabelle? Sie sind bei den 87 % die 100 %.', 146,
       '146: 127 Misstrauende und 19 übrige. 127 von 146 sind 87,0 %.', 'Lies in der Zeile Total die Spalte ‚würde nicht wählen‘.',
@@ -334,36 +385,60 @@ export const QUESTIONS: Record<'a1' | 'a2' | 'a3' | 'a4', Q5[]> = {
       { short: 'Stimmt die Zahl?' }),
   ],
   a3: [
-    choice('a3a', 'Welche Prozentbasis hast du eingestellt?', BASES, 'row',
+    // Erster Block: die beiden Gruppen bilden (A3_GRUPPEN)
+    count('a3a', 'Wie viele Befragte zählen nach der Regel, die zur Aussage passt, als „misstraut“?', 2630,
+      '2.630 Befragte: 1.144 stimmen voll zu, 1.486 eher. Auch wer eher zustimmt, sagt, dass sich Politiker nicht kümmern.',
+      'Lies in frequency(misstrauen) die Spalte N in der Zeile ‚misstraut‘. Steht in deiner Regel 1:2=1 und 3:4=0?',
+      { short: 'misstraut', help: 'Aus Schritt 2, Spalte N.', wrong: {
+        1144: '1.144 sind nur die mit ‚stimme voll zu‘. ‚Stimme eher zu‘ (Code 2) ist auch Zustimmung: Regel 1:2=1, dann 3:4=0.',
+        968: '968 ist die Kategorie ‚misstraut nicht‘. Gesucht ist die Zeile ‚misstraut‘.',
+      } }),
+    count('a3b', 'Wie viele Befragte würden nicht wählen?', 236,
+      '236 Befragte sagen, sie würden nicht wählen, 3.748 würden wählen.',
+      'Lies in frequency(nichtwahl) die Spalte N in der Zeile ‚würde nicht wählen‘.',
+      { short: 'würde nicht wählen', help: 'Aus Schritt 3, Spalte N.', wrong: { 3748: '3.748 würden wählen. Gesucht ist die Zeile ‚würde nicht wählen‘.' } }),
+    choice('a3c', 'Was ist in `nichtwahl` mit den 186 nicht Wahlberechtigten passiert?',
+      [['nicht', 'Sie zählen als ‚würde nicht wählen‘'], ['waehlen', 'Sie zählen als ‚würde wählen‘'], ['na', 'Sie sind leer (NA) und zählen nicht mit']], 'na',
+      'Code −50 steht weder bei 91 noch bei 1:90, also greift else=NA. Sie sind jetzt ⟪fehlende Werte⟫ und stehen mit allen anderen in der Zeile ‚System‘ (1.262).',
+      'Schau in die Regel: Aus 91 wird 1, aus 1 bis 90 wird 0. Kommt −50 darin vor? Was macht else=NA mit allem anderen?',
+      { short: 'nicht Wahlberechtigte' }),
+    choice('a3d', 'In der Kopfzeile deiner Fassung steht `mean=`. Was heißt die Zahl?',
+      [['anteil', 'der Anteil der gültigen Antworten mit Code 1, also ‚misstraut‘'], ['skala', 'der Durchschnitt auf der Skala von 1 bis 4'], ['fehlen', 'der Anteil der fehlenden Antworten']], 'anteil',
+      'Bei einer ⟪Dummyvariable⟫ (nur 0 und 1) ist der Mittelwert der Anteil der Einsen. Mit der Fassung, die zur Aussage passt, steht dort 0.73: 73 %, wie Valid % 73,10 in der Zeile ‚misstraut‘.',
+      'Bei einer Variable mit nur 0 und 1 zählt jede 1 als eins, jede 0 als null. Der Mittelwert ist dann der Anteil der Einsen. Vergleiche mit Valid % in der Zeile ‚misstraut‘.',
+      { short: 'mean=', help: 'Grundlage 3a, Genauer erklärt.' }),
+    // Zweiter Block: Prozentbasis, Vergleich, Deutung
+    choice('a3e', 'Welche Prozentbasis hast du eingestellt?', BASES, 'row',
       '⟪Zeilenprozente⟫: misstrauen steht als UV in den Zeilen, also bildet jede Gruppe der UV ihre eigenen 100 %. Jetzt vergleichst du Misstrauende mit übrigen.',
       NO_HINT,
       { short: 'Prozentbasis', wrong: {
         col: 'Bei "col" sind die Nichtwählenden 100 %; das war die Frage aus Aufgabe 2.',
         total: 'Bei "total" bilden alle in der Tabelle zusammen die 100 %; dann kannst du Misstrauende und übrige nicht vergleichen.',
       } }),
-    pct('a3b', 'Wie viel Prozent der Misstrauenden würden nicht wählen?', 6.5,
+    pct('a3f', 'Wie viel Prozent der Misstrauenden würden nicht wählen?', 6.5,
       '6,5 %: 127 von 1.956 Misstrauenden.', 'Zeile ‚misstraut‘, Spalte ‚würde nicht wählen‘, mit "row".',
-      { short: 'Misstrauende', help: 'Aus Schritt 1, Zeile ‚misstraut‘.', wrong: { 87: '87,0 % sind Spaltenprozente. Stell "row" ein.', 93.5: '93,5 % würden wählen. Gesucht ist die Spalte ‚würde nicht wählen‘.' } }),
-    pct('a3c', 'Und wie viel Prozent der übrigen (Zeile „misstraut nicht“)?', 2.3,
+      { short: 'Misstrauende', help: 'Aus Schritt 4, Zeile ‚misstraut‘.', wrong: { 87: '87,0 % sind Spaltenprozente. Stell "row" ein.', 93.5: '93,5 % würden wählen. Gesucht ist die Spalte ‚würde nicht wählen‘.', 8.8: '8,8 % ergibt die engere Regel, bei der nur ‚stimme voll zu‘ zählt. Nimm die Regel aus Schritt 2, die zur Aussage passt.' } }),
+    pct('a3g', 'Und wie viel Prozent der übrigen (Zeile „misstraut nicht“)?', 2.3,
       '2,3 %: 19 von 829.', 'Zeile ‚misstraut nicht‘, Spalte ‚würde nicht wählen‘.',
-      { short: 'übrige', help: 'Aus Schritt 1, Zeile ‚misstraut nicht‘.', wrong: { 13: '13,0 % sind Spaltenprozente. Stell "row" ein.', 97.7: '97,7 % würden wählen. Gesucht ist ‚würde nicht wählen‘.' } }),
-    pct('a3d', 'Um wie viele Prozentpunkte unterscheiden sich Misstrauende und übrige?', 4.2,
-      '4,2 Prozentpunkte: 6,5 minus 2,3. Misstrauende wollen fast dreimal so häufig nicht wählen, auf niedrigem Niveau.',
+      { short: 'übrige', help: 'Aus Schritt 4, Zeile ‚misstraut nicht‘.', wrong: { 13: '13,0 % sind Spaltenprozente. Stell "row" ein.', 97.7: '97,7 % würden wählen. Gesucht ist ‚würde nicht wählen‘.', 3.7: '3,7 % ergibt die engere Regel, bei der nur ‚stimme voll zu‘ zählt. Nimm die Regel aus Schritt 2, die zur Aussage passt.' } }),
+    pct('a3h', 'Um wie viele Prozentpunkte unterscheiden sich Misstrauende und übrige?', 4.2,
+      '4,2 Prozentpunkte: 6,5 minus 2,3. Geteilt ergäbe sich ein Verhältnis: fast dreimal so häufig.',
       'Zieh die beiden Prozentzahlen voneinander ab.',
       { short: 'Abstand', help: 'Prozentpunkte: abziehen.', wrong: { 2.8: '2,8 ist das Verhältnis (6,5 geteilt durch 2,3). Gefragt ist der Abstand: abziehen.' } }),
-    choice('a3e', 'Welcher Satz passt zu deiner Tabelle?',
-      [['gar', 'Wer Politikern misstraut, geht gar nicht mehr wählen.'], ['etwas', 'Misstrauende wollen etwas häufiger nicht wählen als die übrigen, 6,5 % gegenüber 2,3 %. Aber auch von ihnen wollen 93,5 % wählen.'], ['nichts', 'Misstrauen und Wahlabsicht haben nichts miteinander zu tun.']], 'etwas',
+    choice('a3i', 'Welcher Satz passt zu deiner Tabelle?',
+      [['gar', 'Wer Politikern misstraut, geht gar nicht mehr wählen.'], ['dreimal', 'Misstrauende wollen fast dreimal so häufig nicht wählen: ein großer Unterschied.'], ['etwas', 'Misstrauende wollen etwas häufiger nicht wählen als die übrigen. Aber auch von ihnen will die große Mehrheit wählen.'], ['nichts', 'Misstrauen und Wahlabsicht haben nichts miteinander zu tun.']], 'etwas',
       'Genau: Es gibt einen ⟪Zusammenhang⟫, aber ‚gar nicht mehr‘ trägt er nicht. Die große Mehrheit der Misstrauenden will wählen.',
       NO_HINT,
       { short: 'Satz', wrong: {
         gar: 'Dann müssten fast alle Misstrauenden ‚würde nicht wählen‘ sagen. Es sind 6,5 %.',
+        dreimal: 'Das Verhältnis stimmt, klingt aber größer, als es ist: 6,5 % gegenüber 2,3 % sind 4,2 Prozentpunkte, und die große Mehrheit der Misstrauenden will wählen.',
         nichts: 'Die Anteile unterscheiden sich: 6,5 % gegenüber 2,3 %. Ein Zusammenhang ist da, nur ein kleiner.',
       } }),
-    choice('a3f', 'Zeigt die Tabelle, dass Misstrauen Menschen vom Wählen abhält?',
-      [['ja', 'Ja, die Prozentzahlen beweisen es.'], ['nein', 'Nein: Sie zeigt einen Zusammenhang. Ob Misstrauen die Ursache ist, ob es umgekehrt wirkt oder ob etwas Drittes beides beeinflusst, etwa politisches Interesse, zeigt sie nicht.'], ['wenig', 'Nein, weil 6,5 % zu wenig sind.']], 'nein',
+    choice('a3j', 'Zeigt die Tabelle, dass Misstrauen Menschen vom Wählen abhält?',
+      [['ja', 'Ja, die Prozentzahlen beweisen es.'], ['nein', 'Nein: Sie zeigt einen Zusammenhang. Ob Misstrauen die Ursache ist, ob es umgekehrt wirkt oder ob etwas Drittes beides beeinflusst, etwa politisches Interesse, zeigt sie nicht.'], ['wenig', 'Nein, weil der Unterschied zu klein ist.']], 'nein',
       'Eine Kreuztabelle zeigt, was zusammen vorkommt, nicht warum. Ob das eine das andere bewirkt, also ⟪Kausalität⟫, bleibt offen; die Richtung ist hier eine Annahme.',
       NO_HINT,
-      { short: 'Ursache', help: 'Grundlage 3, Genauer erklärt.', wrong: {
+      { short: 'Ursache', help: 'Grundlage 3b, Genauer erklärt.', wrong: {
         ja: 'Prozent zeigen, was zusammen vorkommt. Eine Ursache bräuchte mehr: zeitliche Abfolge und den Ausschluss anderer Erklärungen.',
         wenig: 'Auch ein kleiner Unterschied ist ein Zusammenhang. Der Punkt ist ein anderer: Die Tabelle zeigt nicht, was Ursache ist.',
       } }),
@@ -410,6 +485,8 @@ export const QUESTIONS: Record<'a1' | 'a2' | 'a3' | 'a4', Q5[]> = {
 
 /** Pflichtaufgaben: Aufgabe 1, 2 und 3. */
 export const REQUIRED: Q5[] = [...QUESTIONS.a1, ...QUESTIONS.a2, ...QUESTIONS.a3];
+/** Aufgabe 3, erster Fragenblock (die beiden Gruppen); danach erscheint das Bild „zwei neue Variablen“. Der Rest ist der zweite Block. */
+export const A3_GRUPPEN = ['a3a', 'a3b', 'a3c', 'a3d'];
 /** Aufgabe 2: Wenn diese Fragen richtig sind, wird das Bild „Dieselben 127 Menschen, drei Nenner“ aufgedeckt. */
 export const A2_REVEAL = ['a2a', 'a2b', 'a2c', 'a2d1', 'a2d2', 'a2d3'];
 
@@ -464,7 +541,7 @@ export const U1_ALL_RIGHT = 'Alle vier richtig. In R gibt `crosstab(eastwest, mi
 
 /** Ü2: Voraussetzungen der Kreuztabelle. */
 export const PREREQUISITES: [string, string, string][] = [
-  ['Variablen', 'zwei Variablen mit wenigen Ausprägungen', 'Viele Ausprägungen machen die Tabelle unlesbar. Erst zu wenigen Kategorien zusammenfassen (Grundlage 1) und sagen, wie.'],
+  ['Variablen', 'zwei Variablen mit wenigen Ausprägungen', 'Viele Ausprägungen machen die Tabelle unlesbar. Erst zu wenigen Kategorien zusammenfassen (Grundlage 3) und sagen, wie.'],
   ['Fallzahl', 'genug Fälle je Gruppe der UV', 'Prozent aus 14 Menschen schwanken stark. n je Gruppe nennen.'],
   ['fehlende Werte', 'gültige Angaben bei beiden Variablen', 'Wer bei einer Variable fehlt, steht nicht in der Tabelle; bei Split-Fragen fast ein Drittel. N (valid) nennen.'],
   ['Prozentbasis', 'eine Basis, die zur Frage passt', 'Gleiche Zelle, andere Basis, andere Aussage. Immer sagen, wer 100 % ist.'],
@@ -475,10 +552,10 @@ export const PREREQUISITES: [string, string, string][] = [
 /* ---------- Erst festlegen ---------- */
 
 export const PREDICTIONS: Record<'a1' | 'a2' | 'a3' | 'a4', { id: string; prompt: string; options: string[]; resolve?: string }> = {
-  a1: { id: 'a1', prompt: 'Was schätzt du: Wie viele der Befragten mit gültiger Antwort stimmen der Aussage ‚Die Politiker kümmern sich nicht viel darum, was Leute wie ich denken‘ zu, voll oder eher?', options: ['weniger als ein Drittel', 'etwa die Hälfte', 'mehr als zwei Drittel'], resolve: 'Tatsächlich sind es 73,1 %, also mehr als zwei Drittel.' },
+  a1: { id: 'a1', prompt: 'Was vermutest du: Wie viele der Misstrauenden würden nicht wählen gehen?', options: ['die meisten', 'etwa die Hälfte', 'eine kleine Minderheit'], resolve: 'Tatsächlich ist es eine kleine Minderheit: 127 der 1.956 Misstrauenden in der Tabelle würden nicht wählen, 1.829 würden wählen.' },
   a2: { id: 'a2', prompt: 'Wer ist bei ‚87 Prozent der Nichtwähler‘ die Basis, also 100 %?', options: ['alle Befragten', 'die Nichtwählenden', 'die Misstrauenden'] },
-  a3: { id: 'a3', prompt: 'Wen musst du mit wem vergleichen, um die Leitfrage zu beantworten?', options: ['Misstrauende mit übrigen: Wie viele von ihnen würden nicht wählen?', 'Nichtwählende mit Wählenden: Wie viele von ihnen misstrauen?'] },
-  a4: { id: 'a4', prompt: 'Du nimmst die Regel aus Aufgabe 1, `1:2=1 [misstraut]`, ohne Umpolen für pe05. Wen zählt die neue Variable dann als ‚misstraut‘?', options: ['Menschen, die den Politikern misstrauen', 'Menschen, die den Politikern vertrauen'] },
+  a3: { id: 'a3', prompt: 'Zwei Regeln sind denkbar: Als misstrauend zählt nur, wer ‚stimme voll zu‘ sagt, oder wer voll oder eher zustimmt. Was schätzt du: Wird der Unterschied zwischen Misstrauenden und übrigen bei der Nichtwahl mit der engeren Regel größer, kleiner, oder bleibt er gleich?', options: ['größer', 'kleiner', 'etwa gleich'], resolve: 'Mit der engeren Regel wird der Unterschied größer. Prüfen kannst du das selbst, wenn du den Vergleich mit der engeren Regel wiederholst. Jede Umkodierung verschiebt das Ergebnis, darum nennst du sie im Bericht.' },
+  a4: { id: 'a4', prompt: 'Du nimmst die Regel aus Aufgabe 3, `1:2=1 [misstraut]`, ohne Umpolen für pe05. Wen zählt die neue Variable dann als ‚misstraut‘?', options: ['Menschen, die den Politikern misstrauen', 'Menschen, die den Politikern vertrauen'] },
 };
 
 /* ---------- Hilfe in drei Stufen ---------- */
@@ -486,19 +563,19 @@ export const PREDICTIONS: Record<'a1' | 'a2' | 'a3' | 'a4', { id: string; prompt
 /** Stufe 1 Denkanstoß, Stufe 2 Wo schaue ich?, Stufe 3 Lösung; Code in `Backticks`. */
 export const HINTS: Record<'a1' | 'a2' | 'a3' | 'a4', [string, string, string]> = {
   a1: [
-    'Eine Regel liest du ‚aus diesen alten Codes wird dieser neue Code‘. Zustimmung heißt hier: ‚stimme voll zu‘ und ‚stimme eher zu‘. Welche Codes haben diese beiden Antworten?',
-    'Die Codes von pe01 stehen in Schritt 1 in der Spalte Value. Von bis schreibt R mit Doppelpunkt: 1:2 heißt 1 bis 2. Wie viele in jeder Kategorie sind, steht in den Ausgaben von Schritt 2 und 3 in der Spalte N, der Mittelwert in der Kopfzeile darüber.',
-    'In Schritt 2 heißt die Regel für misstrauen `"1:2=1 [misstraut]; 3:4=0 [misstraut nicht]; else=NA"`. Dann misstrauen 2.630 Befragte, 968 nicht; 236 würden nicht wählen, 3.748 wählen. Die 186 nicht Wahlberechtigten sind leer (NA). mean=0.73 heißt: 73 % misstrauen.',
+    'Jede Zelle zählt die Befragten mit genau dieser Kombination aus Zeile und Spalte. Wie viele Menschen eine Zeile insgesamt hat, steht am Rand in der Spalte Total. Was musst du wissen, bevor du zwei Anzahlen vergleichst?',
+    'Alles steht in der Tabelle aus Schritt 1: die Zeilen ‚misstraut‘ und ‚misstraut nicht‘, die Spalten ‚würde wählen‘, ‚würde nicht wählen‘ und Total. Lies erst die Zellen in der Spalte ‚würde nicht wählen‘, dann in der Spalte Total, wie groß jede Gruppe ist.',
+    'In der Tabelle misstrauen 1.956 Befragte. Von ihnen würden 127 nicht wählen, von den übrigen 19. Die Gruppen sind verschieden groß (1.956 und 829), darum kannst du 127 und 19 nicht direkt vergleichen. Bei gleichem Anteil wie bei den übrigen wären es unter den Misstrauenden etwa 45 (19 mal 1.956 durch 829).',
   ],
   a2: [
     'Bei ‚87 Prozent der Nichtwähler‘: Wer ist hier 100 %? Und steht diese Gruppe in der Tabelle in einer Zeile oder in einer Spalte?',
     'Stell in Schritt 1 `percentages = "col"` ein und lies die Zelle Zeile ‚misstraut‘, Spalte ‚würde nicht wählen‘: oben die Anzahl, darunter das Prozent. In Schritt 2 stehen row %, col % und total % derselben Zelle untereinander.',
-    'Mit `"col"`: 87,0 %, 127 Befragte, Basis 146 Nichtwählende. Zuordnung: Misstrauende → 6,5 % (row), Nichtwählende → 87,0 % (col), alle → 4,6 % (total). Die Zahl stimmt.',
+    'Mit `"col"`: 87,0 %, 127 Befragte (die Anzahl bleibt bei jeder Einstellung, nur das Prozent wechselt), Basis 146 Nichtwählende. Zuordnung: Misstrauende → 6,5 % (row), Nichtwählende → 87,0 % (col), alle → 4,6 % (total). Die Zahl stimmt.',
   ],
   a3: [
-    'Die Leitfrage fragt nach den Misstrauenden: Wie viele von ihnen würden nicht wählen? Dann sind die Misstrauenden 100 %. Zum Vergleich brauchst du dieselbe Zahl für die übrigen.',
-    'Stell `percentages = "row"` ein, weil misstrauen in den Zeilen steht. Lies in der Spalte ‚würde nicht wählen‘ beide Zeilen ab. Prozentpunkte: die beiden Zahlen abziehen.',
-    'Mit `"row"`: Misstrauende 6,5 % (127 von 1.956), übrige 2,3 % (19 von 829), Abstand 4,2 Prozentpunkte. 93,5 % der Misstrauenden würden wählen. Ein Zusammenhang ja, ‚gar nicht mehr‘ nein. Die Tabelle zeigt keine Ursache.',
+    'Für die Gruppen: Eine Regel liest du ‚aus diesen alten Codes wird dieser neue Code‘. Welche Antworten sagen, dass sich Politiker nicht kümmern, und gibt es diese Zustimmung in mehr als einer Stärke? Für den Vergleich: Die Leitfrage fragt nach den Misstrauenden. Wer ist dann 100 %, und mit wem vergleichst du sie?',
+    'Die Codes von pe01 stehen in Schritt 1 in der Spalte Value. Von bis schreibt R mit Doppelpunkt: 1:2 heißt 1 bis 2. Wie viele in jeder Kategorie sind, steht in den Ausgaben von Schritt 2 und 3 in der Spalte N, der Mittelwert in der Kopfzeile darüber. In Schritt 4 stellst du `percentages = "row"` ein, weil misstrauen in den Zeilen steht. Dann liest du in der Spalte ‚würde nicht wählen‘ beide Zeilen ab. Prozentpunkte: die beiden Zahlen abziehen.',
+    'In Schritt 2 heißt die Regel für misstrauen `"1:2=1 [misstraut]; 3:4=0 [misstraut nicht]; else=NA"`. Dann misstrauen 2.630 Befragte, 968 nicht; 236 würden nicht wählen, 3.748 wählen. Die 186 nicht Wahlberechtigten sind leer (NA). mean=0.73 heißt: 73 % misstrauen. Mit `"row"`: Misstrauende 6,5 % (127 von 1.956), übrige 2,3 % (19 von 829), Abstand 4,2 Prozentpunkte. 93,5 % der Misstrauenden würden wählen. Ein Zusammenhang ja, ‚gar nicht mehr‘ nein. Die Tabelle zeigt keine Ursache.',
   ],
   a4: [
     'Wer pe05 zustimmt, vertraut. Bei pe01 steht eine kleine Zahl für Misstrauen. Was muss nach dem Umpolen bei pe05 eine kleine Zahl heißen, damit es dazu passt?',
@@ -533,7 +610,7 @@ export const ERROR_HELP: { says: Rich; helps: Rich }[] = [
 
 export const SELF_TEST: { question: string; options: string[]; answer: number; why: string }[] = [
   { question: 'In einer Tabelle steht: „78 % der Befragten im Osten misstrauen den Politikern.“ Wer ist 100 %?', options: ['alle Misstrauenden', 'alle Befragten im Osten', 'alle Befragten'], answer: 1, why: 'Die Kategorie nach ‚der‘ ist die Basis: die Befragten im Osten (Grundlage 2).' },
-  { question: 'Was macht else=NA in rec()?', options: ['setzt alle nicht genannten Codes auf 0', 'macht alle nicht genannten Codes leer, sie zählen nicht mit', 'löscht die alte Variable'], answer: 1, why: 'Alles, was in keiner Regel steht, wird NA und fällt aus Tabellen und Prozenten heraus. Mit else=0 würde es als 0 mitgezählt (Grundlage 1).' },
+  { question: 'Was macht else=NA in rec()?', options: ['setzt alle nicht genannten Codes auf 0', 'macht alle nicht genannten Codes leer, sie zählen nicht mit', 'löscht die alte Variable'], answer: 1, why: 'Alles, was in keiner Regel steht, wird NA und fällt aus Tabellen und Prozenten heraus. Mit else=0 würde es als 0 mitgezählt (Grundlage 3).' },
   { question: 'Du willst wissen, ob Ältere häufiger wählen wollen als Jüngere. Altersgruppen stehen in den Zeilen. Welche Prozent nimmst du?', options: ['Zeilenprozente', 'Spaltenprozente', 'Gesamtprozente'], answer: 0, why: 'Das Alter ist die UV. Jede Altersgruppe ist 100 %, und sie steht in den Zeilen (Grundlage 3).' },
   { question: 'Ein Anteil steigt von 20 % auf 30 %. Wie beschreibst du das richtig?', options: ['um 10 Prozent', 'um 10 Prozentpunkte', 'um 30 Prozentpunkte'], answer: 1, why: 'Abstand zweier Anteile: abziehen, 30 − 20 = 10 Prozentpunkte. In Prozent wären es 50 % mehr (Grundlage 3).' },
   { question: 'Eine Aussage lautet „Ich vertraue …“, eine andere „Ich misstraue …“, beide von 1 „stimme voll zu“ bis 4. Was tust du, bevor du für beide dieselbe Regel nimmst?', options: ['nichts, die Codes sind gleich', 'eine der beiden umpolen', 'beide löschen'], answer: 1, why: 'Bei gleicher Regel hieße Code 1 einmal Vertrauen, einmal Misstrauen. Nach dem Umpolen meint eine kleine Zahl bei beiden dasselbe (Grundlage 4, Aufgabe 4).' },
@@ -555,7 +632,7 @@ library(mariposa)
 allbus <- read_spss("ZA8831_v1-3-0.sav")
 
 # ---- Alle neuen Variablen dieser Sitzung einmal bilden und ablegen ----
-# teilzeit: R lesen; misstrauen, nichtwahl: Aufgabe 1; pe05_um bis misstrauen_ohne: Aufgabe 4
+# misstrauen, nichtwahl: Aufgabe 1 (vorbereitet) und 3; pe05_um bis misstrauen_ohne: Aufgabe 4; teilzeit: R lesen
 allbus <- allbus %>%
   mutate(
     teilzeit        = rec(work, rules = "2:3=1 [Teilzeit]; 1=0 [Vollzeit]; else=NA"),
@@ -566,24 +643,9 @@ allbus <- allbus %>%
     misstrauen_ohne = rec(pe05, rules = "1:2=1 [misstraut]; 3:4=0 [misstraut nicht]; else=NA")
   )
 
-# ---- R lesen: die neue Variable prüfen ----
+# ---- Aufgabe 1: die Anzahlen ----
 allbus %>%
-  frequency(teilzeit)
-
-# ---- R lesen: eine Kreuztabelle ----
-allbus %>%
-  crosstab(sex, teilzeit, percentages = "row")
-
-# ---- Aufgabe 1: Codes von pe01 ----
-allbus %>%
-  frequency(pe01)
-
-# ---- Aufgabe 1: Gruppen prüfen ----
-allbus %>%
-  frequency(misstrauen)
-
-allbus %>%
-  frequency(nichtwahl)
+  crosstab(misstrauen, nichtwahl, percentages = "none")
 
 # ---- Aufgabe 2: Spaltenprozente, die 87 % ----
 allbus %>%
@@ -592,6 +654,17 @@ allbus %>%
 # ---- Aufgabe 2: alle drei Prozentbasen ----
 allbus %>%
   crosstab(misstrauen, nichtwahl, percentages = "all")
+
+# ---- Aufgabe 3: Codes von pe01 ----
+allbus %>%
+  frequency(pe01)
+
+# ---- Aufgabe 3: Gruppen prüfen ----
+allbus %>%
+  frequency(misstrauen)
+
+allbus %>%
+  frequency(nichtwahl)
 
 # ---- Aufgabe 3: Zeilenprozente, Gruppen vergleichen ----
 allbus %>%
@@ -608,6 +681,14 @@ allbus %>%
 # ---- Aufgabe 4: zum Vergleich ohne Umpolen ----
 allbus %>%
   crosstab(misstrauen_ohne, nichtwahl, percentages = "row")
+
+# ---- Werkzeug, R lesen: die neue Variable prüfen ----
+allbus %>%
+  frequency(teilzeit)
+
+# ---- Werkzeug, R lesen: eine Kreuztabelle ----
+allbus %>%
+  crosstab(sex, teilzeit, percentages = "row")
 
 # ---- Wiederholung: Chi-Quadrat ----
 allbus %>%
@@ -627,3 +708,251 @@ export const ALT = {
   umpolen: 'Links die Wirtschaftslage vorher: Code 1 sehr gut, 95 Befragte; 2 gut, 1.338; 3 teils/teils, 2.684; 4 schlecht, 919; 5 sehr schlecht, 158. Rechts nach dem Umpolen: Code 1 sehr schlecht, 158; 2 schlecht, 919; 3 teils/teils, 2.684; 4 gut, 1.338; 5 sehr gut, 95. Pfeile verbinden gleiche Wörter. Formel: neuer Code gleich 6 minus alter Code, weil 1 plus 5 gleich 6; zum Beispiel 6 minus 1 gleich 5, 6 minus 2 gleich 4, 6 minus 3 gleich 3. Mittelwert vorher 2,94, nachher 3,06.',
   umpolenPe05: 'Links die Variable pe05 als Turm, zum Beispiel fünf Befragte: 1 STIMME VOLL ZU, 3 STIMME EHER NICHT ZU, 4 STIMME GAR NICHT ZU, 2 STIMME EHER ZU und ein fehlender Wert TNZ: SPLIT. Ein grüner Pfeil rec(pe05, rules = "rev") führt zur neuen Variable pe05_um: 4 STIMME VOLL ZU, 2 STIMME EHER NICHT ZU, 1 STIMME GAR NICHT ZU, 3 STIMME EHER ZU und ein fehlender Wert NA. Unter pe05_um sind die Codes 1 und 2 eingeklammert mit dem Text: jetzt wie bei pe01, kleine Zahl gleich Misstrauen. Unter pe05 grau: vorher, kleine Zahl gleich Vertrauen.',
 } as const;
+
+/* ---------- Lernpfad: die Welt ohne Zusammenhang der echten Tabelle (Übung 5) ----------
+   Kursplan 26.11.2026 (Plan docs/entwicklung/plaene/2026-11-26-begriffsaufbau-kurs.md, §3.7). Seit Auftrag 2 (29.11.2026,
+   .superpowers/sdd/k05-intuitiv/auftrag2.md) baut Aufgabe 3 den Test am Beispiel der 16 Befragten (A3_BEISPIEL unten); diese Werte
+   tragen nur noch Übung 5 und die Rechnung z² = Chi-Quadrat. Nur im Lernpfad; die Atlas-Seite nutzt diese Exporte nicht.
+   Geprüft in content.test.ts und sitzung05-zahlen.R (Anteile, erwartete Häufigkeiten, Standardfehler, Grenzen, z² = Chi-Quadrat). */
+
+/** Die Welt ohne Zusammenhang (Nullhypothese) für die Tabelle aus MISS_NW: beide Gruppen so häufig „würde nicht wählen“ wie alle. */
+export const NULLWELT = {
+  /** Nichtwählende und alle in der Tabelle (Zeile Total). */
+  nichtwahl: 146, n: 2785,
+  /** 146 von 2.785 in Prozent. */
+  anteil: 5.2424,
+  /** Beobachtete Anteile „würde nicht wählen“ in Prozent: misstraut nicht (19 von 829), misstraut (127 von 1.956). */
+  beobachtet: [2.2919, 6.4928] as [number, number],
+  /** Beobachteter Unterschied in Prozentpunkten: misstraut minus misstraut nicht. */
+  diff: 4.2009,
+  /** Erwartete Häufigkeiten „würde nicht wählen“ (Zeilensumme × Spaltensumme ÷ N): misstraut nicht, misstraut; wie summary(chi_square()). */
+  erwartet: [43.459, 102.541] as [number, number],
+  /** Atlas-Frage a1e: Misstrauende mit dem Anteil der übrigen (19 ÷ 829 × 1.956), ein anderer Maßstab als die Nullwelt. */
+  wieUebrige: 44.83,
+};
+
+/** Standardfehler und 95-von-100-Grenzen des Abstands der beiden Anteile in der Welt ohne Zusammenhang, in Prozentpunkten (Übung 5). */
+export const ZUFALL = {
+  /** Gleich große Gruppen zum Vergleich und die Gruppen der echten Tabelle [misstraut nicht, misstraut]. */
+  nKlein: 100, nEcht: [829, 1956] as [number, number],
+  /** Achse in Prozentpunkten (Übung 5). */
+  von: -10, bis: 10, striche: [-10, -5, 0, 5, 10],
+  /** √(p(1 − p)(1/n₁ + 1/n₂)) mit p = 146 ÷ 2.785. */
+  seKlein: 3.1520, seEcht: 0.92368,
+  /** ± 1,96 Standardfehler. */
+  grenzeKlein: 6.178, grenzeEcht: 1.810,
+  /** Beobachteter Unterschied in Standardfehlern; z² = 20,685 ist das Chi-Quadrat aus R. */
+  z: 4.548,
+};
+
+/** Übung 5: gedachte gleich große Gruppen (je n) und die 95-von-100-Grenzen der Nullwelt (± 1,96 √(p(1 − p) · 2/n), Prozentpunkte). */
+export const GRUPPENGROESSE = {
+  n: [50, 100, 150, 200, 250, 300, 400, 500, 750, 1000],
+  grenze: [8.737, 6.178, 5.044, 4.368, 3.907, 3.567, 3.089, 2.763, 2.256, 1.954],
+  /** Kleinste Gruppengröße, bei der 4,2 Prozentpunkte außerhalb der Grenzen liegen. */
+  kleinste: 250,
+};
+
+/** Fragen zu Aufgabe 3 (nur Lernpfad); Schrittnummern wie auf der Seite (1 Zum Anfassen, 2 R, 3 Fragen). */
+export const ZUFALL_FRAGEN: Q5[] = [
+  choice('a5a', 'R meldet für deine Tabelle p < 0.001. Was heißt das?',
+    [['selten', 'Gäbe es in der Grundgesamtheit keinen Zusammenhang, käme ein mindestens so großer Unterschied in weniger als 1 von 1.000 Stichproben vor.'],
+      ['sicher', 'Mit über 99 % Wahrscheinlichkeit gibt es einen Zusammenhang.'],
+      ['stark', 'Misstrauen und Nichtwahl hängen sehr stark zusammen.']], 'selten',
+    'Genau: Der p-Wert ist eine Aussage über die Welt ohne Zusammenhang. In ihr käme ein mindestens so großer Abstand von den erwarteten Häufigkeiten wie bei deiner Tabelle in weniger als 1 von 1.000 Stichproben vor. Im Beispiel in Schritt 1 waren es etwa 12 von 100. Weil p unter 0,05 liegt, heißt der Unterschied signifikant.',
+    NO_HINT,
+    { short: 'p < 0.001', help: 'Aus Schritt 2, Zeile mit chi2.', wrong: {
+      sicher: 'Verführerisch, aber der p-Wert rechnet in der Welt ohne Zusammenhang: Wie oft käme dort so ein Unterschied vor? Wie wahrscheinlich die Nullhypothese selbst ist, sagt er nicht.',
+      stark: 'p sagt nichts über die Stärke. Die steht in derselben Zeile hinter V. Gefragt ist, was p heißt.',
+    } }),
+  choice('a5b', 'In derselben Zeile steht V = 0.086 (negligible), auf Deutsch vernachlässigbar. Wie passt das zum kleinen p?',
+    [['beides', 'Der Unterschied geht über den Zufall hinaus, ist aber klein. Bei so vielen Befragten wird auch ein kleiner Unterschied signifikant.'],
+      ['widerspruch', 'Gar nicht: Wenn V vernachlässigbar ist, kann p nicht stimmen.'],
+      ['gross', 'Signifikant heißt, dass der Zusammenhang groß ist; V ist nur eine andere Schreibweise.']], 'beides',
+    'Signifikant heißt nur: In einer Welt ohne Zusammenhang wäre ein so großer Abstand selten. Ob der Zufall allein ihn schafft, hängt an der Größe des Unterschieds und an der Zahl der Befragten zusammen. Im Beispiel aus Schritt 1 lagen die Anteile weit auseinander, aber bei 15 Befragten schaffte der Zufall das recht oft. In deiner Tabelle liegen sie nur wenige Prozentpunkte auseinander, aber bei 2.785 Befragten schafft er das kaum. Wie stark ein Zusammenhang ist, misst V, kurz für Cramér-V; das baust du in Sitzung 6.',
+    NO_HINT,
+    { short: 'p und V', help: 'Denk an das Beispiel in Schritt 1, Teil 4: Wie viele Befragte waren es dort, und wie oft schaffte der Zufall einen so großen Abstand?', wrong: {
+      widerspruch: 'Beides stimmt. p fragt, ob der Unterschied über den Zufall hinausgeht, V, wie groß er ist. Das sind zwei Fragen.',
+      gross: 'Signifikant heißt nicht groß. Bei sehr vielen Befragten wird auch ein winziger Unterschied signifikant.',
+    } }),
+];
+
+/** Hilfe in drei Stufen für die Aufgaben, die es im Lernpfad neu oder anders gibt (Schrittnummern wie auf der Seite):
+ *  a1 = Aufgabe 1 (Randverteilung statt „bei gleichem Anteil“, Auftrag 2), a3 = Aufgabe 2 (der Vergleich),
+ *  a5 = Aufgabe 3 (Zufall oder Zusammenhang?), u1 = Übung 1 (Gruppen bilden), u3 = Übung 3 (Bericht). */
+export const HINTS_LERNPFAD: Record<'a1' | 'a3' | 'a5' | 'u1' | 'u3', [string, string, string]> = {
+  a1: [
+    'Jede Zelle zählt die Befragten mit genau dieser Kombination aus Zeile und Spalte. Am Rand steht jede Frage für sich, die Summe jeder Zeile und jeder Spalte. Was musst du wissen, bevor du zwei Anzahlen vergleichst?',
+    'Alles steht in der Tabelle aus Schritt 3: die Zeilen ‚misstraut‘ und ‚misstraut nicht‘, die Spalten ‚würde wählen‘, ‚würde nicht wählen‘ und Total. Eine Gruppe insgesamt steht am Rand in der Spalte Total, eine Kombination in der Zelle.',
+    'In der Tabelle misstrauen 1.956 Befragte: Spalte Total, das ist die Randverteilung von misstrauen. Von ihnen würden 127 nicht wählen, von den übrigen 19. Die Gruppen sind verschieden groß (1.956 und 829), darum kannst du 127 und 19 nicht direkt vergleichen.',
+  ],
+  a3: [
+    'Die Leitfrage fragt nach den Misstrauenden. Wer ist dann 100 %, und mit wem vergleichst du sie? Den Abstand zweier Anteile bekommst du durch Abziehen.',
+    'In Schritt 2 stellst du `percentages = "row"` ein, weil misstrauen in den Zeilen steht. Dann liest du in der Spalte ‚würde nicht wählen‘ beide Zeilen ab. Prozentpunkte: die beiden Zahlen abziehen.',
+    'Mit `"row"`: Misstrauende 6,5 %, übrige 2,3 % (19 von 829), Abstand 4,2 Prozentpunkte. Ein Zusammenhang ja, aber die Tabelle zeigt keine Ursache.',
+  ],
+  a5: [
+    'Lies die Frage genau: Über welche Welt rechnet der p-Wert, über deine Daten oder über die Welt ohne Zusammenhang? Denk an Teil 4 in Schritt 1: Was hast du dort gezählt?',
+    'In der Ausgabe von Schritt 2 steht alles in einer Zeile: erst chi2, dann p, dann V. Die Sterne *** heißen p < 0,001. Die Schwelle für signifikant ist meist 5 %, also 0,05.',
+    'R meldet `chi2(1) = 20.685, p < 0.001 ***, V = 0.086 (negligible)`. Gäbe es keinen Zusammenhang, käme ein mindestens so großer Unterschied in weniger als 1 von 1.000 Stichproben vor: signifikant. V sagt, dass der Zusammenhang sehr schwach ist. Signifikant heißt nicht groß.',
+  ],
+  u1: [
+    'Eine Regel liest du ‚aus diesen alten Codes wird dieser neue Code‘. Welche Antworten sagen, dass sich Politiker nicht kümmern, und gibt es diese Zustimmung in mehr als einer Stärke?',
+    'Die Codes von pe01 stehen in Schritt 2 in der Spalte Value. Von bis schreibt R mit Doppelpunkt: 1:2 heißt 1 bis 2. Wie viele in jeder Kategorie sind, steht in den Ausgaben von Schritt 3 und 4 in der Spalte N, der Mittelwert in der Kopfzeile darüber.',
+    'In Schritt 3 heißt die Regel für misstrauen `"1:2=1 [misstraut]; 3:4=0 [misstraut nicht]; else=NA"`. Dann misstrauen 2.630 Befragte, 968 nicht; 236 würden nicht wählen, 3.748 wählen. Die 186 nicht Wahlberechtigten sind leer (NA). mean=0.73 heißt: 73 % misstrauen.',
+  ],
+  u3: [
+    'Ein Satz für den Bericht darf nicht mehr behaupten, als die Tabelle zeigt. Schau in deiner Tabelle aus Aufgabe 2 nicht nur in die Spalte ‚würde nicht wählen‘, sondern auch in die Spalte ‚würde wählen‘.',
+    'Nimm die Tabelle aus Aufgabe 2, Schritt 2, mit `percentages = "row"`. Wie viele der Misstrauenden würden wählen? Und wie groß ist der Abstand zu den übrigen in Prozentpunkten, nicht als Verhältnis?',
+    'Es passt: Misstrauende wollen etwas häufiger nicht wählen als die übrigen, aber auch von ihnen will die große Mehrheit wählen. „Gar nicht mehr“ trägt die Tabelle nicht, „fast dreimal so häufig“ klingt größer, als der Abstand in Prozentpunkten ist, und „nichts miteinander zu tun“ übersieht den Unterschied.',
+  ],
+};
+
+/** Fragen, die der Lernpfad im Kern zeigt (Budget 6 bis 8 Fragen); die übrigen bleiben für die Atlas-Seite.
+ *  Auftrag 2 (29.11.2026): a1a (Randverteilung von misstrauen) statt a1e („bei gleichem Anteil“): Der Kern baut die Randverteilung in
+ *  Aufgabe 1 und die erwarteten Häufigkeiten erst in Aufgabe 3; a1e nahm mit den übrigen als Maßstab einen anderen Weg vorweg. */
+export const KERN_FRAGEN = { a1: ['a1a', 'a1b', 'a1d'], a3: ['a3f', 'a3h', 'a3j'] };
+/** Fragen der Atlas-Seite, die der Lernpfad in einer Übung zeigt (Aufgaben-Abgleich 28.11.2026): a3i, der Satz zur Leitfrage, vor dem Bericht in Übung 3. */
+export const UEBUNG_FRAGEN = { u3: ['a3i'] };
+
+/** Aufgabe 1, Lernpfad: die ersten so vielen der 16 Befragten liegen beim Einsortieren schon in ihrer Zelle (Kursplan, Nachbesserung). */
+export const ANFASSEN_VORGELEGT = 8;
+
+/* ---------- Lernpfad, Auftrag 2 (29.11.2026): der Kern nach dem gebilligten Prototyp ----------
+   Vorlage docs/entwicklung/spezifikationen/2026-11-23-lernpfad-kapitel/prototyp/k05-kreuztabelle.html. Nur im Lernpfad; geprüft in
+   content.test.ts und sitzung05-zahlen.R. Alles am Beispiel der 16 Befragten (ANFASSEN_PERSONEN, ANFASSEN_TABELLE). */
+
+/** A1 Teil 1: die Antworten in eigenen Worten (Sprechblasen). Alle Personen sehen gleich aus; welche Zelle, verraten nur die Worte. */
+export const ANFASSEN_WORTE = {
+  wohnort: { Stadt: ['in der Stadt', 'Großstadt', 'Stadtmitte', 'in einer Stadt'], Land: ['auf dem Land', 'Dorf', 'ländlich'] },
+  auto: { ja: ['ja, jeden Tag', 'täglich', 'ja'], nein: ['nein', 'nur am Wochenende', 'selten', 'nie'], fehlt: ['keine Angabe'] },
+};
+/** Was Person i (ab 0) sagt: je Antwort eine der Formulierungen, reihum nach der Nummer. */
+export function anfassenWorte(i: number): { wohnort: string; auto: string } {
+  const p = ANFASSEN_PERSONEN[i], w = ANFASSEN_WORTE.wohnort[p.wohnort], a = ANFASSEN_WORTE.auto[p.auto ?? 'fehlt'];
+  return { wohnort: w[i % w.length], auto: a[i % a.length] };
+}
+/** Spaltenköpfe im Lernpfad wie im Prototyp (die Daten behalten nein/ja wie crosstab()). */
+export const ANFASSEN_SPALTEN: Record<'nein' | 'ja', string> = { nein: 'nicht täglich', ja: 'täglich' };
+
+/** Eine Zahl in der Tabelle mit Rändern: [Zeile, Spalte] wie in ANFASSEN_TABELLE, 'Total' ist der Rand (rechts die Zeilen-, unten die Spaltensummen). */
+export type RandZiel = [string, string];
+/**
+ * A1 Teil 3 „Zeile, Spalte, Zelle“: vier Fragen an die Tabelle mit Rand, beantwortet durch Antippen einer Zahl (Wortlaut des Prototyps).
+ * `falsch`: Rückmeldung, wenn eine andere Zahl angetippt ist; sie nennt keine Zahl.
+ */
+export const ANFASSEN_RAND: { frage: string; ziel: RandZiel; was: string; falsch: string }[] = [
+  { frage: 'Wo stehen die Menschen, die auf dem Land wohnen und täglich Auto fahren?', ziel: ['Land', 'ja'], was: 'die Zelle Land und täglich',
+    falsch: 'Frage 1 fragt nach einer Kombination: auf dem Land wohnen und täglich fahren, beides zugleich.' },
+  { frage: 'Wo steht, wie viele in der Stadt wohnen?', ziel: ['Stadt', 'Total'], was: 'der Rand der Zeile Stadt',
+    falsch: 'Frage 2 fragt nach allen in der Stadt, ob sie täglich fahren oder nicht.' },
+  { frage: 'Wo steht, wie viele täglich Auto fahren?', ziel: ['Total', 'ja'], was: 'der Rand der Spalte täglich',
+    falsch: 'Frage 3 fragt nach allen, die täglich fahren, in der Stadt und auf dem Land.' },
+  { frage: 'Wo steht, wie viele insgesamt in der Tabelle stehen?', ziel: ['Total', 'Total'], was: 'unten rechts N, alle in der Tabelle',
+    falsch: 'Frage 4 fragt nach allen in der Tabelle: Stadt und Land, täglich und nicht täglich zusammen.' },
+];
+
+/** A1 Teil 4 „Darf man die Zellen vergleichen?“ (Wortlaut des Prototyps). */
+export const ANFASSEN_VERGLEICH = {
+  frage: 'Auf dem Land fahren 4 Menschen täglich Auto, in der Stadt 3. Was folgt daraus?',
+  optionen: [
+    ['anzahl', 'Auf dem Land fährt man häufiger täglich Auto: 4 ist mehr als 3.'],
+    ['gross', 'So noch nichts: Die Gruppen sind verschieden groß, 10 in der Stadt und 5 auf dem Land.'],
+    ['fehlt', 'So noch nichts: Person 12 fehlt in der Tabelle.'],
+  ] as [string, string][],
+  richtig: 'gross',
+  falsch: {
+    anzahl: '4 von wie vielen, 3 von wie vielen? Schau auf den Rand.',
+    fehlt: 'Person 12 fehlt zwar, aber das ändert am Vergleich wenig. Schau auf die Größe der Gruppen.',
+  } as Record<string, string>,
+};
+
+/** A2 Teil 1 „Die Zeilen-Brille“: Toleranz für die eingetragenen Prozent (30 und 80) in Prozentpunkten, wie im Prototyp. */
+export const ANFASSEN_ZEILEN_TOL = 0.6;
+/** A2 Teil 2 „Drei Brillen“: je Brille, was 100 % ist und was die Prozente dann sagen (Wortlaut des Prototyps). */
+export const ANFASSEN_BRILLEN: { basis: Basis; name: string; erklaert: string }[] = [
+  { basis: 'row', name: 'Zeilen-Brille', erklaert: 'Zeilen-Brille: Jede Zeile ist 100 % (eingerahmt am Rand). Die Prozente sagen: Wie verteilt sich jede Gruppe auf die Antworten?' },
+  { basis: 'col', name: 'Spalten-Brille', erklaert: 'Spalten-Brille: Jede Spalte ist 100 % (eingerahmt am Rand). Die Prozente sagen: Woher kommen die Menschen mit dieser Antwort?' },
+  { basis: 'total', name: 'Gesamt-Brille', erklaert: 'Gesamt-Brille: Alle 15 sind 100 % (eingerahmt unten rechts). Die Prozente sagen: Wie groß ist jede Kombination an allen?' },
+];
+/** A2 Teil 2: die Frage unter den Brillen; richtig ist die Gesamt-Brille. Rückmeldungen nennen die richtige Brille nicht. */
+export const ANFASSEN_BRILLE_FRAGE = {
+  frage: 'Mit welcher Brille steht in der Zelle „Land, täglich“ die Antwort auf: „Wie viel Prozent aller Befragten wohnen auf dem Land und fahren täglich?“',
+  zelle: [1, 1] as [number, number],
+  richtig: 'total' as Basis,
+  falsch: {
+    row: 'Mit der Zeilen-Brille ist nur die Zeile Land 100 %. Die Frage spricht über mehr Menschen.',
+    col: 'Mit der Spalten-Brille ist nur die Spalte täglich 100 %. Die Frage spricht über mehr Menschen.',
+  } as Record<string, string>,
+};
+/** A2 Teil 3 „Die richtige Brille für die Leitfrage“ (Wortlaut des Prototyps); richtig ist die Zeilen-Brille. */
+export const ANFASSEN_LEITBRILLE = {
+  frage: 'Die Leitfrage lautet: „Fahren Menschen auf dem Land häufiger täglich Auto als in der Stadt?“ Welche Brille brauchst du?',
+  optionen: [
+    ['row', 'Zeilen-Brille: jede Gruppe des Wohnorts ist 100 %'],
+    ['col', 'Spalten-Brille: jede Antwort ist 100 %'],
+    ['total', 'Gesamt-Brille: alle sind 100 %'],
+  ] as [Basis, string][],
+  richtig: 'row' as Basis,
+  falsch: {
+    col: 'Mit dieser Brille vergleichst du, woher die täglich Fahrenden kommen. Die Leitfrage vergleicht Stadt und Land.',
+    total: 'Mit dieser Brille hängt jede Zelle auch davon ab, wie groß die Gruppen sind. Die Leitfrage vergleicht Stadt und Land, jede für sich.',
+  } as Record<string, string>,
+};
+
+/** A3: die Tabelle mit den Rändern des Beispiels, wenn in „Stadt, täglich“ a steht: [[Stadt nicht, Stadt täglich], [Land nicht, Land täglich]]. */
+export function beispielMit(a: number): number[][] {
+  const m = margins(ANFASSEN_TABELLE), stadtNicht = m.rowSums[0] - a;
+  return [[stadtNicht, a], [m.colSums[0] - stadtNicht, m.colSums[1] - a]];
+}
+/** Erwartete Häufigkeiten einer Tabelle: Zeilensumme × Spaltensumme ÷ N. */
+export function erwartet(c: Cross): number[][] {
+  const m = margins(c);
+  return m.rowSums.map(r => m.colSums.map(s => r * s / m.n));
+}
+/** Chi-Quadrat: je Zelle der Beitrag (beobachtet − erwartet)² ÷ erwartet und die Summe. */
+export function chiQuadrat(beobachtet: number[][], e: number[][]): { teile: number[][]; chi: number } {
+  const teile = beobachtet.map((r, i) => r.map((x, j) => (x - e[i][j]) ** 2 / e[i][j]));
+  return { teile, chi: teile.flat().reduce((s, x) => s + x, 0) };
+}
+/** A3 „Wie sähe die Tabelle ohne Zusammenhang aus?“: Regler, Lösungen und Zahlen der vier Teile (sitzung05-zahlen.R, Abschnitt Auftrag 2). */
+export const A3_BEISPIEL = {
+  /** Teil 1: Regler „Stadt, täglich“ in Dritteln von 2 bis 7 (weniger oder mehr geht mit den Rändern nicht), 16 Stellen, Start bei 2;
+   *  richtig ist Stelle 8, also 2 + 8/3 = 4,67. */
+  stellen: 16, start: 0, richtig: 8,
+  /** Teil 1, häufige Verwechslung: alle Zellen gleich voll, 15 ÷ 4. */
+  gleichverteilt: 3.75,
+  /** Kleinster und größter möglicher Wert in „Stadt, täglich“ (Regler in Teil 1 und 3); am kleinsten ist Chi-Quadrat bei 5, am größten bei 2. */
+  von: 2, bis: 7, kleinste: 5, groesste: 2,
+  /** Chi-Quadrat der Tabelle des Beispiels (3 in der Stadt), wie im Text gerundet. */
+  chi: 3.35,
+  /** Teil 4: Geprüft wird erst ab so vielen gezogenen Zufallstabellen. */
+  mindestens: 200,
+  /** Teil 4: Anteil aller Zufallstabellen mit Chi-Quadrat mindestens 3,35 (Stadt täglich 2, 3 oder 7; hypergeometrisch 357 von 3.003). */
+  p: 0.119,
+  /** Teil 4: die richtige Antwort und die drei Wahlen (Wortlaut des Prototyps). */
+  wahlen: [['nie', 'Fast nie, weniger als 1 von 100.'], ['zehn', 'Etwa 10 bis 15 von 100.'], ['haelfte', 'Mehr als die Hälfte.']] as [string, string][],
+  richtigeWahl: 'zehn',
+};
+/**
+ * A3 Teil 4: eine Zufallstabelle aus einer Welt ohne Zusammenhang mit denselben Rändern. Die 7 täglich Fahrenden werden zufällig auf
+ * die 15 Befragten verteilt (ohne Zurücklegen, Stadt für Stadt); zurück kommt, wie viele davon in der Stadt wohnen. `rng` gibt Zahlen
+ * in [0, 1) (random aus src/tasks/kit/stats.ts; im Lernpfad ein neuer Startwert je Laden, in den Tests ein fester).
+ */
+export function zieheBeispieltabelle(rng: () => number): number {
+  const m = margins(ANFASSEN_TABELLE);
+  let offen = m.n, taeglich = m.colSums[1], a = 0;
+  for (let k = 0; k < m.rowSums[0]; k++) {
+    if (rng() < taeglich / offen) { a++; taeglich--; }
+    offen--;
+  }
+  return a;
+}
+
+/** Prüf dich selbst im Lernpfad: die sechs Fragen der Atlas-Seite und eine zum p-Wert (Aufgabe 3). */
+export const SELF_TEST_LERNPFAD = [...SELF_TEST, {
+  question: 'Ein Test meldet p = 0,03. Was heißt das?',
+  options: ['Gäbe es keinen Zusammenhang, käme ein mindestens so großer Unterschied in etwa 3 von 100 Stichproben vor.', 'Mit 97 % Wahrscheinlichkeit gibt es einen Zusammenhang.', 'Der Zusammenhang ist schwach.'],
+  answer: 0,
+  why: 'Der p-Wert rechnet in der Welt ohne Zusammenhang: wie oft dort ein mindestens so großer Unterschied herauskäme. Wie wahrscheinlich ein Zusammenhang ist und wie stark er ist, sagt er nicht (Aufgabe 3).',
+}];

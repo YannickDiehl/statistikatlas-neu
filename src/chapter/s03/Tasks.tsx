@@ -49,7 +49,7 @@ const Calculator = () => <Known session={1} what="R als Taschenrechner" />;
 export function Task1() {
   return <TaskBlock id="a1" n={1} title="Wie geht es der Wirtschaft in einem Jahr?" required
     question="Erwarten die Befragten, dass es der Wirtschaft in Deutschland in einem Jahr besser oder schlechter geht?"
-    goal="Am Ende kannst du aus einer Häufigkeitstabelle ablesen, wie viele gültig geantwortet haben und wie viele Antworten fehlen, welche Erwartung am häufigsten ist (Modus) und wo die Mitte liegt (Median), und du hast einen Anteil mit R selbst zusammengezählt."
+    goal="Am Ende kannst du aus einer Häufigkeitstabelle ablesen, wie viele gültig geantwortet haben und wie viele Antworten fehlen, welche Erwartung am häufigsten ist (Modus) und wo die Mitte liegt (Median), und du hast zwei Kategorien zu einem Anteil zusammengefasst."
     foundationHref="#g1"
     basis={<a href="#g1">Grundlage 1, Die Häufigkeitstabelle</a>}>
     <p>Der ALLBUS 2023 fragt, wie die wirtschaftliche Lage in Deutschland in einem Jahr sein wird, verglichen mit heute. Antworten von 1 „wesentlich besser“ bis 5 „wesentlich schlechter“. Die Variable heißt ep04.</p>
@@ -110,7 +110,7 @@ export function Task2() {
 export function Task3() {
   return <TaskBlock id="a3" n={3} title="Wie lange dauert Arbeitslosigkeit?" required kind="interpret"
     question="Wie lange waren Menschen ohne Arbeit, und welche Zahl beschreibt das ehrlich?"
-    goal={<>Am Ende kannst du mit <code>describe()</code> Mittelwert, Median und N ablesen, sagen, wer in diesen Zahlen fehlt, und begründen, welche Zahl die typische Dauer besser beschreibt.</>}
+    goal="Am Ende kannst du Mittelwert, Median und N einer Variable ablesen, sagen, wer in diesen Zahlen fehlt, und begründen, welche Zahl die typische Dauer besser beschreibt."
     foundationHref="#g3"
     basis={<a href="#g3">Grundlage 3, Die Mitte: Modus, Median, Mittelwert</a>}>
     <p>Der ALLBUS fragt alle, die in Voll- oder Teilzeit berufstätig sind, ob sie in den letzten zehn Jahren arbeitslos waren. Wer ja sagt, wird gefragt, wie lange. Die Antwort steht in Wochen in der Variable dw19.</p>
@@ -140,7 +140,7 @@ export function Task3() {
 export function Task4() {
   return <TaskBlock id="a4" n={4} title="Wie viele liegen über dem Mittelwert?" required={false}
     question="Wie viele waren länger arbeitslos als im Mittel?"
-    goal="Am Ende kannst du mit Cum. % und dem Taschenrechner ausrechnen, wie viel Prozent über dem Mittelwert liegen, und sagen, was das über die Verteilung verrät."
+    goal="Am Ende kannst du mit Cum. % bestimmen, wie viel Prozent über dem Mittelwert liegen, und sagen, was das über die Verteilung verrät."
     foundationHref="#g4"
     basis={<a href="#g4">Grundlage 4, Liegt der Mittelwert in der Mitte?</a>}>
     <p>In <a href="#a3">Aufgabe 3</a> lag der Mittelwert der Arbeitslosigkeitsdauer bei 54,7 Wochen. Liegt die Hälfte darüber?</p>

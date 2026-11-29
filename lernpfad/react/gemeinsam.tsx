@@ -10,17 +10,18 @@ export const Leseart = ({ children }: { children: ReactNode }) => <div className
 
 export type Weg = [schritt: string, href: string, was: string, karte: string];
 
-/** Kopf eines Abschnitts: Frage der Aufgabe und der Weg durch ihre Schritte, jeder Schritt mit seiner Karte. */
-export function Abschnitt({ id, n, titel, frage, ziel, weg, children }: { id: string; n: number; titel: string; frage: string; ziel: string; weg: Weg[]; children: ReactNode }) {
+/** Kopf eines Abschnitts: Frage der Aufgabe und der Weg durch ihre Schritte, jeder Schritt mit seiner Karte.
+ *  Für eine Übung im Reiter „Übungsaufgaben“: `name` („Übung 2“), `marke` („Ü2“) und `href` („#a3“); sonst „Aufgabe n“, `#an`. */
+export function Abschnitt({ id, n, titel, frage, ziel, weg, children, name = `Aufgabe ${n}`, marke = String(n), href = `#a${n}` }: { id: string; n: number; titel: string; frage: string; ziel: string; weg: Weg[]; children: ReactNode; name?: string; marke?: string; href?: string }) {
   return <section className="grund-block v-abschnitt" id={id} aria-labelledby={`${id}-h`}>
     <div className="g-kopf">
-      <span className="st m c7" aria-hidden="true">{n}</span>
-      <div><div className="ueber">{`Verstehen zu Aufgabe ${n}`}</div><h4 id={`${id}-h`}>{titel}</h4></div>
-      <a className="zur" href={`#a${n}`}>{`Zur Aufgabe ${n} →`}</a>
+      <span className="st m c7" aria-hidden="true">{marke}</span>
+      <div><div className="ueber">{`Verstehen zu ${name}`}</div><h4 id={`${id}-h`}>{titel}</h4></div>
+      <a className="zur" href={href}>{`Zur ${name} →`}</a>
     </div>
     <p className="g-intro"><b>Die Frage der Aufgabe:</b> {frage} <b>Am Ende hast du</b> {ziel}</p>
-    <nav className="v-weg" aria-label={`Der Weg durch Aufgabe ${n}`}>
-      <p className="v-weg-titel">Der Weg durch die Aufgabe</p>
+    <nav className="v-weg" aria-label={`Der Weg durch ${name}`}>
+      <p className="v-weg-titel">{`Der Weg durch die ${name.startsWith('Übung') ? 'Übung' : 'Aufgabe'}`}</p>
       <ol>{weg.map(([schritt, href, was, karte]) => <li key={href + karte}>
         <a href={href} className="v-weg-schritt">{schritt}</a><span>{was}</span><a href={`#${karte}`} className="v-weg-karte">erklärt ↓</a>
       </li>)}</ol>

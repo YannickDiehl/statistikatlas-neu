@@ -1,5 +1,8 @@
 /* RStudio-Kürzel, übernommen aus src/chapter/workshop/editor.ts (applyKey) des Atlas.
-   Tab und Umschalt+Tab bleiben beim Browser, damit man Editoren per Tastatur verlassen kann. */
+   Tab und Umschalt+Tab bleiben beim Browser, damit man Editoren per Tastatur verlassen kann. Nur wenn vor dem Cursor ein Wort steht,
+   zeigt Tab Vorschläge (AC in hilfe.js); dann verlässt Escape und danach Tab das Feld (keine Tastaturfalle, WCAG 2.1.2).
+   Bildschirmleser: Strg+Alt (VoiceOver: Ctrl+Option; unter Windows auch AltGr für @, |, ~, [ ]) lassen wir ganz in Ruhe.
+   NVDA und JAWS nutzen Einfügen bzw. Feststelltaste, die hier nichts auslösen. */
 'use strict';
 const Tasten = (() => {
   const replace = (e, text, back = 0) => { const pos = e.start + text.length - back; return { text: e.text.slice(0, e.start) + text + e.text.slice(e.end), start: pos, end: pos }; };
@@ -87,8 +90,8 @@ const Tasten = (() => {
     return true;
   }
   const rueckgaengig = ta => schritt(ta, true), wiederholen = ta => schritt(ta, false);
-  /** Hängt die Kürzel an ein Textfeld. `ausfuehren` läuft bei Strg/Cmd+Enter. */
-  function an(ta, ausfuehren, { konsole = false } = {}) {
+  /** Hängt die Kürzel an ein Textfeld. `ausfuehren` läuft bei Strg/Cmd+Enter, `ausgabe` bei Alt+Umschalt+O (springt zur Ausgabe). */
+  function an(ta, ausfuehren, { konsole = false, ausgabe = null } = {}) {
     if (typeof AC !== "undefined") AC.an(ta);
     ['focus', 'pointerdown', 'input'].forEach(t => ta.addEventListener(t, () => { Tasten.aktiv = ta; }));
     // Eingaben des Browsers (Tippen, Einfügen, Löschen, Diktat) in den eigenen Verlauf; Undo-Geste und Menü des Browsers umleiten.
@@ -100,6 +103,8 @@ const Tasten = (() => {
     ta.addEventListener('keydown', ev => {
       Tasten.aktiv = ta;
       if (ev.isComposing) return;
+      if (ev.ctrlKey && ev.altKey) return; // VoiceOver-Kürzel bzw. AltGr: nie abfangen
+      if (ausgabe && ev.altKey && ev.shiftKey && !ev.ctrlKey && !ev.metaKey && ev.code === 'KeyO') { ev.preventDefault(); ausgabe(); return; }
       if ((ev.ctrlKey || ev.metaKey) && ev.key === 'Enter') { ev.preventDefault(); ausfuehren(); return; }
       const z = ev.key.toLowerCase();
       if ((ev.ctrlKey || ev.metaKey) && !ev.altKey && (z === 'z' || (z === 'y' && ev.ctrlKey && !ev.shiftKey))) { ev.preventDefault(); schritt(ta, z === 'z' && !ev.shiftKey); return; }
@@ -125,24 +130,37 @@ const Tasten = (() => {
     const ta = Tasten.aktiv; if (!ta || !document.body.contains(ta)) return;
     ta.focus(); const n = applyKey({ text: ta.value, start: ta.selectionStart, end: ta.selectionEnd }, { key: 'Enter', ctrl: false, meta: false, shift: false, alt: false }); if (n) put(ta, n);
   }
-  /** Einfüge-Leiste als HTML; Knöpfe nehmen den Fokus nicht weg (pointerdown). */
-  const leiste = label => `<div class="einfuegen" role="group" aria-label="${label}">
+  /** Einfüge-Leiste als HTML; Knöpfe nehmen den Fokus nicht weg (pointerdown).
+      Barrierefreiheit Stufe 4: eine Werkzeugleiste (role=toolbar) mit nur einem Tabstopp; Pfeil links/rechts, Pos1 und Ende wählen den
+      Knopf. Die Namen sagen, was eingefügt wird (aus „%>%“ würde sonst „Prozent größer Prozent“), und enthalten den sichtbaren Text. */
+  const leiste = label => `<div class="einfuegen" role="toolbar" aria-label="${label}">
     <button type="button" data-ins="↶" class="ins-undo" title="Rückgängig: Strg/Cmd+Z" aria-label="Rückgängig">↶</button>
-    <button type="button" data-ins="↷" class="ins-undo" title="Wiederholen: Strg/Cmd+Umschalt+Z" aria-label="Wiederholen">↷</button>
-    <button type="button" data-ins=" %>% " title="Pipe: Strg/Cmd+Umschalt+M">%&gt;%</button>
-    <button type="button" data-ins=" <- " title="Zuweisung: Alt+Minus">&lt;-</button>
-    <button type="button" data-ins="()" data-back="1">( )</button>
-    <button type="button" data-ins='""' data-back="1">" "</button>
-    <button type="button" data-ins=" + ">+</button>
-    <button type="button" data-ins=" == ">==</button>
-    <button type="button" data-ins="⏎" title="Neue Zeile mit Einzug">⏎ Zeile</button>
-    <button type="button" data-ins="#" title="Kommentar an/aus: Strg/Cmd+Umschalt+C"># an/aus</button>
-    <button type="button" data-ins="⇥" title="Vorschläge: Tab">⇥ Vorschläge</button>
+    <button type="button" data-ins="↷" class="ins-undo" title="Wiederholen: Strg/Cmd+Umschalt+Z" aria-label="Wiederholen" tabindex="-1">↷</button>
+    <button type="button" data-ins=" %>% " title="Pipe: Strg/Cmd+Umschalt+M" aria-label="Pipe %>%" tabindex="-1">%&gt;%</button>
+    <button type="button" data-ins=" <- " title="Zuweisung: Alt+Minus" aria-label="Zuweisungspfeil <-" tabindex="-1">&lt;-</button>
+    <button type="button" data-ins="()" data-back="1" aria-label="Klammern ( )" tabindex="-1">( )</button>
+    <button type="button" data-ins='""' data-back="1" aria-label='Anführungszeichen " "' tabindex="-1">" "</button>
+    <button type="button" data-ins=" + " aria-label="Plus +" tabindex="-1">+</button>
+    <button type="button" data-ins=" == " aria-label="Gleich == (Vergleich)" tabindex="-1">==</button>
+    <button type="button" data-ins="⏎" title="Neue Zeile mit Einzug" aria-label="Neue Zeile mit Einzug" tabindex="-1">⏎ Zeile</button>
+    <button type="button" data-ins="#" title="Kommentar an/aus: Strg/Cmd+Umschalt+C" aria-label="Kommentar # an/aus" tabindex="-1"># an/aus</button>
+    <button type="button" data-ins="⇥" title="Vorschläge: Tab" aria-label="Vorschläge zeigen" tabindex="-1">⇥ Vorschläge</button>
   </div>`;
   document.addEventListener('pointerdown', e => { if (e.target.closest('.einfuegen button')) e.preventDefault(); });
+  // Werkzeugleiste: Pfeiltasten wandern, der gewählte Knopf ist der einzige Tabstopp (roving tabindex).
+  document.addEventListener('keydown', e => {
+    const b = e.target.closest?.('.einfuegen[role=toolbar] button'); if (!b || e.ctrlKey || e.metaKey || e.altKey) return;
+    const alle = [...b.parentElement.querySelectorAll('button')], i = alle.indexOf(b);
+    const z = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: alle.length - 1 }[e.key]; if (z === undefined) return;
+    e.preventDefault(); const n = alle[(z + alle.length) % alle.length];
+    alle.forEach(x => { x.tabIndex = x === n ? 0 : -1; }); n.focus();
+  });
   document.addEventListener('click', e => {
     const b = e.target.closest('.einfuegen button'); if (!b) return;
     const ins = b.dataset.ins;
+    b.parentElement.querySelectorAll('button').forEach(x => { x.tabIndex = x === b ? 0 : -1; });
+    // Ohne zuletzt benutztes Code-Feld tut die Leiste nichts: das ansagen statt still zu bleiben.
+    if (!Tasten.aktiv || !document.body.contains(Tasten.aktiv)) { if (typeof Ansage !== 'undefined') Ansage.sag('Erst in ein Code-Feld gehen; die Leiste fügt dort an der Schreibmarke ein.'); return; }
     if (ins === '↶' || ins === '↷') schritt(Tasten.aktiv, ins === '↶');
     else if (ins === '#') kommentar(); else if (ins === '⏎') enter(); else if (ins === '⇥') { const ta = Tasten.aktiv; if (ta && document.body.contains(ta)) { ta.focus(); AC.zeigen(ta, true); } } else einfuegen(ins, +(b.dataset.back || 0));
   });

@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{{NR}} · {{TITEL}} – Statistikatlas</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:ital,wght@0,400;0,600;0,700;0,800;1,400&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
@@ -11,10 +11,11 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='13' y='5' width='13' height='10' rx='3' fill='%23F0A27E' stroke='%231E2D3C' stroke-width='3.5'/%3E%3Crect x='38' y='5' width='13' height='10' rx='3' fill='%23F0A27E' stroke='%231E2D3C' stroke-width='3.5'/%3E%3Crect x='4' y='13' width='56' height='46' rx='11' fill='%23FFD2BC' stroke='%231E2D3C' stroke-width='4'/%3E%3Ccircle cx='16' cy='42' r='4' fill='%23F4A3B4'/%3E%3Ccircle cx='48' cy='42' r='4' fill='%23F4A3B4'/%3E%3Ccircle cx='23' cy='33' r='4.5' fill='%231E2D3C'/%3E%3Ccircle cx='41' cy='33' r='4.5' fill='%231E2D3C'/%3E%3Cpath d='M25 43q7 6 14 0' fill='none' stroke='%231E2D3C' stroke-width='3.5' stroke-linecap='round'/%3E%3C/svg%3E">
 </head>
 <body>
+<div class="sprunglinks"><a class="sprung" href="#inhalt">Zum Inhalt</a><a class="sprung" href="#arbeitsplatz" data-sprung="journal">Zum Lernjournal</a></div>
 <header class="app-kopf">
   <button type="button" class="kap-menue" id="kap-menue" aria-expanded="false" aria-controls="sitzungen"><span aria-hidden="true">☰</span> Kapitel</button>
   <a class="marke" href="../../">Statistikatlas<span>.</span></a>
-  <nav class="app-reiter" aria-label="Ansicht"><a aria-current="page" href="./">Lernpfad</a><a href="../../?ansicht=karte">Freie Karte</a></nav>
+  <nav class="app-reiter" aria-label="Ansicht"><a aria-current="page" href="./">Lernpfad</a><a href="../../?ansicht=karte">Freie Karte<span class="sr-only"> (für Screenreader noch nicht angepasst)</span></a></nav>
 </header>
 
 <div class="kap-schleier" id="kap-schleier" hidden></div>
@@ -26,7 +27,7 @@
     </ol>
   </nav>
 
-  <main id="inhalt" class="kapitel">
+  <main id="inhalt" class="kapitel" tabindex="-1">
     <div class="kopf">
       <span class="st l c{{NR}}" aria-hidden="true">{{NR}}</span>
       <div>
@@ -36,9 +37,10 @@
       </div>
     </div>
 
-    <div class="mini-fortschritt" id="mini-fortschritt" aria-hidden="true"></div>
+    <div class="mini-fortschritt" id="mini-fortschritt"></div>
     <div class="reiter" role="tablist" aria-label="Teile des Kapitels">
       <button role="tab" id="tab-aufgaben" aria-controls="p-aufgaben" aria-selected="true">Aufgaben</button>
+      <button role="tab" id="tab-uebungen" aria-controls="p-uebungen" aria-selected="false" tabindex="-1" hidden><span class="r-breit">Übungsaufgaben</span><span class="r-schmal">Übungen</span></button>
       <button role="tab" id="tab-verstehen" aria-controls="p-verstehen" aria-selected="false" tabindex="-1">Verstehen</button>
       <button role="tab" id="tab-mitnehmen" aria-controls="p-mitnehmen" aria-selected="false" tabindex="-1">Mitnehmen</button>
     </div>
@@ -52,7 +54,7 @@
         <p class="klein">Schon bekannt: {{BEKANNT}}</p>
       </details>
       <div id="datei-hinweis" class="datei-hinweis" hidden>
-        <span>Für das Lernjournal und die Konsole brauchst du deine ALLBUS-Datei. Sie bleibt auf deinem Rechner.</span>
+        <span id="datei-text">Für das Lernjournal und die Konsole brauchst du deine ALLBUS-Datei. Sie bleibt auf deinem Rechner.</span>
         <button type="button" class="knopf klein-knopf" data-datei>ALLBUS-Datei wählen</button>
       </div>
       <div class="modus-reihe"><span class="modus-label" id="modus-l">Code-Blöcke:</span><div class="j-modus" role="group" aria-labelledby="modus-l"><button type="button" data-vorlage="mit" aria-pressed="true">Mit Vorlagen</button><button type="button" data-vorlage="selbst" aria-pressed="false">Erst selbst versuchen</button></div></div>
@@ -60,6 +62,10 @@
       <div id="aufgaben"></div>
     </section>
 
+    <section role="tabpanel" id="p-uebungen" aria-labelledby="tab-uebungen" hidden>
+      <p class="so-gehts uebung-intro">Zum Üben daheim: Diese Aufgaben bauen auf den Aufgaben der Sitzung auf und funktionieren wie dort.</p>
+      <div id="uebungen"></div>
+    </section>
     <section role="tabpanel" id="p-verstehen" aria-labelledby="tab-verstehen" hidden></section>
     <section role="tabpanel" id="p-mitnehmen" aria-labelledby="tab-mitnehmen" hidden></section>
   </main>
@@ -75,12 +81,14 @@
 <button type="button" id="ap-auf" class="ap-auf" aria-expanded="false" aria-controls="arbeitsplatz"><span aria-hidden="true">▤</span> Lernjournal und Konsole <span id="ap-zahl" class="ap-zahl"></span></button>
 
 <div class="ap-schleier" id="ap-schleier" hidden aria-hidden="true"></div>
-<aside id="arbeitsplatz" class="arbeitsplatz" aria-label="Arbeitsplatz" hidden>
-  <div class="ap-griff" aria-hidden="true" title="Breite ziehen"></div>
+<aside id="arbeitsplatz" class="arbeitsplatz" aria-label="Lernjournal und Konsole" hidden>
+  <p id="editor-hilfe" class="sr-only" hidden>Strg+Enter, auf dem Mac Cmd+Enter, führt den Block aus. Tab zeigt Vorschläge, Pfeiltasten wählen, Enter übernimmt. Escape und danach Tab verlässt das Feld. Alt+Umschalt+O springt zur Ausgabe. F1 zeigt die Hilfe zur Funktion am Cursor.</p>
+  <p id="konsole-hilfe" class="sr-only" hidden>Escape und danach Tab verlässt das Feld. Alt+Umschalt+O springt zur letzten Ausgabe.</p>
+  <div class="ap-griff" id="ap-griff" role="separator" aria-orientation="vertical" tabindex="0" aria-label="Breite von Lernjournal und Konsole ändern" aria-valuemin="380" aria-valuemax="2000" aria-valuenow="600" title="Breite ziehen (oder Pfeiltasten links und rechts)"></div>
   <button type="button" class="ap-lasche" id="ap-lasche" aria-label="Journal zur Seite schieben, Aufgabe ansehen" title="Zur Seite schieben (oder ziehen)"><span aria-hidden="true">›</span></button>
   <section class="journal" aria-labelledby="j-titel">
     <div class="j-kopf">
-      <h2 id="j-titel">Mein Lernjournal <code>sitzung{{NR}}.qmd</code></h2>
+      <h2 id="j-titel" tabindex="-1">Mein Lernjournal <code>sitzung{{NR}}.qmd</code></h2>
       <div class="j-modus" role="group" aria-label="Ansicht des Journals">
         <button type="button" aria-pressed="true" data-modus="bearbeiten">Bearbeiten</button><button type="button" aria-pressed="false" data-modus="vorschau">Vorschau</button>
       </div>
@@ -92,43 +100,9 @@
           <button type="button" class="klein-knopf" id="j-html">↓ HTML mit Grafiken</button>
         </div>
       </details>
-      <button type="button" id="ap-zurueck" class="ap-zurueck">← Zur Aufgabe</button>
+      <button type="button" id="ap-zurueck" class="ap-zurueck">← Zur Aufgabe <span class="sr-only">(schließt Lernjournal und Konsole)</span></button>
       <button type="button" id="ap-zu" class="ap-zu" aria-label="Arbeitsplatz schließen">✕</button>
     </div>
-    <section class="ap-jetzt auftrag" id="ap-jetzt" aria-label="Aktueller Arbeitsauftrag">
-      <div class="af-kopf">
-        <button type="button" class="af-pfeil" id="af-zurueck" aria-label="Voriger Schritt">‹</button>
-        <button type="button" class="af-titel" id="af-titel" aria-expanded="false" aria-controls="af-inhalt"></button>
-        <button type="button" class="af-pfeil" id="af-vor" aria-label="Nächster Schritt">›</button>
-      </div>
-      <div class="af-inhalt" id="af-inhalt"></div>
-      <button type="button" class="af-mehr" id="af-mehr" aria-controls="af-inhalt" aria-expanded="false"></button>
-    </section>
-    <section class="j-env rs-env" aria-label="Environment und History">
-      <div class="rs-tabs" role="tablist" aria-label="Environment-Bereich">
-        <button role="tab" id="envt-env" aria-controls="envp-env" aria-selected="true">Environment</button>
-        <button role="tab" id="envt-hist" aria-controls="envp-hist" aria-selected="false" tabindex="-1">History</button>
-        <span class="env-zahl" id="env-zahl" aria-live="polite"></span>
-        <button type="button" class="env-klapp" id="env-klapp" aria-expanded="true" title="Environment ein- oder ausklappen">▾</button>
-      </div>
-      <div role="tabpanel" id="envp-env" aria-labelledby="envt-env">
-        <div class="rs-leiste">
-          <button type="button" class="rs-ikon" id="env-besen" title="Alle Objekte entfernen (wie der Besen in RStudio)" aria-label="Environment leeren"></button>
-          <span class="rs-trenn"></span>
-          <span class="rs-drop" title="Sprache">R ▾</span>
-          <span class="rs-drop" title="Umgebung">Global Environment ▾</span>
-          <span class="rs-platz"></span>
-          <div class="rs-ansicht" role="group" aria-label="Ansicht"><button type="button" data-env-ansicht="list" aria-pressed="true">List</button><button type="button" data-env-ansicht="grid" aria-pressed="false">Grid</button></div>
-          <button type="button" class="rs-ikon" id="env-neu" title="Aktualisieren" aria-label="Environment aktualisieren"></button>
-          <input type="search" id="env-such" class="rs-such" placeholder="🔍" aria-label="Objekte suchen" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false">
-        </div>
-        <div id="env-body" class="rs-body"><p class="rs-leer">Environment is empty</p></div>
-      </div>
-      <div role="tabpanel" id="envp-hist" aria-labelledby="envt-hist" hidden>
-        <div id="hist-body" class="rs-body rs-histbox"></div>
-      </div>
-    </section>
-    <div class="zieh zieh-env" id="zieh-env" role="separator" aria-orientation="horizontal" tabindex="0" aria-label="Höhe des Environments ändern" title="Ziehen: Environment größer oder kleiner"><span></span></div>
     <div class="j-werkzeug"><div id="j-einfuegen"></div>
       <details class="kuerzel"><summary>Tastenkürzel</summary><ul>
         <li><kbd>Strg</kbd>/<kbd>Cmd</kbd>+<kbd>Enter</kbd> Block ausführen</li>
@@ -139,65 +113,90 @@
         <li><kbd>Strg</kbd>/<kbd>Cmd</kbd>+<kbd>Umschalt</kbd>+<kbd>C</kbd> Kommentar an/aus</li>
         <li>Fängt der Browser ein Kürzel ab (etwa Strg+Umschalt+M in Firefox): Die Knöpfe in der Leiste tun dasselbe. Mac: F1 mit <kbd>fn</kbd>.</li>
         <li><kbd>Tab</kbd> Vorschläge: Funktionen, Variablen mit ihrer Frage, eigene Objekte; in einer Klammer die Argumente. <kbd>↑</kbd><kbd>↓</kbd> wählen, <kbd>Enter</kbd> übernehmen</li>
+        <li><kbd>Esc</kbd>, dann <kbd>Tab</kbd> verlässt das Code-Feld</li>
+        <li><kbd>Alt</kbd>+<kbd>Umschalt</kbd>+<kbd>O</kbd> springt zur Ausgabe des Blocks</li>
         <li><kbd>F1</kbd> Hilfe zur Funktion am Cursor</li>
         <li>Konsole: <kbd>Enter</kbd> führt aus, wenn der Befehl fertig ist; sonst neue Zeile. <kbd>↑</kbd> holt frühere Befehle.</li>
       </ul></details></div>
     <div id="j-inhalt" class="j-inhalt"></div>
   </section>
-  <section class="unten" aria-label="Konsole und Environment">
-    <div class="zieh zieh-unten" id="zieh-unten" role="separator" aria-orientation="horizontal" tabindex="0" aria-label="Höhe von Konsole, Plots und Help ändern" title="Ziehen: Konsole größer oder kleiner"><span></span></div>
-    <div class="k-reiter" role="tablist" aria-label="Unterer Bereich">
-      <button role="tab" id="kt-konsole" aria-controls="kp-konsole" aria-selected="true">Konsole</button>
-      <button role="tab" id="kt-plots" aria-controls="kp-plots" aria-selected="false" tabindex="-1">Plots <span id="plot-zahl"></span></button>
-      <button role="tab" id="kt-hilfe" aria-controls="kp-hilfe" aria-selected="false" tabindex="-1">Help</button>
-      <span id="r-status" class="r-status">R ist noch nicht gestartet</span>
-      <button type="button" id="unten-klapp" class="unten-klapp" aria-expanded="true" aria-controls="kp-konsole" title="Unteren Bereich ein- oder ausklappen">▾</button>
+  <section class="unten" aria-label="Konsole, Environment, History, Plots und Help">
+    <div class="zieh zieh-unten" id="zieh-unten" role="separator" aria-orientation="horizontal" tabindex="0" aria-label="Höhe des unteren Bereichs ändern" aria-valuemin="90" aria-valuemax="2000" aria-valuenow="300" title="Ziehen: unteren Bereich größer oder kleiner"><span></span></div>
+    <div class="k-kopf">
+      <div class="k-reiter" role="tablist" aria-label="Unterer Bereich">
+        <button role="tab" id="kt-konsole" aria-controls="kp-konsole" aria-selected="true">Konsole</button>
+        <button role="tab" id="kt-env" aria-controls="kp-env" aria-selected="false" tabindex="-1">Environment <span id="env-zahl" class="k-zahl"></span></button>
+        <button role="tab" id="kt-hist" aria-controls="kp-hist" aria-selected="false" tabindex="-1">History</button>
+        <button role="tab" id="kt-plots" aria-controls="kp-plots" aria-selected="false" tabindex="-1">Plots <span id="plot-zahl" class="k-zahl"></span></button>
+        <button role="tab" id="kt-hilfe" aria-controls="kp-hilfe" aria-selected="false" tabindex="-1">Help</button>
+      </div>
+      <span id="r-status" class="r-status" role="status">R ist noch nicht gestartet</span>
+      <button type="button" id="unten-klapp" class="unten-klapp" aria-label="Unterer Bereich" aria-expanded="true" aria-controls="kp-konsole kp-env kp-hist kp-plots kp-hilfe" title="Unteren Bereich ein- oder ausklappen">▾</button>
     </div>
     <div role="tabpanel" id="kp-konsole" aria-labelledby="kt-konsole" class="k-konsole">
-      <div id="k-log" class="k-log" role="log" aria-live="polite" aria-label="Ausgabe der Konsole"></div>
+      <div id="k-log" class="k-log" role="region" tabindex="0" aria-label="Ausgabe der Konsole"></div>
       <div id="k-einfuegen"></div>
       <div class="k-eingabe">
         <span class="prompt" aria-hidden="true">&gt;</span>
-        <textarea id="k-text" rows="1" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" aria-label="R-Befehl. Enter führt aus, Umschalt+Enter macht eine neue Zeile, Pfeil hoch holt frühere Befehle."></textarea>
+        <textarea id="k-text" rows="1" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" aria-label="R-Befehl. Enter führt aus, Umschalt+Enter macht eine neue Zeile, Pfeil hoch holt frühere Befehle." aria-describedby="konsole-hilfe"></textarea>
         <button type="button" id="k-los" class="knopf run">Ausführen</button>
       </div>
+    </div>
+    <div role="tabpanel" id="kp-env" aria-labelledby="kt-env" class="k-env" hidden>
+      <div class="rs-leiste">
+        <button type="button" class="rs-ikon" id="env-besen" title="Alle Objekte entfernen (wie der Besen in RStudio)" aria-label="Environment leeren"></button>
+        <span class="rs-trenn"></span>
+        <span class="rs-drop" title="Sprache" aria-hidden="true">R ▾</span>
+        <span class="rs-drop" title="Umgebung" aria-hidden="true">Global Environment ▾</span>
+        <span class="rs-platz"></span>
+        <div class="rs-ansicht" role="group" aria-label="Ansicht"><button type="button" data-env-ansicht="list" aria-pressed="true">List</button><button type="button" data-env-ansicht="grid" aria-pressed="false">Grid</button></div>
+        <button type="button" class="rs-ikon" id="env-neu" title="Aktualisieren" aria-label="Environment aktualisieren"></button>
+        <input type="search" id="env-such" class="rs-such" placeholder="🔍" aria-label="Objekte suchen" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false">
+      </div>
+      <div id="env-body" class="rs-body"><p class="rs-leer">Environment is empty</p></div>
+    </div>
+    <div role="tabpanel" id="kp-hist" aria-labelledby="kt-hist" class="k-hist" hidden>
+      <div id="hist-body" class="rs-body rs-histbox"></div>
     </div>
     <div role="tabpanel" id="kp-plots" aria-labelledby="kt-plots" class="k-plots" hidden>
       <p class="leer" id="plot-leer">Grafiken aus der Konsole erscheinen hier. Grafiken aus dem Journal stehen direkt unter ihrem Code.</p>
       <canvas id="plot-bild" hidden></canvas>
       <div class="plot-nav" hidden id="plot-nav"><button type="button" class="knopf klein-knopf" id="plot-zurueck">← früher</button><span id="plot-nr"></span><button type="button" class="knopf klein-knopf" id="plot-vor">später →</button></div>
+      <div id="plot-tabelle" class="plot-tabelle"></div>
     </div>
     <div role="tabpanel" id="kp-hilfe" aria-labelledby="kt-hilfe" class="k-hilfe" hidden>
       <div class="h-leiste">
         <button type="button" class="klein-knopf" id="h-zurueck" disabled aria-label="Zurück">←</button>
         <button type="button" class="klein-knopf" id="h-home">Pakete</button>
         <input type="search" id="h-such" placeholder="Hilfe suchen: frequency, drop_na, geom_bar …" aria-label="Hilfe suchen" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false">
-        <button type="button" class="klein-knopf" id="h-gross" aria-pressed="false">⤢ größer</button>
+        <button type="button" class="klein-knopf" id="h-gross">⤢ größer</button>
       </div>
       <div id="h-inhalt" class="h-inhalt"><p class="leer">Die Hilfe erscheint, sobald R gestartet ist.</p></div>
     </div>
   </section>
 </aside>
 
+<p id="ansage" class="sr-only" aria-live="polite" aria-atomic="true"></p>
 <input type="file" id="datei" accept=".sav" hidden>
 <script>window.KMETA = {{META}};</script>
 <script src="../begriffe.js?v={{V}}"></script>
 <script src="daten.js?v={{V}}"></script>
 <script src="kapitel.js?v={{V}}"></script>
 <div id="ac" class="ac" hidden></div>
-<section id="viewer" class="viewer" hidden aria-labelledby="viewer-titel">
+<section id="viewer" class="viewer" hidden role="dialog" aria-label="Datenansicht">
   <div class="viewer-kopf"><span class="viewer-reiter"><b id="viewer-titel"></b></span><button type="button" class="zu" aria-label="Datenansicht schließen">✕</button></div>
   <div class="viewer-leiste">
     <span id="viewer-info"></span><span class="rs-platz"></span>
     <button type="button" class="klein-knopf" id="viewer-rzurueck">← 100 Zeilen</button><button type="button" class="klein-knopf" id="viewer-rvor">100 Zeilen →</button>
-    <button type="button" class="klein-knopf" id="viewer-czurueck">‹</button><span id="viewer-cols"></span><button type="button" class="klein-knopf" id="viewer-cvor">›</button>
+    <button type="button" class="klein-knopf" id="viewer-czurueck" aria-label="Vorherige Spalten">‹</button><span id="viewer-cols"></span><button type="button" class="klein-knopf" id="viewer-cvor" aria-label="Nächste Spalten">›</button>
   </div>
-  <div id="viewer-tab" class="viewer-tab" tabindex="0"></div>
+  <div id="viewer-tab" class="viewer-tab" tabindex="0" role="region" aria-label="Daten, scrollbar"></div>
 </section>
 <script src="../engine/begriffe.js?v={{V}}"></script>
 <script src="../engine/hilfe.js?v={{V}}"></script>
 <script src="../engine/tasten.js?v={{V}}"></script>
 <script src="../engine/umgebung.js?v={{V}}"></script>
+<script src="../engine/grafik.js?v={{V}}"></script>
 <script src="../engine/engine.js?v={{V}}"></script>
 <script src="verstehen.js?v={{V}}"></script>
 </body>

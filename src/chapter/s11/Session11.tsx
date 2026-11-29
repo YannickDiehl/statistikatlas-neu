@@ -1,4 +1,5 @@
-// Sitzung 11 „Logistische Regression“ als Kapitel (Spec §5, Variante B): Vorweg R lesen → Thema 1–4 je Grundlage und Aufgabe → Überblick → Mitnehmen.
+// Sitzung 11 „Logistische Regression“ als Kapitel (Spec §5, Variante B; „Verfahren zuerst“ 25.11.2026): Vorweg R lesen → Thema 1–4 je Grundlage und Aufgabe → Überblick → Mitnehmen.
+// Aufgabe 1 bringt die 0/1-Variable fertig mit; die Regel dazu führt Aufgabe 2 ein, wo das Modell sie braucht.
 import { workshopUrl } from '../../domain/curriculum';
 import { ChapterLayout, Part, type TocGroup } from '../blocks/ChapterLayout';
 import { TopicHeading } from '../blocks/Foundation';
@@ -25,7 +26,7 @@ const TAKE_AWAY = [
   <>Exp(B) vervielfacht die Chance, nicht die Wahrscheinlichkeit. Exp(B) = 3,77: je Einheit wird die Chance 3,77-mal so groß; (Exp(B) − 1) × 100 ist die Veränderung in Prozent.</>,
   <>In Prozentpunkten hängt ein Effekt vom Ausgangspunkt ab: in der Mitte der S-Kurve groß, nahe 0 oder 100 % klein. <code>predict(…, type = "response")</code> gibt Wahrscheinlichkeiten für Beispielpersonen, der AME einen Mittelwert in Prozentpunkten.</>,
   <>Güte: Trefferquote immer mit der Regel „alle bekommen die häufige Antwort“ vergleichen; −2LL mit dem Nullmodell (Omnibus-Test); Nagelkerke R² ist kein Anteil erklärter Varianz.</>,
-  <>In R: <code>logistic_regression(y ~ x1 + x2, weights = wghtpew)</code>, dann <code>summary()</code>, <code>predict()</code>, <code>marginal_effects()</code>. Jede Vorlage bildet ihre Variablen mit <code>rec()</code> in <code>mutate()</code> selbst.</>,
+  <>In R: <code>logistic_regression(&lt;AV&gt; ~ &lt;Prädiktor 1&gt; + &lt;Prädiktor 2&gt;, weights = wghtpew)</code>, dann <code>summary()</code>, <code>predict()</code>, <code>marginal_effects()</code>. Jede Vorlage bildet ihre Variablen mit <code>rec()</code> in <code>mutate()</code> selbst.</>,
 ];
 
 /** The whole session 11 chapter. Expects a `ChapterStateProvider` (sessionId 11) around it; LearningPath keeps the h2 title. */
@@ -39,13 +40,11 @@ export function Session11() {
       { href: '#ueberblick', title: 'Zum Schluss', note: 'Überblick, Wichtigstes, Selbsttest, Skript' },
     ]}
     goals={[
-      'erklären, warum man für eine Variable mit nur zwei Ausprägungen (0 und 1) keine Gerade nimmt, und eine Wahrscheinlichkeit in Odds (Chance) und einen Logit übersetzen und zurück',
-      'ein logistisches Modell gewichtet schätzen und in der Ausgabe B, Exp(B) und Sig. finden',
-      'Exp(B) in Alltagssprache deuten: ein Faktor für die Chance, nicht für die Wahrscheinlichkeit',
-      'vorhergesagte Wahrscheinlichkeiten für Beispielpersonen ausrechnen und erklären, warum derselbe Faktor je nach Ausgangspunkt verschieden viele Prozentpunkte bringt; den durchschnittlichen marginalen Effekt (AME) als Mittelwert lesen',
-      'die Güte eines Modells einschätzen: Trefferquote, −2LL und Omnibus-Test, Pseudo-R²',
-      'die Voraussetzungen nennen: richtig kodierte 0/1-Variable, genug Fälle in der selteneren Gruppe, Linearität im Logit, unabhängige Fälle, Gewichtung für Aussagen über Deutschland, keine Ursache aus Zusammenhang',
-      <><code>logistic_regression()</code>, <code>exp()</code>, <code>tibble()</code> mit <code>c()</code>, <code>predict(…, type = "response")</code> und <code>marginal_effects()</code> lesen und anpassen</>,
+      <><b>Verstehen:</b> an den Anteilen je Gruppe sehen, warum man für eine Variable mit nur zwei Ausprägungen (0 und 1) keine Gerade nimmt, und eine Wahrscheinlichkeit in Odds (Chance) und einen Logit übersetzen und zurück</>,
+      <><b>Verfahren:</b> eine logistische Regression gewichtet schätzen: die abhängige Variable als 0/1 festlegen, in der Ausgabe B, Exp(B) und Sig. finden und vorhergesagte Wahrscheinlichkeiten für Beispielpersonen ausrechnen</>,
+      <><b>Deuten und berichten:</b> Exp(B) als Faktor für die Chance deuten, nicht für die Wahrscheinlichkeit; erklären, warum derselbe Faktor je nach Ausgangspunkt verschieden viele Prozentpunkte bringt, und den durchschnittlichen marginalen Effekt (AME) als Mittelwert berichten</>,
+      <><b>Voraussetzungen und Grenzen:</b> die Güte einschätzen (Trefferquote gegen die Basisrate, −2LL und Omnibus-Test, Pseudo-R² ist kein Anteil erklärter Varianz) und die Voraussetzungen nennen: richtig kodierte 0/1-Variable, genug Fälle in der selteneren Gruppe, Linearität im Logit, unabhängige Fälle, Gewichtung, keine Ursache aus Zusammenhang</>,
+      <><b>Werkzeug in R:</b> <code>logistic_regression()</code> mit <code>summary()</code>, die 0/1-Variable mit <code>rec()</code> in <code>mutate()</code>, <code>exp()</code>, <code>tibble()</code> mit <code>c()</code>, <code>predict(…, type = "response")</code> und <code>marginal_effects()</code></>,
     ]}
     known={<>der Startblock und <code>lm30</code> mit seinem TNZ: FILTER (Sitzung 1), Ketten mit <code>%&gt;%</code> (Sitzung 4), neue Variablen mit <code>rec()</code> in <code>mutate()</code>, auch Umpolen mit <code>rules = "rev"</code>, und Kreuztabellen mit Zeilenprozent (Sitzung 5), Gewichten mit <code>weights = wghtpew</code> (Sitzung 6), <code>summary()</code>, Sig. und Konfidenzintervall (Sitzung 7), die lineare Regression mit Konstante, B und Vorhersage = Konstante + B × Wert (Sitzung 9), mehrere Prädiktoren mit <code>+</code> und „bei gleichem …“ (Sitzung 10).</>}
     howToExtra={['Jede Vorlage läuft für sich: Sie bildet die Variablen, die sie braucht, selbst. Steht im Kommentar „wie in Aufgabe 1“, kennst du diesen Teil schon.']}

@@ -1,4 +1,5 @@
-// Sitzung 1 „Einstieg“ als Kapitel (Spec §5, Variante B): Vorweg R lesen → Thema 1–4 je Grundlage und Aufgabe → Überblick → Mitnehmen.
+// Sitzung 1 „Einstieg“ als Kapitel (Spec §5, Variante B; „Verfahren zuerst“ 25.11.2026: Ziele und Aufgabentitel nennen den Inhalt, R ist Werkzeug):
+// Vorweg R lesen → Thema 1–4 je Grundlage und Aufgabe → Überblick → Mitnehmen.
 import { workshopUrl } from '../../domain/curriculum';
 import { ChapterLayout, Part, type TocGroup } from '../blocks/ChapterLayout';
 import { TopicHeading } from '../blocks/Foundation';
@@ -33,21 +34,18 @@ const TAKE_AWAY = [
 export function Session1() {
   return <ChapterLayout
     session={1}
-    lead="Wie kommt der ALLBUS in R, und wie findest du darin die Frage, die dich interessiert?"
+    lead="Wie kommst du an die Daten des ALLBUS, und wie findest du darin die Frage, die dich interessiert?"
     route={[
       { href: '#werkzeug', title: 'Vorweg: R lesen', note: 'Eine Zeile lesen, die Code-Werkstatt' },
       { href: '#thema1', title: 'Vier Themen', note: 'je erst die Grundlage, dann die Aufgabe; im Seminar direkt zur Aufgabe springen' },
       { href: '#ueberblick', title: 'Zum Schluss', note: 'Überblick, Wichtigstes, Selbsttest, Skript' },
     ]}
     goals={[
-      'in RStudio die vier Fenster unterscheiden: Wo schreibe ich Code, wo antwortet R, wo sehe ich meine Daten?',
-      'ein Projekt anlegen und die ALLBUS-Datei so ablegen, dass R sie findet',
-      <>den Startblock lesen und ausführen: Pakete laden, die Datei einlesen und unter dem Namen <code>allbus</code> ablegen</>,
-      <>eine Zeile R lesen: Objekt, Pfeil <code>&lt;-</code>, Funktion, Argumente, Text in Anführungszeichen</>,
-      <>mit <code>find_var()</code> Variablen suchen und erklären, warum „kein Treffer“ nicht „gibt es nicht“ heißt und ein Treffer noch nicht passen muss</>,
-      <>mit dem Codebuch (<code>codebook()</code>) und einem ersten Blick in <code>frequency()</code> lesen, was eine Variable misst: Variablenlabel, Codes, Wertelabels, fehlende Werte</>,
-      'sagen, wem eine Frage gestellt wurde und wie viele gültig geantwortet haben',
-      'eine Fehlermeldung lesen und die häufigsten Fehler selbst beheben',
+      <><b>Verstehen:</b> den ALLBUS als Datenmatrix lesen: Jede Zeile ist eine befragte Person (ein Fall), jede Spalte eine Variable, in jeder Zelle steht ein Wert</>,
+      <><b>Verfahren:</b> von einer eigenen Idee zur passenden Variable kommen: in Variablennamen und Variablenlabels suchen, anders suchen, wenn nichts kommt, und im Codebuch nachlesen, was die Codes und Wertelabels bedeuten</>,
+      <><b>Deuten und berichten:</b> entscheiden und begründen, ob eine Variable misst, was du meinst, und in einem Satz beschreiben, was gefragt wurde, wem die Frage gestellt wurde und wie viele gültig geantwortet haben</>,
+      <><b>Voraussetzungen und Grenzen:</b> wissen, dass „kein Treffer“ nicht „gibt es nicht“ heißt und ein Treffer noch nicht passt; fehlende Werte, auch weil eine Frage nicht gestellt wurde, von gültigen Antworten unterscheiden; die Zahlen sind ungewichtet und gelten zuerst für die Befragten</>,
+      <><b>Werkzeug in R:</b> RStudio mit Projekt und Startblock (<code>library()</code>, <code>read_spss()</code>), eine Zeile lesen (Objekt, <code>&lt;-</code>, Funktion, Argumente), <code>dim()</code>, <code>find_var()</code>, <code>frequency()</code>, <code>codebook()</code> und Fehlermeldungen lesen</>,
     ]}
     jumps={[1, 2, 3, 4].map(n => ({ href: `#a${n}`, label: `Aufgabe ${n}` }))}
     known={<>Variable, Fall und Wert aus Methoden Ia; im Sommer hast du 30 Blobs von Hand ausgezählt. R ist neu: Alles, was du hier brauchst, wird Schritt für Schritt eingeführt.</>}

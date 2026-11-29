@@ -87,13 +87,14 @@ test('jump bar: four separate links to the tasks, no „·“ anywhere in the ch
   assert.doesNotMatch(textOf(html), /\(fiktiv\)/);
 });
 
-test('head: guiding question, three signposts, seven goals, known items, fifth line and weighting note', () => {
+test('head: guiding question, three signposts, five goals (Verstehen … Werkzeug in R), known items, fifth line and weighting note', () => {
   const t = textOf(html);
   assert.match(t, /Wer geht wählen – und wie wahrscheinlich\?/);
   assert.equal([...html.matchAll(/<ul class="weg">[\s\S]*?<\/ul>/g)].length, 1);
   assert.equal([...(html.match(/<ul class="weg">[\s\S]*?<\/ul>/)?.[0] ?? '').matchAll(/<li>/g)].length, 3);
   const goals = html.match(/<section class="box-gruen" aria-labelledby="ziele-h">[\s\S]*?<\/ul>/)?.[0] ?? '';
-  assert.equal([...goals.matchAll(/<li>/g)].length, 7);
+  assert.equal([...goals.matchAll(/<li>/g)].length, 5);
+  assert.deepEqual([...goals.matchAll(/<li><b>([^<]*)<\/b>/g)].map(m => m[1]), ['Verstehen:', 'Verfahren:', 'Deuten und berichten:', 'Voraussetzungen und Grenzen:', 'Werkzeug in R:']);
   assert.match(t, /Schon bekannt und hier nur kurz erinnert: der Startblock und lm30 mit seinem TNZ: FILTER \(Sitzung 1\)/);
   assert.match(t, /Jede Vorlage läuft für sich: Sie bildet die Variablen, die sie braucht, selbst\./);
   const so = html.match(/<section class="so" aria-label="So arbeitest du mit dieser Seite">[\s\S]*?<\/section>/)?.[0] ?? '';
@@ -142,7 +143,7 @@ test('solvable without the graphics: a text route for every task and every numer
   const code = (k: string) => TEMPLATES[k].code;
   // Jede Zahl wird von einer Vorlage gedruckt, und der Aufgabentext sagt, was einzusetzen ist.
   const routes: Record<string, boolean> = {
-    a1b: /frequency\(waehlen, weights = wghtpew\)/.test(code('a1f')) && /Valid %|Spalte Valid/.test(QUESTIONS.a1[1].hint),
+    a1b: /frequency\(waehlen, weights = wghtpew\)/.test(code('a1f')) && /Valid %|Spalte Valid/.test(QUESTIONS.a1.find(q => q.id === 'a1b')!.hint),
     a1c: /crosstab\(pflicht, waehlen, percentages = "row"/.test(code('a1k')) && /row %/.test(text('a1')),
     a1d: /⟦78\.3⟧ - ⟦61\.4⟧/.test(code('a1r')) && /von „stimme eher zu“ zu „stimme voll zu“/.test(text('a1')),
     a1f: /⟦61\.4⟧ \/ ⟦38\.6⟧/.test(code('a1c')) && /Tausch die Zahlen gegen die Zeile „stimme voll zu“/.test(text('a1')),

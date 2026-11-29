@@ -1,4 +1,4 @@
-// Bedienelemente: Kategorien zusammenfassen (Grundlage 1), Basis-Schalter (Grundlage 2), Wer ist 100 %? (Überblick).
+// Bedienelemente: Kategorien zusammenfassen (Grundlage 3), Basis-Schalter (Grundlage 2), Wer ist 100 %? (Überblick).
 import { useRef, useState, type FormEvent } from 'react';
 import { useChapterState } from '../../ChapterContext';
 import { useAnnounce } from '../../blocks/announce';
@@ -10,7 +10,7 @@ import {
 import { de, whole } from './parts';
 import { BASIS_TITLE, countOf, frame, pctText } from './Tables';
 
-/* ---------- Grundlage 1: Kategorien zusammenfassen ---------- */
+/* ---------- Grundlage 3: Kategorien zusammenfassen ---------- */
 
 const GROUPS: Group[] = ['1', '0', 'na'];
 

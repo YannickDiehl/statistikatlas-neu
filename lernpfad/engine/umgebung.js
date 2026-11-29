@@ -50,10 +50,17 @@ const Umgebung = {
       this.neu = markieren ? new Set([...neu].filter(x => !this.vorher.has(x))) : new Set(); this.vorher = neu;
       if (this.strCache) for (const o of this.objekte) if (this.neu.has(o.name + o.wert)) delete this.strCache[o.name];
       AC.objekte = this.objekte.map(o => ({ name: o.name, art: 'Objekt', info: o.wert }));
-      const zahl = document.getElementById('env-zahl'); if (zahl) { const n = this.objekte.length; zahl.textContent = n ? `${n} ${n === 1 ? 'Objekt' : 'Objekte'}` : ''; }
+      this.zaehlen();
       for (const n of this.offen) if (!this.objekte.some(o => o.name === n && o.teil === 'Data')) this.offen.delete(n);
       await this.malen();
     } catch { /* Prototyp */ }
+  },
+  /** Zahl der Objekte im Reiter „Environment (3)“; neue Objekte lassen den Reiter kurz aufleuchten, ohne die Konsole zu verlassen. */
+  zaehlen() {
+    const n = this.objekte.length, t = document.getElementById('kt-env'); if (!t) return;
+    $('#env-zahl').textContent = n ? `(${n})` : '';
+    t.title = n ? `${n} ${n === 1 ? 'Objekt' : 'Objekte'} im Environment` : 'Environment ist leer';
+    if (this.neu?.size && t.getAttribute('aria-selected') !== 'true') { t.classList.remove('k-neu'); void t.offsetWidth; t.classList.add('k-neu'); }
   },
   async malen() {
     const box = $('#env-body'); const q = this.suche.toLowerCase();
@@ -71,7 +78,7 @@ const Umgebung = {
         const nm = _u(o.name), neu = this.neu?.has(o.name + o.wert) ? ' neu' : '';
         if (teil === 'Data') {
           const auf = this.offen.has(o.name);
-          h += `<div class="rs-zeile data${neu}"><button type="button" class="rs-auf${auf ? ' offen' : ''}" data-env-auf="${nm}" aria-expanded="${auf}" aria-label="${nm} aufklappen">${ICON.auf}</button><span class="rs-name">${nm}</span><span class="rs-wert">${_u(o.wert)}</span><button type="button" class="rs-view" data-env-view="${nm}" title="View(${nm})" aria-label="${nm} als Tabelle ansehen">${ICON.tabelle}</button></div>`;
+          h += `<div class="rs-zeile data${neu}"><button type="button" class="rs-auf${auf ? ' offen' : ''}" data-env-auf="${nm}" aria-expanded="${auf}" aria-label="Spalten von ${nm}">${ICON.auf}</button><span class="rs-name">${nm}</span><span class="rs-wert">${_u(o.wert)}</span><button type="button" class="rs-view" data-env-view="${nm}" title="View(${nm})" aria-label="${nm} als Tabelle ansehen">${ICON.tabelle}</button></div>`;
           if (auf) h += `<div class="rs-str" id="str-${nm}">${this.strCache?.[o.name] || '<span class="rs-leer">lädt …</span>'}</div>`;
         } else h += `<div class="rs-zeile${neu}"><span class="rs-name">${nm}</span><span class="rs-wert">${_u(o.wert)}</span></div>`;
       }
@@ -97,15 +104,11 @@ const Umgebung = {
     this.strCache = {}; Konsole.info('Environment geleert. <code>allbus</code> holst du mit dem Startblock oben im Journal zurück.'); this.laden();
   },
   /* History wie in RStudio */
-  merken(code) { if (!code.trim()) return; this.befehle.push(code.trim()); if (!$('#envp-hist').hidden) this.history(); },
+  merken(code) { if (!code.trim()) return; this.befehle.push(code.trim()); if (!$('#kp-hist').hidden) this.history(); },
   history() {
     const box = $('#hist-body');
     box.innerHTML = this.befehle.length ? this.befehle.map((c, i) => `<button type="button" class="rs-hist" data-hist="${i}" title="In die Konsole übernehmen">${_u(c)}</button>`).join('') : '<p class="rs-leer">Noch keine Befehle.</p>';
     box.scrollTop = box.scrollHeight;
-  },
-  tab(n) {
-    ['env', 'hist'].forEach(x => { const an = x === n; $('#envt-' + x).setAttribute('aria-selected', an); $('#envt-' + x).tabIndex = an ? 0 : -1; $('#envp-' + x).hidden = !an; });
-    if (n === 'hist') this.history();
   },
   /* View() als Datenansicht */
   v: null,
@@ -113,16 +116,21 @@ const Umgebung = {
     if (!R.bereit) return;
     await this.rFunktionen();
     this.v = { n, r1: 1, c1: 1, schritt: 100, breite: 50 };
-    $('#viewer').hidden = false; $('#viewer-titel').textContent = n; await this.viewLaden(); $('#viewer .zu').focus();
+    if ($('#viewer').hidden) this.vonFokus = document.activeElement; // beim Schließen kehrt der Fokus dorthin zurück
+    // Barrierefreiheit Stufe 4: Dialog mit Namen, Verdecktes inert (Arbeitsplatz.ebene), Fokus auf die Tabelle mit Ansage des Umfangs.
+    $('#viewer').hidden = false; $('#viewer-titel').textContent = n; $('#viewer').setAttribute('aria-label', `Datenansicht: ${n}`);
+    if (typeof Arbeitsplatz !== 'undefined') Arbeitsplatz.ebene();
+    await this.viewLaden(); $('#viewer-tab').focus();
+    const v = this.v; if (typeof Ansage !== 'undefined') Ansage.sag(`Datenansicht ${n}: ${v.nr.toLocaleString('de-DE')} Zeilen, ${v.nc} Spalten. Gezeigt: Zeilen 1 bis ${Math.min(v.schritt, v.nr)}, Spalten 1 bis ${Math.min(v.breite, v.nc)}. Escape schließt.`);
   },
   async viewLaden() {
     const v = this.v; const z = await rText(`.env_view("${v.n}", ${v.r1}, ${v.r1 + v.schritt - 1}, ${v.c1}, ${v.c1 + v.breite - 1})`);
     const [nr, nc] = z[0].split('\t').map(Number); v.nr = nr; v.nc = nc;
     const namen = z[1].split('\t'), labels = z[2].split('\t'), spalten = z.slice(3).map(s => s.split('\x1f'));
     const zeilen = spalten[0]?.length || 0;
-    let h = `<table class="rs-view-tab"><thead><tr><th scope="col" class="rn"></th>${namen.map((n, j) => `<th scope="col"><span>${_u(n)}</span>${labels[j] ? `<small>${_u(labels[j])}</small>` : ''}</th>`).join('')}</tr></thead><tbody>`;
+    let h = `<table class="rs-view-tab"><caption class="sr-only">${_u(v.n)}: Zeilen ${v.r1} bis ${Math.min(v.r1 + v.schritt - 1, nr)} von ${nr}, Spalten ${v.c1} bis ${Math.min(v.c1 + v.breite - 1, nc)} von ${nc}. Spaltenköpfe: Name und Beschriftung der Variable.</caption><thead><tr><th scope="col" class="rn"></th>${namen.map((n, j) => `<th scope="col"><span>${_u(n)}</span>${labels[j] ? `<small>${_u(labels[j])}</small>` : ''}</th>`).join('')}</tr></thead><tbody>`;
     for (let i = 0; i < zeilen; i++) h += `<tr><th scope="row" class="rn">${v.r1 + i}</th>${spalten.map(s => `<td class="${s[i] === 'NA' ? 'na' : ''}">${_u(s[i])}</td>`).join('')}</tr>`;
-    $('#viewer-tab').innerHTML = h + '</tbody></table>';
+    $('#viewer-tab').innerHTML = h + '</tbody></table>'; $('#viewer-tab').setAttribute('aria-label', `Daten von ${v.n}, scrollbar`);
     const bis = Math.min(v.r1 + v.schritt - 1, nr), cbis = Math.min(v.c1 + v.breite - 1, nc);
     $('#viewer-info').textContent = `Showing ${v.r1} to ${bis} of ${nr.toLocaleString('en-US')} entries, ${nc} total columns`;
     $('#viewer-cols').textContent = `Cols: ${v.c1}–${cbis}`;

@@ -18,7 +18,12 @@ const RH_OPTS = ['viel', 'etwas', 'gar nichts'];
 /** Crosses on the three sheets: sex option, ls01 value, rh08b option (−1 = no cross). */
 const CROSSES: [number, number, number][] = [[1, 8, 2], [0, 0, 1], [1, 7, -1]];
 
-/** The three paper sheets (decorative; the table below is the text version). */
+/** Text version of the three sheets (Lernpfad Stufe 2b, 28.11.2026): which question asks what, and where the crosses are.
+ *  The table below gives the codes; this gives the questionnaires a blind reader cannot see. */
+export const SHEETS_TEXT = `Drei ausgefüllte Fragebögen mit denselben drei Fragen: 1. Sie sind … (${SEX_OPTS.join(', ')}); 2. Wie zufrieden mit dem Leben? (Kästchen von 0 bis 10); 3. Astrologie und Horoskope? (${RH_OPTS.join(', ')}). ${
+  CROSSES.map(([sex, ls, rh], k) => `Fragebogen ${k + 1}: Kreuze bei ${SEX_OPTS[sex]}, bei ${ls}${rh < 0 ? ', bei Frage 3 kein Kreuz' : ` und bei ${RH_OPTS[rh]}`}.`).join(' ')}`;
+
+/** The three paper sheets (the table below gives the codes; SHEETS_TEXT is the text version of the sheets). */
 function Sheets() {
   return <Svg w={628} h={236}>
     {CROSSES.map(([sex, ls, rh], k) => {
@@ -55,9 +60,10 @@ const tableCell = (c: Cell) => c.empty ? `fehlt (${c.label})` : c.label ? `${c.v
 /** One stone as a button (HTML, styled as a brick in s02.css). */
 function StoneButton({ c, v, r, pressed, onPick }: { c: Cell; v: number; r: number; pressed: boolean; onPick: () => void }) {
   return <button type="button" className={`s2-stein${c.empty ? ' leer' : ''}`} aria-pressed={pressed}
-    aria-label={`Zeile ${r + 1}, Variable ${BOGEN_PLATTE[v].variable}: ${cellName(c)}`}
+    aria-label={`${cellName(c)} – Zeile ${r + 1}, Variable ${BOGEN_PLATTE[v].variable}`}
     style={{ gridRow: r + 2, gridColumn: v + 2 }} onClick={onPick}>
     {c.value ? <span className="s2-code">{c.value}</span> : null}
+    {c.value && c.label ? ' ' : null /* im Flex-Stein unsichtbar; der sichtbare Text heißt so „2 FRAU“ wie der Anfang des Namens */}
     {c.label ? <span className={`s2-aufkleber${c.empty ? ' blass' : ''}`}>{c.label}</span> : null}
   </button>;
 }
@@ -67,7 +73,7 @@ export function SheetsToPlate() {
   const [pick, setPick] = useState<{ v: number; r: number } | null>(null);
   return <>
     <div className="s2-bogen-platte">
-      <div className="s2-boegen" aria-hidden="true"><Sheets /></div>
+      <div className="s2-boegen" role="img" aria-label={SHEETS_TEXT}><Sheets /></div>
       <div className="s2-pfeil" aria-hidden="true">➜</div>
       <div className="s2-platte-wrap">
         <p className="s2-mass" aria-hidden="true">3 × 3</p>

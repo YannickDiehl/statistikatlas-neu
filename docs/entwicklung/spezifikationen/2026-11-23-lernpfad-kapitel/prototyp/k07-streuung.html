@@ -1,0 +1,499 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Prototyp K07: Das Band von Hand</title>
+<style>
+:root{--ink:#1E2D3C;--txt:#2B3540;--paper:#FFFDF9;--side:#FFF6EC;--line:#EFE6DA;--line2:#E3D6C4;--mute:#5F6A74;
+  --blau:#86B9DE;--blaud:#2C6CA8;--blauh:#EAF5FC;--gruen:#8FCBA6;--gruend:#2f7a4f;--gruenh:#EDF8F1;--gelb:#FFE7A3;--gelbd:#7a5c0c;--gelbh:#FFF6DA;
+  --lila:#A79FE2;--lilad:#5b4fb0;--lilah:#F1EFFC;--rot:#a0452f;--roth:#fdeeea}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--txt);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:920px;margin:0 auto;padding:24px 16px 80px}
+h1{font-size:26px;color:var(--ink);margin:0 0 4px}
+h2{font-size:21px;color:var(--ink);margin:36px 0 6px;padding-top:12px;border-top:2px solid var(--line)}
+h3{font-size:17px;color:var(--ink);margin:0}
+.hinweis{background:var(--gelbh);border:1.5px solid var(--gelb);border-radius:12px;padding:10px 14px;font-size:14.5px}
+.aenderung{background:var(--blauh);border:1.5px solid var(--blau);border-radius:12px;padding:10px 14px;margin:12px 0;font-size:14.5px}
+.aenderung h2{border:0;margin:0 0 4px;padding:0;font-size:17px}
+.aenderung ol{margin:4px 0 0;padding-left:20px}.aenderung li{margin:3px 0}
+.info{background:var(--side);border-radius:12px;padding:12px 16px;margin:10px 0 14px}
+.af{border:2px solid var(--line2);border-radius:16px;padding:16px;margin:14px 0;background:#fff}
+.marke{display:inline-block;background:var(--gelb);color:var(--gelbd);font-weight:700;font-size:13px;border-radius:6px;padding:1px 8px;margin-right:6px}
+.auftrag{margin:8px 0 12px}
+.satz{background:var(--gruenh);border-left:4px solid var(--gruen);padding:8px 12px;border-radius:8px;margin-top:10px}
+.satz b{color:var(--gruend)}
+.meldung{min-height:1.4em;margin:6px 0;font-weight:600}
+.meldung.ok{color:var(--gruend)} .meldung.nein{color:var(--rot)}
+button{font:inherit;cursor:pointer}
+.knopf{background:var(--ink);color:#fff;border:0;border-radius:10px;padding:8px 16px;font-weight:600;min-height:44px}
+.knopf.hell{background:#fff;color:var(--ink);border:1.5px solid var(--line2)}
+.knoepfe{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+table.kt{border-collapse:collapse;margin:8px 0;font-variant-numeric:tabular-nums}
+.kt caption{font-weight:700;color:var(--ink);text-align:left;padding-bottom:4px}
+.kt th,.kt td{border:1.5px solid var(--line2);padding:4px 6px;text-align:center;min-width:44px}
+.kt thead th{background:var(--side);font-size:13.5px}
+.kt th[scope=row]{background:var(--side);text-align:left}
+.kt .rand{background:#FAF6EF;font-weight:700;color:var(--mute)}
+.kt td.q{padding:2px}
+.kt td.q .quelle{width:100%;border-color:var(--line2);background:#fff}
+.skizze{color:var(--mute);font-size:14px;font-style:italic}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.rahmen{overflow-x:auto;max-width:100%}
+table.ueb{border-collapse:collapse;width:100%;font-size:14px;margin:8px 0}
+.ueb caption{font-weight:700;color:var(--ink);text-align:left;padding-bottom:4px}
+.ueb th,.ueb td{border:1.5px solid var(--line2);padding:4px 7px;text-align:left;vertical-align:top}
+.ueb thead th{background:var(--side)}
+.ueb td.min{white-space:nowrap;text-align:right;font-variant-numeric:tabular-nums}
+.ueb tr.aufg th,.ueb tr.aufg td{background:#FAF6EF;font-weight:700}
+.ueb tr.summe th,.ueb tr.summe td{background:var(--gruenh);font-weight:700}
+.ueb .neu{color:var(--blaud);font-weight:700}
+@media (max-width:620px){.ueb thead{display:none}.ueb tr{display:block;border:1.5px solid var(--line2);border-radius:8px;margin:6px 0;padding:4px 6px}.ueb th,.ueb td{display:block;border:0;padding:2px 0}.ueb td.min{text-align:left}.ueb td.min::before{content:"Minuten: ";font-weight:400}.ueb td[data-k]::before{content:attr(data-k) ": ";font-weight:600;color:var(--mute)}}
+.ergaenzung{border-left:4px solid var(--blaud);background:#fff;padding:6px 12px;margin:8px 0;border-radius:0 8px 8px 0;font-size:15px}
+.ergaenzung .wo{font-weight:700;color:var(--blaud);display:block;font-size:13.5px}
+
+/* ---------- Formel zum Einsetzen ---------- */
+.formel-karte{border:2px solid var(--line2);border-radius:14px;background:#FCFAF6;padding:14px 12px 10px;margin:10px 0}
+.formel{display:flex;align-items:center;justify-content:safe center;gap:10px;font-size:22px;color:var(--ink);flex-wrap:nowrap;overflow-x:auto;padding:4px 0 8px}
+.f-lhs{font-weight:700;white-space:nowrap}
+.f-wurzel{display:inline-flex;align-items:stretch}
+.f-radix{font-size:2.3em;line-height:1;align-self:center;margin-right:-3px;font-weight:300}
+.f-radikand{border-top:2.5px solid var(--ink);padding:6px 6px 0;display:flex;align-items:center}
+.f-bruch{display:inline-flex;flex-direction:column;align-items:center}
+.f-z{border-bottom:2.5px solid var(--ink);padding:2px 8px 6px;display:flex;align-items:center;gap:6px}
+.f-n{padding-top:6px;display:flex;align-items:center;gap:6px;white-space:nowrap}
+.f-op{color:var(--mute);font-weight:400}
+.f-klammer{font-size:1.3em;font-weight:300;color:var(--mute)}
+.slot{--f:var(--lila);--fh:var(--lilah);display:inline-flex;flex-direction:column;align-items:center;justify-content:center;min-width:64px;min-height:52px;
+  border:2.5px dashed var(--f);border-radius:10px;background:#fff;padding:2px 8px;line-height:1.1;color:var(--ink)}
+.slot .slot-wert{font-size:19px;font-weight:700;font-variant-numeric:tabular-nums}
+.slot .slot-name{font-size:11.5px;color:var(--mute);font-weight:600}
+.slot.voll{border-style:solid;background:var(--fh)}
+.slot.aktiv{outline:3px solid var(--ink);outline-offset:2px}
+.slot.falsch{border-color:var(--rot);background:var(--roth)}
+.slot.f-lila{--f:var(--lilad);--fh:var(--lilah)} .slot.f-blau{--f:var(--blaud);--fh:var(--blauh)} .slot.f-gelb{--f:#c99a1c;--fh:var(--gelbh)} .slot.f-gruen{--f:var(--gruend);--fh:var(--gruenh)}
+.bausteine{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:6px 14px;margin:6px 0 0;padding:0;list-style:none;font-size:14px}
+.bausteine li{display:flex;gap:8px;align-items:flex-start}
+.punkt{flex:none;width:14px;height:14px;border-radius:4px;margin-top:4px}
+.punkt.f-lila{background:var(--lilad)} .punkt.f-blau{background:var(--blaud)} .punkt.f-gelb{background:#c99a1c} .punkt.f-gruen{background:var(--gruend)}
+.formel-text{font-size:13.5px;color:var(--mute);text-align:center;margin:2px 0 6px}
+.quelle{min-width:44px;min-height:44px;border:1.5px solid transparent;border-radius:8px;background:transparent;font-weight:600;font-variant-numeric:tabular-nums;color:var(--ink);padding:2px 6px}
+.quelle:hover,.quelle:focus-visible{border-color:var(--ink);background:#fff}
+.quellen-chips{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0}
+.quellen-chips .quelle{border:1.5px solid var(--line2);background:#fff;border-radius:999px;padding:6px 14px;min-height:44px}
+.rechenweg{margin:10px 0 0;padding:0;list-style:none}
+.rechenweg li{display:grid;grid-template-columns:minmax(0,1fr);gap:2px;border-left:4px solid var(--line2);padding:6px 12px;margin:6px 0;background:#fff;border-radius:0 8px 8px 0}
+.rechenweg .rw-rechnung{font-variant-numeric:tabular-nums;font-weight:700;color:var(--ink)}
+.rechenweg .rw-warum{font-size:14.5px}
+.rechenweg li.f-lila{border-color:var(--lilad)} .rechenweg li.f-blau{border-color:var(--blaud)} .rechenweg li.f-gelb{border-color:#c99a1c} .rechenweg li.f-gruen{border-color:var(--gruend)}
+svg text{font:12px system-ui,sans-serif;fill:var(--txt)}
+svg .klein{font-size:11px;fill:var(--mute)}
+.wippe{width:100%;max-width:660px;height:auto;display:block;margin:6px 0}
+.wippe .person{fill:#fff;stroke:#1E2D3C;stroke-width:2}
+.wippe .verdeckt{fill:#FFE7A3;stroke:#7a5c0c;stroke-width:2;stroke-dasharray:3 2}
+.wippe .frage{font-size:10px;font-weight:800;fill:#7a5c0c}
+.wippe .abw{font-size:12px;font-weight:700;fill:#5b4fb0}
+.wippe .mlinie{stroke:#a0452f;stroke-width:2;stroke-dasharray:6 4}.wippe .pf-auf{stroke:#2C6CA8;stroke-width:3}.wippe .pf-ab{stroke:#5b4fb0;stroke-width:3}
+.wippe .treffer{fill:transparent;cursor:pointer}.personen{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}.personen button{min-width:44px;min-height:44px;border:1.5px solid var(--line2);background:#fff;border-radius:10px;font-weight:700}.personen button[aria-pressed=true]{background:var(--lilah);border-color:var(--lilad)}
+.wippe .quadrat{stroke-width:1.5}.wippe .kaestchen{stroke:#5F6A74;stroke-width:.8;opacity:.6}.wippe .quadrat.li{fill:#A79FE2;fill-opacity:.22;stroke:#5b4fb0}.wippe .quadrat.re{fill:#86B9DE;fill-opacity:.25;stroke:#2C6CA8}
+.regler{display:grid;gap:2px;margin:8px 0;max-width:600px}
+.regler label{font-weight:700;color:var(--ink)}
+.regler .zeile{display:grid;grid-template-columns:44px 1fr 44px 170px;gap:10px;align-items:center;min-height:44px}
+.regler input{width:100%;min-height:44px}.regler output{font-weight:700;font-variant-numeric:tabular-nums}
+.regler .fein{min-width:44px;min-height:44px;border:1.5px solid var(--line2);background:#fff;border-radius:10px;font-weight:700;font-size:18px}
+@media (max-width:520px){.regler .zeile{grid-template-columns:44px 1fr 44px}.regler output{grid-column:1/-1}.formel{font-size:18px;gap:6px}.slot{min-width:52px}.f-lhs.lang{white-space:normal;text-align:right;max-width:6.5em;line-height:1.2}}
+@media (max-width:520px){.kt th,.kt td{min-width:0;padding:3px 4px;font-size:14px}.kt thead th{font-size:12px;hyphens:auto}.kt td.q .quelle{padding:2px 4px}.formel.umbruch{flex-wrap:wrap;justify-content:center}.formel.umbruch .f-lhs{flex-basis:100%;text-align:center;max-width:none}}
+.f-op{white-space:nowrap}
+/* ---------- So steht es im Lehrbuch ---------- */
+.lehrbuch{border:2px dashed var(--line2);border-radius:14px;background:#fff;padding:12px 14px;margin:12px 0}
+.lehrbuch h4{margin:0 0 6px;font-size:15px;color:var(--ink)}
+.lb-formel{display:flex;align-items:center;justify-content:safe center;gap:8px;font:italic 22px/1.2 "Times New Roman",Georgia,serif;color:var(--ink);padding:6px 0 10px;overflow-x:auto;flex-wrap:nowrap}
+.lb-formel .lb-gleich{font-style:normal}
+.lb-bruch{display:inline-flex;flex-direction:column;align-items:center}
+.lb-bruch>.lb-z{border-bottom:1.8px solid var(--ink);padding:0 6px 3px;white-space:nowrap}
+.lb-bruch>.lb-n{padding:3px 6px 0;white-space:nowrap}
+.lb-formel sub,.lb-formel sup{font-size:.6em}
+.lb-sigma{font-style:normal;font-size:1.25em}
+.lb-c-lila{color:var(--lilad)}.lb-c-blau{color:var(--blaud)}.lb-c-gelb{color:#a77f10}.lb-c-gruen{color:var(--gruend)}
+.lb-legende{list-style:none;margin:0;padding:0;font-size:14px;display:grid;gap:4px}
+.lb-legende b{font:italic 700 16px "Times New Roman",Georgia,serif}
+@media (max-width:520px){.lb-formel{font-size:17px;gap:5px}}
+</style>
+</head>
+<body>
+<main>
+<h1>Prototyp Sitzung 7: Mittelwerte vergleichen, mit Übung 7 „Das Band von Hand“</h1>
+<p class="hinweis"><b>Prototyp zum Einschätzen</b> (29.11.2026, neue Fassung nach der Entscheidung für Variante A). Oben der Überblick über Sitzung 7, darunter die neue Übung 7 zum Durchklicken, vereinfacht gestaltet, ohne Lernjournal und ohne Fortschritt. Tipp nach dem 1. Fehlversuch und „Zeig es mir“ nach dem 2. funktionieren.</p>
+
+<section class="aenderung" aria-labelledby="aend-titel">
+  <h2 id="aend-titel">Was sich gegenüber dem letzten Stand ändert und warum</h2>
+  <ol>
+    <li><b>Aus drei neuen Kern-Teilen wird eine Übung.</b> Der Kern von Sitzung 7 bleibt wie gebaut; Freiheitsgrade, Varianz und Standardabweichung als Seite stehen in Übung 7. Grund: Variante A. Der Kern von Sitzung 7 braucht die Rechnung nicht, und die Varianz baut Sitzung 9 im Kern; so gibt es keinen Doppelbau.</li>
+    <li><b>Fachlich berichtigt:</b> Durch 12 geteilt ist für die 12 Befragten selbst nicht falsch (Durchschnittsquadrat 1,67, Seite 1,29). Zu klein ist es nur als Schätzung für alle Erwachsenen, und zwar im Schnitt.</li>
+    <li><b>Beide Gründe für n − 1 in einem Gedanken:</b> Nur 11 Abweichungen sind frei, darum enthält die Summe der Quadrate im Schnitt nur 11 Stück der wahren Varianz. So passen der Satz aus Sitzung 4 und 9 („fallen zu klein aus“) und die verdeckte Person zusammen.</li>
+    <li><b>Teil 1 leitet „alle Abweichungen ergeben 0“ nicht neu her.</b> Das ist der Schwerpunkt aus Sitzung 3 und wird vorausgesetzt; statt der Wippe zeigt jetzt ein Koordinatensystem die Pfeile (Rückmeldung 29.11.2026); neu ist nur, was daraus folgt.</li>
+    <li><b>Neuer Teil 4 „Zwei Gruppen und t(df)“.</b> Er dockt die Übung an die Zeile <code>t(…)</code> in Aufgabe 2 an und erklärt, warum R in Aufgabe 2, Teil 4 mit 1,97 statt 2 rechnet.</li>
+    <li><b>Im Kern stehen nur vier Sätze mehr</b> (Überblick unten), damit Standardabweichung und Freiheitsgrade dort ankommen, wo sie gebraucht werden.</li>
+  </ol>
+</section>
+
+<h2>Überblick: Sitzung 7</h2>
+<p>Zeiten für schwache Studierende, Maßstab wie in den Sitzungsplänen. Der Kern bleibt im gebauten Stand; blau sind die vier Sätze, die dazukommen.</p>
+<div class="rahmen" role="region" aria-label="Überblick Sitzung 7" tabindex="0">
+<table class="ueb">
+  <caption>Kern von Sitzung 7 und die neue Übung</caption>
+  <thead><tr><th scope="col">Aufgabe und Teil</th><th scope="col">Was die Studierenden tun</th><th scope="col">Min.</th></tr></thead>
+  <tbody>
+    <tr class="aufg"><th scope="row" colspan="3">Aufgabe 1: Wer vertraut dem Bundestag mehr?</th></tr>
+    <tr><th scope="row">Schritt 1 Erst festlegen</th><td data-k="Tun">Festlegung</td><td class="min">1</td></tr>
+    <tr><th scope="row">Schritt 2, Teil 1 und 2</th><td data-k="Tun">Mittelwerte setzen (Wippe), Unterschied 1,7 einzeichnen</td><td class="min">4–5</td></tr>
+    <tr><th scope="row">Teil 3 Miss den Unterschied in Bändern</th><td data-k="Tun">Pfeil neben die Bänder legen, „etwa eine Standardabweichung“; <span class="neu">Ergänzung 1</span></td><td class="min">4–5</td></tr>
+    <tr><th scope="row">Schritt 3 Code <code>describe()</code></th><td data-k="Tun">Mean, SD, N lesen; <span class="neu">Ergänzung 2</span></td><td class="min">5–6</td></tr>
+    <tr><th scope="row">Schritt 4 Fragen a1a bis a1c</th><td data-k="Tun">Vergleich, Unterschied, Streuung</td><td class="min">3–4</td></tr>
+    <tr class="aufg"><th scope="row" colspan="3">Aufgabe 2: Mehr als Zufall?</th></tr>
+    <tr><th scope="row">Schritt 1, Teil 1 bis 3</th><td data-k="Tun">Stichproben ziehen (Standardfehler), n-Regler, t schätzen</td><td class="min">9–11</td></tr>
+    <tr><th scope="row">Teil 4 Das Intervall</th><td data-k="Tun">Enden ziehen; <span class="neu">Ergänzung 4</span></td><td class="min">3–4</td></tr>
+    <tr><th scope="row">Schritt 2 Code <code>t_test()</code></th><td data-k="Tun">Zeile <code>t(…)</code> lesen, <code>pearson_cor()</code> für das Alter; <span class="neu">Ergänzung 3</span></td><td class="min">6–7</td></tr>
+    <tr><th scope="row">Schritt 3 und 4</th><td data-k="Tun"><code>summary()</code>, ANOVA bei zwei Gruppen; 4 Fragen</td><td class="min">10–12</td></tr>
+    <tr class="summe"><th scope="row">Kern zusammen</th><td data-k="Umfang">7 Teile, 3 Code-Schritte, 7 Fragen, 3 neu gebaute Begriffe; die Sätze kosten etwa eine halbe Minute</td><td class="min">45–56, typisch etwa 48</td></tr>
+    <tr class="aufg"><th scope="row" colspan="3">Übungen (freiwillig; kein Kern baut darauf auf)</th></tr>
+    <tr><th scope="row">Übung 1 bis 6</th><td data-k="Tun">unverändert</td><td class="min">–</td></tr>
+    <tr><th scope="row"><span class="neu">Übung 7 Das Band von Hand</span> (neu, <code>u7</code>)</th><td data-k="Tun">Teil 1 verdeckte Person (2–3), Teil 2 Varianz zum Einsetzen (3–4), Teil 3 Standardabweichung als Seite (2–3), Teil 4 zwei Gruppen und t(df) (2–3); ohne Lernjournal und ohne ALLBUS-Datei</td><td class="min">9–13</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h3 style="margin-top:18px">Die vier Sätze im Kern</h3>
+<div class="ergaenzung"><span class="wo">Ergänzung 1: Aufgabe 1, Teil 3, Satz nach dem Prüfen (vor „In Standardabweichungen gemessen ist er eine Effektstärke“)</span>Einen Abstand in Standardabweichungen kennst du vom z-Wert aus Sitzung 6. Hier misst du so den Unterschied zweier Mittelwerte.</div>
+<div class="ergaenzung"><span class="wo">Ergänzung 2: Aufgabe 1, Schritt 3, im Text nach „SD die Standardabweichung“</span>Wie R sie aus den Abweichungen ausrechnet, kannst du in Übung 7 von Hand nachbauen; nötig ist das für den Test nicht.</div>
+<div class="ergaenzung"><span class="wo">Ergänzung 3: Aufgabe 2, Schritt 2, „?“-Fenster, Punkt „Lies die Zeile, die mit t( beginnt“</span>Die Freiheitsgrade (df) in Klammern: kurz gesagt, wie viele Abweichungen noch frei sind, wenn die Mittelwerte der beiden Gruppen feststehen; bei zwei Gruppen etwa die Zahl der Befragten minus 2.</div>
+<div class="ergaenzung"><span class="wo">Ergänzung 4: Aufgabe 2, Teil 4, nach „R rechnet genau mit 1,97 statt 2 Standardfehlern“</span>Die 1,97 hängt an den Freiheitsgraden: Je mehr es sind, desto näher rückt sie an 1,96. Warum, zeigt Übung 7.</div>
+<p class="skizze"><b>Wo die Übung andockt:</b> an der Zeile <code>t(…)</code> in Aufgabe 2, Schritt 2 und an der 1,97 in Teil 4; dorthin führt auch ihr letzter Teil. Die Frage „Woher kommt die SD?“ aus Aufgabe 1, Schritt 3 beantwortet sie unterwegs. Sie steht als Übung 7 am Ende des Reiters, damit sich keine Nummer verschiebt, ohne Sperre (keine Frage fragt nach Gruppe B). Verstehen: ein Abschnitt <code>gu7</code>. Verzeichnis: „Freiheitsgrade“ bleibt bei Kapitel 7, „Varianz“ bei Kapitel 9.</p>
+<p class="skizze"><b>Trägt das?</b> Ja, unter einer Bedingung. Der Kern von Sitzung 7 braucht die Rechnung der Standardabweichung nicht: Der Standardfehler entsteht aus dem Ziehen, t ist Signal durch Rauschen, die Freiheitsgrade werden gelesen. Was der Kern braucht, ist der Sinn der Zahlen, die er liest; dafür reichen die vier Sätze. Die Bedingung: Verlangt die Klausur Varianz oder Standardabweichung von Hand, gehört eine Formel zum Einsetzen in den Kern von Sitzung 9, Aufgabe 2, Teil 1 (etwa 2 Minuten), nicht in diese Übung.</p>
+
+<h2>Übung 7: Das Band von Hand</h2>
+<div class="info">In Aufgabe 1 standen die Bänder schon da: Gruppe B, <b>12 Befragte</b>, Mittelwert <b>5</b>, Standardabweichung 1,35. Hier rechnest du nach, wie R auf diese Breite kommt, und siehst, was die Zahl in Klammern hinter <code>t</code> damit zu tun hat.</div>
+
+<!-- ---------- Teil 1 ---------- -->
+<section class="af" id="t1" aria-labelledby="t1-titel">
+  <h3 id="t1-titel">Teil 1 von 4: Eine Person ist verdeckt</h3>
+  <p class="auftrag"><span class="marke">Deine Aufgabe</span> Im Bild ist jede der 12 Befragten von Gruppe B ein Punkt, ihre Antwort nach oben, wie in einem Koordinatensystem. Die gestrichelte Linie ist der Mittelwert 5. Die Pfeile zeigen die <b>Abweichungen</b>: nach oben, wer über dem Mittelwert liegt, nach unten, wer darunter liegt. Eine Person ist verdeckt. Stell sie am Regler so ein, dass sich die Pfeile nach oben und nach unten genau ausgleichen; das tun sie beim Mittelwert immer, er ist der Schwerpunkt aus Sitzung 3.</p>
+  <svg class="wippe" id="t1-wippe" viewBox="0 0 640 300" role="img" aria-labelledby="t1-text"></svg>
+  <p class="sr" id="t1-text" aria-live="polite"></p>
+  <div class="regler"><label for="t1-v">Die verdeckte Person: Vertrauen von 1 bis 7</label><div class="zeile"><input type="range" id="t1-v" min="1" max="7" step="1" value="4"><output id="t1-v-out" for="t1-v"></output></div></div>
+  <div class="knoepfe"><button class="knopf" id="t1-pruefen">Prüfen</button><button class="knopf hell" id="t1-zeig" hidden>Zeig es mir</button></div>
+  <p class="meldung" id="t1-meldung" role="status"></p>
+  <div id="t1-danach" hidden>
+    <div class="satz">Die verdeckte Person hat 7, ihre Abweichung ist +2. Du musstest nicht raten: Steht der Mittelwert fest, legen 11 Abweichungen die zwölfte fest. Frei sind also nur 11 der 12 Abweichungen. Diese Zahl heißt <b>Freiheitsgrade</b>. Kurz gesagt: wie viele Werte noch frei sind, wenn etwas aus denselben Daten schon festliegt, hier der Mittelwert. Bei n Befragten sind es <b>n − 1</b>.</div>
+    <div class="lehrbuch"><h4>So steht es im Lehrbuch</h4>
+      <div class="lb-formel" aria-label="Summe über alle i von x i minus x quer ist gleich 0, und df gleich n minus 1"><span class="lb-sigma lb-c-lila">Σ</span><span>(x<sub>i</sub> − x̄)</span><span class="lb-gleich">=</span><span>0</span><span class="lb-gleich" style="margin-left:18px">df</span><span class="lb-gleich">=</span><span class="lb-c-blau">n − 1</span></div>
+      <ul class="lb-legende"><li><b class="lb-c-lila">Σ</b> („Summe“): über alle Befragten zusammenzählen, durchnummeriert mit i</li><li><b>x<sub>i</sub> − x̄</b>: die Abweichung der Person i vom Mittelwert x̄; dass sie zusammen 0 ergeben, macht den Mittelwert aus (der Schwerpunkt aus Sitzung 3)</li><li><b>df</b>: die Freiheitsgrade, englisch degrees of freedom; so steht es auch in der Ausgabe von R (12 − 1 = 11)</li></ul>
+    </div>
+  </div>
+</section>
+
+<!-- ---------- Teil 2 ---------- -->
+<section class="af" id="t2" aria-labelledby="t2-titel">
+  <h3 id="t2-titel">Teil 2 von 4: Die Varianz, das Durchschnittsquadrat</h3>
+  <p class="auftrag"><span class="marke">Deine Aufgabe</span> Wie weit liegen die Antworten von Gruppe B typischerweise vom Mittelwert weg? Die Abweichungen zusammenzählen hilft nicht: Wie in Teil 1 ergeben sie immer 0. Darum nimmt man jede Abweichung erst <b>zum Quadrat</b>. <b>Tipp jede Person im Bild an:</b> Ihr Quadrat entsteht, mit ihrer Abweichung als Seite, und ist immer positiv. Sind alle Quadrate gebildet, setz ein: alle Quadrate zusammen, verteilt auf die Freiheitsgrade aus Teil 1.</p>
+  <svg class="wippe" id="t2-quadrate" viewBox="0 0 640 300" role="img" aria-labelledby="t2-q-text"></svg>
+  <p class="sr" id="t2-q-text" aria-live="polite"></p>
+  <div class="personen" role="group" aria-label="Person antippen, ihr Quadrat bilden" id="t2-personen"></div>
+  <p aria-live="polite" id="t2-stand" style="font-weight:600;font-variant-numeric:tabular-nums"></p>
+  <div id="t2f">
+    <div class="rahmen" role="region" aria-label="Tabelle Gruppe B" tabindex="0">
+    <table class="kt"><caption>Gruppe B: Abweichungen vom Mittelwert 5 und ihre Quadrate</caption>
+      <thead><tr><th scope="col">Ant&shy;wort</th><th scope="col">Be&shy;fragte</th><th scope="col">Abwei&shy;chung</th><th scope="col">Qua&shy;drat</th><th scope="col">zusam&shy;men</th></tr></thead>
+      <tbody id="t2-tab"></tbody>
+      <tfoot><tr><th scope="row" class="rand">Summe</th><td class="q"><button class="quelle" data-wert="12" data-text="12" aria-label="Summe der Befragten: 12">12</button></td><td class="q"><button class="quelle" data-wert="0" data-text="0" aria-label="Summe der Abweichungen: 0">0</button></td><td class="rand"></td><td class="q"><button class="quelle" data-wert="20" data-text="20" aria-label="Summe der Quadrate: 20">20</button></td></tr></tfoot></table>
+    </div>
+    <div class="formel-karte">
+      <div class="formel"><span class="f-lhs">Varianz =</span><span class="f-bruch">
+        <span class="f-z"><button class="slot f-lila" data-slot="q"><span class="slot-wert">?</span><span class="slot-name">Quadrate</span></button></span>
+        <span class="f-n"><button class="slot f-blau" data-slot="df"><span class="slot-wert">?</span><span class="slot-name">Freiheitsgrade</span></button></span>
+      </span></div>
+      <p class="formel-text">In Worten: die Summe der quadrierten Abweichungen, geteilt durch die Freiheitsgrade.</p>
+      <ul class="bausteine">
+        <li><span class="punkt f-lila"></span><span><b>Quadrate</b>: die quadrierten Abweichungen vom Mittelwert, zusammengezählt</span></li>
+        <li><span class="punkt f-blau"></span><span><b>Freiheitsgrade</b>: wie viele Abweichungen frei sind (Teil 1)</span></li>
+      </ul>
+    </div>
+    <p style="margin:8px 0 2px"><b>Weitere Zahlen zur Auswahl</b></p>
+    <div class="quellen-chips">
+      <button class="quelle" data-wert="60" data-text="60">Summe der Antworten: 60</button>
+      <button class="quelle" data-wert="11" data-text="11">Freiheitsgrade aus Teil 1: 11</button>
+    </div>
+    <div class="knoepfe"><button class="knopf" data-rolle="pruefen">Prüfen</button><button class="knopf hell" data-rolle="zeig" hidden>Zeig es mir</button><button class="knopf hell" data-rolle="leeren">Formel leeren</button></div>
+    <p class="meldung" data-rolle="meldung" role="status"></p>
+    <div data-rolle="danach" hidden><ol class="rechenweg" data-rolle="rechenweg"></ol>
+      <svg class="wippe" id="t2-mittel" viewBox="0 0 640 200" role="img" aria-label="Links die 20 Kästchen aller Quadrate, rechts ein einziges Quadrat mit der Fläche 1,82 Kästchen: das Durchschnittsquadrat. Gestrichelt daneben ein Kästchen zum Vergleich."></svg>
+      <div class="satz">Die <b>Varianz</b> ist die mittlere quadrierte Abweichung, hier 1,82. Kurz gesagt: die Fläche des Durchschnittsquadrats. Gemessen ist sie in „Punkten zum Quadrat“ und darum schwer zu deuten; das löst Teil 3. In Sitzung 9 brauchst du sie wieder, wenn eine Gerade einen Teil dieser Fläche erklärt.</div>
+      <div class="lehrbuch"><h4>So steht es im Lehrbuch</h4>
+        <div class="lb-formel" aria-label="s Quadrat gleich Summe über alle i von x i minus x quer zum Quadrat, geteilt durch n minus 1"><span>s<sup>2</sup></span><span class="lb-gleich">=</span><span class="lb-bruch"><span class="lb-z"><span class="lb-sigma lb-c-lila">Σ</span> (x<sub>i</sub> − x̄)<sup>2</sup></span><span class="lb-n"><span class="lb-c-blau">n − 1</span></span></span></div>
+        <ul class="lb-legende"><li><b>s<sup>2</sup></b>: die Varianz („s Quadrat“)</li><li><b class="lb-c-lila">Σ</b> (x<sub>i</sub> − x̄)<sup>2</sup>: alle Abweichungen zum Quadrat, zusammengezählt (20)</li><li><b class="lb-c-blau">n − 1</b>: die Freiheitsgrade (11)</li></ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ---------- Teil 3 ---------- -->
+<section class="af" id="t3" aria-labelledby="t3-titel">
+  <h3 id="t3-titel">Teil 3 von 4: Die Standardabweichung, die Seite des Quadrats</h3>
+  <p class="auftrag"><span class="marke">Deine Aufgabe</span> Die Varianz ist eine Fläche: 1,82 Kästchen. Wie lang ist die Seite eines Quadrats mit genau dieser Fläche? Stell die Seite am Regler ein, bis die Fläche stimmt. Die Seite ist wieder in Punkten der Skala gemessen, wie die Abweichungen selbst.</p>
+  <svg class="wippe" id="t3-quadrat" viewBox="0 0 640 270" role="img" aria-labelledby="t3-text"></svg>
+  <p class="sr" id="t3-text" aria-live="polite"></p>
+  <div class="regler"><label for="t3-s">Seite des Quadrats, in Punkten der Skala</label><div class="zeile"><input type="range" id="t3-s" min="0.5" max="2.5" step="0.01" value="1"><output id="t3-out" for="t3-s"></output></div></div>
+  <div class="knoepfe"><button class="knopf" id="t3-pruefen">Prüfen</button><button class="knopf hell" id="t3-zeig" hidden>Zeig es mir</button></div>
+  <p class="meldung" id="t3-meldung" role="status"></p>
+  <div id="t3-danach" hidden>
+    <ol class="rechenweg"><li class="f-gelb"><span class="rw-rechnung">Standardabweichung = √1,82 ≈ 1,35</span><span class="rw-warum">Die Seite eines Quadrats mit der Fläche 1,82 ist die Wurzel aus 1,82. Kurz gesagt: Die Wurzel macht aus „Punkten zum Quadrat“ wieder Punkte der Skala.</span></li></ol>
+    <svg class="wippe" id="t3-band" viewBox="0 0 640 120" role="img" aria-label="Gruppe B auf der Skala von 1 bis 7 mit dem Band von 3,65 bis 6,35, eine Standardabweichung von 1,35 nach links und rechts um den Mittelwert 5. 8 der 12 Befragten liegen darin."></svg>
+    <div class="satz">Die <b>Standardabweichung</b> ist die Seite des Durchschnittsquadrats: 1,35 Punkte. Das ist das Band aus Sitzung 4, das R in Aufgabe 1 in der Spalte SD druckt; 8 der 12 Befragten liegen darin. Gruppe A rechnet R genauso: 1,49. Durch 12 statt 11 geteilt käme 1,29 heraus: das Band genau dieser 12 Befragten, als Schätzung für alle Erwachsenen aber etwas zu schmal.</div>
+    <div class="lehrbuch"><h4>So steht es im Lehrbuch: die ganze Formel</h4>
+      <div class="lb-formel" aria-label="s gleich Wurzel aus Summe über alle i von x i minus x quer zum Quadrat, geteilt durch n minus 1"><span>s</span><span class="lb-gleich">=</span><span class="f-wurzel"><span class="f-radix" aria-hidden="true" style="font-style:normal">√</span><span class="f-radikand"><span class="lb-bruch"><span class="lb-z"><span class="lb-sigma lb-c-lila">Σ</span> (x<sub>i</sub> − x̄)<sup>2</sup></span><span class="lb-n"><span class="lb-c-blau">n − 1</span></span></span></span></span></div>
+      <ul class="lb-legende"><li><b>s</b>: die Standardabweichung, in R „SD“</li><li><b>√</b>: die Wurzel, die Seite des Durchschnittsquadrats</li><li>darunter dieselbe Varianz wie in Teil 2</li></ul>
+    </div>
+  </div>
+</section>
+
+<!-- ---------- Teil 4 ---------- -->
+<section class="af" id="t4" aria-labelledby="t4-titel">
+  <h3 id="t4-titel">Teil 4 von 4: Zwei Gruppen und die Zahl hinter t</h3>
+  <p class="auftrag"><span class="marke">Deine Aufgabe</span> In Aufgabe 2 steht hinter <code>t</code> eine Zahl in Klammern: die Freiheitsgrade. Beim Vergleich zweier Gruppen hat jede Gruppe ihren eigenen Mittelwert. Wie viele Abweichungen sind frei, wenn man Gruppe A (10 Befragte) und Gruppe B (12 Befragte) vergleicht? Setz ein.</p>
+  <div id="t4f">
+    <div class="formel-karte">
+      <div class="formel"><span class="f-lhs">df =</span><span class="f-klammer">(</span><button class="slot f-lila" data-slot="na"><span class="slot-wert">?</span><span class="slot-name">Befragte A</span></button><span class="f-op">− 1</span><span class="f-klammer">)</span><span class="f-op">+</span><span class="f-klammer">(</span><button class="slot f-blau" data-slot="nb"><span class="slot-wert">?</span><span class="slot-name">Befragte B</span></button><span class="f-op">− 1</span><span class="f-klammer">)</span></div>
+      <p class="formel-text">In Worten: in jeder Gruppe die Zahl der Befragten minus 1, zusammengezählt.</p>
+      <ul class="bausteine">
+        <li><span class="punkt f-lila"></span><span><b>Befragte A</b>: wie viele Personen in Gruppe A sind</span></li>
+        <li><span class="punkt f-blau"></span><span><b>Befragte B</b>: wie viele Personen in Gruppe B sind</span></li>
+      </ul>
+    </div>
+    <p style="margin:8px 0 2px"><b>Zahlen zur Auswahl</b></p>
+    <div class="quellen-chips">
+      <button class="quelle" data-wert="10" data-text="10">Befragte in Gruppe A: 10</button>
+      <button class="quelle" data-wert="12" data-text="12">Befragte in Gruppe B: 12</button>
+      <button class="quelle" data-wert="22" data-text="22">Befragte zusammen: 22</button>
+      <button class="quelle" data-wert="11" data-text="11">Freiheitsgrade von Gruppe B: 11</button>
+      <button class="quelle" data-wert="5" data-text="5">Mittelwert von Gruppe B: 5</button>
+    </div>
+    <div class="knoepfe"><button class="knopf" data-rolle="pruefen">Prüfen</button><button class="knopf hell" data-rolle="zeig" hidden>Zeig es mir</button><button class="knopf hell" data-rolle="leeren">Formel leeren</button></div>
+    <p class="meldung" data-rolle="meldung" role="status"></p>
+    <div data-rolle="danach" hidden><ol class="rechenweg" data-rolle="rechenweg"></ol>
+      <table class="kt"><caption>Statt „etwa zwei Standardfehler“ nimmt R für das 95-%-Intervall</caption>
+        <thead><tr><th scope="col">Freiheitsgrade</th><th scope="col">Beispiel</th><th scope="col">Standardfehler</th></tr></thead>
+        <tbody><tr><td>20</td><td style="text-align:left">Gruppe A und B</td><td>2,09</td></tr><tr><td>195</td><td style="text-align:left">100 je Gruppe (Aufgabe 2, Teil 4)</td><td>1,97</td></tr><tr><td>3.482</td><td style="text-align:left">die echte Stichprobe (Aufgabe 2, Schritt 2)</td><td>1,96</td></tr></tbody></table>
+      <div class="satz">Wozu R die <b>Freiheitsgrade</b> braucht: Der Standardfehler kommt aus den Standardabweichungen der Gruppen, und die sind bei wenigen freien Abweichungen selbst noch unsicher geschätzt. Darum macht R das Intervall dann etwas breiter, und auch p rechnet es mit diesem Maßstab. Bei 20 Freiheitsgraden nimmt R 2,09 Standardfehler; mit Hunderten oder Tausenden Befragten rückt die Zahl an 1,96. Darum hieß es in Aufgabe 2 „etwa zwei Standardfehler“.<br>In der Zeile <code>t(…)</code> steht die Zahl des Welch-Tests. Er nimmt jede Gruppe mit ihrer eigenen Streuung und landet darum etwas unter der Zahl der Befragten minus 2: bei A und B 18,4 statt 20, bei der echten Stichprobe 3.482,2 statt 3.503.</div>
+      <div class="lehrbuch"><h4>So steht es im Lehrbuch</h4>
+        <div class="lb-formel" aria-label="df gleich n 1 plus n 2 minus 2"><span>df</span><span class="lb-gleich">=</span><span class="lb-c-lila">n<sub>1</sub></span><span class="lb-gleich">+</span><span class="lb-c-blau">n<sub>2</sub></span><span class="lb-gleich">−</span><span>2</span></div>
+        <ul class="lb-legende"><li><b class="lb-c-lila">n<sub>1</sub></b>, <b class="lb-c-blau">n<sub>2</sub></b>: die Befragten der beiden Gruppen (10 und 12)</li><li><b>− 2</b>: zwei Mittelwerte, die je eine Abweichung festlegen</li><li>In R und in Berichten steht die Zahl in Klammern hinter dem Test: t(20) = …, beim Welch-Test t(18,4) = …</li></ul>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+<script>
+const de = (x, d = 2) => x.toLocaleString('de-DE', { minimumFractionDigits: d, maximumFractionDigits: d });
+const vz = x => (x > 0 ? '+' : x < 0 ? '−' : '±') + Math.abs(x).toLocaleString('de-DE');
+/* Gruppe B aus Sitzung 7, Aufgabe 1 (src/chapter/s07/content.ts, ANFASSEN_BEISPIEL; in R geprüft: Mittelwert 5, Quadratsumme 20, Varianz 1,818, SD 1,348;
+   durch 12: 1,667 und 1,291; 8 von 12 im Band; Student df 20, Welch df 18,42; qt(0,975; 20) = 2,086) */
+const B = [3, 3, 4, 4, 5, 5, 5, 5, 6, 6, 7, 7], MW = 5;
+const BEKANNT = B.slice(0, 11), VERDECKT = 7;
+
+/* ---------- Feinknöpfe − und + neben jedem Regler ---------- */
+document.querySelectorAll('.regler input[type=range]').forEach(inp => {
+  const name = document.querySelector(`label[for=${inp.id}]`).textContent;
+  const knopf = (t, d) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'fein'; b.textContent = t; b.setAttribute('aria-label', `${t} ${name}: ${d > 0 ? 'ein Schritt mehr' : 'ein Schritt weniger'}`);
+    b.addEventListener('click', () => { if (inp.disabled) return; const st = +inp.step, v = Math.round((+inp.value + d * st) / st) * st;
+      inp.value = Math.min(+inp.max, Math.max(+inp.min, +v.toFixed(4))); inp.dispatchEvent(new Event('input')); }); return b; };
+  inp.before(knopf('−', -1)); inp.after(knopf('+', 1));
+});
+
+/* ---------- Koordinatensystem: Personen nach rechts, Antwort nach oben, Mittelwert als Linie (statt der Wippe) ---------- */
+const ORD = [4, 6, 3, 5, 7, 5, 4, 3, 6, 5, 5, 7]; // Gruppe B in gemischter Reihenfolge; Summe 60, Mittelwert 5. Person 12 ist in Teil 1 verdeckt.
+const KL = 64, KR = 620, KSP = (KR - KL) / 12, KU = 32, kx = i => KL + KSP * (i + 0.5), ky = v => 30 + (7.5 - v) * KU;
+function koord(svg, werte, { verdeckt = -1, quadrate = [], klick = null } = {}) {
+  const y0 = ky(MW), unten = ky(0.5);
+  let s = '';
+  for (let v = 1; v <= 7; v++) s += `<line x1="${KL}" x2="${KR}" y1="${ky(v)}" y2="${ky(v)}" stroke="#EFE6DA"/><text x="${KL - 8}" y="${ky(v) + 4}" text-anchor="end" class="klein">${v}</text>`;
+  s += `<line x1="${KL}" x2="${KR}" y1="${unten}" y2="${unten}" stroke="#5F6A74" stroke-width="1.5"/><line x1="${KL}" x2="${KL}" y1="${ky(7.5)}" y2="${unten}" stroke="#5F6A74" stroke-width="1.5"/>`;
+  s += `<text x="${KL}" y="16" font-weight="700" class="klein">Vertrauen (1 bis 7) ↑</text><text x="${KR}" y="16" text-anchor="end" class="klein" fill="#a0452f" font-weight="700">rot gestrichelt: Mittelwert 5</text><text x="${(KL + KR) / 2}" y="${unten + 34}" text-anchor="middle" font-weight="700" class="klein">die 12 Befragten von Gruppe B →</text>`;
+  quadrate.forEach(i => { const a = werte[i] - MW, side = Math.abs(a) * KU; if (!side) return;
+    const yTop = Math.min(ky(werte[i]), y0), x0 = kx(i) + side > KR ? kx(i) - side : kx(i);
+    s += `<rect x="${x0}" y="${yTop}" width="${side}" height="${side}" class="quadrat ${a < 0 ? 'li' : 're'}"/>`;
+    for (let k = 1; k < Math.abs(a); k++) s += `<line x1="${x0 + k * KU}" x2="${x0 + k * KU}" y1="${yTop}" y2="${yTop + side}" class="kaestchen"/><line x1="${x0}" x2="${x0 + side}" y1="${yTop + k * KU}" y2="${yTop + k * KU}" class="kaestchen"/>`; });
+  s += `<line x1="${KL}" x2="${KR}" y1="${y0}" y2="${y0}" class="mlinie"/>`;
+  werte.forEach((v, i) => { const a = v - MW, x = kx(i), y = ky(v);
+    if (a) s += `<line x1="${x}" x2="${x}" y1="${y0}" y2="${y + (a > 0 ? 7 : -7)}" class="${a > 0 ? 'pf-auf' : 'pf-ab'}"/>`;
+    s += `<circle cx="${x}" cy="${y}" r="6" class="${i === verdeckt ? 'verdeckt' : 'person'}"/>`;
+    if (i === verdeckt) s += `<text x="${x}" y="${y + 3.5}" text-anchor="middle" class="frage">?</text>`;
+    s += `<text x="${x}" y="${a >= 0 ? y - 12 : y + 20}" text-anchor="middle" class="abw">${vz(a)}</text>`;
+    s += `<text x="${x}" y="${unten + 16}" text-anchor="middle" class="klein">${i + 1}</text>`;
+    if (klick) s += `<circle cx="${x}" cy="${y}" r="22" class="treffer" data-i="${i}"/>`; });
+  svg.innerHTML = s;
+  if (klick) svg.querySelectorAll('.treffer').forEach(c => c.addEventListener('click', () => klick(+c.dataset.i)));
+}
+
+function aufgabe({ id, istOk, tipp, zeigen, ok }) {
+  let v = 0; const m = document.getElementById(id + '-meldung'), zk = document.getElementById(id + '-zeig'), pk = document.getElementById(id + '-pruefen');
+  const fertig = () => { pk.hidden = true; zk.hidden = true; ok(); };
+  pk.addEventListener('click', () => {
+    const r = istOk();
+    if (r === 'leer') { m.textContent = 'Stell zuerst den Regler ein.'; m.className = 'meldung nein'; return; }
+    if (r === true) { m.textContent = 'Richtig!'; m.className = 'meldung ok'; fertig(); return; }
+    v++; m.className = 'meldung nein'; m.textContent = 'Noch nicht. ' + tipp(r) + (v >= 2 ? ' Oder lass es dir zeigen.' : ''); if (v >= 2) zk.hidden = false;
+  });
+  zk.addEventListener('click', () => { zeigen(); m.textContent = 'So sieht es richtig aus.'; m.className = 'meldung ok'; fertig(); });
+}
+
+function formel(rootId, cfg) {
+  const root = document.getElementById(rootId);
+  const slots = [...root.querySelectorAll('.slot')], quellen = [...root.querySelectorAll('.quelle')];
+  const q = r => root.querySelector(`[data-rolle=${r}]`);
+  const meldung = q('meldung'), zeig = q('zeig'), danach = q('danach');
+  let werte = {}, aktiv = null, versuche = 0, fertig = false;
+  const sag = (t, art) => { meldung.textContent = t; meldung.className = 'meldung' + (art ? ' ' + art : ''); };
+  const naechsterFreier = ab => { const r = cfg.reihenfolge; const s = ab ? r.indexOf(ab) : -1; for (let i = 1; i <= r.length; i++) { const n = r[(s + i + r.length) % r.length]; if (!werte[n]) return n; } return null; };
+  const zeichne = () => slots.forEach(b => { const n = b.dataset.slot, w = werte[n];
+    b.querySelector('.slot-wert').textContent = w ? w.text : '?'; b.classList.toggle('voll', !!w); b.classList.toggle('aktiv', n === aktiv && !fertig);
+    b.setAttribute('aria-label', `Platz ${cfg.slots[n].label}: ${w ? w.text : 'leer'}${n === aktiv && !fertig ? ', ausgewählt, wähl jetzt eine Zahl' : ''}`); });
+  slots.forEach(b => b.addEventListener('click', () => { if (fertig) return; aktiv = b.dataset.slot; slots.forEach(s => s.classList.remove('falsch')); zeichne(); sag(`Wähl jetzt die Zahl für ${cfg.slots[aktiv].label}.`); }));
+  quellen.forEach(b => b.addEventListener('click', () => { if (fertig) return;
+    const ziel = aktiv || naechsterFreier(null); if (!ziel) { sag('Alle Plätze sind voll. Tipp einen Platz an, um ihn zu ändern, oder prüf.'); return; }
+    werte[ziel] = { wert: +b.dataset.wert, text: b.dataset.text }; aktiv = naechsterFreier(ziel); slots.forEach(s => s.classList.remove('falsch')); zeichne();
+    sag(`${cfg.slots[ziel].label}: ${werte[ziel].text} eingesetzt.${aktiv ? ` Weiter mit ${cfg.slots[aktiv].label}.` : ' Alle Plätze voll: Prüf deine Formel.'}`); }));
+  q('leeren').addEventListener('click', () => { if (fertig) return; werte = {}; aktiv = null; slots.forEach(s => s.classList.remove('falsch')); zeichne(); sag(''); });
+  const fertigZeigen = () => { fertig = true; aktiv = null; zeichne(); [zeig, q('leeren'), q('pruefen')].forEach(b => b.hidden = true);
+    q('rechenweg').innerHTML = cfg.rechenweg.map(([f, r, w]) => `<li class="${f}"><span class="rw-rechnung">${r}</span><span class="rw-warum">${w}</span></li>`).join(''); danach.hidden = false; cfg.danach && cfg.danach(); };
+  q('pruefen').addEventListener('click', () => {
+    if (cfg.vorPruefen) { const v = cfg.vorPruefen(); if (v) { sag(v, 'nein'); return; } }
+    const leer = cfg.reihenfolge.filter(n => !werte[n]); if (leer.length) { sag(`Füll zuerst alle Plätze. Es fehlt noch: ${leer.map(n => cfg.slots[n].label).join(', ')}.`, 'nein'); return; }
+    const falsch = cfg.reihenfolge.filter(n => werte[n].wert !== cfg.slots[n].richtig);
+    if (!falsch.length) { sag('Richtig!', 'ok'); fertigZeigen(); return; }
+    versuche++; slots.forEach(s => s.classList.toggle('falsch', falsch.includes(s.dataset.slot)));
+    sag(`Noch nicht. ${cfg.tipp(falsch[0], werte[falsch[0]].wert)}${versuche >= 2 ? ' Oder lass es dir zeigen.' : ''}`, 'nein'); if (versuche >= 2) zeig.hidden = false;
+  });
+  zeig.addEventListener('click', () => { cfg.vorZeigen && cfg.vorZeigen(); cfg.reihenfolge.forEach(n => { werte[n] = { wert: cfg.slots[n].richtig, text: cfg.slots[n].text }; }); slots.forEach(s => s.classList.remove('falsch')); sag('So sieht es richtig aus. Die Rechnung steht darunter.', 'ok'); fertigZeigen(); });
+  zeichne();
+}
+
+/* ---------- Teil 1: die verdeckte Person (Koordinatensystem) ---------- */
+(function () {
+  const iv = document.getElementById('t1-v'), svg = document.getElementById('t1-wippe');
+  let bewegt = false;
+  const male = () => {
+    const v = +iv.value, w = [...ORD.slice(0, 11), v]; document.getElementById('t1-v-out').textContent = String(v);
+    koord(svg, w, { verdeckt: 11 });
+    const auf = w.filter(x => x > MW).reduce((a, x) => a + x - MW, 0), ab = w.filter(x => x < MW).reduce((a, x) => a + x - MW, 0), summe = auf + ab;
+    const t = `Pfeile nach oben zusammen ${vz(auf)}, nach unten zusammen ${vz(ab)}; zusammen ${vz(summe)}.${summe === 0 ? ' Sie gleichen sich aus.' : ''}`;
+    document.getElementById('t1-v-out').textContent = `${v}`;
+    const st = svg.parentElement.querySelector('#t1-summe') || (() => { const p = document.createElement('p'); p.id = 't1-summe'; p.setAttribute('aria-live', 'polite'); p.style.fontWeight = '600'; svg.after(p); return p; })();
+    st.textContent = t; st.style.color = summe === 0 ? 'var(--gruend)' : 'var(--rot)';
+    document.getElementById('t1-text').textContent = `Koordinatensystem: 12 Befragte nach rechts, ihre Antwort nach oben, Mittelwert 5 als Linie. Antworten der Personen 1 bis 11: ${ORD.slice(0, 11).join(', ')}. Person 12 ist verdeckt und steht bei ${v}. ${t}`;
+  };
+  iv.addEventListener('input', () => { bewegt = true; male(); }); male();
+  aufgabe({ id: 't1',
+    istOk: () => (!bewegt ? 'leer' : +iv.value === VERDECKT ? true : +iv.value < VERDECKT ? 'unten' : 'oben'),
+    tipp: r => `Die Pfeile nach ${r === 'unten' ? 'unten' : 'oben'} überwiegen noch. Zähl die Abweichungen der 11 sichtbaren Personen zusammen. Welche Abweichung braucht Person 12, damit zusammen 0 herauskommt?`,
+    zeigen: () => { iv.value = VERDECKT; male(); },
+    ok: () => { iv.disabled = true; document.querySelectorAll('#t1 .fein').forEach(b => b.disabled = true); document.getElementById('t1-danach').hidden = false; },
+  });
+})();
+
+/* ---------- Teil 2: Tabelle, Quadrate, Formel ---------- */
+document.getElementById('t2-tab').innerHTML = [3, 4, 5, 6, 7].map(v => { const n = B.filter(w => w === v).length, a = v - MW;
+  return `<tr><th scope="row">${v}</th><td>${n}</td><td>${vz(a)}</td><td>${a * a}</td><td>${n}&nbsp;×&nbsp;${a * a} = ${n * a * a}</td></tr>`; }).join('');
+const T2 = { gebildet: [] };
+(function () {
+  const svg = document.getElementById('t2-quadrate'), box = document.getElementById('t2-personen'), stand = document.getElementById('t2-stand');
+  const mitQ = ORD.map((v, i) => i).filter(i => ORD[i] !== MW);
+  const male = (zuletzt) => {
+    koord(svg, ORD, { quadrate: T2.gebildet, klick: waehle });
+    const k = T2.gebildet.reduce((a, i) => a + (ORD[i] - MW) ** 2, 0);
+    let t = `Quadrate gebildet: ${T2.gebildet.length} von ${mitQ.length}; Kästchen bisher: ${k}.`;
+    if (zuletzt != null) { const a = ORD[zuletzt] - MW; t = (a ? `Person ${zuletzt + 1}: Abweichung ${vz(a)}, ihr Quadrat (${vz(a)}) × (${vz(a)}) = ${a * a} Kästchen. ` : `Person ${zuletzt + 1} liegt genau auf dem Mittelwert: Abweichung 0, kein Quadrat. `) + t; }
+    stand.textContent = t; document.getElementById('t2-q-text').textContent = t;
+    box.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', T2.gebildet.includes(+b.dataset.i) || ORD[+b.dataset.i] === MW && b.dataset.besucht === '1'));
+  };
+  function waehle(i) { if (!T2.gebildet.includes(i) && ORD[i] !== MW) T2.gebildet.push(i); const b = box.querySelector(`[data-i="${i}"]`); if (b) b.dataset.besucht = '1'; male(i); }
+  box.innerHTML = ORD.map((v, i) => `<button type="button" data-i="${i}" aria-label="Person ${i + 1}, Quadrat bilden">${i + 1}</button>`).join('');
+  box.querySelectorAll('button').forEach(b => b.addEventListener('click', () => waehle(+b.dataset.i)));
+  T2.alle = () => { mitQ.forEach(i => { if (!T2.gebildet.includes(i)) T2.gebildet.push(i); }); male(); };
+  T2.fehlen = () => mitQ.length - T2.gebildet.length;
+  male();
+})();
+formel('t2f', {
+  vorZeigen: () => T2.alle(),
+  vorPruefen: () => (T2.fehlen() ? `Bilde zuerst alle Quadrate: Tipp die Personen im Bild an. Es fehlen noch ${T2.fehlen()}.` : null),
+  slots: { q: { label: 'Summe der Quadrate', richtig: 20, text: '20' }, df: { label: 'Freiheitsgrade', richtig: 11, text: '11' } },
+  reihenfolge: ['q', 'df'],
+  tipp: (f, w) => f === 'q'
+    ? (w === 0 ? 'Die Abweichungen selbst ergeben immer 0, wie in Teil 1. Darum quadriert man sie erst: Oben steht die Summe der Quadrate.'
+      : w === 60 ? 'Das ist die Summe der Antworten. Oben steht die Summe der Quadrate, unten rechts in der Tabelle.'
+      : 'Oben steht die Summe der quadrierten Abweichungen, die letzte Spalte der Tabelle.')
+    : (w === 12 ? 'Fast. Für die 12 Befragten selbst wäre das nicht falsch; gesucht ist aber das Band, das R für alle Erwachsenen schätzt. Wie viele Abweichungen waren in Teil 1 frei?'
+      : 'Unten stehen die Freiheitsgrade aus Teil 1.'),
+  rechenweg: [
+    ['f-blau', 'Freiheitsgrade: n − 1 = 12 − 1 = 11', 'Für die 12 Befragten selbst wäre „durch 12“ nicht falsch: Das ergäbe genau ihr Durchschnittsquadrat, 1,67. R will mit dem Band aber auf alle Erwachsenen schließen, und dafür fiele es im Schnitt etwas zu klein aus. Die Abweichungen sind vom Mittelwert derselben 12 aus gemessen, und davon sind nur 11 frei (Teil 1). Darum enthält die Summe der Quadrate im Schnitt nur 11 Stück der wahren Varianz, nicht 12. Durch 11 geteilt passt es wieder.'],
+    ['f-lila', 'Varianz = 20 ÷ 11 ≈ 1,82', 'Die 20 Kästchen gleichmäßig auf die 11 Freiheitsgrade verteilt: 1,82 Kästchen je Quadrat.'],
+  ],
+  danach: () => {
+    const svg = document.getElementById('t2-mittel'), u = 34; let s = '';
+    for (let r = 0; r < 4; r++) for (let c = 0; c < 5; c++) s += `<rect x="${60 + c * u}" y="${40 + r * u}" width="${u}" height="${u}" class="quadrat li"/>`;
+    s += `<text x="${60 + 2.5 * u}" y="28" text-anchor="middle" font-weight="700">20 Kästchen</text>`;
+    s += `<text x="330" y="${40 + 2 * u + 6}" text-anchor="middle" font-size="22">÷ 11 →</text>`;
+    const side = Math.sqrt(20 / 11) * u, x0 = 440, y0 = 40 + 4 * u - side;
+    s += `<rect x="${x0}" y="${40 + 3 * u}" width="${u}" height="${u}" fill="none" stroke="#5F6A74" stroke-dasharray="3 3"/>`;
+    s += `<rect x="${x0}" y="${y0}" width="${side}" height="${side}" class="quadrat re"/><text x="${x0 + side / 2}" y="${y0 - 8}" text-anchor="middle" font-weight="700">Fläche 1,82</text>`;
+    s += `<text x="${x0}" y="${40 + 4 * u + 18}" class="klein">gestrichelt: 1 Kästchen zum Vergleich</text>`;
+    svg.innerHTML = s;
+  },
+});
+
+/* ---------- Teil 3: Seite des Quadrats ---------- */
+(function () {
+  const is = document.getElementById('t3-s'), svg = document.getElementById('t3-quadrat'), u = 80; let bewegt = false;
+  const male = () => {
+    const a = +is.value, f = a * a, t = `Seite ${de(a)}, Fläche ${de(f)}`;
+    document.getElementById('t3-out').textContent = t; is.setAttribute('aria-valuetext', t);
+    let s = '';
+    for (let k = 0; k <= 3; k++) { s += `<line x1="${60 + k * u}" x2="${60 + k * u}" y1="20" y2="${20 + 3 * u}" stroke="#EFE6DA"/><line x1="60" x2="${60 + 3 * u}" y1="${20 + k * u}" y2="${20 + k * u}" stroke="#EFE6DA"/>`; }
+    s += `<rect x="60" y="${20 + 3 * u - a * u}" width="${a * u}" height="${a * u}" class="quadrat re"/>`;
+    s += `<text x="${60 + a * u / 2}" y="${20 + 3 * u + 18}" text-anchor="middle" font-weight="700">Seite ${de(a)}</text>`;
+    s += `<text x="${60 + 3 * u + 30}" y="70" font-weight="700">Fläche: ${de(f)} Kästchen</text><text x="${60 + 3 * u + 30}" y="96" class="klein">Ziel: die Varianz aus Teil 2</text><text x="${60 + 3 * u + 30}" y="118" class="klein">Ein Kästchen im Gitter: 1 × 1</text>`;
+    svg.innerHTML = s;
+    document.getElementById('t3-text').textContent = `Ein Quadrat auf einem Gitter aus Kästchen von 1 mal 1. Seite ${de(a)}, Fläche ${de(f)} Kästchen.`;
+  };
+  is.addEventListener('input', () => { bewegt = true; male(); }); male();
+  aufgabe({ id: 't3',
+    istOk: () => { if (!bewegt) return 'leer'; const f = (+is.value) ** 2; return Math.abs(f - 20 / 11) <= 0.05 ? true : f < 20 / 11 ? 'klein' : 'gross'; },
+    tipp: r => `Die Fläche ist noch zu ${r === 'klein' ? 'klein' : 'groß'}. Gesucht ist ein Quadrat mit der Fläche aus Teil 2, also eine Seite, die mit sich selbst malgenommen diese Fläche ergibt.`,
+    zeigen: () => { is.value = 1.35; male(); },
+    ok: () => { is.disabled = true; document.querySelectorAll('#t3 .fein').forEach(b => b.disabled = true); document.getElementById('t3-danach').hidden = false;
+      const b = document.getElementById('t3-band'), L = 70, R = 570, x = v => L + (v - 1) / 6 * (R - L), sd = Math.sqrt(20 / 11), y = 70;
+      let s = `<rect x="${x(MW - sd)}" y="${y - 30}" width="${x(MW + sd) - x(MW - sd)}" height="44" rx="6" fill="#86B9DE" opacity=".3"/><line x1="${x(1)}" x2="${x(7)}" y1="${y + 14}" y2="${y + 14}" stroke="#5F6A74" stroke-width="1.5"/>`;
+      for (let v = 1; v <= 7; v++) s += `<text x="${x(v)}" y="${y + 32}" text-anchor="middle" class="klein">${v}</text>`;
+      const st = {}; B.forEach(v => { const k = st[v] = (st[v] || 0) + 1; s += `<circle cx="${x(v) + (k - 2.5) * 9}" cy="${y}" r="4.5" fill="#1E2D3C"/>`; });
+      s += `<line x1="${x(MW)}" x2="${x(MW)}" y1="${y - 34}" y2="${y + 14}" stroke="#a0452f" stroke-width="2"/><text x="${x(MW)}" y="${y - 40}" text-anchor="middle" font-weight="700">5 ± 1,35</text>`;
+      b.innerHTML = s; },
+  });
+})();
+
+/* ---------- Teil 4: zwei Gruppen, Freiheitsgrade für t ---------- */
+formel('t4f', {
+  slots: { na: { label: 'Befragte A', richtig: 10, text: '10' }, nb: { label: 'Befragte B', richtig: 12, text: '12' } },
+  reihenfolge: ['na', 'nb'],
+  tipp: (f, w) => w === 22 ? 'Jede Gruppe für sich: In jeder legt ihr eigener Mittelwert eine Abweichung fest. In jeden Platz gehören die Befragten einer Gruppe.'
+    : w === 11 ? 'In den Platz gehört die Zahl der Befragten; das „− 1“ steht schon dahinter.'
+    : w === 5 ? 'Gesucht ist eine Zahl von Befragten, kein Mittelwert.'
+    : (f === 'na' && w === 12) || (f === 'nb' && w === 10) ? 'Achte auf die Namen der Plätze: links Gruppe A, rechts Gruppe B.'
+    : 'In jeden Platz gehören die Befragten einer Gruppe.',
+  rechenweg: [
+    ['f-lila', 'df = (10 − 1) + (12 − 1) = 9 + 11 = 20', 'Jeder der beiden Mittelwerte legt in seiner Gruppe eine Abweichung fest, wie die verdeckte Person in Teil 1. Frei sind 20 von 22: bei zwei Gruppen die Zahl der Befragten minus 2.'],
+  ],
+});
+</script>
+</body>
+</html>

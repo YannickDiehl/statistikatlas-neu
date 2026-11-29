@@ -1,7 +1,7 @@
 import type { ComponentType, ReactNode } from 'react';
 
 /** Ein Thema im Reiter „Verstehen“: Vorweg, je Aufgabe ein Abschnitt, Überblick. Karten = [id, Titel] für die rechte Leiste. */
-export type Thema = { id: string; n: string; kurz: string; titel: string; karten: [string, string][]; Inhalt: ComponentType; aufgabe?: number; minuten: number };
+export type Thema = { id: string; n: string; kurz: string; titel: string; karten: [string, string][]; Inhalt: ComponentType; aufgabe?: number; minuten: number; /** Statt „Zur Aufgabe n“: Sprung zu einer Übung, etwa ['#a3', 'Übung 2']. */ zu?: [href: string, name: string] };
 
 /** Ein Baustein in einer Aufgabe (z. B. Rätsel, Prüfung): meldet sich mit fertig() als erledigt. */
 export type Baustein = ComponentType<{ fertig: () => void }>;

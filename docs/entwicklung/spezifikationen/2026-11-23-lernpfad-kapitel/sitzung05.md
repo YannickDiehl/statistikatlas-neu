@@ -2,9 +2,31 @@
 
 Stand: 23.11.2026. Curriculum-Eintrag `id: 5` („Sitzungsplan 4“), bisherige Aufgabe `s04` (`src/tasks/s04-nenner-check/`), Konzept `2026-09-29-lernpfad-aufgaben/sitzung-04.md` (alte Nummerierung). Muster: `prototyp/sitzung4.html`.
 
-Alle Zahlen: ALLBUS 2023 (ZA8831 v1.3.0), ungewichtet, mit R 4 und mariposa 0.7.4 gerechnet; jede Zahl und jede Vorlage wird von `sitzung05-zahlen.R` geprüft (läuft mit `Rscript` ohne Fehler, 244 Prüfungen; jede Vorlage läuft dort wie in der Code-Werkstatt in einer frischen Umgebung, in der nur der frisch geladene `allbus` existiert). Nur Aggregate. Bilder mit Einzelpersonen zeigen konstruierte Beispielwerte („zum Beispiel …“).
+Alle Zahlen: ALLBUS 2023 (ZA8831 v1.3.0), ungewichtet, mit R 4 und mariposa 0.7.4 gerechnet; jede Zahl und jede Vorlage wird von `sitzung05-zahlen.R` geprüft (läuft mit `Rscript` ohne Fehler, 259 Prüfungen; jede Vorlage läuft dort wie in der Code-Werkstatt in einer frischen Umgebung, in der nur der frisch geladene `allbus` existiert). Nur Aggregate. Bilder mit Einzelpersonen zeigen konstruierte Beispielwerte („zum Beispiel …“).
 
 Schreibweisen in diesem Plan: Zahlen im Fließtext deutsch (2.630; 87,0 %). Wo R etwas ausgibt, steht die R-Schreibweise dabei (`87.0%`, `2630`). ⟦…⟧ markiert in Vorlagen die Stellen, die Studierende anpassen; die Markierung selbst steht nicht im kopierbaren Code.
+
+> **Nachtrag 25.11.2026: „Verfahren zuerst“ (gilt vor allem Folgenden).** Kapitel 5 ist umgeordnet (Design `2026-11-25-lernpfad-verfahren-zuerst-design.md`, Plan `plaene/2026-11-25-verfahren-zuerst-k05.md`). Die Abschnitte unten beschreiben die Inhalte; ihre Reihenfolge und Nummern gelten so:
+>
+> | neu | Inhalt | aus |
+> |---|---|---|
+> | A1 „Gehen Misstrauende nicht mehr wählen?“, Pflicht | Leitfrage intuitiv: Kreuztabelle **nur mit Anzahlen** (`a1_ct`, Gruppen vorbereitet), neue Fragen a1a–a1e (1.956; 127; 19; Anzahlen aus ungleich großen Gruppen nicht direkt vergleichbar; bei gleichem Anteil wie die übrigen wären etwa 45 zu erwarten), Festlegung „Wie viele der Misstrauenden würden nicht wählen?“ | neu, Leitfrage der bisherigen A3 |
+> | A2 „Stimmt die 87 %?“, Pflicht | a2b jetzt Auswahl „Was ändert sich in der Zelle beim Umstellen?“ (nur das Prozent; 127 in der Rückmeldung), sonst unverändert | A2 |
+> | A3 „Von der Frage zum Bericht“, Pflicht | Festlegung „Wird der Unterschied mit der engeren Regel (nur ‚stimme voll zu‘) größer, kleiner, gleich?“ (Auflösung: größer, 8,8 % gegenüber 3,7 %, 5,1 Prozentpunkte); Gruppen bilden mit Vergleich zweier Regeln in `a3_misstrauen` (`a3_freq`, `a3_nichtwahl`, Fragen a3a–a3d = bisher a1a–a1d); Prozentbasis, Vergleich, Deutung (`a3_ct`, Fragen a3e–a3j = bisher a3a–a3f, a3i mit Distraktor „fast dreimal so häufig“); Bericht schreiben | bisherige A1 + A3 |
+> | A4 Gegenprobe, Zusatz | unverändert, Rückverweise auf Aufgabe 3 | A4 |
+>
+> Vorlagen umbenannt: `a1_freq`, `a1_misstrauen`, `a1_nichtwahl` → `a3_freq`, `a3_misstrauen`, `a3_nichtwahl` (Code gleich). Neu `a1_ct`. Die Festlegung „Wie viele stimmen zu?“ (73,1 %) entfällt. Grundlage 1 (Umkodieren) ist im Atlas jetzt Grundlage 3a, die Leserichtung 3b; Aufgabe 1 stützt sich auf „R lesen“, Kreuztabelle. Ziele: Verstehen, Verfahren, Deuten und berichten, Voraussetzungen und Grenzen, dazu „Werkzeug in R“. Regel des Dozenten (25.11.2026): Jedes Codebeispiel läuft für sich, nur mit geladenem ALLBUS (Startblock: Pakete und `read_spss()`). Darum bildet jede Vorlage die Variablen, die sie nutzt, selbst; in Aufgabe 1 und 2 steht dafür die Vorbereitung mit dem Kommentar „Vorbereitung: zwei Gruppen bilden (wie das geht, entscheidest du in Aufgabe 3)“. Neue Vorlage, wörtlich:
+>
+> ```r
+> # Misstrauende und übrige: Wie viele würden nicht wählen?
+> # Vorbereitung: zwei Gruppen bilden (wie das geht, entscheidest du in Aufgabe 3)
+> allbus %>%
+>   mutate(
+>     misstrauen = rec(pe01, rules = "1:2=1 [misstraut]; 3:4=0 [misstraut nicht]; else=NA"),
+>     nichtwahl  = rec(pv01, rules = "91=1 [würde nicht wählen]; 1:90=0 [würde wählen]; else=NA")
+>   ) %>%
+>   crosstab(misstrauen, nichtwahl, percentages = "none")
+> ```
 
 ---
 
@@ -36,7 +58,7 @@ Unverändert aus Sitzung 4 (vier Zeilen: Genauer erklärt, Kurz überlegen, Code
 ### Sprungknöpfe fürs Seminar
 > **Im Seminar?** Jedes Thema beginnt mit seiner Grundlage zum Vertiefen der Folien. Wer sie schon kann, springt direkt zur Aufgabe: [Aufgabe 1] [Aufgabe 2] [Aufgabe 3] [Aufgabe 4]
 
-**Grundsatz für alle Vorlagen (bindend, Nachtrag zum Auftrag):** Die Code-Werkstatt setzt `allbus` vor jedem Ausführen auf die frisch geladene Datei zurück. Darum bildet jede Vorlage die Variablen, die sie braucht, in ihrer eigenen Kette (`allbus %>% mutate(…) %>% crosstab(…)`); wiederholte Schritte tragen den Kommentar „kennst du aus Aufgabe 1“. Keine Vorlage legt etwas mit `<-` ab (geprüft in `sitzung05-zahlen.R`). Nur das Skript zum Mitnehmen bildet die Variablen einmal oben und legt sie ab.
+**Grundsatz für alle Vorlagen (bindend, Nachtrag zum Auftrag):** Die Code-Werkstatt setzt `allbus` vor jedem Ausführen auf die frisch geladene Datei zurück. Darum bildet jede Vorlage die Variablen, die sie braucht, in ihrer eigenen Kette (`allbus %>% mutate(…) %>% crosstab(…)`); wiederholte Schritte tragen den Kommentar „kennst du aus Aufgabe 1“ (in Aufgabe 1 und 2: „Vorbereitung: zwei Gruppen bilden …“). Keine Vorlage legt etwas mit `<-` ab (geprüft in `sitzung05-zahlen.R`). Nur das Skript zum Mitnehmen bildet die Variablen einmal oben und legt sie ab.
 
 ---
 
@@ -338,7 +360,7 @@ Graues Schild an der Einleitung: „`pv01` und seine fehlenden Werte: kennst du 
 > Für die Aufgabe reichen die Vorlagen oben. Hier ist Platz für eigene Fragen. Eine Idee: Bei `nichtwahl` fallen 1.262 Befragte heraus, darunter 603 mit „weiß nicht“ (kennst du aus Sitzung 3). Antworten die übrigen auf `pe01` anders als alle zusammen? Der Vorschlag behält nur, wer bei `nichtwahl` eine gültige Angabe hat (`drop_na()` kennst du aus Sitzung 4), und zählt dann `pe01` aus. Vergleiche die Spalte Valid % mit Schritt 1. Die Probier-Werkstatt startet mit diesem Vorschlag.
 ```r
 # Eine Idee: pe01 nur bei denen, die bei der Wahlabsicht eine gültige Angabe haben
-# nichtwahl bilden: wie in Schritt 3
+# nichtwahl bilden: wie in Aufgabe 1
 allbus %>%
   mutate(
     nichtwahl = rec(pv01, rules = "91=1 [würde nicht wählen]; 1:90=0 [würde wählen]; else=NA")
@@ -615,7 +637,7 @@ Einleitung:
    Werkstatt `a3_ct` (markiert: Zeile 8 `col`):
    ```r
    # Misstrauende und übrige vergleichen
-   # misstrauen und nichtwahl bilden: kennst du aus Aufgabe 1
+   # misstrauen und nichtwahl bilden: wie oben in dieser Aufgabe
    allbus %>%
      mutate(
        misstrauen = rec(pe01, rules = "1:2=1 [misstraut]; 3:4=0 [misstraut nicht]; else=NA"),
@@ -631,7 +653,7 @@ Einleitung:
 > Für die Aufgabe reichen die Vorlagen oben. Hier ist Platz für eigene Fragen. Eine Idee: Wie sieht die Tabelle als Bild aus? Balken auf 100 % zeigen genau die Zeilenprozente. `drop_na()`, `to_label()` und `position = "fill"` kennst du aus Sitzung 4. Die Probier-Werkstatt startet mit einem Vorschlag.
 ```r
 # Eine Idee: die Zeilenprozente als Balken auf 100 %
-# misstrauen und nichtwahl bilden: kennst du aus Aufgabe 1
+# misstrauen und nichtwahl bilden: wie oben in dieser Aufgabe
 allbus %>%
   mutate(
     misstrauen = rec(pe01, rules = "1:2=1 [misstraut]; 3:4=0 [misstraut nicht]; else=NA"),
@@ -769,7 +791,7 @@ Einleitung:
    Text: „Was wäre passiert, wenn du die Regel aus Aufgabe 1 einfach auf pe05 übertragen hättest? Führe die Vorlage aus und vergleiche mit Schritt 2. Hier fehlt die Zeile mit `rev`.“
    Werkstatt `a4_ohne` (keine Markierung):
    ```r
-   # Zum Vergleich: die Regel aus Aufgabe 1 ohne Umpolen auf pe05
+   # Zum Vergleich: die Regel aus Aufgabe 3 ohne Umpolen auf pe05
    # nichtwahl bilden: kennst du aus Aufgabe 1
    allbus %>%
      mutate(
@@ -914,7 +936,7 @@ library(mariposa)
 allbus <- read_spss("ZA8831_v1-3-0.sav")
 
 # ---- Alle neuen Variablen dieser Sitzung einmal bilden und ablegen ----
-# teilzeit: R lesen; misstrauen, nichtwahl: Aufgabe 1; pe05_um bis misstrauen_ohne: Aufgabe 4
+# misstrauen, nichtwahl: Aufgabe 1 (vorbereitet) und 3; pe05_um bis misstrauen_ohne: Aufgabe 4; teilzeit: R lesen
 allbus <- allbus %>%
   mutate(
     teilzeit        = rec(work, rules = "2:3=1 [Teilzeit]; 1=0 [Vollzeit]; else=NA"),
@@ -925,24 +947,9 @@ allbus <- allbus %>%
     misstrauen_ohne = rec(pe05, rules = "1:2=1 [misstraut]; 3:4=0 [misstraut nicht]; else=NA")
   )
 
-# ---- R lesen: die neue Variable prüfen ----
+# ---- Aufgabe 1: die Anzahlen ----
 allbus %>%
-  frequency(teilzeit)
-
-# ---- R lesen: eine Kreuztabelle ----
-allbus %>%
-  crosstab(sex, teilzeit, percentages = "row")
-
-# ---- Aufgabe 1: Codes von pe01 ----
-allbus %>%
-  frequency(pe01)
-
-# ---- Aufgabe 1: Gruppen prüfen ----
-allbus %>%
-  frequency(misstrauen)
-
-allbus %>%
-  frequency(nichtwahl)
+  crosstab(misstrauen, nichtwahl, percentages = "none")
 
 # ---- Aufgabe 2: Spaltenprozente, die 87 % ----
 allbus %>%
@@ -951,6 +958,17 @@ allbus %>%
 # ---- Aufgabe 2: alle drei Prozentbasen ----
 allbus %>%
   crosstab(misstrauen, nichtwahl, percentages = "all")
+
+# ---- Aufgabe 3: Codes von pe01 ----
+allbus %>%
+  frequency(pe01)
+
+# ---- Aufgabe 3: Gruppen prüfen ----
+allbus %>%
+  frequency(misstrauen)
+
+allbus %>%
+  frequency(nichtwahl)
 
 # ---- Aufgabe 3: Zeilenprozente, Gruppen vergleichen ----
 allbus %>%
@@ -967,6 +985,14 @@ allbus %>%
 # ---- Aufgabe 4: zum Vergleich ohne Umpolen ----
 allbus %>%
   crosstab(misstrauen_ohne, nichtwahl, percentages = "row")
+
+# ---- Werkzeug, R lesen: die neue Variable prüfen ----
+allbus %>%
+  frequency(teilzeit)
+
+# ---- Werkzeug, R lesen: eine Kreuztabelle ----
+allbus %>%
+  crosstab(sex, teilzeit, percentages = "row")
 
 # ---- Wiederholung: Chi-Quadrat ----
 allbus %>%
@@ -1076,3 +1102,170 @@ Sitzung 6 setzt `mutate()` mit `rec()` samt `rules = "rev"`, `crosstab()` mit Ze
 - **Tote Hinweistexte** (a2a, a3a, a3e, a3f, a4a, a4d, a4e, g3-frage2; alle falschen Optionen haben eine eigene Rückmeldung) auf „Lies die Frage noch einmal.“ gekürzt; leeres `@media (max-width:900px){}` entfernt. Die Tabelle „Gruppen zuschneiden“ trägt `role="table"`, `row`, `rowheader`, `columnheader`, `cell`, damit `tr{display:grid}` bei ≤ 520 px die Tabellensemantik behält.
 - **Auflösungsregel (alle Aufgaben):** „Deine Festlegung vorher war … Tatsächlich …“ erscheint erst, wenn keine Frage der Aufgabe mehr offen ist (`resolutionVisible` in `check.ts`).
 - **Freie Karte:** `MapLink` zu `crosstab` am Ende von Grundlage 2 („Kreuztabelle mit Zeilen-, Spalten- und Zellenprozenten“). Der Begriff `recode` aus dem Plan fehlt in `concepts.ts`; ein Link zu ihm würde ins Leere führen und steht deshalb nicht im Kapitel (Entscheidung offen: Begriff in die Karte aufnehmen).
+
+## Zum Anfassen (25.11.2026)
+Design: `docs/entwicklung/spezifikationen/2026-11-25-lernpfad-anfassen-design.md`. Ein Element in zwei Einsätzen (`lernpfad/kapitel/k05/bausteine.tsx`, Baukasten `lernpfad/react/anfassen/`), je Dreischritt schätzen → aufbauen → vergleichen, mit der Lehrbuch-Darstellung als Anker. Beispiel ohne ALLBUS-Daten: 16 Befragte, Wohnort (Stadt, Land) × „Fährst du täglich Auto?“ (nein, ja, Person 12 ohne Angabe); `ANFASSEN_PERSONEN`, `ANFASSEN_TABELLE` in `content.ts`, geprüft in `sitzung05-zahlen.R` (Abschnitt „Lernpfad: Schritte Zum Anfassen“) und `content.test.ts`.
+- **A1, Schritt 2 „Zum Anfassen: Befragte in eine Kreuztabelle sortieren“** (`a1-z`, nur Anzahlen): Schätzen (Regler: Wie viele der 16 stehen am Ende in der Tabelle?) → Einsortieren (Zellen als Knöpfe, „Passt in keine Zelle“) → Die Zellen (7, 3, 1, 4) → Die Ränder (10, 5; 8, 7; 15) → Vergleichen (15 von 16, Person 12 ist ein fehlender Wert) → Im Lehrbuch (Tabelle nur mit Zahlen, N = 15, 1 fehlt). Keine Prozent, keine echten Zahlen.
+- **A3, Schritt 7 „Zum Anfassen: Gruppen in Prozent vergleichen“** (`a3-z`, vor der Vorlage `a3_ct`): Schätzen (zwei Marken, Anteil je Gruppe) → Jede Gruppe ist 100 % (Zeilenprozente 30 % und 80 %) → Prozentpunkte (50; Verhältnis 2,7) → Eine andere Frage (Spaltenprozente 42,9 % und 57,1 %) → Vergleichen → Im Lehrbuch (Mosaik: Dicke = Größe der Gruppe) → Die echte Tabelle (gesperrt bis a3e–a3j richtig: Mosaik misstrauen × nichtwahl, 6,5 % und 2,3 %, 4,2 Prozentpunkte, n 1.956 und 829).
+- Schrittnummern: A1 jetzt 5 Schritte (a1-1 = 3, a1-2 = 4, a1-3 = 5), A3 jetzt 11 (a3-6 = 8, a3-7 = 9, a3-8 = 10, a3-9 = 11); `SCHRITT` in `kapitel.js` übersetzt die Atlas-Nummern entsprechend.
+
+## Kursplan (26.11.2026)
+
+Plan `docs/entwicklung/plaene/2026-11-26-begriffsaufbau-kurs.md`, §3.7; Regeln `docs/entwicklung/arbeitsregeln/regeln.md`. Gilt nur für den Lernpfad (`lernpfad/kapitel/k05/`); die Atlas-Seite (`src/chapter/s05`) bleibt, wie sie ist. Ids von Schritten, Fragen und Festlegungen bleiben; neu sind die Aufgaben-Ids `a5`, `u1`, `u3`, `u5` und die Schritte `a5-p`, `a5-z`, `a5-1`, `a5-2`, `u5-z`. Weggefallen sind nur die Lesen-Schritte `a1-2` und `a3-7` (ihr Auftrag steht im Code-Schritt davor).
+
+### Kern (Reiter „Aufgaben“, 45 Minuten)
+
+Zeit nach dem Maßstab aus Plan §2.1 (Festlegen 1, Teil zum Anfassen 3 bzw. leicht 1 bis 2 bzw. neuer Begriff 4 bis 5, Code-Schritt 5, Frage 1).
+
+| Aufgabe | Schritte | neu gebaut | Minuten |
+|---|---|---|---|
+| **Aufgabe 1** „Gehen Misstrauende nicht mehr wählen?“ (`a1`) | 1 Festlegen · 2 Zum Anfassen: Teil 1 Einsortieren (Aufgabe, 3), Teil 2 Die Ränder (Aufgabe, 1) · 3 Code `a1_ct` mit Lesen (5) · 4 Fragen a1b, a1d, a1e (3) | Kreuztabelle, Zellen, Ränder | 13 |
+| **Aufgabe 2** „Misstrauende und übrige vergleichen“ (`a3`, bisher A3 Schritt 7 bis 10) | 1 Zum Anfassen: Teil 1 Jede Gruppe ist 100 % (Marken, 3), Teil 2 Prozentpunkte (Regler, 1), Teil 3 die echte Tabelle als Mosaik (gesperrt, 1) · 2 Code `a3_ct` mit Lesen (5) · 3 Fragen a3f, a3h, a3j (3) | Zeilenprozente, Prozentpunkte, UV/AV (ein Satz mit „Kurz gesagt“), keine Ursache | 13 |
+| **Aufgabe 3** „Zufall oder Zusammenhang?“ (`a5`, neu) | 1 Festlegen (1) · 2 Zum Anfassen: Teil 1 Eine Welt ohne Zusammenhang (4), Teil 2 Was der Zufall allein schafft (5), Teil 3 Wo liegt deine Tabelle? (4) · 3 Code `a5_chi` (`chi_square()`, 5) · 4 Fragen a5a, a5b (2) | Nullhypothese, erwartete Häufigkeit, Stichprobe/Grundgesamtheit, Stichprobenverteilung, 95-von-100-Grenzen, p-Wert, Signifikanz | 19 |
+| **zusammen** | 8 Teile zum Anfassen, 3 Code-Schritte, 8 Fragen | | **45** |
+
+Aufgabe 3 im Einzelnen (Element `AnfassenZufall`, gesperrt bis a3f, a3h, a3j richtig):
+- Teil 1: zwei Balken (beobachtet 2,3 % und 6,5 %), zwei Marken „ohne Zusammenhang“; richtig, wenn beide bei 5,2 % ± 0,3 liegen (146 von 2.785). Danach Nullhypothese und erwartete Häufigkeiten 103 und 43 (beobachtet 127 und 19); Abgrenzung zu den „etwa 45“ aus a1e (dort die übrigen als Maßstab).
+- Teil 2: 100 Stichproben aus der Nullwelt, je 100 Misstrauende und übrige (Startwert 2785; erst einzeln, dann 40 auf einmal); zwei Grenzen ziehen, 90 bis 98 von 100 dazwischen (`pruefFastAlle`). Unterschiede −8 bis +7, zwischen ±6 liegen 96; 95-von-100-Grenzen genau ± 6,2.
+- Teil 3: 100 Stichproben in echter Größe (829 und 1.956), Linie bei 4,2; Auswahl „Wie viele liegen mindestens so weit draußen?“ → keine. Danach p-Wert, signifikant und die glatte Kurve mit gefüllten Rändern (± 1,81) als Lehrbuch-Bild.
+- In R: `chi_square(misstrauen, nichtwahl)` → chi2(1) = 20,685, p < 0,001, V = 0,086 (negligible). z = 4,2009 ÷ 0,92368 = 4,548, z² = 20,685.
+
+### Übungsaufgaben (Reiter „Übungsaufgaben“, freiwillig; kein Kern baut darauf auf)
+
+| Übung | Inhalt | bisher | Minuten |
+|---|---|---|---|
+| Übung 1 (`u1`) | Gruppen bilden: Wer zählt als misstrauend? (Umkodieren; Entscheidung des Controllers) | A3 Schritt 1 bis 6 | 15 |
+| Übung 2 (`a2`) | Stimmt die 87 %? Eine Zelle, drei Basen | A2 | 14 |
+| Übung 3 (`u3`) | Den Bericht schreiben, jetzt mit dem Test | A3 Schritt 11 | 5 |
+| Übung 4 (`a4`) | Gegenprobe mit einer umgedrehten Aussage | A4 (Zusatz) | 15 |
+| Übung 5 (`u5`) | Wie viele Befragte braucht es? Regler je Gruppe 50 bis 1.000, kleinste Größe mit 4,2 außerhalb der Grenzen: je 250 | Plan, Teil 4 | 4 |
+
+Zahlen: `NULLWELT`, `ZUFALL`, `GRUPPENGROESSE`, `ZUFALL_FRAGEN`, `ZUFALL_FESTLEGUNG`, `HINTS_LERNPFAD`, `KERN_FRAGEN`, `zufallsZuege()` und die Vorlage `a5_chi` in `src/chapter/s05/content.ts`; geprüft in `content.test.ts` (Folge der Stichproben, Zählungen im Text) und hier in `sitzung05-zahlen.R` (Abschnitt „Lernpfad, Kursplan 26.11.2026“). Begriffe: erwartete Häufigkeit, Nullhypothese und Stichprobenverteilung jetzt mit „kapitel“: 5 und Karten in Verstehen zu Aufgabe 3 (`kz-null`, `kz-ziehen`, `kz-p`, `k5-chi`).
+
+### Nachbesserung nach der Gegenlesung (26.11.2026)
+
+Kürzungen, gebilligt vom Controller:
+- das Mosaik aus dem Kern genommen, jetzt Übung 2, Schritt 6 (`a2-m`, „Wenn du Zeit hast“);
+- Spaltenprozente nicht mehr im Kern: Die Vorlage `a3_ct` beginnt im Lernpfad mit `"none"`;
+- A1 Teil 1 mit 8 vorgelegten Personen; man legt die Personen 9 bis 16, darunter Person 12;
+- die Festlegung von Aufgabe 3 gestrichen;
+- Stichprobe und Grundgesamtheit nur aufgefrischt.
+
+In Teil 2 von Aufgabe 3 steht nach dem Prüfen die Linie der Tabelle mit „16 von 100 bei je 100“. Diese Zählung prüft jetzt auch R, über einen Nachbau von mulberry32.
+
+Zeit für schwache Studierende, je Teil (überholt seit 29.11.2026, siehe Nachtrag „Bauplan und roter Faden“ am Ende):
+
+| Teil | Min. |
+|---|---|
+| A1 Festlegen | 1 |
+| A1 Teil 1, Einsortieren (8 Personen) | 2–3 |
+| A1 Teil 2, Ränder | 1–2 |
+| A1 Code `a1_ct` mit Lesen | 6 |
+| A1 Fragen (3) | 3 |
+| **Aufgabe 1** | **13–15** |
+| A2 Teil 1, Anteile | 3 |
+| A2 Teil 2, Prozentpunkte | 1–2 |
+| A2 Code `a3_ct` (`"none"` → `"row"`) mit Lesen | 5–6 |
+| A2 Fragen (3) | 3 |
+| **Aufgabe 2** | **12–14** |
+| A3 Teil 1, Welt ohne Zusammenhang | 4–5 |
+| A3 Teil 2, Ziehen und Grenzen | 5–6 |
+| A3 Teil 3, Wo liegt deine Tabelle? | 4–5 |
+| A3 Code `a5_chi` | 5 |
+| A3 Fragen (2) | 2–3 |
+| **Aufgabe 3** | **20–24** |
+| **Kern zusammen** | **45–53, im Mittel etwa 49** |
+
+Im Kern gebaut: Kreuztabelle, Randhäufigkeit, Zeilenprozente, Prozentpunkte, UV/AV, Nullhypothese mit erwarteter Häufigkeit, Stichprobenverteilung, p-Wert/signifikant. Nur aufgefrischt oder genannt: absolute Häufigkeit, fehlender Wert, Stichprobe, Grundgesamtheit, Chi-Quadrat-Test, V.
+
+### Nachtrag 27.11.2026: `rec()` im Kern
+
+Auftrag `.superpowers/sdd/funktionen/auftrag.md`: `rec()` stand schon in den vorbereiteten Zeilen der Kern-Vorlagen (`a1_ct`, `a3_ct`, `a5_chi`), der Schritttext nannte es aber nicht. Jetzt sagt Aufgabe 1, Schritt 3 (`a1-1`, „neu heute“) in einem Satz, was `rec()` tut (alte Codes nach `rules` in neue, 1 und 2 → 1, 3 und 4 → 0) und wo man das Ergebnis liest (die Wörter in eckigen Klammern an Zeilen und Spalten der Tabelle). Der Satz zum Selbst-Entscheiden in Übung 1 ist dafür aus dem Text ins „?“-Fenster gewandert (dort stand er schon). Übung 1 `a3-2` trägt „rec() aus Aufgabe 1“ statt „neu heute“; `meta.json` (Ziel Werkzeug, bekannt) und Verstehen k1-tabelle sind nachgezogen, in K06 heißt es in „bekannt“ nicht mehr „aus dem Input“.
+
+Zeit: `a1-1` 6 → 6–6,5; Kern 45–53 → etwa 45–53,5, im Mittel weiter etwa 49.
+
+Nachbesserung (Gegenlesung Nr. 15): Der Nachsatz zu den eckigen Klammern ist aus dem `rec()`-Satz gestrichen; er steht in Verstehen `k1-tabelle`. `rec()` bleibt mit Regel und Ergebnis (1 und 2 → 1, 3 und 4 → 0) im Text. `a1-1` 6–6,5 → 6; Kern etwa 45–53, im Mittel etwa 48,5. Was darüber hinaus über 48 liegt, stammt aus dem Kursplan und ist nicht Teil dieser Nachbesserung.
+
+
+## Nachtrag Aufgaben-Abgleich (28.11.2026)
+
+Übung 3 (`u3`) beginnt jetzt mit dem Schritt **`u3-q` „Welcher Satz trägt?“** und der Frage `a3i` (bisher im Vergleichsblock der alten Aufgabe 3, Schritt „Vergleichen: Misstrauende und übrige“). Die Rückmeldungen nennen im Lernpfad keine Prozente aus Aufgabe 2 (`LECKFREI.a3i`); Hilfe `HINTS_LERNPFAD.u3`; Verstehen `gu3` hat die neue Karte `k3-satz`. Der Bericht ist jetzt Schritt 2. Keine neuen Zahlen. Übung 3: etwa 7 statt 5 Minuten; der Kern bleibt unverändert.
+
+## Nachtrag 29.11.2026: Bauplan und roter Faden (Rückmeldung des Dozenten)
+
+> **Überholt** durch den Nachtrag „Auftrag 2“ unten: Aufbau, Teile, Konstanten (`ANFASSEN_BASIS`, `ANFASSEN_BASIS_WAHL`) und Zeittabelle dieses Abschnitts gelten nicht mehr.
+
+Auftrag `.superpowers/sdd/k05-intuitiv/auftrag.md`, Bericht `.superpowers/sdd/k05-intuitiv/bericht.md`. Ids von Aufgaben, Schritten und Fragen bleiben; nur die Teile zum Anfassen in `a1-z` und `a3-z` sind umgebaut, `a5-z` Teil 1 hat Brücken und eine Tabelle dazu.
+
+- **A1, Teil 2 „Zeile, Spalte, Rand“** (ersetzt „Die Ränder“ mit dem Regler „Wie viele stehen in der Tabelle?“): An der fertigen Tabelle mit Rändern tippt man für vier Fragen die Zahl an (Zelle Land/ja 4, Zeilensumme Stadt 10, Spaltensumme ja 7, N 15). Stimmen die vier, erscheint mit demselben Prüfen-Knopf die Frage „In der Stadt fahren 3 täglich Auto, auf dem Land 4. Heißt das schon, dass man auf dem Land häufiger täglich Auto fährt?“ (richtig: noch nicht, die Gruppen sind verschieden groß). Danach Fachbegriffe mit „Kurz gesagt“ und der rote Faden zu Aufgabe 2 und 3.
+- **A2, Teil 1 „Jede Gruppe ist 100 %“:** Jede Gruppe ist von Anfang an ein eigener Balken über die ganze Breite; die Kästchen sind 1/n breit (3 von 10 sieht wie 30 % aus, 4 von 5 wie 80 %). Die Falle „wie Zehntel gezählt“ ist gestrichen.
+- **A2, Teil 2 „Wer ist 100 %?“ (neu):** drei Fragen an dieselbe kleine Tabelle, je Radios Zeile/Spalte/ganze Tabelle; danach dreimal die Tabelle mit gelb umrahmter Basis: 3 von 10 = 30 % (Zeilenprozent), 3 von 7 = 42,9 % (Spaltenprozent), 4 von 15 = 26,7 % (Gesamtprozent). Merksatz zur Leitfrage, R-Namen "row", "col", "total".
+- **A2, Teil 3 „Prozentpunkte“:** unverändert. Code-Schritt `a3-6` kürzer, verweist auf „Wer ist 100 %?“.
+- **A3:** Einstieg (`info`) nimmt den Faden auf; Teil 1 sagt „dieselben Zeilenprozente“, zeigt die erwarteten Häufigkeiten als Tabelle neben den beobachteten und rechnet sie am Beispiel aus Aufgabe 1 vor; Teil 2 beginnt mit „auch ohne Zusammenhang nie genau gleich“; Teil 3 und `a5-1` sagen, dass das Chi-Quadrat den Abstand der beobachteten von den erwarteten Zellen in einer Zahl zusammenfasst.
+- **Übung 2:** Einstieg und Bild `a2-4` („deine Tabelle, drei Nenner“) übertragen die drei Basen auf die echte Tabelle.
+- Zahlen: `ANFASSEN_RAND`, `ANFASSEN_VERGLEICH`, `ANFASSEN_BASIS`, `ANFASSEN_BASIS_WAHL` in `content.ts`; geprüft in `content.test.ts` (eigener Test, dazu im Lecktest) und hier in `sitzung05-zahlen.R` (Beispiel A2 Teil 2: 30, 42,9, 26,7).
+
+Budget im Kern: 8 Teile zum Anfassen (A1 2, A2 3, A3 3), 3 Code-Schritte, 8 Fragen.
+
+Zeit für schwache Studierende, je Teil:
+
+| Teil | vorher | jetzt |
+|---|---|---|
+| A1 Festlegen | 1 | 1 |
+| A1 Teil 1, Einsortieren | 2–3 | 2–3 |
+| A1 Teil 2, Ränder → Zeile, Spalte, Rand mit Vergleichsfrage | 1–2 | 2–3 |
+| A1 Code `a1_ct` (Text kürzer, Bauplan schon bekannt) | 6 | 5,5–6 |
+| A1 Fragen (3; a1d ist vorbereitet) | 3 | 2,5–3 |
+| **Aufgabe 1** | **13–15** | **13–16** |
+| A2 Teil 1, Anteile (Bild passt zur Achse) | 3 | 2–3 |
+| A2 Teil 2, Wer ist 100 %? (neu) | – | 2–3 |
+| A2 Teil 3, Prozentpunkte | 1–2 | 1–2 |
+| A2 Code `a3_ct` (kürzer, Entscheidung schon getroffen) | 5–6 | 4–5 |
+| A2 Fragen (3) | 3 | 3 |
+| **Aufgabe 2** | **12–14** | **12–16** |
+| A3 Teil 1, Welt ohne Zusammenhang (mit Tabelle) | 4–5 | 4–5 |
+| A3 Teil 2, Ziehen und Grenzen | 5–6 | 5–6 |
+| A3 Teil 3, Wo liegt deine Tabelle? | 4–5 | 4–5 |
+| A3 Code `a5_chi` | 5 | 5 |
+| A3 Fragen (2) | 2–3 | 2–3 |
+| **Aufgabe 3** | **20–24** | **20–24** |
+| **Kern zusammen** | **45–53, im Mittel etwa 49** | **45–56, im Mittel etwa 50,5** |
+
+## Nachtrag 29.11.2026, Auftrag 2: Kern nach dem gebilligten Prototyp
+
+Auftrag `.superpowers/sdd/k05-intuitiv/auftrag2.md`, Bericht `.superpowers/sdd/k05-intuitiv/bericht2.md`, Vorlage `prototyp/k05-kreuztabelle.html` (Aufgabe 2 = Variante B „Die 100-%-Brille“). Alle drei Teile zum Anfassen arbeiten am Beispiel der 16 Befragten (Wohnort × täglich Auto). Ids von Aufgaben, Schritten und Fragen bleiben; neu ist die Karte `kz-chi`.
+
+- **A1 `a1-z` „Was habe ich vor mir?“** (4 Teile): Einsortieren (gleiche graue Figuren, Antworten nur in Sprechblasen, verschieden formuliert; die ersten 8 liegen schon), die Ränder als zwei Häufigkeitstabellen (Wohnort allein 10/5, Autofahren allein 8/7; danach Randverteilung und gemeinsame Verteilung), Zeile, Spalte, Zelle (4 Zahlen antippen: 4, 10, 7, 15), darf man die Zellen vergleichen? Dann `a1-1` mit dem Auftrag, Zellen, beide Randverteilungen und N zu finden. Kernfragen jetzt **a1a** (Randverteilung, 1.956), a1b, a1d; a1e („bei gleichem Anteil“) fällt aus dem Kern, weil Aufgabe 3 die erwarteten Häufigkeiten richtig baut.
+- **A2 `a3-z` „Gruppen fair vergleichen“** (3 Teile): Zeilen-Brille (30 % und 80 % selbst eintragen; Abstand 50 Prozentpunkte), drei Brillen (Zeilen-, Spalten-, Gesamt-Brille umschalten; „aller Befragten“ → Gesamt-Brille; dieselbe Zelle 80 %, 57,1 %, 26,7 %), die Brille der Leitfrage (Zeile, Brücke zu `percentages = "row"`). `a3-6` heißt „Die Zeilen-Brille an der echten Tabelle“. Der frühere Teil „Prozentpunkte“ ist in Teil 1 aufgegangen.
+- **A3 `a5-z` „Wie sähe die Tabelle ohne Zusammenhang aus?“** (4 Teile, ohne Sperre, weil nur das Beispiel): die erwartete Tabelle bauen (Regler in Dritteln von 2 bis 7, richtig 4,67; Regel und Verwechslung Gleichverteilung 3,75), beobachtet gegen erwartet (mehr/weniger je Zelle), Chi-Quadrat zusammensetzen (Regler 2 bis 7: am kleinsten bei 5, am größten bei 2; die Tabelle hat 3,35), wie groß ist groß? (Brücke „Warum ziehen wir Stichproben?“ mit Grundgesamtheit und Stichprobe aus Sitzung 1; Zufallstabellen mit denselben Rändern ziehen, 20 / 100 / „Von vorn ziehen“, rot ab 3,35, Prüfen ab 200; p ≈ 0,12, genau 357/3.003 = 0,119; p-Wert-Erklärung mit Grundgesamtheit, 0,05 als Konvention, signifikant, Verwechslung). `a5-1` vergleicht die echte Tabelle mit dem Beispiel (wenige Prozentpunkte, rund 2.800 Befragte); die Folgerung „Größe und Zahl der Befragten zusammen“ steht in der Rückmeldung zu a5b, damit der Schritttext a5b nicht beantwortet.
+- **Übungen:** Übung 2 vertieft die drei Brillen an der echten Tabelle; ihr Mosaik `a2-m` und Übung 5 öffnen sich jetzt nach den Kernfragen von Aufgabe 1 und 2 (beide nennen die Gruppengrößen, also a1a). Übung 5 grenzt den Abstand der Anteile ausdrücklich vom Chi-Quadrat ab.
+- **Zahlen:** `ANFASSEN_WORTE`, `ANFASSEN_SPALTEN`, `ANFASSEN_RAND`, `ANFASSEN_VERGLEICH`, `ANFASSEN_ZEILEN_TOL`, `ANFASSEN_BRILLEN`, `ANFASSEN_BRILLE_FRAGE`, `ANFASSEN_LEITBRILLE`, `A3_BEISPIEL`, `beispielMit()`, `erwartet()`, `chiQuadrat()`, `zieheBeispieltabelle()` in `content.ts`; geprüft in `content.test.ts` (drei Tests „Auftrag 2“, Lecktest) und in `sitzung05-zahlen.R` (Abschnitt „Auftrag 2“: Brillen-Prozente, 4,67, 3,35, Chi-Quadrat je Tabelle, p = 0,119 hypergeometrisch, Fisher-Test, Simulation). Entfallen: `zufallsZuege()` und die Zählungen der gezogenen Stichproben der echten Tabelle.
+
+Budget im Kern (vom Dozenten gebilligt, länger als die Regel): 11 Teile zum Anfassen (A1 4, A2 3, A3 4), 3 Code-Schritte, 8 Fragen.
+
+Zeit für schwache Studierende, je Teil:
+
+| Teil | Minuten |
+|---|---|
+| A1 Festlegen | 1 |
+| A1 Teil 1, Einsortieren (Sprechblasen lesen) | 3–4 |
+| A1 Teil 2, Ränder als Häufigkeitstabellen | 2 |
+| A1 Teil 3, Zeile, Spalte, Zelle | 1,5–2 |
+| A1 Teil 4, Darf man vergleichen? | 1 |
+| A1 Code `a1_ct` (Zellen, Randverteilungen, N finden) | 5–6 |
+| A1 Fragen (a1a, a1b, a1d) | 2,5–3 |
+| **Aufgabe 1** | **16–19** |
+| A2 Teil 1, Zeilen-Brille (selbst rechnen) | 2,5–3 |
+| A2 Teil 2, drei Brillen | 2–3 |
+| A2 Teil 3, Brille der Leitfrage | 1 |
+| A2 Code `a3_ct` | 4–5 |
+| A2 Fragen (3) | 3 |
+| **Aufgabe 2** | **12,5–15** |
+| A3 Teil 1, erwartete Tabelle | 3–4 |
+| A3 Teil 2, beobachtet gegen erwartet | 1,5–2 |
+| A3 Teil 3, Chi-Quadrat zusammensetzen | 3–4 |
+| A3 Teil 4, Zufallstabellen und p-Wert (mit Brücke und Erklärung) | 5–7 |
+| A3 Code `a5_chi` | 5 |
+| A3 Fragen (2) | 2–3 |
+| **Aufgabe 3** | **19,5–25** |
+| **Kern zusammen** | **48–59, im Mittel etwa 54–55** |

@@ -45,8 +45,8 @@ export function ReadR() {
       <Workshop k="r_kurz" live />
       <p style={{ margin: '12px 0 0' }}>Ausgabe zur Kontrolle:</p>
       <pre className="code solo s9-kontrolle" tabIndex={0} aria-label="Ausgabe zur Kontrolle">{SHORT_OUTPUT}</pre>
-      <InShort><code>linear_regression(y ~ x)</code> sagt y aus x vorher. Die <b><Begriff id="abhaengige-variable">abhängige Variable</Begriff></b> (AV, das y) steht links von der Tilde, die <b><Begriff id="unabhaengige-variable">unabhängige Variable</Begriff></b> (UV, das x) rechts. In der Regression heißt die UV auch <b><Begriff id="praediktor">Prädiktor</Begriff></b>, kurz gesagt: das, woraus vorhergesagt wird. Ohne <code>summary()</code> zeigt R eine Zeile mit R², Test und N.</InShort>
-      <Mixup>Ein Komma statt der Tilde: <code>linear_regression(ls01, lage)</code>. R meldet dann „<code>formula</code> must be a formula object“. Zwischen AV und UV steht immer <code>~</code>.</Mixup>
+      <InShort><code>linear_regression(&lt;AV&gt; ~ &lt;UV&gt;)</code> sagt die AV aus der UV vorher. Die <b><Begriff id="abhaengige-variable">abhängige Variable</Begriff></b> (AV, im Titel das y) steht links von der Tilde, die <b><Begriff id="unabhaengige-variable">unabhängige Variable</Begriff></b> (UV, im Titel das x) rechts. In der Regression heißt die UV auch <b><Begriff id="praediktor">Prädiktor</Begriff></b>, kurz gesagt: das, woraus vorhergesagt wird. Ohne <code>summary()</code> zeigt R eine Zeile mit R², Test und N.</InShort>
+      <Mixup>Ein Komma statt der Tilde, in derselben Kette wie in der Vorlage oben: <code>linear_regression(ls01, lage)</code>. R meldet dann „<code>formula</code> must be a formula object“. Zwischen AV und UV steht immer <code>~</code>.</Mixup>
     </Card>
 
     <Card id="r3" stone="R" title="Die Ausgabe von summary() lesen" tag={{ kind: 'picture', label: 'Im Bild' }}

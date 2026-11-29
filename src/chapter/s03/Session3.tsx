@@ -1,4 +1,5 @@
 // Sitzung 3 „Erste Auszählung“ als Kapitel (Spec §5, Variante B): Vorweg R lesen → Thema 1–4 je Grundlage und Aufgabe → Überblick → Mitnehmen.
+// „Verfahren zuerst“ (25.11.2026): Ziele nach Verstehen, Verfahren, Deuten und berichten, Voraussetzungen und Grenzen, dann Werkzeug in R.
 import { workshopUrl } from '../../domain/curriculum';
 import { ChapterLayout, Part, type TocGroup } from '../blocks/ChapterLayout';
 import { TopicHeading } from '../blocks/Foundation';
@@ -25,7 +26,7 @@ const TAKE_AWAY = [
   <>Modus: häufigster Wert. Median: Wert der Person in der Mitte, in der Tabelle die erste Zeile mit Cum. % ab 50. Mittelwert: Summe geteilt durch Anzahl.</>,
   <>Welche Mitte passt, sagt das Skalenniveau: nominal Modus, ordinal Median, metrisch Mittelwert und Median.</>,
   <>Der Mittelwert folgt wenigen extremen Werten, der Median bleibt in der Mitte. Liegen sie weit auseinander, gehören beide in den Bericht.</>,
-  <>In R: <code>allbus %&gt;% frequency(x)</code> zählt aus, <code>allbus %&gt;% describe(x)</code> fasst zusammen. R schreibt Kommazahlen mit Punkt.</>,
+  <>In R: <code>allbus %&gt;% frequency(…)</code> zählt aus, <code>allbus %&gt;% describe(…)</code> fasst zusammen. R schreibt Kommazahlen mit Punkt.</>,
 ];
 
 /** The whole session 3 chapter. Expects a `ChapterStateProvider` (sessionId 3) around it; LearningPath keeps the h2 title. */
@@ -39,12 +40,11 @@ export function Session3() {
       { href: '#ueberblick', title: 'Zum Schluss', note: 'Überblick, Wichtigstes, Selbsttest, Skript' },
     ]}
     goals={[
-      'eine Häufigkeitstabelle lesen: wie oft jede Antwort vorkommt (absolute Häufigkeit, Spalte N), welcher Anteil das ist (relative Häufigkeit, Raw % und Valid %) und wie viel bis zu einer Ausprägung zusammenkommt (kumulierte Prozent, Cum. %)',
-      <>den häufigsten Wert (Modus) und die Mitte einer geordneten Antwortreihe (Median) aus der Tabelle ablesen, den Mittelwert mit <code>describe()</code></>,
-      'eine Prozentzahl so in einen Satz schreiben, dass klar ist, von wem sie handelt: von allen Befragten oder nur von denen, die geantwortet haben',
-      'Mittelwert und Median vergleichen und sagen, welche Zahl eine schiefe Verteilung ehrlicher beschreibt',
-      'fehlende Werte nach ihrem Grund unterscheiden (nie gefragt, nicht beantwortet, beim Erfassen verloren) und wissen, welche Mitte zu welchem Skalenniveau passt',
-      <><code>allbus %&gt;% frequency(…)</code> und <code>allbus %&gt;% describe(…)</code> ausführen, die Ausgabe lesen und R als Taschenrechner für eine eigene Prozentbasis nutzen</>,
+      <><b>Verstehen:</b> an einer Häufigkeitstabelle sehen, wie viele was sagen: wie oft jede Antwort vorkommt (absolute Häufigkeit, Spalte N) und welcher Anteil das ist (relative Häufigkeit, in Prozent)</>,
+      <><b>Verfahren:</b> eine Häufigkeitstabelle vollständig lesen (gültige und fehlende Werte, Raw %, Valid %, Cum. %), Kategorien zu einem Anteil zusammenfassen, die Prozentbasis festlegen und die Mitte bestimmen: Modus, Median und Mittelwert</>,
+      <><b>Deuten und berichten:</b> einen Anteil so in einen Satz schreiben, dass klar ist, von wem er handelt (von allen Befragten oder nur von denen, die geantwortet haben), und die Mitte so berichten, dass sie das Typische ehrlich beschreibt</>,
+      <><b>Voraussetzungen und Grenzen:</b> wissen, wer in den Zahlen fehlt und warum (nie gefragt, nicht beantwortet, beim Erfassen verloren), welche Mitte zu welchem Skalenniveau passt und was es heißt, wenn Mittelwert und Median weit auseinanderliegen</>,
+      <><b>Werkzeug in R:</b> <code>allbus %&gt;% frequency(…)</code> zum Auszählen, <code>allbus %&gt;% describe(…)</code> für Kennwerte, R als Taschenrechner für zusammengefasste Kategorien und eine eigene Prozentbasis</>,
     ]}
     known={<>der Startblock, R als Taschenrechner und der erste Blick mit <code>frequency(allbus, …)</code> auf Codes, Wertelabels und die Spalte N (Sitzung 1); die Pipe mit einem Schritt wie <code>frauen &lt;- allbus %&gt;% filter(sex == 2)</code>, das Nachschlagen mit <code>codebook(allbus, …)</code>, die Datenmatrix mit Fällen, Variablen, Werten und Wertelabels (im Bild: Bauplatte, Türme, Steine, Aufkleber), die Gründe für fehlende Werte (−9, −10, −11, −42 …) und dass Codes für Parteien nur Namen sind (Sitzung 2). Mittelwert und Median kennst du aus Methoden Ia.</>}
     knownNote={<>Solche Stellen tragen ein graues Schild „kennst du aus Sitzung …“ oder „kennst du aus Methoden Ia“.</>}

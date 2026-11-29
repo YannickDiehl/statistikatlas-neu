@@ -147,7 +147,7 @@ export function Foundation3() {
       <MoreDetail summary="Warum fragt man überhaupt andersherum?">
         <ul>
           <li>Manche Menschen stimmen fast allem zu, egal was gefragt wird (<b>Zustimmungstendenz</b>, englisch Acquiescence). Sind einige Aussagen andersherum gestellt, fällt das auf und verzerrt den Index weniger.</li>
-          <li><code>rec(x, rules = "rev")</code> nimmt dafür den kleinsten und den größten Code der Skala, so wie die Wertelabels sie angeben, nicht die kleinste und größte Antwort, die tatsächlich vorkommt (kennst du aus Sitzung 5). Fehlende Werte bleiben leer. Das Wort zur Antwort wandert mit: Bei fr03b_um steht STIMME GAR NICHT ZU jetzt bei Code 1.</li>
+          <li><code>rec(&lt;Variable&gt;, rules = "rev")</code> nimmt dafür den kleinsten und den größten Code der Skala, so wie die Wertelabels sie angeben, nicht die kleinste und größte Antwort, die tatsächlich vorkommt (kennst du aus Sitzung 5). Fehlende Werte bleiben leer. Das Wort zur Antwort wandert mit: Bei fr03b_um steht STIMME GAR NICHT ZU jetzt bei Code 1.</li>
           <li>Welche Items umgepolt werden, entscheidest du am Wortlaut, bevor du rechnest. Die Rechnung (Thema 2) zeigt dir dann, ob du richtig lagst: Ein falsch gepoltes Item hat eine negative Trennschärfe.</li>
         </ul>
       </MoreDetail>

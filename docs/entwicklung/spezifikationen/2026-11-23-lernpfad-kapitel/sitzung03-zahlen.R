@@ -115,6 +115,28 @@ ok("Beispiel: Valid % Wert 3 = 1 / 11", round(1 / 11 * 100, 1), 9.1)
 ok("Beispiel: Valid % Wert 5 = 1 / 11", round(1 / 11 * 100, 1), 9.1)
 ok("Beispiel: Raw % fehlender Stein = 1 / 12", round(1 / 12 * 100, 1), 8.3)
 
+# Lernpfad „Zum Anfassen“ (Aufgabe 1 und 2): zwanzig Befragte zu den Büchern, −8 WEISS NICHT, −9 KEINE ANGABE
+b20 <- c(4, 1, 3, 4, -8, 2, -8, 4, 3, 1, -9, 4, 3, 2, 1, 4, -8, 5, 3, -8)
+n20 <- sapply(c(1:5, -8, -9), function(k) sum(b20 == k))
+stopifnot(identical(as.integer(n20), c(3L, 2L, 4L, 5L, 1L, 4L, 1L)))
+g20 <- b20[b20 > 0]
+ok("Anfassen: gültig", length(g20), 15)
+ok("Anfassen: Raw % Total valid", round(15 / 20 * 100, 2), 75)
+stopifnot(all(round(n20 / 20 * 100, 2) == c(15, 10, 20, 25, 5, 20, 5)))
+cat("  ok  Anfassen: Raw % 15 / 10 / 20 / 25 / 5, fehlend 20 / 5\n")
+v20 <- round(n20[1:5] / 15 * 100, 2)
+c20 <- round(cumsum(n20[1:5]) / 15 * 100, 2)
+stopifnot(all(v20 == c(20, 13.33, 26.67, 33.33, 6.67)), all(c20 == c(20, 33.33, 60, 93.33, 100)))
+cat("  ok  Anfassen: Valid % 20,00 / 13,33 / 26,67 / 33,33 / 6,67; Cum. % 20,00 / 33,33 / 60,00 / 93,33 / 100\n")
+ok("Anfassen: Modus (5 Personen)", as.numeric(names(which.max(table(g20)))), 4)
+ok("Anfassen: Median (Person 8 von 15)", median(g20), 3)
+stopifnot(sort(g20)[8] == 3, which(c20 >= 50)[1] == 3)
+ok("Anfassen A2: SELTENER von allen 20", round(5 / 20 * 100, 2), 25)
+ok("Anfassen A2: SELTENER mit weiß nicht (15 + 4)", round(5 / 19 * 100, 2), 26.32)
+ok("Anfassen A2: SELTENER mit keine Angabe (15 + 1)", round(5 / 16 * 100, 2), 31.25)
+ok("Anfassen A2: SELTENER von 15 gültigen", round(5 / 15 * 100, 2), 33.33)
+ok("Anfassen: weiß nicht Raw % (Festlegung a2-p: weit weg von 15)", round(4 / 20 * 100, 2), 20)
+
 # =============================================================================================
 cat("\nAufgabe 1: ep04 (Wirtschaftslage in Deutschland in einem Jahr)\n")
 # =============================================================================================
@@ -374,6 +396,13 @@ ok("pv01 AfD N", zeile(pv, "| AFD ")[2], 480)
 ok("pv01 FDP N", zeile(pv, "| FDP ")[2], 325)
 ok("pv01 DIE LINKE N", zeile(pv, "| DIE LINKE ")[2], 260)
 ok("pv01 DIE GRUENEN N", zeile(pv, "| DIE GRUENEN ")[2], 752)
+# Lernpfad „Zum Anfassen“, Aufgabe 2 (Stufe nach den Fragen): CDU/CSU auf jeder Basis zwischen Raw % und Valid %
+gruende <- c(186, 18, 149, 603, 306)
+ok("Anfassen: Gründe zusammen = Total missing", sum(gruende), 1262)
+ok("Anfassen: CDU/CSU ohne nicht wahlberechtigt: 988 / (5246 - 186) * 100", round(988 / (5246 - 186) * 100, 2), 19.53)
+anteile <- sapply(0:31, function(m) 988 / (3984 + sum(gruende[bitwAnd(m, 2^(0:4)) > 0])) * 100)
+stopifnot(all(round(anteile, 2) >= 18.83), all(round(anteile, 2) <= 24.80))
+cat("  ok  Anfassen: alle 32 Basen zwischen 18,83 und 24,80\n")
 # dw19 nur bei Voll- und Teilzeit berufstätigen (work 1 und 2) gültig
 w <- as.numeric(allbus$work); d <- !is.na(allbus$dw19)
 ok("dw19 gültig bei work == 1 (Vollzeit)", sum(d & w == 1, na.rm = TRUE), 365)
@@ -384,6 +413,63 @@ ok("dw18 gültig bei work 3 oder 4 (nicht gefragt)", sum(!is.na(allbus$dw18) & w
 ok("dw19 über dem Median: 100 - 50.58", round(100 - 50.58, 2), 49.42)
 ok("dw19 gültig nur bei dw18 == 1 (ja)", sum(d & as.numeric(allbus$dw18) != 1, na.rm = TRUE), 0)
 ok("dw18 nein plus nicht berufstätig", 2426 + 2263, 4689)
+
+# =============================================================================================
+cat("\nKursplan (26.11.2026): Aufgabe 3 (die Wippe, dw15), Übung 2 und Übung 5\n")
+# =============================================================================================
+# Die Wippe (konstruiert): zehn Arbeitsstunden; Teil 1 Mittelwert und Abweichungen, Teil 2 ein Ausreißer 52 -> 82
+wippe <- c(20, 28, 32, 36, 38, 40, 40, 40, 44, 52)
+ok("Wippe: Summe", sum(wippe), 370)
+ok("Wippe: Mittelwert", mean(wippe), 37)
+ok("Wippe: Median", median(wippe), 39)
+ok("Wippe: Abweichungen links zusammen", sum(pmax(0, 37 - wippe)), 32)
+ok("Wippe: Abweichungen rechts zusammen", sum(pmax(0, wippe - 37)), 32)
+ok("Wippe: Abweichungen zusammen null", sum(wippe - mean(wippe)), 0)
+wippe2 <- replace(wippe, 10, 82)
+ok("Wippe Teil 2: Mittelwert mit Ausreißer", mean(wippe2), 40)
+ok("Wippe Teil 2: Median mit Ausreißer", median(wippe2), 39)
+ok("Wippe Teil 2: neue Summe", sum(wippe2), 400)
+# Verstehen, Karte km-wippe (anderes Beispiel): fünf Personen
+wb <- c(25, 35, 38, 42, 60)
+ok("Verstehen Wippe: Mittelwert", mean(wb), 40)
+ok("Verstehen Wippe: Median", median(wb), 38)
+ok("Verstehen Wippe: Abweichungen links", sum(pmax(0, 40 - wb)), 22)
+ok("Verstehen Wippe: Abweichungen rechts", sum(pmax(0, wb - 40)), 22)
+# describe(dw15): Arbeitsstunden pro Woche
+dw15 <- desc_text(allbus, dw15)
+ok("dw15 Mean", desc_wert(dw15, "Mean"), 37.889)
+ok("dw15 Median", desc_wert(dw15, "Median"), 40)
+ok("dw15 SD", desc_wert(dw15, "SD"), 9.936)
+ok("dw15 N", desc_wert(dw15, "N"), 2945)
+ok("dw15 Missing", desc_wert(dw15, "Missing"), 2301)
+ok("dw15 TNZ: FILTER", codes("dw15")[["-10"]], 2263)
+ok("dw15 Cum. % bei 30 Stunden (a5b: jede fünfte Person)", zeile(freq_text(dw15), "|    30 ")[5], 20.98)
+ok("dw15 Mittelwert unter dem Median", as.numeric(desc_wert(dw15, "Mean") < desc_wert(dw15, "Median")), 1)
+# a5b nach der Gegenlesung: „Viele arbeiten deutlich weniger als 40 Stunden, nur wenige deutlich mehr“; Distraktor „60 Stunden und mehr“
+st <- as.numeric(allbus$dw15); st <- st[!is.na(st)]
+ok("dw15 Anteil bis 30 Stunden (%)", round(mean(st <= 30) * 100, 1), 21)
+ok("dw15 Anteil über 50 Stunden (%)", round(mean(st > 50) * 100, 1), 4.9)
+ok("dw15 Anteil ab 60 Stunden (%)", round(mean(st >= 60) * 100, 1), 3.2)
+ok("dw15 Summe der Abstände unter dem Median 40", round(sum(pmax(0, 40 - st))), 12728)
+ok("dw15 Summe der Abstände über dem Median 40", round(sum(pmax(0, st - 40))), 6511)
+ok("dw15 kleinster Wert", min(st), 0)
+ok("dw15 größter Wert", max(st), 90)
+# Übung 5, Hilfe Stufe 3 nach der Gegenlesung: Grenzen 25 und 57 (30er) bzw. 37 und 42 (1.000er) erfüllen „fast alle“ (geprüft in content.test.ts)
+# Übung 5: Anteil „etwas schlechter“ unter allen gültigen; Stichproben von 30 und 1.000 (Plausibilität der festen Folge in content.test.ts)
+p4 <- 2067 / 5188
+ok("Übung 5: Anteil etwas schlechter (Valid %)", round(p4 * 100, 2), 39.84)
+# Zwischen dem 2,5-%- und dem 97,5-%-Quantil liegen 95 von 100 Stichproben: bei 30 Befragten 23,3 bis 56,7 % (wie die feste Folge),
+# bei 1.000 Befragten 36,8 bis 42,9 % (die feste Folge reicht von 36,7 bis 42,2).
+ok("Übung 5: 30 Befragte, 2,5-%-Quantil der Anteile", round(qbinom(0.025, 30, p4) / 30 * 100, 1), 23.3)
+ok("Übung 5: 30 Befragte, 97,5-%-Quantil der Anteile", round(qbinom(0.975, 30, p4) / 30 * 100, 1), 56.7)
+ok("Übung 5: 1.000 Befragte, 2,5-%-Quantil", round(qbinom(0.025, 1000, p4) / 1000 * 100, 1), 36.8)
+ok("Übung 5: 1.000 Befragte, 97,5-%-Quantil", round(qbinom(0.975, 1000, p4) / 1000 * 100, 1), 42.9)
+ok("Übung 5: eine Person mehr bei 30 Befragten (Prozentpunkte)", round(100 / 30, 2), 3.33)
+ok("Übung 5: eine Person mehr bei 1.000 Befragten (Prozentpunkte)", 100 / 1000, 0.1)
+ok("Übung 5: Breite bei 1.000 im Verhältnis zu 30 (Wurzel aus 30/1000)", round(sqrt(30 / 1000), 2), 0.17)
+# Übung 2: alle Wahlberechtigten in der Basis (alle Gründe außer -50)
+ok("Übung 2: Wahlberechtigte (5246 - 186)", 5246 - 186, 5060)
+ok("Übung 2: CDU/CSU unter den Wahlberechtigten", round(988 / 5060 * 100, 2), 19.53)
 
 # =============================================================================================
 cat("\nAlle Codevorlagen einmal ausführen (Marken ⟦…⟧ mit ihrem Beispielwert)\n")
@@ -439,7 +525,23 @@ allbus %>%
 100 - ⟦67.42⟧',
   frei_a4 = '# Eine Idee: dieselbe Dauer in sechs Stufen zusammengefasst
 allbus %>%
-  frequency(dw19c)'
+  frequency(dw19c)',
+  a5 = '# Was misst dw15? Variablenlabel, Werte und fehlende Werte
+codebook(allbus, dw15)
+
+# Kennwerte: Arbeitsstunden pro Woche
+allbus %>%
+  describe(dw15)
+
+# Dieselben Kennwerte nur für die neuen Bundesländer (eastwest == 2)
+osten <- allbus %>%
+  filter(eastwest == 2)
+
+osten %>%
+  describe(dw15)',
+  frei_a5 = '# Eine Idee: Mit wie vielen Jahren haben die Befragten ihren Beruf aufgegeben?
+allbus %>%
+  describe(dw12a)'
 )
 
 plan <- file.path(dirname(normalizePath(sub("^--file=", "", grep("^--file=", commandArgs(FALSE), value = TRUE)[1]))),
@@ -462,8 +564,9 @@ for (k in names(vorlagen)) {
   frisch <- new.env(parent = as.environment("package:mariposa"))
   frisch$allbus <- allbus_original
   frisch$pfad <- pfad
-  out <- capture.output(eval(parse(text = ausfuehrbar, encoding = "UTF-8"), envir = frisch))
-  stopifnot(setequal(setdiff(ls(frisch), c("allbus", "pfad")), switch(k, frei_a3 = "frauen", character(0))))
+  # Jeder Ausdruck wie im Journal: sichtbare Werte werden gedruckt (auch vor dem letzten Ausdruck, etwa codebook() vor describe())
+  out <- capture.output(for (e in parse(text = ausfuehrbar, encoding = "UTF-8")) { v <- withVisible(eval(e, envir = frisch)); if (v$visible) print(v$value) })
+  stopifnot(setequal(setdiff(ls(frisch), c("allbus", "pfad")), switch(k, frei_a3 = "frauen", a5 = "osten", character(0))))
   if (k != "start") stopifnot(length(out) > 0)
   ausgaben[[k]] <- out
   cat(sprintf("  ok  Vorlage %-12s %3d Zeilen Ausgabe\n", k, length(out)))
@@ -484,6 +587,18 @@ cat("  ok  Taschenrechner: Vorlagen 19.93107, 16.33, 21.53913, 32.58; getauscht 
 stopifnot(any(grepl("dh04      2.342   2.000  1.177  11.000  1.000     1.209  5144      102", ausgaben$r_describe, fixed = TRUE)))
 stopifnot(any(grepl("dw19      54.708  26.000  75.402  519.000  40.250     3.148  514     4732", ausgaben$a3, fixed = TRUE)))
 stopifnot(any(grepl("|    54 |              |    1 |   0.02 |    0.19 |  75.29 |", ausgaben$a4, fixed = TRUE)))
+stopifnot(any(grepl("dw15      37.889  40.000  9.936  90.000  6.500    -0.253  2945     2301", ausgaben$a5, fixed = TRUE)))
+# Funktionen im Kern (27.11.2026): Vorlage a5 mit codebook() davor und filter(eastwest == 2) danach
+stopifnot(any(grepl("dw15      38.462  40.000  8.666  82.500  5.000    -0.125  911      768", ausgaben$a5, fixed = TRUE)))
+stopifnot(any(grepl("1 variable | 5246 observations", ausgaben$a5, fixed = TRUE)))  # ohne Hülle druckt codebook() nur die Kopfzeile
+cb15 <- capture.output(summary(codebook(allbus, dw15, view = FALSE)))  # die Textfassung, die das Journal mit print.codebook-Hülle zeigt
+stopifnot(any(grepl("Label: BEFRAGTER: ARBEITSSTUNDEN PRO WOCHE", cb15, fixed = TRUE)),
+          any(grepl("-10 = TNZ: FILTER (n = 2263)", cb15, fixed = TRUE)), any(grepl("Values: 0 - 90", cb15, fixed = TRUE)))
+ost15 <- desc_text(allbus %>% filter(eastwest == 2), dw15)
+ok("dw15 neue Bundesländer Mean (a5a: Rückmeldung bei der zweiten Ausgabe)", desc_wert(ost15, "Mean"), 38.462)
+ok("dw15 neue Bundesländer Median", desc_wert(ost15, "Median"), 40)
+ok("dw15 neue Bundesländer: Mittelwert unter dem Median", as.numeric(desc_wert(ost15, "Mean") < desc_wert(ost15, "Median")), 1)
+cat("  ok  Vorlage a5: codebook(allbus, dw15), describe(dw15), osten %>% describe(dw15)\n")
 cat("  ok  describe(dh04), describe(dw19) und Zeile 54 von frequency(dw19) wie im Plan\n")
 
 cat("\nFertig: alle Zahlen von Sitzung 3 stimmen.\n")

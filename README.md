@@ -1,47 +1,51 @@
-# Statistikatlas
+# Statistikatlas (neu) – Lernpfad
 
-Interaktiver Lernbegleiter für Statistik Ib (Politikwissenschaft): ein Lernpfad mit elf Sitzungsaufgaben auf ALLBUS-Daten und eine freie Karte, in der alle Statistikbegriffe Schritt für Schritt erklärt sind, mit R-Code im mariposa-Stil.
+Interaktiver Lernbegleiter für Statistik Ib (Politikwissenschaft): elf Lernpfade (Kapitel 1–11) zum Sitzungsplan, jeweils mit Kern-Aufgaben, Übungsaufgaben, „Verstehen“ und „Mitnehmen“, einem Lernjournal mit R im Browser (webR, mariposa) und der freien Karte aller Statistikbegriffe.
 
-**[Atlas öffnen](https://yannickdiehl.github.io/statistikatlas/)**
+**[Lernpfad öffnen](https://yannickdiehl.github.io/statistikatlas-neu/)**
 
-- [Freie Karte direkt](https://yannickdiehl.github.io/statistikatlas/?ansicht=karte)
-- [Offline-Fassung](https://yannickdiehl.github.io/statistikatlas/Statistikatlas-offline.html) (eine HTML-Datei, läuft ohne Internet)
-
-## Was drin ist
-
-- **Lernpfad:** elf Sitzungen nach dem Sitzungsplan. Jede Sitzung hat eine eigene Aufgabe mit Rolle, Rechnen in R mit mariposa (in Sitzung 4 dazu ggplot2) und einem Ergebnis fürs Plenum.
-- **Freie Karte:** 144 Begriffe als Netz. Jeder Begriff wird erklärt: erst an fünf Beispielpersonen, dann mit 200 Befragten, dann in R mit `read_spss()`.
+Die frühere Fassung (Atlas mit einer Aufgabe je Sitzung) ist ein eigenes Projekt: `../Statistikatlas-alt` (Seite [statistikatlas](https://yannickdiehl.github.io/statistikatlas/)).
 
 ## Daten
 
 - Die ALLBUS-Datei (ZA8831) ist nicht enthalten; es gibt sie bei GESIS. Wer sie im Lernpfad lädt, behält sie im eigenen Browser, hochgeladen wird nichts.
-- Der Lehrdatensatz mit 200 Befragten ist synthetisch und lässt sich als `.sav` herunterladen.
+- Ins Repo und in den Build kommen keine Mikrodaten, nur Aggregate.
 
 ## Lokal starten
 
-Voraussetzungen: Node 22 und pnpm; für den R-Code mariposa 0.7.4 und ggplot2.
+Voraussetzungen: Node 22 und pnpm; für die R-Prüfungen mariposa 0.7.4 und ggplot2.
 
 ```bash
 pnpm install
-pnpm dev     # http://127.0.0.1:5173
-pnpm test    # mit ALLBUS_SAV=/pfad/ZA8831_v1-3-0.sav auch die Echtdaten-Tests
-pnpm build   # dist/ und Statistikatlas-Prototyp.html
+pnpm build                         # Atlas und freie Karte nach dist/
+node scripts/build-lernpfad.mjs    # Lernpfade nach dist/lernpfad/
 ```
-
-Jeder Push auf `main` testet, baut und veröffentlicht die Webseite (`.github/workflows/pages.yml`).
 
 ## Aufbau
 
 | Ordner | Inhalt |
 |---|---|
-| `src/tasks/` | Aufgaben des Lernpfads |
-| `src/explain/` | Erklärungen der freien Karte, Leitfaden in `src/explain/AUTHORING.md` |
-| `src/domain/` | Begriffsnetz, Lehrdatensatz, mariposa-Katalog |
-| `src/components/` | Oberfläche |
-| `scripts/` | Prüfskripte (R-Abgleich, Browserprüfung) und Export |
+| `lernpfad/engine/` | Lernpfad-Seite und Lernjournal: Aufgaben, Code-Editor, Konsole, webR, Grafik-Tabellen (`grafik.R`) |
+| `lernpfad/kapitel/kNN/` | ein Kapitel: `kapitel.js` (Aufgaben, Schritte, Übungen), `inhalt.tsx` (Verstehen), `mitnehmen.tsx`, Teile zum Anfassen |
+| `lernpfad/react/` | gemeinsame Bausteine, u. a. das Gerüst der Teile zum Anfassen (`anfassen/`) |
+| `lernpfad/begriffe.json` | Fachbegriffe-Verzeichnis |
+| `src/chapter/sNN/` | Inhalte je Sitzung (Fragen, Vorlagen, Zahlen) und die Kapitel-Ansicht des Atlas |
+| `src/explain/`, `src/domain/`, `src/components/` | freie Karte, Begriffsnetz, Oberfläche des Atlas |
+| `scripts/` | Build und Prüfungen (siehe unten) |
+| `docs/` | Arbeitsregeln, Spezifikationen, Pläne; Übersicht in [docs/README.md](docs/README.md) |
 
-## Mehr
+## Prüfungen
 
-- [Ausführliche Beschreibung](docs/BESCHREIBUNG.md): Karte, Farben, Lehrdatensatz, fachliche Konventionen
-- [Prüfstand](docs/PRUEFSTAND.md): was wann umgesetzt und geprüft wurde
-- [Spezifikationen und Pläne](docs/entwicklung/)
+Alle Pflichtprüfungen und ihre Aufrufe stehen in [docs/entwicklung/arbeitsregeln/regeln.md](docs/entwicklung/arbeitsregeln/regeln.md), wiederkehrende Fehler in [fallstricke.md](docs/entwicklung/arbeitsregeln/fallstricke.md). Die wichtigsten Skripte:
+
+| Skript | prüft |
+|---|---|
+| `begriffe-pruefen.mjs`, `codebeispiele-pruefen.mjs` | Fachbegriffe; jedes Codebeispiel läuft mit dem ALLBUS |
+| `lernpfad-pruefen.mjs`, `lernpfad-endpruefung.mjs` | Seiten im Browser; keine Antwort steht offen in Verstehen/Mitnehmen |
+| `lernpfad-barrierefrei.mjs` | WCAG 2.2 AA (axe-core) in allen Kapiteln und Zuständen |
+| `lernpfad-webkit.mjs` | Safari/WebKit mit iPad-Profilen, mit `--r` auch R |
+| `lernpfad-ueberlappung.mjs` | Überschneidungen zwischen Texten |
+
+## Barrierefreiheit
+
+Lernpfade und Lernjournal sind für Screenreader, Tastatur und das iPad ausgelegt (WCAG 2.2 AA): Ansagen der R-Ausgaben, Grafiken auch als Tabelle, Teile zum Anfassen ohne Sehen lösbar. Stand und offene Punkte: [docs/entwicklung/barrierefreiheit/](docs/entwicklung/barrierefreiheit/). Die freie Karte ist dafür noch nicht angepasst.

@@ -76,9 +76,9 @@ function AxisQuestion() {
 }
 
 export function Task1() {
-  return <TaskBlock id="a1" n={1} title="Gesundheit zeigen" required
+  return <TaskBlock id="a1" n={1} title="Wie beurteilen die Befragten ihre Gesundheit?" required
     question="Wie beurteilen die Befragten ihre Gesundheit?"
-    goal="Am Ende hast du eine beschriftete Grafik der Gesundheit ohne fehlende Werte und kannst sagen, welche Einschätzung am häufigsten ist, wie viele Antworten fehlen und wie groß n ist."
+    goal="Am Ende hast du die Verteilung der Gesundheit in einem Balkendiagramm gelesen und kannst sagen, welche Einschätzung am häufigsten ist, wie viele Antworten fehlen, wie groß n ist und was eine ehrliche Grafik braucht."
     foundationHref="#g1"
     basis={<><a href="#g1">Grundlage 1, Balken und Häufigkeiten</a> und <a href="#r2">Schichten einer Grafik</a></>}>
     {predict('a1')}
@@ -165,7 +165,7 @@ function Riddle() {
 }
 
 export function Task2() {
-  return <TaskBlock id="a2" n={2} title="Der Rätselkasten" required={false} kind="interpret"
+  return <TaskBlock id="a2" n={2} title="Welche Frage steckt hinter welcher Form?" required={false} kind="interpret"
     question="Welche Frage steckt hinter welcher Form?"
     goal="Am Ende erkennst du an der Zahl der Ausprägungen, am Modus und an Häufungen, welche Frage hinter einer Verteilung steckt."
     foundationHref="#g2"

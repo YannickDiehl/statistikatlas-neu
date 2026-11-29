@@ -190,6 +190,14 @@ stopifnot(
   n_code("pt03", 7) == 156
 )
 
+# Funktionen im Kern (27.11.2026): a3-3 hat codebook(allbus, pt03) als zweite Journal-Vorlage (a3_pt03_cb_lp in kapitel.js).
+# Die Lernpfad-Engine registriert print.codebook als S3-Methode (print(summary(x))); darum druckt das Journal den Text von summary().
+# Rscript ohne diese Methode druckt nur die Kopfzeile; geprüft wird hier der Text, den das Journal zeigt (summary()).
+cb_pt03 <- capture.output(summary(codebook(allbus, pt03, view = FALSE)))
+stopifnot(any(grepl("Label: VERTRAUEN: BUNDESTAG", cb_pt03, fixed = TRUE)), any(grepl("7 = GROSSES VERTRAUEN", cb_pt03, fixed = TRUE)),
+          any(grepl("-11 = TNZ: SPLIT (n = 1596)", cb_pt03, fixed = TRUE)), any(grepl("-9 = KEINE ANGABE (n = 55)", cb_pt03, fixed = TRUE)),
+          !any(grepl("3592", cb_pt03, fixed = TRUE)))
+
 zeige("A3 Weiterdenken: pt15")
 # Vorlage frei_a3
 frequency(allbus, pt15)
@@ -255,6 +263,71 @@ stopifnot(grepl("name_label", fehler('find_var(allbus, "pt", search = "titel")')
 zeige("Selbsttest")
 stopifnot(treffer("ärztl") == 0, identical(treffer_namen("aerzt"), "ca04"))
 
+# ---- Lernpfad, Kursplan (26.11.2026): zum Anfassen, Schätzfrage, Übung 2 --------------------------
+zeige("Lernpfad, Kursplan: kleine Befragung (konstruiert, MINI in content.ts), Schätzfrage, pt12")
+# Acht Personen, fünf Fragen; v02 nur an Personen mit v01 = 1 (sonst -10 TNZ: FILTER). Keine ALLBUS-Daten.
+mini <- tibble(
+  v01 = c(1, 2, 1, 1, 1, 2, 1, 1),
+  v02 = c(4, -10, 2, 5, -9, -10, 3, 4),
+  v03 = c(3, 4, 1, 2, 3, 4, -9, 2),
+  v04 = c(3, 4, 2, 4, 3, 3, 4, 3),
+  v05 = c(4, 5, 3, 4, 2, 4, 5, 3)
+)
+print(as.data.frame(mini))
+stopifnot(
+  identical(dim(mini), c(8L, 5L)), nrow(mini) * ncol(mini) == 40,
+  all((mini$v02 == -10) == (mini$v01 == 2)),
+  sum(mini$v02 > 0) == 5, sum(mini$v02 == -9) == 1, sum(mini$v02 == -10) == 2,
+  nrow(mini) - sum(mini$v02 == -10) == 6,
+  sum(mini$v03 < 0) == 1, all(c(mini$v01, mini$v04, mini$v05) > 0)
+)
+# Aufgabe 1, Teil 1: Person 6 bei der Wohnung (v05) hat Code 4 = EHER ZUFRIEDEN; v03 hat in derselben Zeile ebenfalls 4 (TAEGLICH).
+stopifnot(mini$v05[6] == 4, mini$v03[6] == 4)
+# Aufgabe 1, Teil 2: Gesundheit sehr wichtig (v04 = 4) haben drei Personen (2, 4, 7).
+stopifnot(sum(mini$v04 == 4) == 3, identical(which(mini$v04 == 4), c(2L, 4L, 7L)))
+# Aufgabe 3: gültig 1, 3, 4, 7, 8; KEINE ANGABE 5; TNZ: FILTER 2 und 6; gefragt 6 von 8.
+stopifnot(identical(which(mini$v02 >= 0), c(1L, 3L, 4L, 7L, 8L)), identical(which(mini$v02 == -9), 5L), identical(which(mini$v02 == -10), c(2L, 6L)))
+# Wie in der Datei: negative Codes als fehlend markieren, dann zählt frequency() nur die gültigen Antworten.
+mini_na <- mini %>% mutate(across(everything(), ~ replace(.x, .x < 0, NA)))
+stopifnot(frequency(mini_na, v02)$stats$valid_n == 5)
+cat("  ok  kleine Befragung: 8 x 5 = 40 Zellen; Person 6/v05 = 4; v04 = 4 dreimal; v02: 5 gültig, 1 KEINE ANGABE, 2 TNZ: FILTER\n")
+
+# Aufgabe 1, Schritt 6 (Schätzfrage): Größenordnung der Grundgesamtheit. Keine ALLBUS-Zahl, sondern eine Setzung des Kapitels
+# (Statistisches Bundesamt: knapp 70 Millionen Menschen ab 18 Jahren); geprüft wird nur, was daraus folgt, und das Alter der Befragten.
+erwachsene <- 70e6
+je_befragte <- erwachsene / nrow(allbus)
+stopifnot(je_befragte >= 13000, je_befragte < 14000)
+alter <- as.numeric(roh$age)
+stopifnot(min(alter[alter >= 0]) == 18, max(alter[alter >= 0]) == 99)
+cat("  ok  70 Millionen / 5246 =", round(je_befragte), "(gut 13.000); jüngste Befragte 18 Jahre\n")
+
+# Übung 2, Idee 3 (a2-regierung): pt12 ist die Bundesregierung, gefunden mit „vertrauen“, nicht mit „politik“.
+labels_lp <- c(pt12 = "VERTRAUEN: BUNDESREGIERUNG", pt03 = "VERTRAUEN: BUNDESTAG", pe01 = "POLITIKER KUEMMERN S.NICHT UM M.GEDANKEN")
+for (v in names(labels_lp)) stopifnot(identical(attr(roh[[v]], "label"), unname(labels_lp[v])))
+stopifnot("pt12" %in% treffer_namen("vertrauen"), !("pt12" %in% treffer_namen("politik")), "pe01" %in% treffer_namen("politik"))
+cat("  ok  pt12 = VERTRAUEN: BUNDESREGIERUNG (mit 'vertrauen', nicht mit 'politik')\n")
+
+# Übung 3 (Aufgaben-Abgleich 28.11.2026): a2-horoskop liest das Label von rh08b (Distraktor: rh09b, Tarot); die Festlegung u3-fest
+# „Wem wurde die Frage gestellt?“ hat die Auflösung „allen“: Bei rh08b gibt es keinen TNZ-Code (-10, -11), nur -6, -9, -42.
+labels_u3 <- c(rh08b = "HALTE VON: ASTROLOGIE, HOROSKOPE", rh09b = "HALTE VON: TAROT-KARTEN, WAHRSAGEN")
+for (v in names(labels_u3)) stopifnot(identical(attr(roh[[v]], "label"), unname(labels_u3[v])))
+stopifnot(identical(treffer_namen("horoskop"), "rh08b"), n_code("rh08b", -10) == 0, n_code("rh08b", -11) == 0,
+  f_valid("rh08b") + n_code("rh08b", -6) + n_code("rh08b", -9) + n_code("rh08b", -42) == nrow(allbus))
+cat("  ok  rh08b = HALTE VON: ASTROLOGIE, HOROSKOPE; ohne TNZ, allen gestellt\n")
+
+# Aufgabe 3, Auflösung und Hilfe Stufe 3: pt03 gefragt, ohne gültige Antwort, nicht gefragt (nur Aggregate)
+stopifnot(
+  nrow(allbus) - n_code("pt03", -11) == 3650,
+  n_code("pt03", -9) + n_code("pt03", -42) == 58,
+  f_valid("pt03") + 58 == 3650,
+  round(100 * 3650 / 5246, 1) == 69.6
+)
+cat("  ok  pt03: gefragt 3650 (69,6 %), davon 58 ohne gültige Antwort (55 KEINE ANGABE, 3 DATENFEHLER), 1596 TNZ: SPLIT\n")
+# Verstehen zu Aufgabe 3 (pi08): 3.599 gefragt, gut zwei Drittel
+stopifnot(nrow(allbus) - n_code("pi08", -11) == 3599, round(3599 / 5246, 2) == 0.69)
+# Selbsttest, Frage 3: lm30 mit -10 TNZ: FILTER
+stopifnot(n_code("lm30", -10) == 436)
+
 # ---- Jede Vorlage für sich: frische Umgebung, nur allbus (wie in der Code-Werkstatt) ----------
 zeige("Vorlagen einzeln")
 solo <- list(
@@ -269,6 +342,7 @@ solo <- list(
   a3_codebuch = 'codebook(allbus)\n\ncodebook(allbus, rh08b)',
   a3_rh08b = 'frequency(allbus, rh08b)',
   a3_pt03 = 'frequency(allbus, pt03)',
+  a3_pt03_cb_lp = 'codebook(allbus, pt03)',
   frei_a3 = 'frequency(allbus, pt15)',
   a4_1 = 'frequency(allbus, rh09b)',
   a4_2 = 'find_var(allbus, "nachbar")',

@@ -1,0 +1,175 @@
+/* Kapitel 7, „Zum Anfassen“ (bausteine.tsx): nur die Zeichen dieses Kapitels. Rahmen, Knöpfe, Regler, Marken, Achsen und die
+   Farben der zwei Gruppen kommen aus dem Baukasten (lernpfad/react/anfassen/anfassen.css).
+   Überlappung gelb schraffiert, Signal orange, Rauschen grau, Konfidenzintervall grün, Glockenkurven in den Gruppenfarben, Pfeil zum Messen dunkel. */
+.af-svg .af-ueberlapp{stroke:#7a5c0c;stroke-width:1.5}
+.af-legende .af-legende-schraffur{fill:#FFE7A3;stroke:#7a5c0c;stroke-width:1.5}
+.af-schraffur-grund{fill:#FFF6DA}
+.af-schraffur{stroke:#E0B94A;stroke-width:3}
+.af-svg .af-signal{fill:#FFD2BC;stroke:#8a4a2c;stroke-width:1.5}
+.af-svg .af-wackeln{stroke:#8a4a2c;stroke-width:2}
+.af-svg .af-rauschen{fill:#EEF0F2;stroke:#5F6A74;stroke-width:1.2}
+.af-svg .af-rauschen.alt{fill:#cfd5da}
+.af-svg .af-ki{stroke:#1f7a70;stroke-width:3}
+/* Konfidenzintervall mit der 0 darin: gestrichelt und grau (nicht nur an der Farbe erkennbar); abgeschnittene Enden als Spitze */
+.af-svg .af-ki.k7-null-drin{stroke:#7d8a96;stroke-dasharray:6 4}
+.af-svg .k7-ki-spitze{fill:#1f7a70}
+/* Stichproben ziehen: Punkte-Achse und Band kommen aus dem Baukasten (PunkteAchse.tsx, Band.tsx: af-zug, af-dein-band …) */
+/* Klassische Darstellung: beide Gruppen zusammen grau, Teilgruppen als Glocken (b gestrichelt, damit es nicht nur an der Farbe hängt) */
+.af-svg .af-gesamt{fill:#E7E9EC;stroke:#9aa4ad;stroke-width:1.5}
+.af-svg .af-glocke.a{fill:#86B9DE;fill-opacity:.35;stroke:#2C6CA8;stroke-width:2.2}
+.af-svg .af-glocke.b{fill:#A79FE2;fill-opacity:.35;stroke:#5b4fb0;stroke-width:2.2;stroke-dasharray:7 3}
+.af-svg .af-skalenende{stroke:#9aa4ad;stroke-width:1;stroke-dasharray:2 3}
+.af-svg .k7-blass{opacity:.45}
+/* Eigene Einträge der Studierenden: Pfeil gestrichelt dunkel (das eigene Band: af-dein-band im Baukasten), angetippte Personen mit Ring, Treffer nach dem Prüfen gelb */
+.af-svg .k7-dein-pfeil{stroke:#1E2D3C;stroke-width:3;stroke-dasharray:6 4}
+/* Pfeil zum Messen in Bändern (Aufgabe 1, Teil 6): so lang wie der Unterschied, dunkel und durchgezogen */
+.af-svg .k7-mess-pfeil{stroke:#1E2D3C;stroke-width:3}
+.af-svg .k7-mess-spitze{fill:#1E2D3C}
+.af-svg .k7-person{cursor:pointer;outline:none}
+.af-svg .k7-person-ziel{fill:transparent}
+.af-svg .k7-person:focus-visible .k7-person-ziel{stroke:#2C6CA8;stroke-width:3}
+.af-svg .k7-gewaehlt{fill:none;stroke:#1E2D3C;stroke-width:2.5}
+.af-svg .k7-treffer{fill:#FFE7A3;fill-opacity:.55;stroke:#7a5c0c;stroke-width:2}
+/* Übung 5, Teil 2 „Über Kreuz“: der Mittelwert mit Abitur, gestrichelt nach oben verlängert */
+.af-svg .k7-linie{stroke:#a0452f;stroke-width:2;stroke-dasharray:5 4}
+
+
+/* Durchgang 2 (anfassen.tsx): Grenze für p < 0,05, F-Labor mit drei Gruppen, Bericht-Satz mit Lücken */
+.af-svg .k7-grenze{stroke:#1E2D3C;stroke-width:2;stroke-dasharray:3 3}
+.af-svg .k7-gesamtmittel{stroke:#5F6A74;stroke-width:1.5;stroke-dasharray:5 4}
+.af-svg .k7-zwischen{stroke:#8a4a2c;stroke-width:2}
+.af-svg .k7-zwischen-spitze{fill:#8a4a2c}
+.af-punkt.c{fill:#F0A27E;stroke:#9a4d26;stroke-width:1.3}
+.af-band.c{fill:#FDEEE6;fill-opacity:.85;stroke:#9a4d26;stroke-width:1.5;stroke-dasharray:5 4}
+.af-svg .k7-band{fill-opacity:.6}
+.af .k7-schalter{display:flex;flex-wrap:wrap;gap:0 28px}
+.af .k7-lang label{display:flex;align-items:flex-start;width:100%;border-radius:12px;padding:6px 12px;line-height:1.35}
+.af .k7-lang input{margin-top:3px;flex:none}
+.af .k7-lang label.k7-passt{border-color:var(--gruend);font-weight:700}
+.af .k7-bericht{margin:10px 0 0;padding:10px 14px;border-left:4px solid var(--line);background:#FBF8F3;font-size:16px;line-height:1.7;color:var(--txt);max-width:66ch}
+.af .k7-luecke{padding:1px 6px;border-radius:6px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.af .k7-luecke.fertig{background:#E3F2EA;border-bottom:2px solid var(--gruend)}
+.af .k7-luecke.jetzt{background:var(--gelbh);border:1.5px dashed var(--gelb)}
+.af .k7-luecke.leer{color:var(--mute);border:1.5px dashed var(--line)}
+
+@media (forced-colors:active){
+  .af-svg .af-wackeln{stroke:CanvasText}
+  .af-svg .af-rauschen{fill:Canvas;stroke:CanvasText}
+  .af-svg .af-rauschen.alt{fill:GrayText;stroke:CanvasText}
+  .af-schraffur-grund{fill:Canvas}
+  .af-schraffur{stroke:GrayText}
+  .af-svg .af-ueberlapp{stroke:CanvasText}
+  .af-legende .af-legende-schraffur{fill:GrayText;stroke:CanvasText}
+  .af-svg .af-ki{stroke:Highlight}
+  .af-svg .af-ki.k7-null-drin{stroke:GrayText}
+  .af-svg .k7-ki-spitze{fill:Highlight}
+  .af-svg .af-signal{fill:Highlight;stroke:CanvasText}
+  .af-svg .af-gesamt{fill:Canvas;stroke:GrayText}
+  .af-svg .af-glocke.a,.af-svg .af-glocke.b{fill:none;stroke:CanvasText}
+  .af-svg .af-skalenende{stroke:GrayText}
+  .af-svg .k7-blass{opacity:1}
+  .af-svg .k7-dein-pfeil,.af-svg .k7-gewaehlt,.af-svg .k7-mess-pfeil{stroke:CanvasText}
+  .af-svg .k7-mess-spitze{fill:CanvasText}
+  .af-svg .k7-treffer{fill:Highlight;stroke:CanvasText}
+  .af-svg .k7-linie{stroke:CanvasText}
+  .af-svg .k7-person:focus-visible .k7-person-ziel{stroke:Highlight}
+  .af-svg .k7-grenze,.af-svg .k7-gesamtmittel,.af-svg .k7-zwischen{stroke:CanvasText}
+  .af-svg .k7-zwischen-spitze{fill:CanvasText}
+  .af-punkt.c{fill:Canvas;stroke:CanvasText}
+  .af-band.c{fill:Canvas;stroke:CanvasText}
+  .af .k7-luecke.fertig,.af .k7-luecke.jetzt,.af .k7-luecke.leer{background:Canvas;border-color:CanvasText;color:CanvasText}
+  .af .k7-lang label.k7-passt{border-color:Highlight}
+}
+
+/* Übung 7 „Das Band von Hand“ (bandvonhand.tsx, 29.11.2026, Prototyp k07-streuung.html): Koordinatensystem mit Personen, Mittelwert
+   rot gestrichelt, Abweichungen als Pfeile (oben blau, unten lila), Quadrate in denselben Farben mit Kästchen; Regler mit Feinknöpfen,
+   Knöpfe 1 bis 12, Tabelle mit Quellen, Kasten „So steht es im Lehrbuch“ (wie K06, eigene k7-Klassen). */
+.af-svg .k7-bv-achse{stroke:#5F6A74;stroke-width:1.5}
+.af-svg .k7-bv-mittel,.af-legende .k7-bv-mittel{stroke:#a0452f;stroke-width:2;stroke-dasharray:6 4;pointer-events:none}
+.af-svg .k7-bv-mittel-voll{stroke:#a0452f;stroke-width:2}
+.af-svg .k7-bv-auf,.af-legende .k7-bv-auf{stroke:#2C6CA8;stroke-width:3}
+.af-svg .k7-bv-ab,.af-legende .k7-bv-ab{stroke:#5b4fb0;stroke-width:3}
+.af-svg .k7-bv-auf-spitze,.af-legende .k7-bv-auf-spitze{fill:#2C6CA8}
+.af-svg .k7-bv-ab-spitze,.af-legende .k7-bv-ab-spitze{fill:#5b4fb0}
+.af-svg .k7-bv-person{fill:#fff;stroke:#1E2D3C;stroke-width:2}
+.af-svg .k7-bv-verdeckt{fill:#FFE7A3;stroke:#7a5c0c;stroke-width:2;stroke-dasharray:3 2}
+.af-svg .k7-bv-frage{font-family:var(--sans);font-size:10px;font-weight:800;fill:#7a5c0c}
+.af-svg .k7-bv-abw{font-family:var(--sans);font-size:12px;font-weight:800;fill:#5F6A74;paint-order:stroke;stroke:#fff;stroke-width:3px;stroke-linejoin:round}
+.af-svg .k7-bv-abw.auf{fill:#2C6CA8}
+.af-svg .k7-bv-abw.ab{fill:#5b4fb0}
+.af-svg .k7-bv-quadrat,.af-legende .k7-bv-quadrat{stroke-width:1.5}
+.af-svg .k7-bv-quadrat.oben,.af-legende .k7-bv-quadrat.oben{fill:#86B9DE;fill-opacity:.28;stroke:#2C6CA8}
+.af-svg .k7-bv-quadrat.unten,.af-legende .k7-bv-quadrat.unten{fill:#A79FE2;fill-opacity:.25;stroke:#5b4fb0}
+.af-svg .k7-bv-quadrat.neu{stroke-width:3}
+.af-svg .k7-bv-kaestchen{stroke:#5F6A74;stroke-width:.8;opacity:.6}
+.af-svg .k7-bv-treffer{fill:transparent;cursor:pointer;touch-action:manipulation}
+.af-svg .k7-bv-vergleich{fill:none;stroke:#5F6A74;stroke-width:1.2;stroke-dasharray:3 3}
+.af-svg .k7-bv-versuch{fill:none;stroke:#6f7a84;stroke-width:2.4;stroke-dasharray:5 4}
+.af-svg .k7-bv-band{fill:#86B9DE;fill-opacity:.3}
+.af-svg .k7-bv-punkt{fill:#1E2D3C}
+.af-svg .k7-bv-gross{font-family:var(--sans);font-size:20px;font-weight:700;fill:#1E2D3C}
+.af .k7-bv-stand{margin:8px 0 0;font-weight:700;font-variant-numeric:tabular-nums;color:var(--ink);max-width:68ch}
+.af .k7-bv-stand.ok{color:var(--gruend)}
+.af .k7-bv-personen{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0}
+.af .k7-bv-personen .knopf{min-width:44px;min-height:44px;padding:0 8px;font-weight:800;font-variant-numeric:tabular-nums}
+.af .k7-bv-personen .knopf[aria-pressed=true]{background:var(--lilah);border-color:var(--lilad);color:var(--ink)}
+.af .k7-bv-personen .knopf:disabled{cursor:default}
+.af .k7-bv-rahmen{max-width:100%;margin:10px 0 0}
+.af .k7-bv-tab{font-variant-numeric:tabular-nums;margin:0}
+.af .k7-bv-tab caption{text-align:left;font-weight:700;color:var(--ink);padding:0 0 4px}
+.af .k7-bv-tab :is(th,td){text-align:center;padding:4px 8px}
+.af .k7-bv-tab thead th{hyphens:manual}
+.af .k7-bv-tab td .af-quelle{width:100%}
+.af .k7-bv-tab .k7-bv-links{text-align:left}
+/* Regler mit Feinknöpfen − und + */
+.af .k7-fein{margin:12px 0 0;max-width:600px}
+.af .k7-fein label{display:block;font-weight:800;color:var(--ink)}
+.af .k7-fein-zeile{display:grid;grid-template-columns:44px minmax(0,1fr) 44px minmax(9ch,auto);gap:8px;align-items:center;min-height:44px}
+.af .k7-fein-zeile input[type=range]{width:100%;min-height:36px;margin:0;accent-color:#2C6CA8}
+.af .k7-fein-zeile output{font-weight:800;color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap}
+.af .k7-fein-knopf{min-width:44px;min-height:44px;padding:0;font-size:20px;line-height:1}
+.af .k7-fein-knopf:disabled{opacity:.45;cursor:default}
+/* So steht es im Lehrbuch (wie K06) */
+.af .k7-lehrbuch{border:2px dashed #E3D6C4;border-radius:14px;background:#fff;padding:10px 14px 12px;margin:14px 0 0;max-width:68ch}
+.af .k7-lb-titel{margin:0 0 4px;font-weight:800;color:var(--ink);font-size:15px}
+.k7-lb-formel{display:flex;align-items:center;justify-content:safe center;flex-wrap:nowrap;gap:8px;font:italic 22px/1.2 "Times New Roman",Georgia,serif;color:var(--ink);padding:6px 0 10px;overflow-x:auto;max-width:100%}
+.k7-lb-gleich{font-style:normal}
+.k7-lb-abstand{display:inline-block;width:14px}
+.k7-lb-bruch{display:inline-flex;flex-direction:column;align-items:center}
+.k7-lb-bruch>.k7-lb-z{border-bottom:1.8px solid currentColor;padding:0 6px 3px;white-space:nowrap}
+.k7-lb-bruch>.k7-lb-n{padding:3px 6px 0;white-space:nowrap}
+.k7-lb-formel sub,.k7-lb-formel sup,.k7-lb-zeichen sub,.k7-lb-zeichen sup{font-size:.6em}
+.k7-lb-sigma{font-style:normal;font-size:1.25em}
+.k7-lb-wurzel{display:inline-flex;align-items:stretch}
+.k7-lb-radix{flex:none;width:18px;height:auto;align-self:stretch;overflow:visible}
+.k7-lb-radix path{fill:none;stroke:currentColor;stroke-width:1.8px;vector-effect:non-scaling-stroke;stroke-linejoin:round}
+.k7-lb-radikand{border-top:1.8px solid currentColor;padding:5px 4px 0;display:flex;align-items:center}
+.k7-lb-blau{color:#2C6CA8}
+.k7-lb-lila{color:#5b4fb0}
+.af .k7-lb-legende{list-style:none;margin:0;padding:0;font-size:14px;display:grid;gap:4px}
+.af .k7-lb-legende li{margin:0}
+.k7-lb-zeichen{font:italic 700 16px "Times New Roman",Georgia,serif}
+.k7-lb-zeichen .k7-lb-normal,.k7-lb-zeichen.k7-lb-normal{font:600 14px var(--sans);font-style:normal}
+@media (max-width:520px){
+  .af .k7-fein-zeile{grid-template-columns:44px minmax(0,1fr) 44px}
+  .af .k7-fein-zeile output{grid-column:1 / -1}
+  .af .k7-bv-tab :is(th,td){padding:3px 4px;font-size:13.5px}
+  .af .k7-bv-tab thead th{font-size:12px}
+  .k7-lb-formel{font-size:17px;gap:5px}
+  .af .k7-lehrbuch{padding:8px 10px 10px}
+}
+@media (pointer:coarse){ .af .k7-fein-zeile input[type=range]{min-height:44px} }
+@media (forced-colors:active){
+  .af-svg .k7-bv-achse,.af-svg .k7-bv-mittel,.af-legende .k7-bv-mittel,.af-svg .k7-bv-mittel-voll,.af-svg .k7-bv-auf,.af-svg .k7-bv-ab,.af-legende .k7-bv-auf,.af-legende .k7-bv-ab,.af-svg .k7-bv-kaestchen,.af-svg .k7-bv-vergleich{stroke:CanvasText}
+  .af-svg .k7-bv-auf-spitze,.af-svg .k7-bv-ab-spitze,.af-legende .k7-bv-auf-spitze,.af-legende .k7-bv-ab-spitze,.af-svg .k7-bv-punkt{fill:CanvasText}
+  .af-svg .k7-bv-person{fill:Canvas;stroke:CanvasText}
+  .af-svg .k7-bv-verdeckt{fill:Canvas;stroke:Highlight}
+  .af-svg .k7-bv-frage,.af-svg .k7-bv-gross{fill:CanvasText}
+  .af-svg .k7-bv-abw,.af-svg .k7-bv-abw.auf,.af-svg .k7-bv-abw.ab{fill:CanvasText;stroke:Canvas}
+  .af-svg .k7-bv-quadrat.oben,.af-svg .k7-bv-quadrat.unten,.af-legende .k7-bv-quadrat{fill:Canvas;stroke:CanvasText}
+  .af-svg .k7-bv-versuch{stroke:GrayText}
+  .af-svg .k7-bv-band{fill:Canvas;stroke:CanvasText;stroke-dasharray:4 3}
+  .af .k7-bv-personen .knopf[aria-pressed=true]{border-color:Highlight;outline:2px solid Highlight}
+  .af .k7-lehrbuch{border-color:CanvasText}
+  .k7-lb-blau,.k7-lb-lila{color:CanvasText}
+}

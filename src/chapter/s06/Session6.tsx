@@ -1,4 +1,5 @@
-// Sitzung 6 „Gewichtung und Zusammenhang“ als Kapitel (Spec §5, Variante B): Vorweg R lesen → Thema 1–4 je Grundlage und Aufgabe → Überblick → Mitnehmen.
+// Sitzung 6 „Gewichtung und Zusammenhang“ als Kapitel (Spec §5, Variante B; „Verfahren zuerst“ 25.11.2026: Ziele neu gefasst, Umpolen als Werkzeug gerahmt):
+// Vorweg R lesen → Thema 1–4 je Grundlage und Aufgabe → Überblick → Mitnehmen.
 import { workshopUrl } from '../../domain/curriculum';
 import { ChapterLayout, Part, type TocGroup } from '../blocks/ChapterLayout';
 import { TopicHeading } from '../blocks/Foundation';
@@ -26,7 +27,7 @@ const TAKE_AWAY = [
   <>Der <b>Betrag</b> zeigt die Stärke (Faustregel: ab 0,1 schwach, ab 0,3 mittel, ab 0,5 stark), das <b>Vorzeichen</b> die Richtung; was „höher“ heißt, steht im Codebuch.</>,
   <><b>Pearson-r</b> misst lineare Zusammenhänge metrischer Variablen und ist empfindlich für Ausreißer; <b>Spearman-ρ</b> nutzt Ränge.</>,
   <>Ein Zusammenhang ist keine Ursache: Eine <b>Drittvariable</b> kann beide Merkmale beeinflussen. Prüfen kannst du das innerhalb ihrer Kategorien.</>,
-  <>In R: Datensatz vorn, dann das Maß mit zwei Variablen: <code>allbus %&gt;% kendall_tau(x, y, weights = wghtpew)</code>.</>,
+  <>In R: Datensatz vorn (<code>allbus %&gt;%</code>), dann das Maß mit zwei Variablen und dem Gewicht: <code>kendall_tau(&lt;x&gt;, &lt;y&gt;, weights = wghtpew)</code>.</>,
 ];
 
 /** The whole session 6 chapter. Expects a `ChapterStateProvider` (sessionId 6) around it; LearningPath keeps the h2 title. */
@@ -40,10 +41,11 @@ export function Session6() {
       { href: '#ueberblick', title: 'Zum Schluss', note: 'Überblick, Wichtigstes, Selbsttest, Skript' },
     ]}
     goals={[
-      <><i>Verfahren:</i> erklären, warum der ALLBUS den Osten stärker befragt und wie das Gewicht <code>wghtpew</code> das ausgleicht; zu zwei Variablen das passende Zusammenhangsmaß wählen: Cramér-V und Phi (nominal), Gamma und Tau-b (ordinal), Spearman-ρ und Pearson-r (metrisch).</>,
-      <><i>Interpretation:</i> Stärke am Betrag und Richtung am Vorzeichen ablesen und in einem Satz „Je …, desto …“ sagen; die Stärke mit einer Faustregel einordnen.</>,
-      <><i>Voraussetzungen:</i> wissen, welches Skalenniveau ein Maß braucht, warum Gamma größer ausfällt als Tau-b, warum Pearson-r Ausreißer und Kurven schlecht verträgt und wie man mit einer Drittvariable prüft, ob ein Zusammenhang von etwas Drittem herrührt (dass ein Zusammenhang keine Ursache ist, kennst du aus Sitzung 5).</>,
-      <><i>Code lesen:</i> <code>weights = wghtpew</code> in eine Funktion setzen; <code>cramers_v()</code>, <code>phi()</code>, <code>goodman_gamma()</code>, <code>kendall_tau()</code>, <code>spearman_rho()</code> und <code>pearson_cor()</code> mit zwei Variablen aufrufen und ihre Ausgabe lesen.</>,
+      <><b>Verstehen:</b> sehen, warum eine Zahl über ganz Deutschland gewichtet werden muss, wenn der ALLBUS den Osten absichtlich stärker befragt, und was es heißt, dass zwei Merkmale zusammenhängen</>,
+      <><b>Verfahren:</b> ein Gewicht als Anteil in Deutschland geteilt durch Anteil in der Stichprobe lesen; zu zwei Variablen je nach Skalenniveau das passende Zusammenhangsmaß wählen: Cramér-V, Phi, Gamma oder Tau-b, in der Zusatzaufgabe auch Pearson-r und Spearman-ρ</>,
+      <><b>Deuten und berichten:</b> Stärke am Betrag und Richtung am Vorzeichen ablesen, die Stärke mit der Faustregel nach Cohen einordnen und in einem Satz „Je …, desto …“ berichten, mit Maß und Wert</>,
+      <><b>Voraussetzungen und Grenzen:</b> wissen, welches Skalenniveau ein Maß braucht, warum Gamma größer ausfällt als Tau-b, was das Gewicht nicht ausgleicht, und in der Zusatzaufgabe, warum Pearson-r Ausreißer und Kurven schlecht verträgt und wie man mit einer Drittvariable prüft, ob ein Zusammenhang von etwas Drittem herrührt (dass ein Zusammenhang keine Ursache ist, kennst du aus Sitzung 5)</>,
+      <><b>Werkzeug in R:</b> <code>weights = wghtpew</code> in eine Funktion setzen; <code>cramers_v()</code>, <code>phi()</code>, <code>goodman_gamma()</code>, <code>kendall_tau()</code>, <code>spearman_rho()</code> und <code>pearson_cor()</code> (Zusatz) mit zwei Variablen aufrufen; umpolen mit <code>rules = "rev"</code> (kennst du aus Sitzung 5)</>,
     ]}
     known={<>der Startblock (Sitzung 1), <code>filter(eastwest == 2)</code> (Sitzung 2), <code>frequency()</code> mit Valid % und Cum. % und fehlenden Werten (Sitzung 3), Ketten mit <code>%&gt;%</code>, <code>drop_na()</code>, <code>ggplot()</code> und die Skalenniveaus nominal, ordinal, metrisch (Sitzung 4), <code>mutate()</code> mit <code>rec()</code> samt <code>rules = "rev"</code> (dort am Beispiel der Wirtschaftslage <code>ep01</code>), <code>crosstab()</code> mit Zeilenprozenten, „ein Zusammenhang ist keine Ursache“ und der Chi-Quadrat-Test als Wiederholung aus der Vorlesung (Sitzung 5).</>}
     jumps={[1, 2, 3, 4].map(n => ({ href: `#a${n}`, label: `Aufgabe ${n}` }))}

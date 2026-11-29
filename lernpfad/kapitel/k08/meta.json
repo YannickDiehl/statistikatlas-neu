@@ -3,22 +3,94 @@
   "titel": "Index und Skala",
   "leitfrage": "Wie misst man Populismus mit mehreren Fragen – und woran erkennst du, ob die Fragen zusammenpassen?",
   "ziele": [
-    "aus mehreren Fragen (Items) einen <b>Mittelwertindex</b> bilden: einen Wert je Person, und erklären, warum mehrere Fragen genauer messen als eine",
-    "andersherum gefragte Items vor dem Zusammenfassen <b>umpolen</b>, damit eine hohe Zahl bei allen Items dasselbe bedeutet",
-    "<b>Cronbachs α</b> und die <b>Trennschärfe</b> eines Items lesen und mit den Faustregeln deuten, und sagen, wo diese Faustregeln an Grenzen stoßen",
-    "einen Indexwert in Worten deuten: was eine hohe oder niedrige Zahl heißt und für wen es überhaupt einen Wert gibt",
-    "die Voraussetzungen eines Mittelwertindex prüfen (gleiche Richtung, ein gemeinsamer Begriff, genug Antworten je Person) und erklären, warum ein hohes α noch nicht heißt, dass die Fragen das Richtige messen; wissen, wann ein <b>Kombinationsindex</b> besser passt",
-    "Code lesen und anpassen: <code>row_means(pick(…), min_valid = …)</code> in <code>mutate()</code>, <code>reliability()</code> mit <code>summary()</code>, <code>rec(…, rules = \"rev\")</code>"
+    "<b>Verstehen:</b> erklären, warum man ein Konstrukt wie Populismus mit mehreren Items misst, was der Indexwert einer Person bedeutet und warum ein zufälliger Messfehler im Mittelwert wenig zählt",
+    "<b>Verfahren:</b> aus mehreren Items einen <b>Mittelwertindex</b> bilden und festlegen, wer einen Wert bekommt; mit der <b>Trennschärfe</b> und der <b>Korrelationsmatrix</b> erkennen, welche Aussage aus der Reihe tanzt, andersherum gefragte Aussagen <b>umpolen</b> und mit <b>Cronbachs α</b> prüfen, ob die Items zusammenpassen; in den Übungsaufgaben: sechs Aussagen in verschiedenen Richtungen, ein <b>Kombinationsindex</b>, strengere und lockerere Regeln und die Gegenprobe ohne ein Item",
+    "<b>Deuten und berichten:</b> einen Indexwert mit seiner Richtung in Worten deuten (wofür steht eine hohe Zahl?), α und Trennschärfe mit den Faustregeln einordnen, abwägen, ob ein schwaches Item bleibt, und einen Index mit Items, Richtung, Regel, n und α berichten",
+    "<b>Voraussetzungen und Grenzen:</b> gleiche Richtung, ein gemeinsamer Begriff, genug Antworten je Person; wissen, dass mehrere Items nur gegen zufällige Fehler helfen, dass α mit der Zahl der Items steigt und nicht zeigt, ob die Fragen das Richtige messen, und wann ein Kombinationsindex besser passt als ein Mittelwert",
+    "<b>Werkzeug in R:</b> <code>row_means(pick(…), min_valid = …)</code> in <code>mutate()</code>, <code>reliability()</code> mit <code>summary()</code>, dazu den Index im <code>t_test()</code> und zwei Items in einer <code>crosstab()</code>; in den Übungsaufgaben umpolen mit <code>rec(…, rules = \"rev\")</code> und zählen mit <code>row_sums()</code>"
   ],
-  "bekannt": "der Startblock (Sitzung 1), <code>frequency()</code> und <code>describe()</code> (Sitzung 3), Ketten mit <code>%&gt;%</code> (Sitzung 4), neue Variablen mit <code>mutate()</code> und <code>rec()</code>, auch das Umpolen mit <code>rules = \"rev\"</code> (Sitzung 5), <code>weights = wghtpew</code> und die Korrelation r (Sitzung 6), <code>summary()</code> und die Korrelationsmatrix (Sitzung 7). Messfehler, Reliabilität und Validität kennst du aus der Vorlesung.",
+  "bekannt": "der Startblock (Sitzung 1), Validität als „misst die Frage, was sie messen soll?“ (Sitzung 1), Polung und Skalenniveau (Sitzung 2), <code>describe()</code> und der Mittelwert als Schwerpunkt (Sitzung 3), Ketten mit <code>%&gt;%</code> (Sitzung 4), neue Variablen mit <code>mutate()</code> und die Kreuztabelle mit <code>crosstab()</code> (Sitzung 5), <code>weights = wghtpew</code>, das Streudiagramm, Pearson-r und das Umpolen mit <code>rec(…, rules = \"rev\")</code> (Sitzung 6), <code>summary()</code> und der t-Test mit <code>t_test()</code> (Sitzung 7).",
   "content": "s08",
+  "speicher": "2",
   "ersetzungen": [
-    ["In der Code-Werkstatt hier auf der Seite ist das schon erledigt.", "Hier ist das schon erledigt: Der Startblock steht ganz oben in deinem Lernjournal."],
-    ["Führe die Vorlage aus: Bei Code 1 steht jetzt STIMME GAR NICHT ZU.", "Führst du die Vorlage aus, steht bei Code 1 STIMME GAR NICHT ZU."],
-    ["Was die Zahlen bedeuten, lernst du in <a href=\"#g2\">Grundlage 2</a>.", "Was die Zahlen bedeuten, erklärt <a href=\"#v2c\">„Die Ausgabe von reliability() lesen“</a> in Verstehen zu Aufgabe 2."],
-    ["(<a href=\"#v2c\">Grundlage 2c</a>)", "(<a href=\"#v2c\">Die Ausgabe von reliability() lesen</a>)"],
-    ["(Inter-Item Correlation Matrix, Karte 2c)", "(Inter-Item Correlation Matrix)"],
-    ["(die Korrelationstabelle aus Karte 2a)", "(die Korrelationstabelle aus <a href=\"#v2a\">„Reliabilität: dieselben Menschen antworten ähnlich“</a>)"]
+    [
+      "In der Code-Werkstatt hier auf der Seite ist das schon erledigt.",
+      "Hier ist das schon erledigt: Der Startblock steht ganz oben in deinem Lernjournal."
+    ],
+    [
+      "Führe die Vorlage aus: Bei Code 1 steht jetzt STIMME GAR NICHT ZU.",
+      "Führst du die Vorlage aus, steht bei Code 1 STIMME GAR NICHT ZU."
+    ],
+    [
+      "Was die Zahlen bedeuten, lernst du in <a href=\"#g2\">Grundlage 2</a>.",
+      "Was die Zahlen bedeuten, erklärt <a href=\"#v2c\">„Die Ausgabe von reliability() lesen“</a> in Verstehen zu Aufgabe 2."
+    ],
+    [
+      "(<a href=\"#v2c\">Grundlage 2c</a>)",
+      "(<a href=\"#v2c\">Die Ausgabe von reliability() lesen</a>)"
+    ],
+    [
+      "(Inter-Item Correlation Matrix, Karte 2c)",
+      "(Inter-Item Correlation Matrix)"
+    ],
+    [
+      "(die Korrelationstabelle aus Karte 2a)",
+      "(die Korrelationstabelle aus <a href=\"#v2a\">„Reliabilität: dieselben Menschen antworten ähnlich“</a>)"
+    ],
+    [
+      "In Sitzung 5 hast du mit <code>mutate()</code> und <code>rec()</code> neue Variablen gebaut. Eine Regel davon brauchst du heute oft:",
+      "In Sitzung 6 hat eine Vorlage mit <code>mutate()</code> und <code>rec()</code> eine Variable umgepolt. Diese Regel brauchst du heute wieder:"
+    ]
   ],
-  "begriffe": ["item","konstrukt","messfehler","mittelwertindex","skalenwert","kombinationsindex","kompensatorisch","reliabilitaet","cronbachs-alpha","trennschaerfe","summenindex","datenmatrix","fall","variable","wert","mittelwert","fehlende-werte","gueltige-werte","umpolen","polung","rekodieren","pearson","korrelationsmatrix","gewichte","validitaet","operationalisierung","kumulierte-haeufigkeit","ausschluss","variablenlabel","wertelabel","code","tnz","funktion","nominal","ordinal","relative-haeufigkeit","median","verteilung","balkendiagramm","streuung","verzerrung","prozentpunkte","zusammenhang","t-test","skript"]
+  "begriffe": [
+    "item",
+    "konstrukt",
+    "messfehler",
+    "mittelwertindex",
+    "skalenwert",
+    "kombinationsindex",
+    "kompensatorisch",
+    "reliabilitaet",
+    "cronbachs-alpha",
+    "trennschaerfe",
+    "summenindex",
+    "datenmatrix",
+    "fall",
+    "variable",
+    "wert",
+    "mittelwert",
+    "fehlende-werte",
+    "gueltige-werte",
+    "umpolen",
+    "polung",
+    "rekodieren",
+    "pearson",
+    "korrelationsmatrix",
+    "gewichte",
+    "validitaet",
+    "operationalisierung",
+    "kumulierte-haeufigkeit",
+    "ausschluss",
+    "variablenlabel",
+    "wertelabel",
+    "code",
+    "tnz",
+    "funktion",
+    "nominal",
+    "ordinal",
+    "relative-haeufigkeit",
+    "median",
+    "verteilung",
+    "balkendiagramm",
+    "streuung",
+    "verzerrung",
+    "prozentpunkte",
+    "zusammenhang",
+    "t-test",
+    "hedges-g",
+    "kreuztabelle",
+    "zeilenprozente",
+    "skript",
+    "streudiagramm"
+  ]
 }

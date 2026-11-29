@@ -10,7 +10,7 @@ import { readFileSync } from 'node:fs';
 import { isMissingCode, readSav, type SavFile } from '../../sandbox/readSav';
 import { corMatrix, describeGroups, onewayAnova, tTest, tukeyHSD } from '../../tasks/kit/means';
 import {
-  A1_SHORT, AGE_MODE, AGE_MODE_SHORT, AGE_MODE_TUKEY, COR_A4, COR_A4_SHORT, COR_G4, COR_G4_LS_HS_CI, DW15_SEX, DW15_SEX_COUNTED, DW15_SEX_SHORT,
+  A2_SHORT, ANFASSEN_UEBER_KREUZ, PT03_ABITUR_STUFEN, AGE_MODE, AGE_MODE_SHORT, AGE_MODE_TUKEY, COR_A5, COR_A5_SHORT, COR_G4, COR_G4_LS_HS_CI, DW15_SEX, DW15_SEX_COUNTED, DW15_SEX_SHORT,
   LI07_SEX, LS01_ABITUR, LS01_ABITUR_U30, LS01_SEX, PA01_EINZELHAUS_COUNTED, PA01_GS01, PA01_GS01_TUKEY, PA01_GS01_TUKEY_SHORT, PT03_ABITUR, PT03_FACTS,
   SEX_COUNTS, TRUE_DIFF, type AnovaOut, type CorOut, type TTestOut, type TukeyOut,
 } from './content';
@@ -116,10 +116,10 @@ test('foundations 1 and 2: life satisfaction and importance of politics by sex',
 
 test('task 1: trust in the Bundestag by abitur, both short forms, counts', { skip }, () => {
   const t = checkTTest('pt03 × abitur', PT03_ABITUR, col('pt03'), abitur(), w());
-  assert.equal(shortLine(t), A1_SHORT.pt03);
+  assert.equal(shortLine(t), A2_SHORT.pt03);
   const age = ordered(tTest(col('age'), abitur(), w()));
   assert.ok(age);
-  assert.equal(shortLine(age), A1_SHORT.age);
+  assert.equal(shortLine(age), A2_SHORT.age);
   const pt03 = raw('pt03').values, ab = abitur(), y = col('pt03');
   assert.equal(y.filter(x => !Number.isNaN(x)).length, PT03_FACTS.valid);
   assert.equal(pt03.filter(x => x === -11).length, PT03_FACTS.split);
@@ -128,6 +128,18 @@ test('task 1: trust in the Bundestag by abitur, both short forms, counts', { ski
   assert.deepEqual([0, 1].map(c => y.filter((x, i) => !Number.isNaN(x) && ab[i] === c).length), PT03_FACTS.counted);
   const educ = col('educ');
   assert.deepEqual([educ.filter(x => x === 4).length, educ.filter(x => x === 5).length], [PT03_FACTS.educ4, PT03_FACTS.educ5]);
+});
+
+test('Zum Anfassen (A2): weighted shares of pt03 per level 1 to 7 by abitur', { skip }, () => {
+  const y = col('pt03'), ab = abitur(), ws = w();
+  [0, 1].forEach(c => {
+    const sum = Array(7).fill(0);
+    y.forEach((v, i) => { if (!Number.isNaN(v) && ab[i] === c && !Number.isNaN(ws[i])) sum[v - 1] += ws[i]; });
+    const total = sum.reduce((s, v) => s + v, 0);
+    assert.deepEqual(sum.map(v => Math.round(v / total * 1000) / 10), PT03_ABITUR_STUFEN[c], `abitur ${c}`);
+    // Übung 5, Teil 2 „Über Kreuz“: Anteil ohne Abitur über dem Mittelwert mit Abitur (Stufe 5 bis 7), ungerundet gezählt.
+    if (c === 0) assert.equal(Math.round(sum.slice(4).reduce((s, v) => s + v, 0) / total * 1000) / 10, ANFASSEN_UEBER_KREUZ);
+  });
 });
 
 test('task 2: life satisfaction by abitur, all and under 30', { skip }, () => {
@@ -227,12 +239,12 @@ test('foundation 4 and task 4: correlation matrices', { skip }, () => {
   const g4 = checkCor('Grundlage 4', COR_G4);
   eq3(g4.ci[2][3][0], COR_G4_LS_HS_CI[0], 'ls01 × hs01: CI lower');
   eq3(g4.ci[2][3][1], COR_G4_LS_HS_CI[1], 'ls01 × hs01: CI upper');
-  const a4 = checkCor('Aufgabe 4', COR_A4);
+  const a4 = checkCor('Aufgabe 5', COR_A5);
   let sig = 0, lo = Infinity, hi = 0;
   for (let i = 0; i < 5; i++) for (let j = i + 1; j < 5; j++) {
     if (a4.p[i][j] < 0.05) sig++;
     lo = Math.min(lo, a4.n[i][j]);
     hi = Math.max(hi, a4.n[i][j]);
   }
-  assert.equal(`${sig}/10 pairs significant (p < .05), N = ${lo}-${hi}`, COR_A4_SHORT);
+  assert.equal(`${sig}/10 pairs significant (p < .05), N = ${lo}-${hi}`, COR_A5_SHORT);
 });

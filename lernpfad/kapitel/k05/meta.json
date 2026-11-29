@@ -1,15 +1,17 @@
 {
   "nr": 5,
   "titel": "Kreuztabellen",
-  "leitfrage": "Gehen Misstrauende nicht mehr wählen? Und auf wen beziehen sich die Prozent, die man darüber liest?",
+  "leitfrage": "Gehen Misstrauende nicht mehr wählen? Und ist der Unterschied größer, als der Zufall allein erwarten lässt?",
   "ziele": [
-    "<b>Verfahren:</b> aus einer Frage mit vielen Antworten wenige Kategorien bilden (umkodieren), auch eine Dummyvariable mit nur 0 und 1; zwei Variablen in einer Kreuztabelle gegenüberstellen",
-    "<b>Interpretation:</b> dieselbe Zelle als Zeilen-, Spalten- und Gesamtprozent lesen und sagen, welche Frage jede Zahl beantwortet; Gruppen vergleichen und den Unterschied in Prozentpunkten angeben",
-    "<b>Voraussetzungen:</b> wissen, wer in der Tabelle fehlt (fehlende Werte, Split), warum kleine Gruppen wackelige Prozent liefern und warum ein Zusammenhang noch keine Ursache ist",
-    "<b>Code lesen:</b> eine neue Variable mit <code>mutate()</code> und <code>rec()</code> lesen und ihre Regel anpassen; mit <code>crosstab()</code> und <code>percentages =</code> die passende Prozentbasis einstellen; eine Skala mit <code>rules = \"rev\"</code> umpolen"
+    "<b>Verstehen:</b> wissen, wie eine Kreuztabelle gebaut ist (Zeilen, Spalten, Zellen; am Rand die Randverteilungen, innen die gemeinsame Verteilung), und an ihr sehen, ob zwei Merkmale zusammenhängen: erst an den Anzahlen, dann an den Anteilen jeder Gruppe",
+    "<b>Verfahren:</b> mit drei Brillen zu einer Frage wählen, wer 100 % ist (Zeilen-, Spalten- oder Gesamtprozente), für einen Vergleich jede Gruppe der UV auf 100 % setzen (Zeilenprozente) und den Unterschied in Prozentpunkten angeben",
+    "<b>Zufall oder Zusammenhang:</b> die Tabelle ohne Zusammenhang bauen (erwartete Häufigkeiten, Nullhypothese), den Abstand davon als Chi-Quadrat zusammensetzen und mit Zufallstabellen abzählen, wie oft der Zufall der Auswahl allein so einen Abstand schafft: der p-Wert; warum man dafür Stichproben durchspielt, was „signifikant“ heißt und was nicht",
+    "<b>Voraussetzungen und Grenzen:</b> wissen, wer in der Tabelle fehlt, warum kleine Gruppen wackelige Prozent liefern und warum ein Zusammenhang noch keine Ursache ist",
+    "<b>Werkzeug in R:</b> <code>crosstab()</code> mit <code>percentages =</code> und <code>chi_square()</code>; vorbereitete Gruppen mit <code>rec()</code> in <code>mutate()</code> lesen; in den Übungen Gruppen selbst bilden mit einer eigenen Regel in <code>rec()</code>, Spalten- und Gesamtprozente in R, umpolen mit <code>rules = \"rev\"</code>"
   ],
-  "bekannt": "der Startblock und <code>&lt;-</code> (Sitzung 1), die Pipe und die Codes der Wahlabsicht <code>pv01</code> (Sitzung 2), <code>frequency()</code> mit Valid % und fehlenden Werten, und dass dieselbe Zahl mit verschiedenen Basen verschiedene Prozent ergibt (Sitzung 3, Wahlabsicht), die Kette aus mehreren Schritten, <code>drop_na()</code>, <code>to_label()</code> und Balken auf 100 % (Sitzung 4). Aus der Vorlesung kennst du abhängige und unabhängige Variable (AV und UV) und den Chi-Quadrat-Test. Alle Zahlen sind ungewichtet; wie man gewichtet, lernst du in Sitzung 6.",
+  "bekannt": "der Startblock (Sitzung 1), das Ablegen mit <code>&lt;-</code>, die Pipe und das Nachschlagen von Codes mit <code>codebook()</code> (Sitzung 2), <code>frequency()</code> mit Valid % und fehlenden Werten, und dass dieselbe Zahl mit verschiedenen Basen verschiedene Prozent ergibt (Sitzung 3, Wahlabsicht), die Kette aus mehreren Schritten, <code>drop_na()</code> und <code>to_label()</code> (Sitzung 4). Stichprobe und Grundgesamtheit kennst du aus Sitzung 1; warum ein Test deshalb viele Zufallsstichproben durchspielt, baust du hier selbst auf. Das Umkodieren mit <code>rec()</code> zeigt der Input der Sitzung; in den Aufgaben liest du vorbereitete Regeln, in Übung 1 schreibst du sie selbst. Alle Zahlen sind ungewichtet; wie man gewichtet, lernst du in Sitzung 6.",
   "content": "s05",
+  "speicher": "2",
   "ersetzungen": [
     [
       "In RStudio führst du ihn zu Beginn aus, in der Code-Werkstatt hier ist das schon erledigt.",
@@ -17,19 +19,19 @@
     ],
     [
       "Hier auf der Seite beginnt jede Code-Werkstatt mit dem frisch geladenen <code>allbus</code>. Darum bildet jede Vorlage ihre neuen Variablen selbst, am Anfang ihrer Kette.",
-      "Jede Vorlage dieses Kapitels bildet ihre neuen Variablen selbst, am Anfang ihrer Kette. So läuft sie für sich allein, egal welche Vorlagen du vorher ins Journal geholt und ausgeführt hast (mehr in <a href=\"#k2-neu\">Warum jede Vorlage neu umkodiert</a>)."
+      "Jede Vorlage dieses Kapitels bildet ihre neuen Variablen selbst, am Anfang ihrer Kette. So läuft sie für sich allein mit dem geladenen ALLBUS, im Lernjournal wie in RStudio (mehr in <a href=\"#k2-neu\">Warum jede Vorlage die Gruppen neu bildet</a>)."
     ],
     [
-      "(<a href=\"#g1\">Grundlage 1</a>, Kurz überlegen)",
+      "(<a href=\"#g3\">Grundlage 3</a>, Kurz überlegen)",
       "(<a href=\"#k1-zuschnitt\">Kategorien zusammenfassen</a>, Umkodierung E)"
     ],
     [
-      "steht in <a href=\"#g1\">Grundlage 1</a>.",
-      "steht in <a href=\"#g1\">Verstehen zu Aufgabe 1</a>."
+      "steht in <a href=\"#g3\">Grundlage 3</a>.",
+      "steht in <a href=\"#gu1\">Verstehen zu Übung 1</a>."
     ],
     [
       "ist Thema der <a href=\"#g2\">Grundlagen 2</a> und <a href=\"#g3\">3</a>.",
-      "erklären <a href=\"#g2\">Verstehen zu Aufgabe 2</a> und <a href=\"#g3\">zu Aufgabe 3</a>."
+      "erklären <a href=\"#g3\">Verstehen zu Aufgabe 2</a> und <a href=\"#g2\">zu Übung 2</a>."
     ],
     [
       ">aus Schritt 2</T>",
@@ -40,5 +42,5 @@
       "beschriftet deine Regel aus Schritt 3"
     ]
   ],
-  "begriffe": ["kreuztabelle","zeilenprozente","spaltenprozente","gesamtprozente","rekodieren","umpolen","dummy","abhaengige-variable","unabhaengige-variable","zusammenhang","kausalitaet","grundgesamtheit","chi-quadrat","p-wert","signifikanzniveau","randhaeufigkeit","prozentpunkte","stichprobe","datenmatrix","fall","variable","wert","auspraegung","code","wertelabel","fehlende-werte","tnz","objekt","pipe","prozentbasis","absolute-haeufigkeit","mittelwert","polung","validitaet","relative-haeufigkeit","gueltige-werte","balkendiagramm","gewichte","skript"]
+  "begriffe": ["kreuztabelle","zeilenprozente","spaltenprozente","gesamtprozente","rekodieren","umpolen","dummy","abhaengige-variable","unabhaengige-variable","zusammenhang","kausalitaet","grundgesamtheit","chi-quadrat","p-wert","signifikanzniveau","randhaeufigkeit","gemeinsame-verteilung","prozentpunkte","stichprobe","datenmatrix","fall","variable","wert","auspraegung","code","wertelabel","fehlende-werte","tnz","objekt","pipe","prozentbasis","absolute-haeufigkeit","mittelwert","polung","validitaet","relative-haeufigkeit","gueltige-werte","balkendiagramm","gewichte","skript","nullhypothese","erwartete-haeufigkeit","stichprobenverteilung"]
 }

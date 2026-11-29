@@ -9,6 +9,84 @@ Stand: 23.11.2026. Teil B des Rollouts (`docs/entwicklung/plaene/2026-11-23-lern
 - **Bausteine:** wie Sitzung 4 (`src/chapter/blocks/`, `src/chapter/workshop/`). Texte und feste Zielwerte in `src/chapter/s08/content.ts`, Echtdaten-Test in `allbus.local.test.ts`.
 - **Schreibweise in diesem Plan:** Texte in „…“ oder als Zitat sind Volltext fürs Kapitel. `code` bleibt im Kapitel Code. ⟦…⟧ markiert anzupassende Stellen in Vorlagen; die Markierung steht nicht im kopierbaren Code. Zahlen im Fließtext deutsch (3.427; 0,833); wo R etwas ausgibt, steht die R-Schreibweise dabei (`0.833`, `3427`).
 
+## Kursplan (26.11.2026)
+
+Nach `docs/entwicklung/plaene/2026-11-26-begriffsaufbau-kurs.md`, §3.1, §3.2 und §3.10, und `docs/entwicklung/arbeitsregeln/regeln.md`. **Maßgeblich für den Lernpfad ist dieser Abschnitt.** Die Abschnitte „Zum Anfassen (25.11.2026)“ und „Nacharbeit ‚Verfahren zuerst‘“ weiter unten sind für den Lernpfad **überholt** (Aufgabenfolge, Teile, Sperren, Zeiten); sie bleiben als Herleitung und für die Atlas-Seite stehen, die unverändert bleibt.
+
+**Neu gebaut** im Kern: sechs Begriffe nach Plan §3.10, davon Item/Konstrukt und Korrelationsmatrix nur als Wort bzw. Bild: Item und Konstrukt (Einleitung, Lehrbuch-Bild), Mittelwertindex, Messfehler, Trennschärfe, Cronbachs α mit Reliabilität, dazu die Korrelationsmatrix als Bild aus bekannten r. Das liegt über dem Budget von 3–4, ist aber vom Plan so vorgegeben. **Aufgefrischt:** Mittelwert als Schwerpunkt der Wippe (Sitzung 3), Streudiagramm und Pearson-r (Sitzung 6), Umpolen mit `rec(…, rules = "rev")` (Sitzung 6), Polung (Sitzung 2), Validität (Sitzung 1, in Verstehen und Übung 4). **In den Übungen:** „Andersherum gefragt“ (Islam und Muslime), „Im Schnitt oder durchgehend?“ (Kombinationsindex), „Weniger streng: mindestens fünf von sieben“, die Gegenprobe ohne eine Aussage mit dem Bericht. Die Korrelationsmatrix hängt nicht mehr an Übung 4 von Sitzung 7: Sie entsteht in Aufgabe 2, Teil 3.
+
+### Kern (Reiter „Aufgaben“), Zeit für schwache Studierende
+
+Maßstab wie in K06 und K07: Teil mit neuem Begriff 4–5, leichter Teil 2–3, Code-Schritt 5–6, Frage 1, Einleitung 1–2. Stand nach der Gegenlesung (Nachbesserung 26.11.2026), mit den Schätzungen der Gegenlesung. Keine Festlegung im Kern (`a1-p`, `a2-p` bleiben in `PREDICTIONS` für die Atlas-Seite); der Lesen-Schritt `a1-3` geht in die Frage `a1e` auf.
+
+| Teil | Was die Studierenden tun | Min. |
+|---|---|---|
+| **Aufgabe 1** (`a1`) Einleitung | Populismus als Konstrukt, sieben Items, Antwortskala | 2 |
+| a1-1 Teil 1 Der Indexwert | Profil von Person A (1, 2, 3, 2, 2, 4, 3); Marke auf den Schwerpunkt ziehen (Wippe aus Sitzung 3), geprüft 17 ÷ 7 = 2,43 ± 0,15 (`ANFASSEN_INDEX_TOLERANZ`); danach Mittelwertindex | 4–5 |
+| a1-1 Teil 2 Ein Ausrutscher | pa31 4 statt 3: wählen „um ein Siebtel Punkt“; danach Messfehler (18 ÷ 7 = 2,57), „nur pa31 gefragt: ein ganzer Punkt“, Lehrbuch-Bild Messmodell (Konstrukt → sieben Items mit e → Index) mit Modell-Hinweis | 3–4 |
+| a1-1 Teil 3 Wer bekommt einen Wert? | fünf Zeilen (`FIVE_ROWS`, 7/6/5/2/0 gültige Antworten), Regel `min_valid = 5`: Zeilen 1 bis 3 ankreuzen (Kästchen-Spalte gleich hinter „Zeile“; der Tipp rechnet Zeile 2 vor); danach Spalte Indexwert 2,43, 2,33, 1,40; fehlende Antwort zählt nicht als 0 | 3 |
+| a1-2 Code `a1w` (Schritt 2) | `row_means(…, min_valid = 5)` und `describe(populismus, weights = wghtpew)`: Mean 2,646 | 5–6 |
+| a1-4 Fragen (Schritt 3) | `a1d` 2,646, `a1e` Deutung (niedrig = eher Zustimmung) | 2–3 |
+| **Summe Aufgabe 1** | 3 Teile, 1 Code-Schritt, 2 Fragen | **19–24, typisch 20** |
+| **Aufgabe 2** (`a2`) Einleitung | | 1 |
+| a2-z Teil 1 Wer läuft gegen die anderen? | sechs Personen K bis P, vier Aussagen zur Politik (`ANFASSEN_REIHE`), je Person eine Linie; die Aussage antippen oder wählen, bei der sich die Reihenfolge umkehrt (Aussage 3) | 3–4 |
+| a2-z Teil 2 Wie gut passt sie zu den anderen? | Streudiagramm Aussage 3 gegen den Mittelwert der übrigen drei, mit dem Kreuz der Mittelwerte und Plus- und Minus-Feldern aus Sitzung 6; r auf dem Zahlenstrahl schätzen, geprüft −0,721 ± 0,3; danach Trennschärfe (R nimmt die Summe der übrigen, r bleibt) | 4–5 |
+| a2-z Teil 3 Umpolen | Grund wählen („andersherum gefragt“) und bei Aussage 3 „umpolen“ ankreuzen; danach Trennschärfe +0,72 (am besten: andersherum heißt nicht falsch), „stark negativ heißt fast immer andersherum; etwas anderes: nahe 0“; Lehrbuch-Bild Korrelationsmatrix (links unten Mini-Streudiagramme, rechts oben r). Gekürzt: die Umpol-Regel (lehrt Übung 1) | 3–4 |
+| a2-z Teil 4 Cronbachs α | in der Matrix die schwächste Aussage wählen (Aussage 4; ihre drei Zahlen 0,38/0,32/0,33 stehen in ihrer Spalte, der Auftrag sagt „Zeile und Spalte“) und festlegen, ob α ohne sie steigt; danach α 0,794 → 0,829, Bedingung und Gegenfall („hängt sie ordentlich zusammen, fällt α ohne sie“), Faustregel mit Bedingung | 4–5 |
+| a2-1 Code `a2` (Schritt 2) | `reliability(pa29, …, pa35) %>% summary()`: α, Inter-Item Correlation Matrix, Item-Total Statistics | 5–6 |
+| a2-4 Fragen (Schritt 3) | `a2a` 0,833, `a2b` pa29, `a2c` was α sagt (Stamm „Was sagt Cronbachs α der sieben Aussagen?“), `a2e` behalten oder streichen (Stamm ohne pa29) | 4 |
+| **Summe Aufgabe 2** | 4 Teile, 1 Code-Schritt, 4 Fragen | **24–30, typisch 26** |
+| **Kern zusammen** | 7 Teile zum Anfassen, 2 Code-Schritte, 6 Fragen, 6 Begriffe nach Plan (davon Item/Konstrukt und Korrelationsmatrix als Wort bzw. Bild) | **43–54, typisch 46** |
+
+Die Gegenlesung schätzte vor den Kürzungen typisch 48 (plus 1 für `a2c`). Gekürzt: Umpol-Regel und „Ganz gleich laufen die Linien nicht“ in Teil 3, „α vor dem Umpolen negativ“ in Teil 4; Fehlerschleifen in Teil 4 entfallen durch „Zeile und Spalte“; der Tipp in Teil 3 von A1 rechnet eine Zeile vor. Alle Fragen eines Blocks stehen gleichzeitig da; darum nennt kein Stamm und keine Option die Antwort einer anderen Frage (`TEXT_LERNPFAD`, Test in `content.test.ts`). Keine Sperre im Kern: Beide Elemente nutzen konstruierte Beispiele, und keine Zahl darin ist die Antwort einer Frage (geprüft in `content.test.ts`).
+
+### Übungsaufgaben (`uebung: true`)
+
+| Übung | Inhalt | Min. |
+|---|---|---|
+| Übung 1 (`a3`) | Andersherum gefragt (bisher Aufgabe 3): Festlegung, Zum Anfassen jetzt als zwei Aufgaben (Teil 1: Person A mit pa33 andersherum, die umgepolte Zahl wählen, 4 → 2, danach einfach gemittelt 2,71 gegen richtig gepolt 2,43 und das Messmodell mit Minus; Teil 2: auf der Skala 1 bis 7 aus 2 → 6), dann `a3`, `a3um`, Deuten, Fragen `a3a` bis `a3e`, Bild vorher und nachher | 20–25 |
+| Übung 2 (`a4`) | Im Schnitt oder durchgehend? (bisher Zusatzaufgabe 4), unverändert | 15–18 |
+| Übung 3 (`u3`) | (seit 28.11.2026 zuerst „Erst festlegen“ `u3-p`/`u3-tipp`) Wer bekommt einen Wert? `a1` mit `min_valid = 7`, im Journal auf 5 ändern (`MinValid`-Bild), Fragen `a1a`, `a1b`, `a1c` (bisher a1-5 bis a1-7) | 10–12 |
+| Übung 4 (`u4`) | (seit 28.11.2026 zuerst „Erst festlegen“ `u4-p`/`u4-tipp`) Gegenprobe ohne pa29 (`a2ohne`), Bericht in einem Satz, Frage `a2d`; danach (gesperrt bis zu den Fragen von Aufgabe 2 und Übung 4) α ohne jede Aussage, die echte Korrelationsmatrix der sieben Aussagen (`PA_COR`, n = 3.427, Zahlen rechts oben wie in Aufgabe 2) und der Mustersatz (n aus Übung 3) | 12–15 |
+
+Die Reihenfolge von Übung 3 und 4 weicht vom Plan ab (dort zuerst die Gegenprobe): Der Bericht in Übung 4 braucht n aus Übung 3.
+
+Fachbegriffe (`lernpfad/begriffe.json`): `korrelationsmatrix` steht jetzt bei Kapitel 8 (Karte `v2-trenn`, bisher Kapitel 7, `k4a`), `trennschaerfe` zeigt auf `v2-trenn`. Neue Zahlen: `ANFASSEN_INDEX_TOLERANZ`, `ANFASSEN_MIN_VALID`, `ANFASSEN_REIHE`, `PA_COR`, `KERN_FRAGEN`, `TEXT_LERNPFAD`, `HINTS_LERNPFAD`, `SELF_TEST_LERNPFAD` in `content.ts`, geprüft in `content.test.ts`, `allbus.local.test.ts` (PA_COR) und `sitzung08-zahlen.R` (Abschnitt „Lernpfad, Kursplan“).
+
+### Nachtrag 27.11.2026: Funktionen im Kern
+
+Auftrag `.superpowers/sdd/funktionen/auftrag.md`: `t_test()` und `crosstab()` standen in Sitzung 8 bisher nur in Probier-Werkstätten und „Weiter, wenn du magst“. Jetzt kommen beide im Kern vor, je als kleine zusätzliche Vorlage, nur im Lernpfad (`TEMPLATES_LERNPFAD` in `content.ts`, geprüft in `sitzung08-zahlen.R`, Abschnitt „Funktionen im Kern“; nicht als `r`-Block in diesem Plan, weil der Plan-Abgleich nur die Atlas-Vorlagen kennt). Kein neuer Schritt, kein neuer Teil zum Anfassen, kein neu gebauter Begriff, keine neue Frage.
+
+- **Aufgabe 1, Schritt 2 (`a1-2`), `a1t_lp` „Vorlage 2: Westen und Osten im Index“:** bildet `populismus` wie `a1w` und rechnet `t_test(populismus, group = eastwest, weights = wghtpew)`; Kurzausgabe t(856,1) = 8,264, p < 0,001, g = 0,375 (small), N = 3.591 (gewichtet). Ein Absatz: Mit dem Index rechnest du weiter wie mit jeder Variable; lies p und g. Die Kurzausgabe nennt keine Mittelwerte; die Richtung (was ein hoher Indexwert heißt) bleibt der Frage `a1e`. FREI „Eigene Frage“ zu Westen und Osten ist ersetzt durch „Erweitern: `%>% summary()` anhängen“.
+- **Aufgabe 2, Schritt 2 (`a2-1`), `a2k_lp` „Vorlage 2: zwei Aussagen als Kreuztabelle“:** `crosstab(pa32, pa35, percentages = "row")`, ohne Gewicht wie `reliability()`, N = 3.499. Ein Absatz: Was hinter einer Zahl der Korrelationsmatrix steckt; die größten Zeilenprozente liegen auf oder nahe der Diagonale (Zeile 1 bis 4 auf ihr, 61,2 %, 38,0 %, 46,8 %, 41,0 %; Zeile 5 eine Spalte daneben). pa32 und pa35 sind das am stärksten korrelierte Paar (r = 0,575); pa29, die Antwort von `a2b`, steht nicht in der Vorlage.
+- **Verstehen:** `v1b` „Und Vorlage 2?“, `v2c` „Und Vorlage 2, die Kreuztabelle?“, beide ohne Zahlen. `meta.json`: Ziel „Werkzeug“, „bekannt“ (crosstab Sitzung 5, t_test Sitzung 7), Begriffe `hedges-g`, `kreuztabelle`, `zeilenprozente`.
+
+| Teil | vorher | nachher |
+|---|---|---|
+| a1-2 Code (+ `a1t_lp`, eine Ausgabezeile) | 5–6 | 6–8 |
+| a2-1 Code (+ `a2k_lp`, 5 × 5-Tabelle) | 5–6 | 7–8 |
+| **Kern zusammen** | **43–54, typisch 46** | **46–58, typisch 49** |
+
+Gespart ist nichts Nennenswertes: Beide Vorlagen sind vorausgefüllt und haben keine Frage. Billige Kürzung, falls nötig: `a2k_lp` nur ausführen und die erste Zeile lesen lassen (−1).
+
+Nachbesserung (Gegenlesung Nr. 2 und 9):
+- **Überholt:** „Die Kurzausgabe nennt keine Mittelwerte; die Richtung … bleibt der Frage `a1e`“ stimmt nur halb. Wie in Sitzung 7 sagt das Vorzeichen von t, welche Gruppe den höheren Indexwert hat (R rechnet erste minus zweite Gruppe, hier Westen minus Osten). Der Text von `a1-2` sagt das jetzt; was ein höherer Indexwert heißt, bleibt `a1e` (Antwortskala in Schritt 3). Verstehen `v1b`: „Welche Gruppe höher liegt, zeigt das Vorzeichen von t; die Mittelwerte selbst zeigt erst `summary()`.“
+- Gekürzt: die zwei Denkschritte zu Vorlage 2 in `a1-2` und `a2-1` (sie wiederholten die Schritttexte); der Leseauftrag zu `a2k_lp` nur noch für Zeile 1 und Zeile 5 („Liegt das größte Prozent auf oder neben der Diagonale?“).
+
+| Teil | vorher | nachher |
+|---|---|---|
+| a1-2 Code (+ `a1t_lp`) | 6–8 | 6–7,5 |
+| a2-1 Code (+ `a2k_lp`) | 7–8 | 6–7 |
+| **Kern zusammen** | **46–58, typisch 49** | **45–56, typisch 48** |
+
+## Zum Anfassen (25.11.2026) — für den Lernpfad überholt, siehe „Kursplan (26.11.2026)“
+
+Nach `docs/entwicklung/spezifikationen/2026-11-25-lernpfad-anfassen-design.md`. Nur im Lernpfad (`lernpfad/kapitel/k08/anfassen.tsx`, Stile `anfassen.css`), nur konstruierte Beispiele (`ANFASSEN` in `content.ts`).
+
+- **A1 Schritt 2 „Zum Anfassen: sieben Antworten, ein Wert je Person“** (Baustein `AnfassenIndex`; ersetzt den Leseschritt „Sieben Aussagen, ein Wert je Person“, gleiche id `a1-1`, keine Umnummerierung): Person A aus dem Aufgabentext (1, 2, 3, 2, 2, 4, 3) als Profil über pa29 bis pa35. Stufen: Schätzen (Marke) → Der Indexwert (17 ÷ 7 = 2,43, Mittelwertindex) → Vergleichen → Ein Ausrutscher (pa31 4 statt 3: 2,57, ein Siebtel = 0,14 mehr; Messfehler) → Eine zweite Person (Person B im Fragebogen selbst ausfüllen, Vorschlag 4, 4, 5, 3, 4, 4, 5 = 4,14; neue Variable) → Im Lehrbuch (Messmodell: Konstrukt → sieben Items mit Messfehler e → Index; Modell-Hinweis: gleich gut, gleich viel, Prüfung in Aufgabe 2) → Alle Befragten (gewichteter Mittelwert 2,646 neben A und B; gesperrt, bis `a1d` und `a1e` richtig sind).
+- **A3 Schritt 2 „Zum Anfassen: eine Aussage umpolen“** (Baustein `AnfassenUmpolen`, neuer Schritt `a3-z`; die übrigen Schritte von A3 rücken um eins nach): dieselbe Person, pa33 als Beispiel andersherum gefragt („Die Politiker, nicht das Volk, sollten die wichtigsten politischen Entscheidungen treffen.“), Antwort 6 − 2 = 4. Stufen: Schätzen → Einfach gemittelt (19 ÷ 7 = 2,71; Polung) → Umpolen ((1 + 5) − 4 = 2) → Richtig gepolt (wieder 2,43) → Vergleichen → Im Lehrbuch (dasselbe Messmodell, Minus am Pfeil zu pa33).
+- Lösungsschutz: kein α, keine Trennschärfe, keine fehlenden Antworten, keine Aussage zu Islam und Muslimen, keine Ausgleichs-Deutung (`a4c`). Geprüft in `sitzung08-zahlen.R` (Abschnitt „Lernpfad: Schritte Zum Anfassen“) und `content.test.ts`.
+
 ---
 
 ## 1 Kopf
@@ -22,13 +100,12 @@ Stand: 23.11.2026. Teil B des Rollouts (`docs/entwicklung/plaene/2026-11-23-lern
 - „Vier Themen“ – „je erst die Grundlage, dann die Aufgabe; im Seminar direkt zur Aufgabe springen“
 - „Zum Schluss“ – „Überblick, Wichtigstes, Selbsttest, Skript“
 
-**Was du nach dieser Sitzung kannst** (Lernziele, als Liste):
-1. aus mehreren Fragen (Items) einen **Mittelwertindex** bilden: einen Wert je Person, und erklären, warum mehrere Fragen genauer messen als eine *(Verfahren)*
-2. andersherum gefragte Items vor dem Zusammenfassen **umpolen**, damit eine hohe Zahl bei allen Items dasselbe bedeutet *(Verfahren)*
-3. **Cronbachs α** und die **Trennschärfe** eines Items lesen und mit den Faustregeln deuten, und sagen, wo diese Faustregeln an Grenzen stoßen *(Interpretation)*
-4. einen Indexwert in Worten deuten: was eine hohe oder niedrige Zahl heißt und für wen es überhaupt einen Wert gibt *(Interpretation)*
-5. die Voraussetzungen eines Mittelwertindex prüfen (gleiche Richtung, ein gemeinsamer Begriff, genug Antworten je Person) und erklären, warum ein hohes α noch nicht heißt, dass die Fragen das Richtige messen; wissen, wann ein **Kombinationsindex** besser passt *(Voraussetzungen)*
-6. Code lesen und anpassen: `row_means(pick(…), min_valid = …)` in `mutate()`, `reliability()` mit `summary()`, `rec(…, rules = "rev")` *(Code lesen)*
+**Was du nach dieser Sitzung kannst** (Lernziele, als Liste; „Verfahren zuerst“, 25.11.2026):
+1. **Verstehen:** erklären, warum man ein Konstrukt wie Populismus mit mehreren Fragen (Items) misst und was der Indexwert einer Person bedeutet
+2. **Verfahren:** aus mehreren Items einen **Mittelwertindex** bilden: festlegen, wer einen Wert bekommt, andersherum gefragte Items **umpolen** und mit **Cronbachs α** und der **Trennschärfe** prüfen, ob die Items zusammenpassen
+3. **Deuten und berichten:** einen Indexwert mit seiner Richtung in Worten deuten (wofür steht eine hohe Zahl?), α und Trennschärfe mit den Faustregeln einordnen und einen Index mit Items, Richtung, Regel, n und α berichten
+4. **Voraussetzungen und Grenzen:** gleiche Richtung, ein gemeinsamer Begriff, genug Antworten je Person; erklären, warum ein hohes α noch nicht heißt, dass die Fragen das Richtige messen, und wann ein **Kombinationsindex** besser passt als ein Mittelwert
+5. **Werkzeug in R:** `row_means(pick(…), min_valid = …)` in `mutate()`, `reliability()` mit `summary()`, umpolen mit `rec(…, rules = "rev")`, zählen mit `row_sums()`
 
 **Hinweis „schon bekannt“ (grau):** „Schon bekannt und hier nur kurz erinnert: der Startblock (Sitzung 1), `frequency()` und `describe()` (Sitzung 3), Ketten mit `%>%` (Sitzung 4), neue Variablen mit `mutate()` und `rec()`, auch das Umpolen mit `rules = "rev"` (Sitzung 5), `weights = wghtpew` und die Korrelation r (Sitzung 6), `summary()` und die Korrelationsmatrix (Sitzung 7). Messfehler, Reliabilität und Validität kennst du aus der Vorlesung. Solche Stellen tragen ein graues Schild „kennst du aus Sitzung …“ oder „Wiederholung aus der Vorlesung“.“
 
@@ -50,7 +127,7 @@ Stand: 23.11.2026. Teil B des Rollouts (`docs/entwicklung/plaene/2026-11-23-lern
 | 4 Ausgleichen oder alle? Mittelwert- und Kombinationsindex | 4a Ausgleich im Mittelwert (konstruiertes Beispiel), 4b Ein klassischer Kombinationsindex: Inglehart (va01–va04, ingle, gewichtet) | A4 „Im Schnitt oder durchgehend?“ (pa31, pa32, pa33; `rec()`, `row_sums()`, `frequency(…, weights = wghtpew)`) | Zusatz | G 8, A 12 Min. |
 | Überblick | Vom Item zum Index in fünf Schritten, Welcher Index? (Entscheidungsbaum), Voraussetzungen | – | – | 5 Min. |
 
-**Zeit (Seminar, 45 Minuten):** Pflicht A1 12, A2 13, A3 14 Minuten, zusammen etwa 39 Minuten (gemessen an einer langsamen Bearbeitung: Vorlage ausführen, Ausgabe suchen, je Frage etwa eine Minute; A1 und A3 haben je einen Anpassungsschritt mit erneutem Ausführen). A4 als Zusatz etwa 12 Minuten.
+**Zeit (Seminar, 45 Minuten; für den Lernpfad überholt, siehe die Zeittabelle in „Kursplan (26.11.2026)“):** Pflicht A1 12, A2 13, A3 14 Minuten, zusammen etwa 39 Minuten (gemessen an einer langsamen Bearbeitung: Vorlage ausführen, Ausgabe suchen, je Frage etwa eine Minute; A1 und A3 haben je einen Anpassungsschritt mit erneutem Ausführen). A4 als Zusatz etwa 12 Minuten.
 
 **Variablen:** Grundlagen (mp16–mp19, pn12/pn13/pn16/pn17, fr07/fr08/fr03b/fr04b, va01–va04/ingle) und Aufgaben (pa29–pa35, mm01–mm06) überschneiden sich nicht. Keine dieser Variablen ist Grundlage oder Pflichtaufgabe einer früheren Sitzung (früher genutzt: pa35 nur in einer Probier-Werkstatt von Sitzung 5; mp05 und vm… nur in Sitzung 4; pt… in Sitzung 7). Alle Batterien stehen im ALLBUS 2023 nur in einem Teil der Fragebögen (Split): daher n um 3.400 bis 3.600.
 
@@ -249,13 +326,13 @@ Link: „→ In der freien Karte: Mittelwertindex“ (Begriff `row_operations`),
 
 Link „↑ Grundlage 1 nachlesen“.
 
-Leitfrage: „Wie misst man Populismus mit sieben Aussagen, und wer bekommt einen Wert?“
+Leitfrage: „Wie misst man Populismus mit sieben Aussagen, was heißt der Wert einer Person, und wer bekommt einen?“
 
-Ziel: „Am Ende hast du für jede befragte Person einen Populismus-Wert gebildet, weißt, wie viele Befragte einen Wert bekommen, und kannst den Mittelwert in Worten deuten.“
+Ziel: „Am Ende weißt du, warum sieben Aussagen genauer messen als eine, kannst den Mittelwert des Populismus-Index in Worten deuten und weißt, für wen es einen Wert gibt.“
 
 Grundlage: „Grundlage 1, Mehrere Fragen, ein Wert; Vorweg: Karte R2“.
 
-Einleitung: „Populismus heißt grob: Man sieht „das Volk“ als Einheit gegen eine abgehobene Elite und will, dass das Volk selbst entscheidet. Der ALLBUS 2023 hat dazu sieben Aussagen gestellt (nur in einem Teil der Fragebögen). Antworten: 1 stimme voll zu, 2 stimme eher zu, 3 teils/teils, 4 lehne eher ab, 5 lehne ganz ab.“
+Einleitung: „Populismus heißt grob: Man sieht „das Volk“ als Einheit gegen eine abgehobene Elite und will, dass das Volk selbst entscheidet. Der ALLBUS 2023 hat dazu sieben Aussagen gestellt (nur in einem Teil der Fragebögen). Antworten: 1 stimme voll zu, 2 stimme eher zu, 3 teils/teils, 4 lehne eher ab, 5 lehne ganz ab. Für jede Person fasst ein Index die sieben Antworten zu einem Wert zusammen: ihrem Mittelwert.“
 
 Liste (als Tabelle mit Spalten „Variable“ und „Aussage“):
 - pa29 „Die Abgeordneten im Bundestag sollten sich nur dem Willen des Volkes verpflichtet fühlen.“
@@ -270,9 +347,25 @@ Liste (als Tabelle mit Spalten „Variable“ und „Aussage“):
 
 Text: „Arbeite in der Code-Werkstatt direkt hier oder in RStudio. In RStudio führst du vorher den Startblock aus „R lesen“ aus.“
 
-**Schritte:**
+**Schritte** (Reihenfolge seit „Verfahren zuerst“, 25.11.2026: erst Mittelwert und Deutung, dann wer einen Wert bekommt):
 
-1. „Bilde den Index und zähle, wie viele Befragte einen Wert bekommen. Die Vorlage verlangt alle sieben Antworten (`min_valid = 7`). Führe sie aus, lies N und merk dir die Zahl (Frage a1a).“ Schilder „row_means(): neu heute“, „describe(): kennst du aus Sitzung 3“.
+1. „Wie populistisch sind die Befragten im Mittel? Der Index ist vorbereitet: Die Vorlage bildet für jede Person den Mittelwert ihrer Antworten (mindestens fünf von sieben). Weil es um alle Menschen in Deutschland geht, rechnet sie mit Gewicht. Führe sie aus und lies Mean.“ Schilder „row_means(): neu heute, erklärt in Schritt 3“, „describe(): kennst du aus Sitzung 3“, „weights = wghtpew: kennst du aus Sitzung 6“.
+
+```r
+# Populismus-Index: Mittelwert der sieben Aussagen je Person, mit mindestens fünf von sieben Antworten
+# Wie populistisch sind die Befragten im Mittel? Aussage über alle: mit Gewicht
+allbus %>%
+  mutate(
+    populismus = row_means(pick(pa29, pa30, pa31, pa32, pa33, pa34, pa35), min_valid = 5)
+  ) %>%
+  describe(populismus, weights = wghtpew)
+```
+
+Ausgabe: `populismus  2.646   2.714  0.760  4.000  1.000    -0.051  3591     1655`.
+
+2. „Deuten: Was heißt der Mittelwert? Achte auf die Richtung der Antworten: 1 heißt „stimme voll zu“. (Frage a1e unten)“
+
+3. „Für wen gibt es einen Wert? Nicht alle haben alle sieben Aussagen beantwortet. Diese Vorlage verlangt alle sieben Antworten (`min_valid = 7`) und rechnet ohne Gewicht, denn hier zählst du Personen. Führe sie aus, lies N und merk dir die Zahl (Frage a1a).“
 
 ```r
 # Populismus-Index: Mittelwert der sieben Aussagen je Person
@@ -286,9 +379,9 @@ allbus %>%
 
 Ausgabe mit 7: `populismus  2.604   2.571  0.769  4.000  1.143    -0.043  3427     1819`.
 
-2. „Wer eine oder zwei der sieben Aussagen nicht beantwortet hat, soll trotzdem einen Wert bekommen. Setz die markierte Zahl auf 5 (mindestens fünf von sieben) und führe die Vorlage erneut aus. Wie viele sind es jetzt?“
+4. „Alle sieben zu verlangen ist streng. Lockere die Regel: Setz die markierte Zahl auf 5 (mindestens fünf von sieben) und führe die Vorlage erneut aus. Wie viele sind es jetzt, und wer kommt dazu?“
 
-**Bild B-A1 `s8-min-valid` (statisch, steht unter Schritt 2):**
+**Bild B-A1 `s8-min-valid` (statisch, steht unter Schritt 4):**
 - Bauplatte mit sieben Türmen `pa29` … `pa35` und fünf Reihen, zum Beispiel fünf Befragte; Spalte rechts „gültig“ mit der Zahl gültiger Steine je Reihe.
   - Reihe 1: 1, 2, 3, 2, 2, 4, 3 → gültig 7
   - Reihe 2: 2, 2, leer, 3, 2, 3, 2 → gültig 6
@@ -298,22 +391,6 @@ Ausgabe mit 7: `populismus  2.604   2.571  0.769  4.000  1.143    -0.043  3427  
 - Daneben zwei schmale Türme `min_valid = 7` und `min_valid = 5` mit je fünf Steinen: bei 7 grüne Steine nur in Reihe 1 (2,43), sonst leer; bei 5 grüne Steine in Reihe 1 (2,43), Reihe 2 (2,33), Reihe 3 (1,40), Reihen 4 und 5 leer. Leere Reihen grau.
 - Bildunterschrift: „Je kleiner min_valid, desto mehr Befragte bekommen einen Wert. Wer die Fragen gar nicht bekam (Split), bekommt nie einen. Die Steine sind ein Beispiel mit fünf Befragten.“
 - Textfassung: „Fünf Befragte, zum Beispiel. Reihe 1 hat sieben gültige Antworten: 1, 2, 3, 2, 2, 4, 3, Mittelwert 2,43. Reihe 2 hat sechs: 2, 2, 3, 2, 3, 2, Mittelwert 2,33. Reihe 3 hat fünf: 1, 2, 1, 2, 1, Mittelwert 1,40. Reihe 4 hat zwei gültige Antworten, Reihe 5 keine, weil die Fragen dort nicht gestellt wurden. Mit min_valid gleich 7 bekommt nur Reihe 1 einen Wert, mit min_valid gleich 5 die Reihen 1, 2 und 3.“
-
-3. „Jetzt die Aussage über die Bevölkerung: Wie populistisch sind die Befragten im Mittel? Dafür rechnest du mit Gewicht. Die Vorlage baut den Index wie in Schritt 1, mit `min_valid = 5`.“ Schild „weights = wghtpew: kennst du aus Sitzung 6“.
-
-```r
-# Populismus-Index wie in Schritt 1, mit mindestens fünf von sieben Antworten
-# Wie populistisch sind die Befragten im Mittel? Aussage über alle: mit Gewicht
-allbus %>%
-  mutate(
-    populismus = row_means(pick(pa29, pa30, pa31, pa32, pa33, pa34, pa35), min_valid = 5)
-  ) %>%
-  describe(populismus, weights = wghtpew)
-```
-
-Ausgabe: `populismus  2.646   2.714  0.760  4.000  1.000    -0.051  3591     1655`.
-
-4. „Deuten: Was heißt der Mittelwert? Achte auf die Richtung der Antworten: 1 heißt „stimme voll zu“. (Frage a1e unten)“
 
 **Weiterdenken in der Probier-Werkstatt (für die Aufgabe nicht nötig),** zugeklappt: „Für die Aufgabe reichen die Vorlagen oben. Hier ist Platz für eigene Fragen. Eine Idee: Unterscheiden sich Westen und Osten im Populismus-Index? Die Probier-Werkstatt startet mit einem Vorschlag.“
 
@@ -334,15 +411,15 @@ allbus %>%
 
 | id | Art | Label | Optionen | Ziel | Toleranz | Text richtig | Text falsch / Hinweis | Hilfezeile |
 |---|---|---|---|---|---|---|---|---|
-| a1a | number | Wie viele Befragte bekommen mit `min_valid = 7` einen Indexwert? | – | 3427 | 0 | „3.427 Befragte haben alle sieben Aussagen beantwortet.“ | 3595: „Das ist N mit min_valid = 5 aus Schritt 2. Gefragt ist die erste Ausgabe mit 7.“<br>3416: „Das ist N mit Gewicht (Summe der Gewichte). Personen zählst du mit der Vorlage aus Schritt 1, ohne Gewicht.“<br>1819: „Das ist Missing: so viele bekommen keinen Wert.“<br>sonst: „Lies in der Ausgabe von Schritt 1 die Spalte N.“ | „Aus `describe(populismus)` in Schritt 1, Spalte N.“ |
-| a1b | number | Wie viele Befragte bekommen mit `min_valid = 5` einen Indexwert? | – | 3595 | 0 | „3.595 Befragte, also 168 mehr als mit 7. Fast alle, die die Fragen bekommen haben, haben auch fast alle beantwortet.“ | 3427: „Das ist noch das Ergebnis mit 7. Setz die markierte Zahl auf 5 und führe die Vorlage erneut aus.“<br>3591: „Das ist N mit Gewicht aus Schritt 3. Personen zählst du ohne Gewicht (Schritt 1 mit 5).“<br>1651: „Das ist Missing.“<br>sonst: „Setz in Schritt 1 min_valid = 5 und lies N.“ | „Schritt 1 mit `min_valid = 5`, Spalte N.“ |
-| a1c | choice | Wer bekommt mit `min_valid = 5` zusätzlich einen Wert? | eins: „Befragte, die eine oder zwei der sieben Aussagen nicht beantwortet haben“; null: „Befragte, die gar keine Aussage beantwortet haben“; split: „Befragte aus dem anderen Teil der Fragebögen (Split)“ | eins | – | „Genau. Sie haben fünf oder sechs gültige Antworten; ihr Wert ist der Mittelwert dieser Antworten.“ | null: „Wer keine Antwort hat, bekommt nie einen Wert, auch ohne min_valid nicht.“<br>split: „Wer die Fragen nicht bekam, hat keine einzige Antwort und bekommt nie einen Wert.“ | – |
-| a1d | number | Wie hoch ist der gewichtete Mittelwert des Index (Schritt 3)? | – | 2.646 | 0.005 | „2,646: Im Mittel liegt der Index zwischen „stimme eher zu“ (2) und „teils/teils“ (3).“ | 2.602 oder 2.604 (± 0,002): „Das ist der Mittelwert ohne Gewicht aus Schritt 1. Für die Aussage über alle nimm Schritt 3.“<br>2.714 (± 0,002): „Das ist der Median. Gesucht ist Mean.“<br>sonst: „Lies in Schritt 3 die Spalte Mean.“ | „Aus Schritt 3, Spalte Mean. R schreibt Kommazahlen mit Punkt.“ |
+| a1d | number | Wie hoch ist der gewichtete Mittelwert des Index (Schritt 1)? | – | 2.646 | 0.005 | „2,646: Im Mittel liegt der Index zwischen „stimme eher zu“ (2) und „teils/teils“ (3).“ | 2.602 oder 2.604 (± 0,002): „Das ist der Mittelwert ohne Gewicht aus Schritt 3. Für die Aussage über alle nimm Schritt 1.“<br>2.714 (± 0,002): „Das ist der Median. Gesucht ist Mean.“<br>sonst: „Lies in Schritt 1 die Spalte Mean.“ | „Aus Schritt 1, Spalte Mean. R schreibt Kommazahlen mit Punkt.“ |
 | a1e | choice | Welcher Satz beschreibt den Mittelwert richtig? | zu: „Im Mittel stimmen die Befragten den Aussagen eher zu: Der Wert liegt zwischen „stimme eher zu“ (2) und „teils/teils“ (3).“; wenig: „Die Befragten sind im Mittel wenig populistisch, denn 2,65 ist ein niedriger Wert auf einer Skala bis 5.“; anteil: „2,65 von 5 Befragten sind populistisch.“ | zu | – | „Genau. Bei diesen Aussagen heißt eine kleine Zahl Zustimmung. Ein niedriger Index heißt also: eher populistisch.“ | wenig: „Achte auf die Richtung: 1 heißt „stimme voll zu“. Ein niedriger Wert bedeutet hier mehr Zustimmung, also eher populistisch.“<br>anteil: „Der Index ist ein Wert je Person auf der Antwortskala 1 bis 5, kein Anteil an Personen.“ | – |
+| a1a | number | Wie viele Befragte bekommen mit `min_valid = 7` einen Indexwert? | – | 3427 | 0 | „3.427 Befragte haben alle sieben Aussagen beantwortet.“ | 3595: „Das ist N mit min_valid = 5 aus Schritt 4. Gefragt ist die erste Ausgabe mit 7.“<br>3416: „Das ist N mit Gewicht (Summe der Gewichte). Personen zählst du mit der Vorlage aus Schritt 3, ohne Gewicht.“<br>1819: „Das ist Missing: so viele bekommen keinen Wert.“<br>sonst: „Lies in der Ausgabe von Schritt 3 die Spalte N.“ | „Aus `describe(populismus)` in Schritt 3, Spalte N.“ |
+| a1b | number | Wie viele Befragte bekommen mit `min_valid = 5` einen Indexwert? | – | 3595 | 0 | „3.595 Befragte, also 168 mehr als mit 7.“ | 3427: „Das ist noch das Ergebnis mit 7. Setz die markierte Zahl auf 5 und führe die Vorlage erneut aus.“<br>3591: „Das ist N mit Gewicht aus Schritt 1. Personen zählst du ohne Gewicht (Schritt 3 mit 5).“<br>1651: „Das ist Missing.“<br>sonst: „Setz in Schritt 3 min_valid = 5 und lies N.“ | „Schritt 3 mit `min_valid = 5`, Spalte N.“ |
+| a1c | choice | Wer bekommt mit `min_valid = 5` zusätzlich einen Wert? | eins: „Befragte, die eine oder zwei der sieben Aussagen nicht beantwortet haben“; null: „Befragte, die gar keine Aussage beantwortet haben“; split: „Befragte aus dem anderen Teil der Fragebögen (Split)“ | eins | – | „Genau. Sie haben fünf oder sechs gültige Antworten; ihr Wert ist der Mittelwert dieser Antworten. Es sind nur 168: Fast alle, die die Fragen bekommen haben, haben auch fast alle beantwortet.“ | null: „Wer keine Antwort hat, bekommt nie einen Wert, auch ohne min_valid nicht.“<br>split: „Wer die Fragen nicht bekam, hat keine einzige Antwort und bekommt nie einen Wert.“ | – |
 
-**Hilfe, Stufe 1: Denkanstoß:** „Der Index ist ein Wert je Person: der Mittelwert ihrer gültigen Antworten. Mit `min_valid` bestimmst du, wie viele Antworten jemand mindestens braucht. Personen zählst du ohne Gewicht, den Mittelwert für alle rechnest du mit Gewicht.“
+**Hilfe, Stufe 1: Denkanstoß:** „Der Index ist ein Wert je Person: der Mittelwert ihrer gültigen Antworten. Den Mittelwert für alle rechnest du mit Gewicht. Mit `min_valid` bestimmst du, wie viele Antworten jemand mindestens braucht; Personen zählst du ohne Gewicht.“
 
-**Hilfe, Stufe 2: Wo schaue ich?:** „In jeder Ausgabe von `describe()` steht eine Zeile `populismus`. N ist die Zahl der Werte, Mean der Mittelwert. Für a1a und a1b nimmst du Schritt 1 (einmal mit 7, einmal mit 5), für a1d Schritt 3. Wofür 1 und 5 stehen, steht in der Einleitung.“
+**Hilfe, Stufe 2: Wo schaue ich?:** „In jeder Ausgabe von `describe()` steht eine Zeile `populismus`. N ist die Zahl der Werte, Mean der Mittelwert. Für a1d nimmst du Schritt 1, für a1a und a1b Schritt 3 (einmal mit 7, einmal mit 5). Wofür 1 und 5 stehen, steht in der Einleitung.“
 
 **Hilfe, Stufe 3: Lösung:** „Mit `min_valid = 7` bekommen 3.427 Befragte einen Wert, mit `min_valid = 5` sind es 3.595. Der gewichtete Mittelwert ist 2,646 (Median 2,714). Weil 1 „stimme voll zu“ heißt, bedeutet das: Im Mittel stimmen die Befragten eher zu, der Wert liegt zwischen „stimme eher zu“ und „teils/teils“.“
 
@@ -732,7 +809,7 @@ allbus %>%
 
 **Hilfe, Stufe 2: Wo schaue ich?:** „α steht in beiden Ausgaben in der Zeile Cronbach's Alpha. Falsch gepolte Aussagen erkennst du in Schritt 1 an einem Minuszeichen in Corrected Item-Total. In Schritt 2 müssen in `reliability()` die Namen mit `_um` stehen, sonst rechnet R wieder mit den alten.“
 
-**Hilfe, Stufe 3: Lösung:** „Negative Trennschärfen haben mm02 (−0,373) und mm05 (−0,411). α vorher 0,177. In Schritt 2 heißt die Zeile `reliability(mm01, mm02_um, mm03, mm04, mm05_um, mm06)`; dann ist α 0,840 und alle Trennschärfen sind positiv. Eine hohe Zahl steht jetzt bei allen sechs für mehr Vorbehalte gegenüber Islam und Muslimen.“
+**Hilfe, Stufe 3: Lösung:** „Negative Trennschärfen haben mm02 (−0,373) und mm05 (−0,411). α vorher 0,177. In Schritt 2 bildet die Vorlage mm02_um und mm05_um mit `rec()`. Getauscht heißt die Zeile `reliability(mm01, mm02_um, mm03, mm04, mm05_um, mm06)`. Dann ist α 0,840, und alle Trennschärfen sind positiv. Eine hohe Zahl steht jetzt bei allen sechs für mehr Vorbehalte gegenüber Islam und Muslimen.“
 
 **Ohne Grafik lösbar:** „Alle Zahlen stehen in den Ausgaben von Schritt 1 und Schritt 2.“
 
@@ -975,8 +1052,8 @@ Skriptteile in dieser Reihenfolge (Titel als Kopfkommentar `# ---- Titel ----`, 
 | `r_rev` | Umpolen erinnert: fr03b |
 | `r_rowmeans` | Ein Wert je Person: Index zu Geflüchteten |
 | `r_reliability` | Reliabilität: Verbundenheit |
-| `a1` | Aufgabe 1: Populismus-Index, wer bekommt einen Wert |
 | `a1w` | Aufgabe 1: Populismus-Index gewichtet |
+| `a1` | Aufgabe 1: Populismus-Index, wer bekommt einen Wert |
 | `a2` | Aufgabe 2: Reliabilität der sieben Aussagen |
 | `a2ohne` | Aufgabe 2: Gegenprobe ohne ein Item |
 | `a3` | Aufgabe 3: sechs Aussagen zu Islam und Muslimen, wie gefragt |
@@ -1073,3 +1150,19 @@ Alle Zielwerte entsprechen der gedruckten mariposa-Ausgabe (Rundung, Toleranzen,
 - **Schild „Wiederholung aus der Vorlesung“:** Der Satz steht als `knownNote` des `ChapterLayout` (ersetzt den Standardsatz über graue Schilder).
 - **Freie Karte:** Hinweise in Grundlage 1 (Begriffe `row_operations`, `item_score`) und Grundlage 2 (`reliability`) sind `MapLink`.
 - **Auflösung der Festlegung:** „Deine Festlegung vorher war: …“ erscheint erst, wenn keine Frage der Aufgabe mehr offen ist (Regel des Leiters).
+
+## Nacharbeit „Verfahren zuerst“ (25.11.2026) — für den Lernpfad überholt, siehe „Kursplan (26.11.2026)“
+
+- **Aufgabe 1** beginnt mit dem Inhalt: Mittelwert des (vorbereiteten) Populismus-Index mit Gewicht (`a1w`) und seine Deutung; danach „Für wen gibt es einen Wert?“ (`a1` mit `min_valid = 7`, dann 5). Fragen in dieser Reihenfolge: a1d, a1e, a1a, a1b, a1c; Schrittverweise in Rückmeldungen und Hilfen nachgezogen. Kommentar von `a1w` ohne „wie in Schritt 1“. Skript: `a1w` vor `a1`.
+- Rückmeldung a1b ohne den Satz über die Hinzukommenden (der stand vor a1c); er steht jetzt in der Rückmeldung zu a1c.
+- Lernpfad: A1 mit zwei Fragenblöcken und einem intuitiven Schritt „Sieben Aussagen, ein Wert je Person“; Aufgabe 2 schließt mit einem Satz für einen Bericht (Items, Richtung, Regel und n, α). Lernziele nach dem Schema Verstehen, Verfahren, Deuten und berichten, Voraussetzungen und Grenzen, Werkzeug in R.
+- `sitzung08-zahlen.R`: Kommentar von `a3` an Plan und `content.ts` angeglichen („zu Islam und Muslimen“; das Skript brach vorher an dieser Stelle ab).
+
+## Nachtrag Aufgaben-Abgleich (28.11.2026)
+
+**Übung 3 und 4 beginnen wieder mit „Erst festlegen“** (Schritt-Ids `u3-p` und `u4-p`; bis zur Nachbesserung `a1-p` und `a2-p` wie bis zum Kursplan in Aufgabe 1 und 2). Die alten Festlegungen (Lage des Mittelwerts, schwächste Aussage) fragen heute die Kernfragen a1d und a2b; darum neue Gegenstände und neue Ids aus `FESTLEGUNG_LERNPFAD` (content.ts): `u3-tipp` „Wie viele bekommen mit mindestens fünf von sieben zusätzlich einen Wert?“ (weniger als 50 / zwischen 50 und 500 / mehr als 500; 168), `u4-tipp` „Wie viele Befragte gehen ohne eine Aussage in α ein?“ (weniger / genauso viele / etwas mehr; 3.441 statt 3.427). Auflösung erst, wenn alle Fragen der Übung richtig sind; Stamm und Optionen ohne Antwortzahl und ohne pa29 (Test in `content.test.ts`, Zahlen in `sitzung08-zahlen.R`). Alle übrigen Schritte der beiden Übungen rücken um eins (Schritttexte, `TEXT_LERNPFAD` a1a, a1b, a2d, `HINTS_LERNPFAD.u3`, Verstehen `gu3`/`gu4`, `AlphaOhne`, FREI). Je etwa 1 Minute mehr; der Kern bleibt unverändert.
+
+## Nachbesserung nach der Gegenlesung des Aufgaben-Abgleichs (28.11.2026)
+
+- Schritt-Ids der Festlegungen: `u3-p` statt `a1-p` (Übung 3), `u4-p` statt `a2-p` (Übung 4), Befund 3. Mitgezogen: `kapitel.js`, Verstehen `gu3`/`gu4` (Weg), Kommentar in `content.ts`. Grund: Die Engine merkt sich „erledigt“ je Schritt-Id, die Wahl je Festlegungs-Id. Mit der alten Schritt-Id sah die neue Festlegung bei einem alten Speicherstand erledigt aus, ohne Wahl. Alte `fertig`-Einträge bleiben verwaist und zählen nicht.
+- Lösungsschutz der Festlegung von Übung 4 (Befund 1): In Verstehen, Karte `v2-gegenprobe`, steht „Warum ändert sich N?“ zugeklappt („zum Nachlesen nach Schritt 2“); die Folgerung („Darum ist N ohne ein Item etwas größer.“) erscheint erst, wenn a2d richtig ist (`useAufdecken`, wie die Auflösung). Im „?“-Fenster der Festlegung ist der Satz „reliability() rechnet nur mit Befragten, die alle genannten Aussagen beantwortet haben“ durch eine Frage ersetzt.

@@ -1,0 +1,328 @@
+/* Kapitel 6, „Zum Anfassen“ (bausteine.tsx): nur die Zeichen dieses Kapitels. Rahmen, Knöpfe, Marke, Achsen und Text kommen
+   aus dem Baukasten (lernpfad/react/anfassen/anfassen.css).
+   Paare: gleichläufig grün durchgezogen, gegenläufig rotbraun gestrichelt, gleichauf grau gepunktet (Form trägt die Bedeutung).
+   Maße auf dem Lineal: Kreis blau (Gamma, r), Raute lila (Tau-b, ρ). Plus-Felder hellgrün, Minus-Felder hellrot mit Zeichen. */
+
+/* Personen (ZiehPunkt) */
+.af-svg .k6-person{transition:transform .25s ease-out;outline:none}
+.af-svg .k6-person.zieht-jetzt{transition:none}
+.k6-person-kreis{fill:#FFE7A3;stroke:#b8902a;stroke-width:1.6}
+.af-svg .k6-person-kreis.frei{stroke:#1E2D3C;stroke-width:2.2;cursor:grab}
+.af-svg .k6-person-name{font-family:var(--sans);font-size:13px;font-weight:800;fill:#1E2D3C;pointer-events:none}
+.af-svg .k6-treffer{fill:transparent;cursor:grab;touch-action:none}
+/* Punkte in zwei Richtungen ziehen: Auf dem Bild scrollt die Seite in dieser Stufe nicht (SVG-Kinder kennen kein touch-action). */
+.af-bild svg.af-svg.k6-frei{touch-action:none}
+/* Kreis, Name und Fokusring lassen den Zeiger zur Trefferfläche durch. */
+.af-svg .k6-person .k6-person-kreis,.af-svg .k6-person .af-fokus{pointer-events:none}
+.af-svg .zieht-jetzt .k6-treffer{cursor:grabbing}
+
+/* Gitter und Paare (Aufgabe 3) */
+.af-svg .k6-zelle-bg{fill:#FBF7F0}
+.af-svg .k6-zelle-bg.alt{fill:#F5EFE5}
+.af-svg .k6-paar{fill:none;stroke-width:2.2}
+.af-svg .k6-paar.konkordant,.af-legende .k6-paar.konkordant{stroke:#2f7a4f}
+.af-svg .k6-paar.diskordant,.af-legende .k6-paar.diskordant{stroke:#a0452f;stroke-dasharray:7 4}
+.af-svg .k6-paar.bindung,.af-legende .k6-paar.bindung{stroke:#6f7a84;stroke-dasharray:1.5 4;stroke-linecap:round;stroke-width:2.6}
+.af-legende .k6-paar{fill:none;stroke-width:2.2}
+.af-svg .k6-paar.dick{stroke-width:3.4}
+.af-svg .k6-paar.blass{opacity:.28}
+
+/* Lineal */
+.k6-mass.a{fill:#2C6CA8;stroke:#fff;stroke-width:1.2}
+.k6-mass.b{fill:#5b4fb0;stroke:#fff;stroke-width:1.2}
+.af-svg .k6-band.b1{fill:#EEF0F2}
+.af-svg .k6-band.b2{fill:#cfd5da}
+.af-svg .k6-band.b3{fill:#9aa4ad}
+
+/* Felder, Rechtecke, Galerie (Aufgabe 4) */
+.k6-feld.plus{fill:#EDF8F1}
+.k6-feld.minus{fill:#fdeeea}
+.k6-leg-rand{stroke:#9aa4ad;stroke-width:1}
+.af-svg .k6-feldzeichen{font-family:var(--sans);font-size:20px;font-weight:800}
+.af-svg .k6-feldzeichen.plus{fill:#2f7a4f}
+.af-svg .k6-feldzeichen.minus{fill:#a0452f}
+.k6-rechteck.plus{fill:#2f7a4f;fill-opacity:.16;stroke:#2f7a4f;stroke-width:1.4}
+.k6-rechteck.minus{fill:#a0452f;fill-opacity:.16;stroke:#a0452f;stroke-width:1.4;stroke-dasharray:5 3}
+.k6-galerie{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:10px}
+.k6-galerie li{display:flex;flex-direction:column;align-items:center;gap:2px;padding:0;border:0;font-size:13.5px;color:var(--mute);font-variant-numeric:tabular-nums;text-align:center}
+.k6-galerie li.eigen{color:var(--ink)}
+.af-svg .k6-galerie-rahmen{fill:#fff;stroke:#cfd5da;stroke-width:1.2}
+.k6-galerie li.eigen .k6-galerie-rahmen{stroke:#1E2D3C;stroke-width:2.4}
+.af-svg .k6-galeriepunkt{fill:#86B9DE;stroke:#2C6CA8;stroke-width:.8}
+
+/* Umschalter (Paare filtern, Ränge oder Werte) */
+.k6-filter{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0}
+.k6-filter .knopf{min-height:36px;padding:4px 12px;font-size:14.5px}
+.k6-filter .knopf[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.af .k6-live{font-variant-numeric:tabular-nums}
+.af .k6-zeig{font:inherit;font-size:14px;font-weight:700;color:var(--blaud);background:#fff;border:2px solid #9a8f80;border-radius:9px;padding:1px 10px;min-height:32px;cursor:pointer}
+.af .k6-zeig[aria-expanded=true]{border-color:var(--blaud)}
+
+/* Kreuztabelle mit dem Zellen-Schema der Lehrbücher */
+.k6-tabelle-rahmen{margin:10px 0 0;overflow-x:auto;max-width:100%}
+.k6-paartabelle{border-collapse:separate;border-spacing:3px;font-size:14px;margin:0}
+.k6-paartabelle caption{text-align:left;font-weight:700;color:var(--ink);padding:0 0 4px}
+.k6-paartabelle th{padding:2px 6px;font-size:13.5px;text-align:center;vertical-align:bottom;font-weight:700;color:var(--ink)}
+.k6-paartabelle th[scope=row]{text-align:right;vertical-align:middle;line-height:1.2;max-width:8.5em}
+.k6-paartabelle .k6-ecke{font-weight:600;color:var(--mute);font-size:12.5px;text-align:left;line-height:1.25;max-width:7em;hyphens:manual}
+.k6-paartabelle td{padding:0;border:0}
+.k6-zelle{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;min-width:42px;min-height:48px;padding:3px 4px;
+  border:2px solid #E3D6C4;border-radius:8px;background:#fff;color:var(--ink);font:inherit;font-variant-numeric:tabular-nums;cursor:pointer}
+.k6-zelle:hover{border-color:#9a8f80}
+.k6-zelle small{display:block;font-size:11.5px;color:var(--mute);letter-spacing:.06em}
+.k6-zelle .k6-leer{color:#9aa4ad}
+.k6-inhalt{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;line-height:1.15}
+.k6-blase{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);border-radius:50%;background:#86B9DE;opacity:.45}
+.k6-zeichen{position:absolute;top:1px;right:4px;font-weight:800;font-size:13px;line-height:1}
+.k6-plus .k6-zelle{background:#EDF8F1;border-color:#2f7a4f}
+.k6-plus .k6-zeichen{color:#2f7a4f}
+.k6-minus .k6-zelle{background:#fdeeea;border-color:#a0452f;border-style:dashed}
+.k6-minus .k6-zeichen{color:#a0452f}
+.k6-gleich .k6-zelle{border-style:dotted;border-color:#6f7a84;background:#F6F7F8}
+.k6-bezug .k6-zelle{border:3px solid #1E2D3C;background:#FFF6DA;font-weight:800}
+.k6-leg-bezug{fill:#FFF6DA;stroke:#1E2D3C;stroke-width:2.4}
+.k6-leg-plus{fill:#EDF8F1;stroke:#2f7a4f;stroke-width:1.6}
+.k6-leg-minus{fill:#fdeeea;stroke:#a0452f;stroke-width:1.6;stroke-dasharray:4 2}
+.k6-leg-gleich{fill:#F6F7F8;stroke:#6f7a84;stroke-width:1.6;stroke-dasharray:1.5 2.5}
+.k6-leg-text{font:800 11px/1 var(--sans);fill:#1E2D3C}
+
+@media (max-width:520px){
+  .k6-paartabelle{border-spacing:2px;font-size:13px}
+  .k6-paartabelle th{padding:2px 3px;font-size:12px}
+  .k6-zelle{min-width:28px;min-height:44px;padding:2px 0;font-size:12.5px}
+  .k6-paartabelle th[scope=row]{max-width:5em;font-size:11.5px;padding:2px 2px 2px 0}
+  .k6-paartabelle .k6-ecke{max-width:5.4em}
+  .k6-paartabelle .k6-ecke{font-size:11px}
+}
+
+@media (prefers-reduced-motion:reduce){
+  .af-svg .k6-person{transition:none}
+}
+
+/* Erzwungene Farben: Systemfarben; Linienart, Zeichen (+/−) und Formen tragen die Unterschiede. */
+@media (forced-colors:active){
+  .k6-person-kreis,.af-svg .k6-person-kreis.frei{fill:Canvas;stroke:CanvasText}
+  .af-svg .k6-person-name{fill:CanvasText}
+  .af-svg .k6-zelle-bg,.af-svg .k6-zelle-bg.alt{fill:Canvas;stroke:GrayText}
+  .af-svg .k6-paar.konkordant,.af-svg .k6-paar.diskordant,.af-svg .k6-paar.bindung,
+  .af-legende .k6-paar.konkordant,.af-legende .k6-paar.diskordant,.af-legende .k6-paar.bindung{stroke:CanvasText}
+  .k6-mass.a{fill:Highlight;stroke:CanvasText}
+  .k6-mass.b{fill:CanvasText;stroke:Canvas}
+  .af-svg .k6-band.b1,.af-svg .k6-band.b2,.af-svg .k6-band.b3{fill:Canvas;stroke:CanvasText}
+  .k6-feld.plus,.k6-feld.minus{fill:Canvas}
+  .af-svg .k6-feldzeichen.plus,.af-svg .k6-feldzeichen.minus{fill:CanvasText}
+  .k6-rechteck.plus,.k6-rechteck.minus{fill:none;stroke:CanvasText}
+  .af-svg .k6-galerie-rahmen{fill:Canvas;stroke:GrayText}
+  .k6-galerie li.eigen .k6-galerie-rahmen{stroke:CanvasText}
+  .af-svg .k6-galeriepunkt{fill:CanvasText;stroke:none}
+  .k6-zelle{border-color:GrayText;background:Canvas;color:CanvasText}
+  .k6-plus .k6-zelle,.k6-minus .k6-zelle,.k6-gleich .k6-zelle{background:Canvas;border-color:CanvasText}
+  .k6-bezug .k6-zelle{border-color:Highlight;background:Canvas}
+  .k6-plus .k6-zeichen,.k6-minus .k6-zeichen{color:CanvasText}
+  .k6-blase{background:GrayText;opacity:.5}
+  .k6-leg-bezug,.k6-leg-plus,.k6-leg-minus,.k6-leg-gleich{fill:Canvas;stroke:CanvasText}
+  .k6-leg-text{fill:CanvasText}
+}
+
+/* Kursplan (26.11.2026): Paare vor dem Prüfen ohne Art, Auswahl im Streudiagramm, Kasten im Kasten, Tabelle „Abstand“, Zuordnen */
+.af-svg .k6-paar.neutral{stroke:#1E2D3C}
+.af-svg .k6-tipp{cursor:pointer;transition:transform .25s ease-out}
+.af-svg .k6-tipp .k6-person-kreis,.af-svg .k6-tipp .k6-person-name,.af-svg .k6-tipp .k6-auswahl{pointer-events:none}
+.k6-auswahl{fill:none;stroke:#1E2D3C;stroke-width:3.2}
+.af-svg .k6-blass{opacity:.45}
+.k6-kasten-rand{fill:#fff;fill-opacity:.85;stroke:#1E2D3C;stroke-width:2}
+.k6-abstand .k6-zelle{min-width:64px;min-height:54px}
+.k6-abstand .k6-zelle.k6-fest{cursor:default}
+.k6-abstand .k6-zelle.k6-fest:hover{border-color:#E3D6C4}
+.k6-zelle.k6-an,.k6-zelle.k6-fest.k6-an:hover{border:3px solid #1E2D3C;background:#FFF6DA}
+.k6-abstand .k6-rand{text-align:center;font-weight:700;color:var(--mute);padding:0 4px}
+.k6-abstand .k6-beitrag{color:#a0452f;font-weight:700;letter-spacing:0}
+.k6-nebeneinander{display:flex;flex-wrap:wrap;gap:4px 18px}
+.af .k6-personen label{min-width:44px;justify-content:center}
+.k6-zuordnen{margin:10px 0 0;padding:0 0 0 1.4em;display:grid;gap:8px}
+.k6-zuordnen label{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px}
+.af .k6-zuordnen select{font:inherit;font-size:15px;min-height:40px;border:2px solid #9a8f80;border-radius:9px;padding:2px 8px;background:#fff;max-width:100%}
+/* Touch (Stufe 2b, 28.11.2026): Auswahlfelder mindestens 44 px hoch (WCAG 2.5.8, iPad) */
+@media (pointer:coarse){ .af .k6-zuordnen select{min-height:44px} }
+.k6-tafel{margin-top:12px}
+@media (max-width:520px){ .k6-abstand .k6-zelle{min-width:46px} .k6-abstand th{hyphens:manual} .k6-abstand .k6-rand{padding:0 2px} }
+@media (prefers-reduced-motion:reduce){ .af-svg .k6-tipp{transition:none} }
+@media (forced-colors:active){
+  .af-svg .k6-paar.neutral{stroke:CanvasText}
+  .k6-auswahl{stroke:Highlight}
+  .k6-kasten-rand{fill:Canvas;stroke:CanvasText}
+  .k6-zelle.k6-an{border-color:Highlight;background:Canvas}
+  .k6-abstand .k6-beitrag{color:CanvasText}
+}
+
+/* Aufgabe 2, Teile 3 bis 8 (29.11.2026, Prototyp „Von Chi-Quadrat zu Cramér-V“): Tabellen A und B mit Zeilenprozenten oder Quellen,
+   Regler je Gruppe, Chi-Quadrat groß, Bild „Was die Wurzel macht“. Formel und Quellen-Knöpfe kommen aus dem Baukasten. */
+.k6-konf{border-collapse:collapse;margin:0;font-variant-numeric:tabular-nums;font-size:15px}
+.k6-konf caption{text-align:left;font-weight:800;color:var(--ink);padding:0 0 4px}
+.af .k6-konf th,.af .k6-konf td{border:1.5px solid #E3D6C4;padding:3px 5px;text-align:center;min-width:54px;vertical-align:middle}
+.af .k6-konf thead th{background:var(--side);font-size:13.5px;hyphens:manual}
+.af .k6-konf th[scope=row]{background:var(--side);text-align:left}
+.af .k6-konf .k6-ecke{font-weight:600;color:var(--mute);font-size:12.5px;text-align:left;min-width:0}
+.af .k6-konf .k6-rand{background:#FAF6EF;font-weight:800;color:var(--mute)}
+.af .k6-konf small{display:block;color:var(--lilad);font-weight:800;font-size:12.5px;white-space:nowrap}
+.af .k6-konf td:has(.af-quelle){padding:1px}
+.af .k6-chi{margin:6px 0 0;font-size:19px;font-weight:800;color:var(--ink);font-variant-numeric:tabular-nums}
+.af .k6-satz{margin:10px 0 0;background:var(--gruenh);border-left:4px solid var(--gruen);padding:8px 12px;border-radius:8px;max-width:68ch}
+.k6-regler-gruppen{display:flex;flex-wrap:wrap;gap:8px 14px;margin:6px 0 0}
+.af .k6-gruppe{border:1.5px solid #E3D6C4;border-radius:10px;padding:2px 10px 6px;margin:0;min-width:0;flex:1 1 230px;max-width:340px}
+.af .k6-gruppe legend{font-weight:800;color:var(--ink);padding:0 4px}
+.af .k6-gruppe .af-regler{margin:4px 0 0}
+.af .k6-rest{margin:4px 0 0;font-size:14px;color:var(--mute)}
+.af-svg .k6-wurzel-linie{stroke:#B9AE9E}
+.af-svg .k6-wurzel-a{stroke:#5b4fb0;stroke-width:3}
+/* Gedrückt sichtbar: `.chapter .knopf.hell` aus chapter.css hat dieselbe Spezifität wie `.k6-filter .knopf[aria-pressed=true]` und kommt später. */
+.af .k6-filter .knopf[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+@media (pointer:coarse){ .k6-filter .knopf{min-height:44px} }
+@media (max-width:520px){
+  .k6-konf{font-size:13.5px}
+  .af .k6-konf th,.af .k6-konf td{min-width:0;padding:2px 3px}
+  .af .k6-konf thead th{font-size:12px}
+  .af .k6-konf small{font-size:11.5px}
+}
+@media (forced-colors:active){
+  .af .k6-konf th,.af .k6-konf td{border-color:CanvasText}
+  .af .k6-konf small{color:CanvasText}
+  .af .k6-satz{border-left-color:CanvasText}
+  .af-svg .k6-wurzel-a{stroke:Highlight}
+  .af-svg .k6-wurzel-linie{stroke:GrayText}
+}
+
+/* Aufgabe 3, sechs Teile (29.11.2026, Prototyp „Wie Pearson-r rechnet“, Teil 3 = Variante A): Personen als kleine Punkte mit
+   Buchstaben daneben, F rot mit gestricheltem Ring; Pfeile blau (Alter) und braun (Minuten), mit gezeichneter Spitze; Bänder der
+   Standardabweichung, Striche je halbe Standardabweichung; Regler mit Feinknöpfen; Tabelle der Rechtecke. */
+.af-svg .k6-punkt{fill:#1E2D3C}
+.af-svg .k6-punkt.hervor,.af-legende .k6-punkt.hervor{fill:#a0452f}
+.af-legende .k6-punkt{fill:#1E2D3C}
+.af-svg .k6-ring,.af-legende .k6-ring{fill:none;stroke:#a0452f;stroke-width:1.6;stroke-dasharray:3 2}
+.af-svg .k6-griff{fill:#fff;fill-opacity:.6;stroke:#1E2D3C;stroke-width:1.4;cursor:grab}
+.af-svg .k6-person .k6-griff,.af-svg .k6-person .k6-punkt,.af-svg .k6-person .k6-pname{pointer-events:none}
+.af-svg .k6-pname{font-family:var(--sans);font-size:13px;font-weight:800;fill:#1E2D3C;paint-order:stroke;stroke:#fff;stroke-width:3px;stroke-linejoin:round;pointer-events:none}
+.af-svg .k6-pname.hervor{font-size:15px;fill:#a0452f}
+.af-legende .k6-leg-name{font:800 9px/1 var(--sans);fill:#1E2D3C}
+.af-svg .k6-tipp .k6-punkt,.af-svg .k6-tipp .k6-ring{pointer-events:none}
+.af-svg .k6-pfeil line{stroke-width:4;stroke-linecap:butt}
+.af-svg .k6-pfeil.dick line{stroke-width:5}
+.af-svg .k6-pfeil.x line,.af-legende .k6-pfeil.x line{stroke:#2C6CA8}
+.af-svg .k6-pfeil.x path,.af-legende .k6-pfeil.x path{fill:#2C6CA8}
+.af-svg .k6-pfeil.y line,.af-legende .k6-pfeil.y line{stroke:#7a5c0c}
+.af-svg .k6-pfeil.y path,.af-legende .k6-pfeil.y path{fill:#7a5c0c}
+.af-legende .k6-pfeil line{stroke-width:3}
+.af-svg .k6-pfeil.versuch line,.af-legende .k6-pfeil.versuch line{stroke:#6f7a84;stroke-width:2.6;stroke-dasharray:5 4}
+.af-svg .k6-pfeil.versuch path,.af-legende .k6-pfeil.versuch path{fill:#6f7a84}
+.af-svg .k6-pfeil-fuss{fill:#7a5c0c}
+.af-svg .k6-pfeil-text{font-family:var(--sans);font-size:12.5px;font-weight:800;paint-order:stroke;stroke:#fff;stroke-width:3.5px;stroke-linejoin:round}
+.af-svg .k6-pfeil-text.x{fill:#2C6CA8}
+.af-svg .k6-pfeil-text.y{fill:#7a5c0c}
+.af-svg .k6-mittel-text{font-family:var(--sans);font-size:12px;font-weight:700;fill:#1E2D3C;paint-order:stroke;stroke:#fff;stroke-width:3px;stroke-linejoin:round}
+.k6-sd-band.x{fill:#86B9DE;fill-opacity:.22}
+.k6-sd-band.y{fill:#FFE7A3;fill-opacity:.55}
+.af-svg .k6-strich{stroke:#1E2D3C;stroke-width:1.6}
+.af-svg .k6-sd-text{font-family:var(--sans);font-size:11px;font-weight:800;paint-order:stroke;stroke:#fff;stroke-width:3px;stroke-linejoin:round}
+.af-svg .k6-sd-text.x{fill:#2C6CA8}
+.af-svg .k6-sd-text.y{fill:#7a5c0c}
+.af-svg .k6-flaeche{font-family:var(--sans);font-size:13px;font-weight:800;fill:#1E2D3C;paint-order:stroke;stroke:#fff;stroke-width:3.5px;stroke-linejoin:round}
+/* Seit der neuen Fassung (29.11.2026) wird in Teil 2 bis 5 nichts gezogen: Punkte nur antippen, die Seite scrollt weiter. */
+.af-svg .k6-treffer.k6-treffer-tipp{cursor:pointer;touch-action:manipulation}
+/* Regler mit Feinknöpfen − und + */
+.af .k6-fein{margin:12px 0 0;max-width:600px}
+.af .k6-fein label{display:block;font-weight:800}
+.af .k6-fein.x label{color:#2C6CA8}
+.af .k6-fein.y label{color:#7a5c0c}
+.af .k6-fein-zeile{display:grid;grid-template-columns:44px minmax(0,1fr) 44px minmax(9ch,auto);gap:8px;align-items:center;min-height:44px}
+.af .k6-fein-zeile input[type=range]{width:100%;min-height:36px;margin:0;accent-color:#2C6CA8}
+.af .k6-fein.y .k6-fein-zeile input[type=range]{accent-color:#7a5c0c}
+.af .k6-fein-zeile output{font-weight:800;color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap}
+.af .k6-fein-knopf{min-width:44px;min-height:44px;padding:0;font-size:20px;line-height:1}
+.af .k6-fein-knopf:disabled{opacity:.45;cursor:default}
+/* Teil 4: Knöpfe A bis H */
+.af .k6-personen-knoepfe .knopf{min-width:44px;min-height:44px}
+/* Teil 4: lange linke Seite der Formel bricht bei schmaler Breite um */
+@media (max-width:520px){
+  .af .k6-formel-lang .af-f-links{white-space:normal;text-align:right;max-width:5.2em;line-height:1.15}
+  .af .k6-fein-zeile{grid-template-columns:44px minmax(0,1fr) 44px}
+  .af .k6-fein-zeile output{grid-column:1 / -1}
+}
+@media (pointer:coarse){ .af .k6-fein-zeile input[type=range]{min-height:44px} }
+/* Teil 5: Tabelle der Rechtecke, Plus grün, Minus rot (Vorzeichen trägt die Bedeutung mit) */
+.af .k6-rtab{margin:10px 0 0;font-variant-numeric:tabular-nums}
+.af .k6-rtab td{text-align:right}
+.af .k6-rtab td.k6-re-plus{background:#EDF8F1;color:#2f7a4f;font-weight:800}
+.af .k6-rtab td.k6-re-minus{background:#fdeeea;color:#a0452f;font-weight:800}
+@media (forced-colors:active){
+  .af-svg .k6-punkt,.af-svg .k6-punkt.hervor,.af-legende .k6-punkt{fill:CanvasText}
+  .af-svg .k6-ring,.af-legende .k6-ring{stroke:Highlight}
+  .af-svg .k6-griff{fill:Canvas;stroke:CanvasText}
+  .af-svg .k6-pname,.af-svg .k6-mittel-text,.af-svg .k6-flaeche,.af-svg .k6-sd-text,.af-svg .k6-pfeil-text{fill:CanvasText;stroke:Canvas}
+  .af-svg .k6-pfeil line,.af-legende .k6-pfeil line{stroke:CanvasText}
+  .af-svg .k6-pfeil path,.af-legende .k6-pfeil path,.af-svg .k6-pfeil-fuss{fill:CanvasText}
+  .af-svg .k6-pfeil.versuch line{stroke:GrayText}
+  .k6-sd-band.x,.k6-sd-band.y{fill:Canvas;stroke:CanvasText;stroke-dasharray:4 3}
+  .af-svg .k6-strich{stroke:CanvasText}
+  .af .k6-rtab td.k6-re-plus,.af .k6-rtab td.k6-re-minus{background:Canvas;color:CanvasText}
+}
+
+/* Aufgabe 3, neue Fassung (29.11.2026, Prototyp nach Variante A): Klammer „eine Standardabweichung“ (Teil 3), betontes Rechteck und
+   blasse übrige (Teil 5), Tabelle der Zahlen von F (Teil 4), ganze Formel neben der Formel zum Einsetzen (Teil 5), Kasten
+   „So steht es im Lehrbuch“; Aufgabe 2, Teil 3: Tabelle A mit mehr Befragten als feste Liste. */
+.af-svg .k6-klammer line{stroke-width:1.6}
+.af-svg .k6-klammer.x line{stroke:#2C6CA8}
+.af-svg .k6-klammer.x path{fill:#2C6CA8}
+.af-svg .k6-klammer.y line{stroke:#7a5c0c}
+.af-svg .k6-klammer.y path{fill:#7a5c0c}
+.af-svg .k6-klammer-text{font-family:var(--sans);font-size:12.5px;font-weight:800;paint-order:stroke;stroke:#fff;stroke-width:3.5px;stroke-linejoin:round}
+.af-svg .k6-klammer-text.x{fill:#2C6CA8}
+.af-svg .k6-klammer-text.y{fill:#7a5c0c}
+.af-svg .k6-rechteck.blass{opacity:.3}
+.af-svg .k6-rechteck.betont{stroke-width:2.6}
+.af .k6-rtab tr.k6-gewaehlt th,.af .k6-rtab tr.k6-gewaehlt td{outline:2px solid #a0452f;outline-offset:-2px}
+.af .k6-quellen-f td .af-quelle{width:100%}
+.af .k6-quellen-f thead th{hyphens:manual}
+.af .k6-bedeutung{margin:6px 0 0}
+.k6-formel-neben{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:12px;align-items:start;margin:10px 0 0}
+.k6-formel-neben>*{margin-top:0 !important;min-width:0}
+.af .k6-mal{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:6px 18px;font-variant-numeric:tabular-nums}
+.af .k6-mal li{margin:0}
+/* So steht es im Lehrbuch */
+.af .k6-lehrbuch{border:2px dashed #E3D6C4;border-radius:14px;background:#fff;padding:10px 14px 12px;margin:14px 0 0;max-width:68ch}
+.af .k6-lb-titel{margin:0 0 4px;font-weight:800;color:var(--ink);font-size:15px}
+.k6-lb-formel{display:flex;align-items:center;justify-content:safe center;flex-wrap:nowrap;gap:8px;font:italic 22px/1.2 "Times New Roman",Georgia,serif;color:var(--ink);padding:6px 0 10px;overflow-x:auto;max-width:100%}
+.k6-lb-gleich{font-style:normal}
+.k6-lb-bruch{display:inline-flex;flex-direction:column;align-items:center}
+.k6-lb-bruch>.k6-lb-z{border-bottom:1.8px solid currentColor;padding:0 6px 3px;white-space:nowrap}
+.k6-lb-bruch>.k6-lb-n{padding:3px 6px 0;white-space:nowrap}
+.k6-lb-zeile{display:inline-flex;align-items:center;gap:6px}
+.k6-lb-formel sub{font-size:.6em}
+.k6-lb-sigma{font-style:normal;font-size:1.25em}
+.k6-lb-blau{color:#2C6CA8}
+.k6-lb-gelb{color:#7a5c0c}
+.k6-lb-gruen{color:#2f7a4f}
+.k6-lb-lila{color:#5b4fb0}
+.k6-lb-ganz .k6-lb-formel{font-size:20px}
+.af .k6-lb-legende{list-style:none;margin:0;padding:0;font-size:14px;display:grid;gap:4px}
+.af .k6-lb-legende li{margin:0}
+.k6-lb-zeichen{font:italic 700 16px "Times New Roman",Georgia,serif}
+.k6-lb-zeichen .k6-lb-normal{font:600 14px var(--sans);font-style:normal}
+.af .k6-lb-satz{margin:6px 0 0;font-size:14px}
+.af .k6-lb-mehr{margin:8px 0 0;font-size:14px}
+.af .k6-lb-mehr summary{cursor:pointer;min-height:44px;padding:11px 0;box-sizing:border-box;font-weight:700;color:var(--blaud)}
+@media (max-width:520px){
+  .k6-lb-formel{font-size:17px;gap:5px}
+  .k6-lb-ganz .k6-lb-formel{font-size:15px;gap:3px}
+  .af .k6-lehrbuch{padding:8px 10px 10px}
+  .af .k6-quellen-f thead th{font-size:11.5px}
+  .af .k6-tabelle-rahmen table.k6-rtab :is(th,td){padding:3px 6px;font-size:13.5px}
+}
+@media (forced-colors:active){
+  .af-svg .k6-klammer line{stroke:CanvasText}
+  .af-svg .k6-klammer path{fill:CanvasText}
+  .af-svg .k6-klammer-text{fill:CanvasText;stroke:Canvas}
+  .af-svg .k6-rechteck.blass{opacity:1;stroke:GrayText}
+  .af .k6-rtab tr.k6-gewaehlt th,.af .k6-rtab tr.k6-gewaehlt td{outline-color:Highlight}
+  .af .k6-lehrbuch{border-color:CanvasText}
+  .k6-lb-blau,.k6-lb-gelb,.k6-lb-gruen,.k6-lb-lila{color:CanvasText}
+}

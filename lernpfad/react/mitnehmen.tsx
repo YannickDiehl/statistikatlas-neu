@@ -7,7 +7,7 @@ import type { Eintrag } from '../../src/lib/begriffe';
 
 type Fenster = Window & {
   tabWechsel?: (name: string, ziel?: string) => void;
-  K4Vorlage?: { journalStand(): { aufgaben: { n: number; titel: string; code: number; notizen: number }[]; frei: number; leer: boolean }; download(art: 'qmd' | 'html'): void };
+  K4Vorlage?: { journalStand(): { aufgaben: { n: number; marke?: string; titel: string; code: number; notizen: number }[]; frei: number; leer: boolean }; download(art: 'qmd' | 'html'): void };
 };
 const w = window as Fenster;
 const fenster = window as unknown as { BEGRIFFE?: Record<string, Eintrag>; KMETA?: { nr?: number; begriffe?: string[] } };
@@ -31,14 +31,15 @@ const ohneVerweis = (t: string) => t.replace(/\s*\((Grundlage|Überblick|Vorweg)
 
 function SelbstFrage({ n, item, karte }: { n: number; item: SelbstItem; karte?: [string, string] }) {
   const [wahl, setWahl] = useState<number | null>(null);
-  const [rueck, setRueck] = useState<{ ok: boolean | null; text: string }>({ ok: null, text: '' });
+  const [rueck, setRueck] = useState<{ ok: boolean | null; text: string; n?: number }>({ ok: null, text: '' });
   const name = `selbst-${n}`;
   function pruefen(e: FormEvent) {
     e.preventDefault();
-    if (wahl === null) { setRueck({ ok: false, text: 'Wähl zuerst eine Antwort.' }); return; }
+    // n wechselt bei jedem Prüfen: Der Text wird neu eingesetzt und darum auch bei gleichem Wortlaut wieder angesagt (Stufe 4).
+    if (wahl === null) { setRueck(r => ({ ok: false, text: 'Wähl zuerst eine Antwort.', n: (r.n ?? 0) + 1 })); return; }
     const ok = wahl === item.answer;
     const gewaehlt = item.options[wahl]; const eigen = typeof gewaehlt === 'object' ? gewaehlt.why : undefined;
-    setRueck({ ok, text: `${ok ? 'Richtig. ' : 'Noch nicht. '}${ohneVerweis(eigen ?? item.why ?? '')}` });
+    setRueck(r => ({ ok, text: `${ok ? 'Richtig. ' : 'Noch nicht. '}${ohneVerweis(eigen ?? item.why ?? '')}`, n: (r.n ?? 0) + 1 }));
   }
   return <form className="frage selbst" onSubmit={pruefen}>
     <fieldset>
@@ -49,19 +50,22 @@ function SelbstFrage({ n, item, karte }: { n: number; item: SelbstItem; karte?: 
     </fieldset>
     <div className="reihe-knoepfe"><button type="submit" className="knopf hell">Prüfen</button></div>
     <div className={`rueck${rueck.ok === null ? '' : rueck.ok ? ' ok' : ' no'}`} aria-live="polite">
-      {rueck.text}{rueck.text && karte && wahl !== null ? <> <Nachlesen k={karte[0]}>{`Nachlesen: ${karte[1]} →`}</Nachlesen></> : null}
+      <span key={rueck.n ?? 0}>{rueck.text}</span>{rueck.text && karte && wahl !== null ? <> <Nachlesen k={karte[0]}>{`Nachlesen: ${karte[1]} →`}</Nachlesen></> : null}
     </div>
   </form>;
 }
 
-/** Fachbegriffe dieses Kapitels: „Neu“ (hier eingeführt) und „Schon bekannt“ (früher eingeführt). */
+/** Fachbegriffe dieses Kapitels: „Neu“ (hier eingeführt), „Schon bekannt“ (früher eingeführt), „Kommt später genauer“ (erst in einem späteren Kapitel gebaut). */
 function Fachbegriffe() {
   const verzeichnis = fenster.BEGRIFFE ?? {};
   const nr = fenster.KMETA?.nr;
   const ids = (fenster.KMETA?.begriffe ?? []).filter(id => Object.hasOwn(verzeichnis, id));
   if (!ids.length) return null;
-  const neu = ids.filter(id => verzeichnis[id].kapitel === nr);
-  const bekannt = ids.filter(id => verzeichnis[id].kapitel !== nr);
+  // „Schon bekannt“ nur, was ein früheres Kapitel eingeführt hat; was erst später gebaut wird, steht unter „Kommt später genauer“.
+  const kap = (id: string) => Number(verzeichnis[id].kapitel);
+  const neu = ids.filter(id => kap(id) === nr);
+  const bekannt = ids.filter(id => kap(id) < (nr ?? 0));
+  const spaeter = ids.filter(id => kap(id) > (nr ?? 0));
   const liste = (titel: string, gruppe: string[]) => gruppe.length ? <>
     <p className="m-klein"><b>{titel}</b></p>
     <ul className="m-begriffe-liste">{gruppe.map(id => <li key={id}><Begriff id={id}>{verzeichnis[id].name}</Begriff> <span>{verzeichnis[id].kurz}</span></li>)}</ul>
@@ -70,6 +74,7 @@ function Fachbegriffe() {
     <div className="karte-kopf"><span className="st m c7" aria-hidden="true">B</span><h3 id="m-begriffe-h">Fachbegriffe dieses Kapitels</h3></div>
     {liste('Neu', neu)}
     {liste('Schon bekannt', bekannt)}
+    {liste('Kommt später genauer', spaeter)}
   </section>;
 }
 
@@ -88,7 +93,7 @@ function Lernjournal() {
       ? <p>Dein Lernjournal ist noch leer. In den Aufgaben holst du Vorlagen mit <b>→ Journal</b> hinein, passt sie an und schreibst deine Ergebnisse dazu.</p>
       : <>
         <p>Das hast du in dieser Sitzung festgehalten:</p>
-        <ul className="m-journal-liste">{stand.aufgaben.map(a => <li key={a.n}><span className="st s c7" aria-hidden="true">{`A${a.n}`}</span><span>{a.titel}</span><small>{[a.code ? `${a.code} Code-${a.code === 1 ? 'Block' : 'Blöcke'}` : '', a.notizen ? `${a.notizen} ${a.notizen === 1 ? 'Notiz' : 'Notizen'}` : ''].filter(Boolean).join(', ') || 'noch leer'}</small></li>)}</ul>
+        <ul className="m-journal-liste">{stand.aufgaben.map(a => <li key={a.n}><span className="st s c7" aria-hidden="true">{a.marke ?? `A${a.n}`}</span><span>{a.titel}</span><small>{[a.code ? `${a.code} Code-${a.code === 1 ? 'Block' : 'Blöcke'}` : '', a.notizen ? `${a.notizen} ${a.notizen === 1 ? 'Notiz' : 'Notizen'}` : ''].filter(Boolean).join(', ') || 'noch leer'}</small></li>)}</ul>
         {stand.frei ? <p className="m-klein">{`Davon ${stand.frei} ${stand.frei === 1 ? 'eigener Versuch' : 'eigene Versuche'}.`}</p> : null}
       </>}
     <div className="reihe-knoepfe">
@@ -133,7 +138,7 @@ export function Mitnehmen() {
       <p>Alle Vorlagen dieser Sitzung in einer Datei, mit Kommentaren und mit den Beispielwerten an den markierten Stellen. Öffne sie in RStudio und führe sie Block für Block aus. Dein Lernjournal ist deine eigene Fassung davon.</p>
       <div className="reihe-knoepfe">
         <a className="knopf hell" href={href} download={SCRIPT_FILE}>{`Skript herunterladen (${SCRIPT_FILE})`}</a>
-        <a className="mehr" href="https://rloesung.github.io/RWorkshop/" target="_blank" rel="noreferrer">{`→ Nachlesen im R-Workshop${workshop ? `, ${workshop}` : ''}`}</a>
+        <a className="mehr" href="https://rloesung.github.io/RWorkshop/" target="_blank" rel="noreferrer">{`→ Nachlesen im R-Workshop${workshop ? `, ${workshop}` : ''}`}<span className="sr-only"> (öffnet einen neuen Tab)</span></a>
       </div>
     </section>
   </div>;

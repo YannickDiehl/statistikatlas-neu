@@ -1,0 +1,144 @@
+/* Kapitel 3, „Zum Anfassen“ (bausteine.tsx): nur die Zeichen dieses Kapitels. Rahmen, Knöpfe, Legende, Achsen und Balken kommen aus dem
+   Baukasten (lernpfad/react/anfassen/anfassen.css).
+   Personen als Steine (blau, Code darauf; fehlende Antwort weiß und gestrichelt), die Häufigkeitstabelle wie frequency() sie druckt,
+   Markierungen orange mit Text (Modus, Median, dein Tipp), Basis-Balken: Zähler dunkel, übrige gültige hell, fehlende gestrichelt. */
+
+/* Steine */
+.af .af3-person{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;width:22px;height:22px;flex:none;border-radius:4px;
+  background:#86B9DE;border:1.3px solid #2C6CA8;font:800 12px/1 var(--sans);color:#1E2D3C;font-variant-numeric:tabular-nums}
+.af .af3-person.af3-ist-fehlt{background:#fff;border:1.5px dashed #5F6A74;color:#5F6A74;font-size:10.5px}
+.af .af3-person.af3-weg{opacity:.22}
+.af .af3-person.af3-jetzt{outline:3px solid #C26A3C;outline-offset:2px}
+.af .af3-person.af3-ist-mitte{border:3px solid #C26A3C}
+.af .af3-menge-block{margin:10px 0 0}
+.af .af3-menge{display:flex;flex-wrap:wrap;gap:4px;margin:4px 0 0;max-width:560px}
+
+/* Tipp (Radiogruppe als Chips) */
+.af .af3-tipp{border:0;padding:0;margin:12px 0 0;min-width:0}
+.af .af3-tipp legend{font-weight:800;color:var(--ink);padding:0;margin:0 0 6px}
+.af .af3-chips{display:flex;flex-wrap:wrap;gap:6px}
+.af .af3-chip{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:4px 12px 4px 8px;border:2px solid #9a8f80;border-radius:999px;background:#fff;
+  cursor:pointer;font-size:14.5px;color:var(--ink)}
+.af .af3-chip input{margin:0;accent-color:var(--blaud);width:16px;height:16px}
+.af .af3-chip:has(input:checked){border-color:var(--ink);background:#EAF5FC;font-weight:800}
+.af .af3-chip:has(input:focus-visible){outline:3px solid var(--blaud);outline-offset:2px}
+
+/* Häufigkeitstabelle */
+.af .af3-tabelle-rahmen{margin:12px 0 0;max-width:640px;overflow-x:auto}
+.af .af3-tabelle{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+.af .af3-tabelle th,.af .af3-tabelle td{padding:4px 6px;border-bottom:1px solid #EFE6DA;text-align:right;vertical-align:middle}
+.af .af3-tabelle thead th{font-size:13px;font-weight:800;color:var(--ink);border-bottom:2px solid #9aa4ad;vertical-align:bottom}
+.af .af3-tabelle thead th:first-child,.af .af3-tabelle th[scope=row]{text-align:left}
+.af .af3-tabelle th[scope=row]{font-weight:400}
+.af .af3-tabelle td{font-family:var(--mono);font-size:13.5px;white-space:nowrap;color:var(--ink)}
+.af .af3-kopf{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}
+.af .af3-name{font-family:var(--mono);font-size:13px;color:var(--ink)}
+.af .af3-reihe{display:inline-flex;gap:3px;min-height:22px}
+.af .af3-tabelle tr.af3-summe>*{font-weight:800}
+.af .af3-tabelle tr.af3-summe th{font-family:var(--mono);font-size:13px}
+.af .af3-tabelle tr.af3-linie>*{border-top:2px solid #9aa4ad}
+.af .af3-tabelle tr.af3-hl>*{background:#FFF0E8}
+.af .af3-tabelle tr.af3-hl>th{box-shadow:inset 4px 0 0 #C26A3C}
+.af .af3-tabelle td.af3-hl-zelle{outline:2px solid #C26A3C;outline-offset:-2px;font-weight:800}
+.af .af3-tabelle.ohne-steine{max-width:520px}
+.af .af3-marke{display:inline-flex;align-items:center;gap:4px;font:800 12px/1.2 var(--sans);border:1.5px solid #C26A3C;color:#8a3f1c;border-radius:999px;padding:1px 7px;background:#fff;white-space:nowrap}
+.af .af3-marke.tipp{border-color:#1E2D3C;color:#1E2D3C}
+.af button.af3-zeile{font:600 13px/1.25 var(--mono);min-height:36px;padding:4px 8px;border:2px solid #9aa4ad;border-radius:8px;background:#fff;color:var(--ink);cursor:pointer;text-align:left}
+.af button.af3-zeile:hover{border-color:var(--blaud);background:#EAF5FC}
+.af .af3-status{min-height:1.4em}
+.af .af3-knoepfe{margin:10px 0 0}
+.af .af3-knoepfe .knopf{min-height:40px}
+
+/* Sortierte Reihe (Median) */
+.af .af3-sortiert{margin:12px 0 0;max-width:560px}
+.af .af3-raster{display:grid;gap:4px 2px;margin:4px 0 0} /* Spalten je gültiger Antwort: im Stil-Attribut */
+.af .af3-platz{display:flex;flex-direction:column;align-items:center;gap:1px;min-width:0}
+.af .af3-platz .af3-person{width:100%;max-width:26px}
+.af .af3-platz small{font-size:10.5px;color:var(--mute);font-variant-numeric:tabular-nums}
+.af .af3-mitte{grid-row:2;text-align:center;font:800 12px/1.2 var(--sans);color:#8a3f1c;border-top:2.5px solid #C26A3C;padding-top:2px}
+
+/* Schalter „zählt mit“ */
+.af .af3-schalter-reihe{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 0}
+.af .af3-schalter{display:inline-flex;align-items:center;gap:6px;min-height:38px;padding:4px 12px 4px 6px;border:2px solid #9a8f80;border-radius:10px;background:#fff;
+  font:600 13.5px/1.25 var(--sans);color:var(--ink);cursor:pointer;text-align:left}
+.af .af3-schalter[aria-pressed=true]{border-color:var(--ink);background:#EAF5FC}
+.af .af3-schalter[aria-disabled=true]{cursor:default}
+.af .af3-haken{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;flex:none;border:2px solid var(--ink);border-radius:4px;background:#fff;font-size:13px;font-weight:800}
+
+/* Basis-Balken (Aufgabe 2) */
+.af .af3-basis{margin:12px 0 0;max-width:620px}
+.af .af3-basis-titel{margin:0 0 4px;font-size:14.5px;color:var(--ink);display:flex;flex-wrap:wrap;gap:0 10px}
+.af .af3-basis-titel span{font-variant-numeric:tabular-nums;color:var(--txt)}
+.af .af3-spur{display:flex;height:26px;width:100%;background:repeating-linear-gradient(90deg,#fff 0 6px,#F4EFE8 6px 7px);border:1px solid #e2dbd0;border-radius:4px;overflow:hidden}
+.af .af3-stueck{display:flex;align-items:center;justify-content:center;box-sizing:border-box;height:100%;font:800 12px/1 var(--sans);overflow:hidden;white-space:nowrap}
+.af .af3-stueck.af3-s-zaehler{background:#1E2D3C;color:#fff}
+.af .af3-stueck.af3-s-gueltig{background:#BFE3F7;border-left:1px solid #2C6CA8}
+.af .af3-stueck.af3-s-fehlt{background:#fff;border:1.5px dashed #5F6A74;color:#5F6A74}
+.af .af3-rechnung{font-variant-numeric:tabular-nums}
+
+/* Zeichen für Legenden und Balkendiagramm */
+.af-svg .af3-z-person{fill:#86B9DE;stroke:#2C6CA8;stroke-width:1.3}
+.af-svg .af3-z-fehlt{fill:#fff;stroke:#5F6A74;stroke-width:1.5;stroke-dasharray:3 2}
+.af-svg .af3-z-jetzt{fill:#86B9DE;stroke:#C26A3C;stroke-width:3}
+.af-svg .af3-z-zaehler{fill:#1E2D3C}
+.af-svg .af3-z-gueltig{fill:#BFE3F7;stroke:#2C6CA8;stroke-width:1}
+.af-svg .af3-balken-fehlt{fill:#fff;stroke:#5F6A74;stroke-width:1.5;stroke-dasharray:4 3}
+
+/* Balken in der Tabelle (Aufgabe 1, ab Teil 2): die Steine einer gültigen Zeile werden zu einem Balken, so lang wie Valid % */
+.af .af3-balken-spur{display:block;flex:1 1 120px;min-width:80px;max-width:240px;height:16px}
+.af .af3-balken{display:block;height:100%;background:#BFE3F7;border:1.3px solid #2C6CA8;border-radius:2px;box-sizing:border-box}
+.af .af3-tipp:disabled .af3-chip{cursor:default;opacity:.85}
+
+/* Die Wippe (Aufgabe 3) */
+.af-svg .af3-brett{stroke:#5F6A74;stroke-width:4;stroke-linecap:round}
+.af-svg .af3-median-linie{stroke:#1E2D3C;stroke-width:2.5;stroke-dasharray:6 4}
+.af-svg .af3-abweichung{stroke:#8a4a2c;stroke-width:2}
+.af-svg .af3-abweichung-spitze{fill:#8a4a2c}
+.af-svg .af3-geist{fill:#fff;stroke:#2C6CA8;stroke-width:1.5;stroke-dasharray:3 2}
+
+@media (max-width:520px){
+  /* Auf dem Handy ist das Element knapp 290 px breit: Steine kleiner, Zahlen enger, Steine einer Zeile dürfen umbrechen. */
+  .af .af3-tabelle th,.af .af3-tabelle td{padding:3px 2px}
+  .af .af3-tabelle thead th{font-size:11.5px}
+  .af .af3-tabelle td{font-size:12px}
+  .af .af3-name,.af button.af3-zeile,.af .af3-tabelle tr.af3-summe th{font-size:11.5px}
+  .af button.af3-zeile{padding:4px 6px}
+  .af .af3-person{width:18px;height:18px;font-size:10.5px}
+  .af .af3-person.af3-ist-fehlt{font-size:9px}
+  .af .af3-reihe{gap:2px;flex-wrap:wrap}
+  .af .af3-menge{gap:3px}
+  .af .af3-marke{font-size:11px;padding:1px 5px}
+}
+
+/* Erzwungene Farben: Systemfarben, Formen und Text tragen die Unterschiede (gestrichelt = fehlend, Rahmen = Mitte/nächste, Text = Modus/Median). */
+@media (forced-colors:active){
+  .af .af3-person{forced-color-adjust:none;background:Canvas;border-color:CanvasText;color:CanvasText}
+  .af .af3-person.af3-ist-fehlt{background:Canvas;border-color:GrayText;color:GrayText}
+  .af .af3-person.af3-jetzt{outline-color:Highlight}
+  .af .af3-person.af3-ist-mitte{border-color:Highlight}
+  .af .af3-chip,.af .af3-schalter,.af button.af3-zeile{border-color:ButtonText}
+  .af .af3-chip:has(input:checked),.af .af3-schalter[aria-pressed=true]{border-color:Highlight;border-width:3px}
+  .af .af3-haken{border-color:ButtonText}
+  .af .af3-tabelle tr.af3-hl>th{box-shadow:none;border-left:4px solid Highlight}
+  .af .af3-tabelle td.af3-hl-zelle{outline-color:Highlight}
+  .af .af3-marke,.af .af3-marke.tipp{border-color:CanvasText;color:CanvasText}
+  .af .af3-mitte{border-top-color:Highlight;color:CanvasText}
+  .af .af3-spur{forced-color-adjust:none;background:Canvas;border-color:CanvasText}
+  .af .af3-stueck.af3-s-zaehler{forced-color-adjust:none;background:CanvasText;color:Canvas}
+  .af .af3-stueck.af3-s-gueltig{forced-color-adjust:none;background:GrayText;border-left:1px solid CanvasText}
+  .af .af3-stueck.af3-s-fehlt{forced-color-adjust:none;background:Canvas;border-color:CanvasText;color:CanvasText}
+  .af-svg .af3-z-person{fill:Canvas;stroke:CanvasText}
+  .af-svg .af3-z-gueltig{fill:GrayText;stroke:CanvasText}
+  .af-svg .af3-z-fehlt,.af-svg .af3-balken-fehlt{fill:Canvas;stroke:CanvasText}
+  .af-svg .af3-z-jetzt{fill:Canvas;stroke:Highlight}
+  .af-svg .af3-z-zaehler{fill:CanvasText}
+  .af .af3-balken{forced-color-adjust:none;background:GrayText;border-color:CanvasText}
+  .af-svg .af3-brett,.af-svg .af3-median-linie,.af-svg .af3-abweichung{stroke:CanvasText}
+  .af-svg .af3-abweichung-spitze{fill:CanvasText}
+  .af-svg .af3-geist{fill:Canvas;stroke:CanvasText}
+}
+
+/* Touch (Stufe 2b): Zeilen zum Einsortieren, Chips und Schalter mindestens 44 px hoch. */
+@media (pointer:coarse){
+  .af button.af3-zeile,.af .af3-chip,.af .af3-schalter{min-height:44px}
+}

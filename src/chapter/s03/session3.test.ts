@@ -5,7 +5,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { ChapterStateProvider } from '../ChapterContext';
 import { chapterRegistry } from '../registry';
 import type { ChapterState } from '../state';
-import { HINTS, QUESTIONS, REQUIRED, SCRIPT_FILE, TEMPLATES } from './content';
+import { HINTS, NUR_LERNPFAD, QUESTIONS, REQUIRED, SCRIPT_FILE, TEMPLATES } from './content';
 import { Session3, session3Status } from './Session3';
 
 const empty: ChapterState = { predictions: {}, answers: {} };
@@ -87,9 +87,9 @@ test('ids are unique; every table of contents and jump link has a target', () =>
   }
 });
 
-test('head: guiding question, three signposts, six goals, known note with Methoden Ia, weighting note', () => {
+test('head: guiding question, three signposts, five goals (four on the procedure, one R tool), known note with Methoden Ia, weighting note', () => {
   assert.match(html, /<p class="bubble">Wie viele sagen was – und wen zählst du mit, wenn du Prozent sagst\?<\/p>/);
-  assert.equal((elementById(html, 'ziele-h') ? html.match(/<section class="box-gruen" aria-labelledby="ziele-h">[\s\S]*?<\/ul>/)![0].match(/<li>/g) ?? [] : []).length, 6);
+  assert.equal((elementById(html, 'ziele-h') ? html.match(/<section class="box-gruen" aria-labelledby="ziele-h">[\s\S]*?<\/ul>/)![0].match(/<li>/g) ?? [] : []).length, 5);
   assert.deepEqual([...html.matchAll(/<ul class="weg">[\s\S]*?<\/ul>/g)][0][0].match(/<b>[^<]*<\/b>/g), ['<b>Vorweg: R lesen</b>', '<b>Vier Themen</b>', '<b>Zum Schluss</b>']);
   const t = textOf(html);
   assert.match(t, /Schon bekannt und hier nur kurz erinnert: der Startblock, R als Taschenrechner/);
@@ -184,7 +184,7 @@ test('workshops: start block copy-only, every other template live, four try-outs
   const byTitle = (t: string) => textareas.filter(x => x.title === t);
   assert.equal(byTitle('Startblock')[0]?.readOnly, true);
   for (const [k, t] of Object.entries(TEMPLATES)) {
-    if (k === 'start' || t.tryOut) continue;
+    if (k === 'start' || t.tryOut || NUR_LERNPFAD.includes(k)) continue;
     assert.equal(byTitle(t.title).length, 1, t.title);
     assert.equal(byTitle(t.title)[0].readOnly, false, t.title);
   }

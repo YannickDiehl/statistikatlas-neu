@@ -1,22 +1,115 @@
 {
   "nr": 6,
   "titel": "Gewichtung und Zusammenhang",
-  "leitfrage": "Was hängt mit der Zufriedenheit mit der Demokratie zusammen – und wie misst man, wie stark?",
+  "leitfrage": "Was hängt mit der Zufriedenheit mit der Demokratie zusammen, und wie misst man, wie stark?",
   "ziele": [
-    "<i>Verfahren:</i> erklären, warum der ALLBUS den Osten stärker befragt und wie das Gewicht <code>wghtpew</code> das ausgleicht; zu zwei Variablen je nach Skalenniveau das passende Zusammenhangsmaß wählen: Cramér-V, Phi, Gamma, Tau-b, Spearman-ρ oder Pearson-r.",
-    "<i>Interpretation:</i> Stärke am Betrag und Richtung am Vorzeichen ablesen und in einem Satz „Je …, desto …“ sagen; die Stärke mit der Faustregel nach Cohen einordnen.",
-    "<i>Voraussetzungen:</i> wissen, welches Skalenniveau ein Maß braucht, warum Gamma größer ausfällt als Tau-b, warum Pearson-r Ausreißer und Kurven schlecht verträgt und wie man mit einer Drittvariable prüft, ob ein Zusammenhang von etwas Drittem herrührt (dass ein Zusammenhang keine Ursache ist, kennst du aus Sitzung 5).",
-    "<i>Code lesen:</i> <code>weights = wghtpew</code> in eine Funktion setzen; <code>cramers_v()</code>, <code>phi()</code>, <code>goodman_gamma()</code>, <code>kendall_tau()</code>, <code>spearman_rho()</code> und <code>pearson_cor()</code> mit zwei Variablen aufrufen und ihre Ausgabe lesen."
+    "<b>Verstehen:</b> sehen, warum eine Zahl über ganz Deutschland gewichtet werden muss, wenn der ALLBUS den Osten absichtlich stärker befragt, und wie weit eine Kreuztabelle von „kein Zusammenhang“ entfernt ist",
+    "<b>Verfahren:</b> ein Gewicht als Anteil in Deutschland geteilt durch Anteil in der Stichprobe einstellen; Chi-Quadrat aus beobachteten und erwarteten Häufigkeiten bauen, das größtmögliche Chi-Quadrat n × (k − 1) selbst finden und Cramér-V aus Chi-Quadrat, n und k in seine Formel einsetzen; im Streudiagramm Pearson-r Schritt für Schritt aufbauen: Abweichungen vom Mittelwert, in Standardabweichungen gemessen (z-Werte), ein Rechteck je Person, Summe geteilt durch n − 1; in den Übungsaufgaben: Gamma, Tau-b und Spearman-ρ",
+    "<b>Deuten und berichten:</b> Cramér-V und Pearson-r als Effektstärke mit der Faustregel nach Cohen einordnen, p und V auseinanderhalten und bei r Stärke am Betrag und Richtung am Vorzeichen ablesen; in der Wiederholung (Übung 6): Mitte, Prozentbasis, fehlende Werte, Gewicht, Polung und Zusammenhangsmaße aus Sitzung 1 bis 6 auseinanderhalten",
+    "<b>Voraussetzungen und Grenzen:</b> wissen, dass Chi-Quadrat mit der Zahl der Befragten wächst, dass Pearson-r nur Geraden sieht und auf Ausreißer reagiert und dass ein Zusammenhang keine Ursache ist; in den Übungsaufgaben: welches Skalenniveau ein Maß braucht, warum Gamma größer ausfällt als Tau-b und wie man mit einer Drittvariable prüft, ob ein Zusammenhang von etwas Drittem herrührt",
+    "<b>Werkzeug in R:</b> <code>weights = wghtpew</code> in eine Funktion setzen; <code>chi_square()</code>, <code>cramers_v()</code> und <code>pearson_cor()</code> mit zwei Variablen aufrufen und ihre Ausgabe lesen; ein Streudiagramm mit <code>drop_na()</code>, <code>ggplot()</code>, <code>aes()</code> und <code>geom_jitter()</code> zeichnen; <code>spearman_rho()</code>, <code>kendall_tau()</code> und <code>goodman_gamma()</code> zum Vergleich ausführen; in den Übungsaufgaben Gamma, Tau-b und ρ selbst deuten und <code>crosstab()</code> mit Zeilenprozenten"
   ],
-  "bekannt": "der Startblock (Sitzung 1), <code>filter(eastwest == 2)</code> (Sitzung 2), <code>frequency()</code> mit Valid % und Cum. % und fehlenden Werten (Sitzung 3), Ketten mit <code>%&gt;%</code>, <code>drop_na()</code>, <code>ggplot()</code> und die Skalenniveaus nominal, ordinal, metrisch (Sitzung 4), <code>mutate()</code> mit <code>rec()</code> samt <code>rules = \"rev\"</code> (dort am Beispiel der Wirtschaftslage <code>ep01</code>), <code>crosstab()</code> mit Zeilenprozenten, „ein Zusammenhang ist keine Ursache“ und der Chi-Quadrat-Test als Wiederholung aus der Vorlesung (Sitzung 5).",
+  "bekannt": "der Startblock (Sitzung 1), die Skalenniveaus nominal, ordinal, metrisch und das Lesen von <code>filter()</code> (Sitzung 2), <code>frequency()</code> mit Valid % und Cum. % und fehlenden Werten, der Mittelwert als Schwerpunkt (Sitzung 3), die Standardabweichung als Band, Ketten mit <code>%&gt;%</code>, <code>drop_na()</code> und Grafiken mit <code>ggplot()</code> und <code>aes()</code> (Sitzung 4), Stichprobe und Grundgesamtheit, die Kreuztabelle mit Zeilenprozenten, die Welt ohne Zusammenhang mit erwarteten Häufigkeiten (Nullhypothese), p-Wert und Signifikanz, <code>chi_square()</code>, <code>mutate()</code> mit <code>rec()</code> und „ein Zusammenhang ist keine Ursache“ (Sitzung 5).",
   "content": "s06",
   "ersetzungen": [
-    ["In der Code-Werkstatt hier ist das schon erledigt, in RStudio führst du ihn zu Beginn aus.", "Hier ist das schon erledigt: Der Startblock steht ganz oben in deinem Lernjournal. In RStudio führst du ihn zu Beginn aus."],
-    ["Probier es aus:", "In den Aufgaben stehen solche Ketten paarweise, erst ohne und dann mit Gewicht:"],
-    ["Warum, klärt Thema 1.", "Warum, klärt „Verstehen“ zu Aufgabe 1."],
-    ["nur die Zahl, manchmal mit Minus (Thema 2)", "nur die Zahl, manchmal mit Minus (siehe Aufgabe 2)"],
-    ["<th scope=\"col\">passt zu</th>", ""],
-    ["<td>{f.fits}</td>", ""]
+    [
+      "In der Code-Werkstatt hier ist das schon erledigt, in RStudio führst du ihn zu Beginn aus.",
+      "Hier ist das schon erledigt: Der Startblock steht ganz oben in deinem Lernjournal. In RStudio führst du ihn zu Beginn aus."
+    ],
+    [
+      "Probier es aus:",
+      "In den Aufgaben stehen solche Ketten paarweise, erst ohne und dann mit Gewicht:"
+    ],
+    [
+      "Warum, klärt Thema 1.",
+      "Warum, klärt „Verstehen“ zu Aufgabe 1."
+    ],
+    [
+      "<th scope=\"col\">passt zu</th>",
+      ""
+    ],
+    [
+      "<td>{f.fits}</td>",
+      ""
+    ],
+    [
+      "nur die Zahl, manchmal mit Minus (Thema 2)",
+      "nur die Zahl, manchmal mit Minus (siehe Verstehen zu Aufgabe 2)"
+    ],
+    [
+      "ist der p-Wert, heute nicht nötig.",
+      "ist der p-Wert, gelesen wie in Sitzung 5."
+    ],
+    [
+      "→ p-Wert, heute nicht nötig",
+      "→ p-Wert, gelesen wie in Sitzung 5"
+    ],
+    [
+      "Den p-Wert und die Sternchen lässt du heute links liegen. Kurz begegnet ist dir ein p-Wert beim Chi-Quadrat-Test in Sitzung 5; was er genau bedeutet, kommt in Sitzung 7. Heute zählt nur die Zahl des Maßes.",
+      "Den p-Wert und die Sternchen liest du wie in Sitzung 5: Wie oft käme in einer Welt ohne Zusammenhang ein mindestens so großer Zusammenhang in einer Stichprobe vor? Wie stark der Zusammenhang ist, sagt nicht p, sondern die Zahl des Maßes."
+    ]
   ],
-  "begriffe": ["disproportionale-stichprobe","phi","cramers-v","faustregel-cohen","konkordanz","bindung","gamma","tau-b","streudiagramm","pearson","spearman","linear","nichtlinear","drittvariable","confounding","erwartete-haeufigkeit","gewichte","fall","variable","datenmatrix","skalenniveau","nominal","ordinal","metrisch","kumulierte-haeufigkeit","relative-haeufigkeit","kreuztabelle","zeilenprozente","rekodieren","umpolen","polung","ausreisser","stichprobe","grundgesamtheit","chi-quadrat","zusammenhang","kausalitaet","randhaeufigkeit","p-wert","signifikanzniveau","auspraegung","wert","funktion","argument","code","codebuch","tnz","fehlende-werte","gueltige-werte","kodieren","absolute-haeufigkeit","median","mittelwert","standardabweichung","verteilung","streuung","prozentpunkte","skript"]
+  "begriffe": [
+    "disproportionale-stichprobe",
+    "phi",
+    "cramers-v",
+    "faustregel-cohen",
+    "konkordanz",
+    "bindung",
+    "gamma",
+    "tau-b",
+    "streudiagramm",
+    "pearson",
+    "z-wert",
+    "spearman",
+    "linear",
+    "nichtlinear",
+    "drittvariable",
+    "confounding",
+    "erwartete-haeufigkeit",
+    "gewichte",
+    "datenmatrix",
+    "skalenniveau",
+    "nominal",
+    "ordinal",
+    "metrisch",
+    "kumulierte-haeufigkeit",
+    "kreuztabelle",
+    "zeilenprozente",
+    "rekodieren",
+    "umpolen",
+    "polung",
+    "ausreisser",
+    "stichprobe",
+    "grundgesamtheit",
+    "chi-quadrat",
+    "zusammenhang",
+    "kausalitaet",
+    "p-wert",
+    "signifikanzniveau",
+    "auspraegung",
+    "wert",
+    "funktion",
+    "argument",
+    "code",
+    "codebuch",
+    "tnz",
+    "fehlende-werte",
+    "gueltige-werte",
+    "kodieren",
+    "absolute-haeufigkeit",
+    "median",
+    "mittelwert",
+    "standardabweichung",
+    "prozentpunkte",
+    "skript",
+    "effektgroesse",
+    "nullhypothese",
+    "fallzahl",
+    "hedges-g",
+    "prozentbasis",
+    "interquartilsabstand",
+    "modus",
+    "wertelabel"
+  ]
 }

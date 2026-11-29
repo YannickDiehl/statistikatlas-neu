@@ -42,8 +42,8 @@ test('headings in the order of spec §5 (Variante B)', () => {
   const texts = headings(html).map(x => x.text);
   const order = [
     'Vorweg: R lesen',
-    'Thema 1: Balken und Häufigkeiten', 'Balken und Häufigkeiten', 'Aufgabe 1: Gesundheit zeigen',
-    'Thema 2: Formen von Verteilungen', 'Formen von Verteilungen', 'Aufgabe 2: Der Rätselkasten',
+    'Thema 1: Balken und Häufigkeiten', 'Balken und Häufigkeiten', 'Aufgabe 1: Wie beurteilen die Befragten ihre Gesundheit?',
+    'Thema 2: Formen von Verteilungen', 'Formen von Verteilungen', 'Aufgabe 2: Welche Frage steckt hinter welcher Form?',
     'Thema 3: Viele Werte: das Histogramm', 'Viele Werte: das Histogramm', 'Aufgabe 3: Wie lange dauert der Fragebogen?',
     'Thema 4: Mitte, Streuung und Boxplot', 'Mitte, Streuung und Boxplot', 'Aufgabe 4: Papier, online oder Interview?',
     'Überblick: Welches Bild für welche Frage?', 'Grafik wählen, Grenzen kennen',

@@ -41,16 +41,15 @@ function Reversed() {
 export function Task1() {
   return <TaskBlock id="a1" n={1} title="Wer will wählen gehen?" required
     question="Wie hängt die Absicht zu wählen damit zusammen, ob jemand Wählen für eine Bürgerpflicht hält?"
-    goal="Am Ende hast du die Wahlabsicht als 0/1-Variable gebildet, liest in einer Kreuztabelle, wie der Anteil der Wählenden mit dem Pflichtgefühl steigt, und kannst mit zwei kleinen Rechnungen zeigen, warum eine Gerade hier an ihre Grenze stößt und was eine Chance ist."
+    goal="Am Ende hast du abgelesen, wie viele wählen wollen, liest in einer Kreuztabelle, wie der Anteil der Wählenden mit dem Pflichtgefühl steigt, und kannst mit zwei kleinen Rechnungen zeigen, warum eine Gerade hier an ihre Grenze stößt und was eine Chance ist."
     foundationHref="#g1"
     basis={<a href="#g1">Grundlage 1, Ja oder nein: warum keine Gerade?</a>}>
     <p>Der ALLBUS fragt, welche Partei man wählen würde, wenn am nächsten Sonntag Bundestagswahl wäre (<code>pv01</code>). Eine Antwort ist „würde nicht wählen“ (Code 91). Außerdem sollten die Befragten sagen, wie sehr sie zustimmen, dass die Beteiligung an Wahlen eine Bürgerpflicht ist (<code>pe09</code>, 1 = stimme voll zu bis 4 = stimme gar nicht zu). Diese Frage wurde nur einem Teil der Befragten gestellt, gut zwei Dritteln (1.596 haben TNZ: SPLIT, kennst du aus Sitzung 1). Es geht um die geäußerte Absicht, nicht um tatsächliches Wählen.</p>
     {predict('a1')}
     <p>Arbeite in der Code-Werkstatt direkt hier oder in RStudio. In RStudio führst du vorher den Startblock aus <a href="#r1">„R lesen“</a> aus.</p>
     <Steps>
-      <li>Bilde die 0/1-Variable <code>waehlen</code> und zähl sie aus. <code>rec()</code> macht aus allen Parteien (1 bis 90) eine 1 und aus „würde nicht wählen“ (91) eine 0; alles andere wird NA. Führe die Vorlage aus. <Known session={5} what="rec() in mutate()" /> <Known session={6} what="weights" />
-        <Workshop k="a1f" live />
-        <p className="hilfe-zeile">In Sitzung 5 hast du <code>nichtwahl</code> andersherum gebildet (91 = 1). Heute ist Wählen die 1, weil das Modell die Wahrscheinlichkeit der 1 vorhersagt.</p></li>
+      <li>Wie viele wollen wählen? Die Variable <code>waehlen</code> kennt nur zwei Werte: 1 = würde wählen, 0 = würde nicht wählen. Sie ist vorbereitet: Die ersten Zeilen der Vorlage bilden sie aus <code>pv01</code>. Wie die Regel gebaut ist, liest du in Aufgabe 2. Führe die Vorlage aus; <code>frequency()</code> zählt gewichtet aus. <Known session={3} what="frequency()" /> <Known session={6} what="weights" />
+        <Workshop k="a1f" live /></li>
       <li>Jetzt die Kreuztabelle: Wie viel Prozent jeder Stufe wollen wählen? <code>pe09</code> läuft von „stimme voll zu“ (1) bis „stimme gar nicht zu“ (4). Damit ein höherer Wert mehr Pflichtgefühl heißt, polt die Vorlage um: <code>pflicht</code> läuft von 1 = stimme gar nicht zu bis 4 = stimme voll zu. Führe die Vorlage aus und lies die Zeilen <code>row %</code> in der Spalte „würde wählen“. <Known session={5} what="crosstab() mit Zeilenprozent" />
         <Workshop k="a1k" live />
         <Reversed />
@@ -77,13 +76,13 @@ export function Task1() {
 export function Task2() {
   return <TaskBlock id="a2" n={2} title="Was heißt Exp(B) für das Pflichtgefühl?" required
     question="Wie stark hängt die Absicht zu wählen mit dem Pflichtgefühl zusammen, wenn man das politische Interesse berücksichtigt?"
-    goal="Am Ende hast du ein logistisches Modell gewichtet geschätzt und kannst in einem Satz sagen, was Exp(B) für das Pflichtgefühl und für das Interesse heißt, und warum nur gut die Hälfte der Befragten im Modell steckt."
+    goal="Am Ende weißt du, welche Antwort die 1 ist und was mit den übrigen Antworten geschieht. Du hast ein logistisches Modell gewichtet geschätzt und kannst in einem Satz sagen, was Exp(B) für das Pflichtgefühl und für das Interesse heißt, und warum nur gut die Hälfte der Befragten im Modell steckt."
     foundationHref="#g2"
     basis={<a href="#g2">Grundlage 2, Das Modell: B und Exp(B)</a>}>
     <p>Du erklärst <code>waehlen</code> (1 = würde wählen) aus Aufgabe 1 mit zwei Prädiktoren: dem Pflichtgefühl (<code>pflicht</code>, 1 = stimme gar nicht zu bis 4 = stimme voll zu) und dem politischen Interesse (<code>pa02a</code>, 1 = sehr stark bis 5 = überhaupt nicht, kennst du aus Sitzung 2). Auch das Interesse wird umgepolt: <code>interesse</code> läuft von 1 = überhaupt nicht bis 5 = sehr stark. Höhere Werte heißen also mehr Pflichtgefühl und mehr Interesse.</p>
     {predict('a2')}
     <Steps>
-      <li>Führe die Vorlage aus. Sie bildet die Variablen wie in Aufgabe 1 und schätzt ein Modell, zunächst nur mit dem Pflichtgefühl. Lies in „Variables in the Equation“ Exp(B) für <code>pflicht</code> (3.888). <Badge>logistic_regression(): neu heute</Badge> <Badge>mutate() mit rec(): wie in Aufgabe 1</Badge>
+      <li>Ein logistisches Modell braucht als abhängige Variable eine Variable mit genau zwei Werten, 0 und 1. Die Vorlage bildet sie zuerst mit <code>rec()</code>. Welche Codes 1 und welche 0 werden und was mit den übrigen Antworten geschieht, liest du in der Regel. Dann schätzt sie ein Modell, zunächst nur mit dem Pflichtgefühl. Führe die Vorlage aus und lies in „Variables in the Equation“ Exp(B) für <code>pflicht</code> (3.888). <Badge>logistic_regression(): neu heute</Badge> <Known session={5} what="rec() in mutate()" />
         <Workshop k="a2" live /></li>
       <li>Nimm das Interesse dazu: Ersetze die markierte Stelle durch <code>pflicht + interesse</code> und führe die Vorlage erneut aus. Mehrere Prädiktoren mit <code>+</code> kennst du aus Sitzung 10. Lies zuerst „Dependent Variable Encoding“, dann in „Variables in the Equation“ beide Zeilen.
         <p className="hilfe-zeile">Exp(B) des Pflichtgefühls ändert sich ein wenig, wenn das Interesse dazukommt: Jetzt gilt es „bei gleichem Interesse“.</p></li>

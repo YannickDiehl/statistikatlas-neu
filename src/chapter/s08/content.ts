@@ -209,6 +209,85 @@ export const FIVE_ROWS: (number | null)[][] = [
   [null, null, null, null, null, null, null],
 ];
 
+/**
+ * Lernpfad, „Zum Anfassen“ (lernpfad/kapitel/k08/anfassen.tsx): konstruierte Beispiele, keine ALLBUS-Daten.
+ * Person A ist die Person aus Aufgabe 1, Schritt 2 (= FIVE_ROWS[0]): Summe 17, Indexwert 17 / 7 = 2,43.
+ * Person B ist ein Vorschlag (Summe 29, Indexwert 4,14), den die Studierenden selbst ändern.
+ * Ausrutscher: pa31 (Stelle 2) mit 4 statt 3, Summe 18, Indexwert 2,57.
+ * Aufgabe 3: pa33 (Stelle 4) andersherum gefragt; Person A antwortet darauf 6 − 2 = 4.
+ * Einfach gemittelt 19 / 7 = 2,71, nach dem Umpolen (6 − 4 = 2) wieder 17 / 7 = 2,43.
+ */
+export const ANFASSEN = {
+  personA: [1, 2, 3, 2, 2, 4, 3],
+  personB: [4, 4, 5, 3, 4, 4, 5],
+  ausrutscher: { stelle: 2, wert: 4 },
+  andersherum: { stelle: 4, text: 'Die Politiker, nicht das Volk, sollten die wichtigsten politischen Entscheidungen treffen.', kurz: 'Politiker sollten entscheiden' },
+} as const;
+
+/* ---------- Lernpfad, Kursplan (26.11.2026): Plan docs/entwicklung/plaene/2026-11-26-begriffsaufbau-kurs.md §3.10 ---------- */
+
+/** Kern A1, Teil 1: Toleranz der eigenen Marke um den Indexwert von Person A (17 ÷ 7 = 2,43). */
+export const ANFASSEN_INDEX_TOLERANZ = 0.15;
+/** Kern A1, Teil 3: Regel „mindestens fünf gültige Antworten“ an den fünf Zeilen aus FIVE_ROWS; Zeilen mit Wert (0-basiert). */
+export const ANFASSEN_MIN_VALID = { regel: 5, mitWert: [0, 1, 2] } as const;
+
+/**
+ * Kern A2 „Wer tanzt aus der Reihe?“ (lernpfad/kapitel/k08/anfassen.tsx): konstruiert, keine ALLBUS-Daten.
+ * Sechs Personen (K bis P) beantworten vier Aussagen zur Politik, Antworten 1 „stimme voll zu“ bis 5 „lehne ganz ab“.
+ * Aussage 3 (p3) ist andersherum gefragt. Wie gefragt: Trennschärfe von p3 −0,721 (Korrelation mit dem Mittelwert der übrigen drei),
+ * α −0,547. Nach dem Umpolen von p3 (6 − alter Wert): Trennschärfen 0,667, 0,679, 0,721, 0,398, α 0,794; ohne die schwächste
+ * Aussage p4 steigt α auf 0,829. Geprüft in content.test.ts (mit dem Rechenkern) und in sitzung08-zahlen.R (mariposa).
+ */
+export const ANFASSEN_REIHE = {
+  aussagen: [
+    { id: 'p1', text: 'Politiker kümmern sich nicht darum, was Leute wie ich denken.', kurz: 'kümmern sich nicht' },
+    { id: 'p2', text: 'Die Parteien wollen nur die Stimmen der Wähler.', kurz: 'wollen nur Stimmen' },
+    { id: 'p3', text: 'Den meisten Politikern kann man vertrauen.', kurz: 'Politikern vertrauen' },
+    { id: 'p4', text: 'Politik ist so kompliziert, dass man kaum versteht, was vorgeht.', kurz: 'zu kompliziert' },
+  ],
+  /** Antworten wie gefragt, in der Reihenfolge p1 bis p4. */
+  personen: [
+    { name: 'K', werte: [2, 1, 5, 1] },
+    { name: 'L', werte: [1, 3, 4, 2] },
+    { name: 'M', werte: [4, 2, 3, 3] },
+    { name: 'N', werte: [3, 3, 1, 2] },
+    { name: 'O', werte: [5, 4, 2, 4] },
+    { name: 'P', werte: [5, 4, 2, 1] },
+  ],
+  /** Stelle (0-basiert) der andersherum gefragten Aussage und der nach dem Umpolen schwächsten. */
+  andersherum: 2,
+  schwaechste: 3,
+  /** Wie gefragt: Trennschärfe von p3 und α. */
+  trennRoh: -0.721,
+  alphaRoh: -0.547,
+  /** Nach dem Umpolen von p3: Korrelationsmatrix, Trennschärfen, α, α ohne p4. */
+  r: [
+    [1, 0.559, 0.638, 0.384],
+    [0.559, 1, 0.717, 0.317],
+    [0.638, 0.717, 1, 0.329],
+    [0.384, 0.317, 0.329, 1],
+  ],
+  trenn: [0.667, 0.679, 0.721, 0.398],
+  alpha: 0.794,
+  alphaOhne: 0.829,
+  /** Teil 2: erlaubter Abstand der eigenen Schätzung von r. */
+  toleranzR: 0.3,
+} as const;
+
+/**
+ * Übung 4, Bild nach dem Prüfen: Korrelationsmatrix der sieben Populismus-Aussagen (Inter-Item Correlation Matrix aus
+ * summary(reliability(pa29, …, pa35)), ungewichtet, listenweise n = 3.427). Erst sichtbar, wenn die Fragen von Aufgabe 2 richtig sind.
+ */
+export const PA_COR = [
+  [1, 0.277, 0.250, 0.254, 0.316, 0.246, 0.222],
+  [0.277, 1, 0.507, 0.515, 0.407, 0.324, 0.480],
+  [0.250, 0.507, 1, 0.532, 0.498, 0.433, 0.503],
+  [0.254, 0.515, 0.532, 1, 0.508, 0.458, 0.575],
+  [0.316, 0.407, 0.498, 0.508, 1, 0.497, 0.465],
+  [0.246, 0.324, 0.433, 0.458, 0.497, 1, 0.368],
+  [0.222, 0.480, 0.503, 0.575, 0.465, 0.368, 1],
+];
+
 /* ---------- Textfassungen der Bilder (Wortlaut aus dem Plan) ---------- */
 
 export const ALT = {
@@ -264,7 +343,7 @@ allbus %>%
     populismus = row_means(pick(pa29, pa30, pa31, pa32, pa33, pa34, pa35), min_valid = ⟦7⟧)
   ) %>%
   describe(populismus)` },
-  a1w: { title: 'Aufgabe 1: Populismus-Index gewichtet', code: `# Populismus-Index wie in Schritt 1, mit mindestens fünf von sieben Antworten
+  a1w: { title: 'Aufgabe 1: Populismus-Index gewichtet', code: `# Populismus-Index: Mittelwert der sieben Aussagen je Person, mit mindestens fünf von sieben Antworten
 # Wie populistisch sind die Befragten im Mittel? Aussage über alle: mit Gewicht
 allbus %>%
   mutate(
@@ -336,6 +415,26 @@ allbus %>%
 ` },
 };
 
+/** Lernpfad, Funktionen im Kern (27.11.2026, .superpowers/sdd/funktionen/auftrag.md): Vorlagen nur im Lernpfad; kapitel.js nimmt sie zu
+ *  TEMPLATES dazu, die Atlas-Seite nutzt sie nicht. Ausgaben geprüft in sitzung08-zahlen.R (Abschnitt „Funktionen im Kern“).
+ *  a1t_lp (Aufgabe 1, Schritt 2): der Index im t-Test aus Sitzung 7, Westen gegen Osten. Die Kurzausgabe zeigt keine Gruppenmittelwerte;
+ *  was ein hoher Indexwert heißt, bleibt der Frage a1e überlassen.
+ *  a2k_lp (Aufgabe 2, Schritt 2): zwei Aussagen als Kreuztabelle aus Sitzung 5, was hinter einer Zahl der Korrelationsmatrix steckt;
+ *  pa32 und pa35, nicht pa29, damit die schwächste Aussage der Frage a2b überlassen bleibt. */
+export const TEMPLATES_LERNPFAD: Record<string, Template> = {
+  a1t_lp: { title: 'Vorlage 2: Westen und Osten im Index', code: `# Westen und Osten im Populismus-Index: t-Test wie in Sitzung 7, gewichtet
+# populismus bilden: wie in der ersten Vorlage
+allbus %>%
+  mutate(
+    populismus = row_means(pick(pa29, pa30, pa31, pa32, pa33, pa34, pa35), min_valid = 5)
+  ) %>%
+  t_test(populismus, group = eastwest, weights = wghtpew)` },
+  a2k_lp: { title: 'Vorlage 2: zwei Aussagen als Kreuztabelle', code: `# Was steckt hinter einer Zahl der Korrelationsmatrix?
+# pa32 und pa35 als Kreuztabelle mit Zeilenprozent, ohne Gewicht wie reliability()
+allbus %>%
+  crosstab(pa32, pa35, percentages = "row")` },
+};
+
 /* ---------- Fragen mit Sonderfällen ---------- */
 
 /**
@@ -386,42 +485,12 @@ const MM_PAIRS: [string, string][] = [['mm01-mm04', 'mm01 und mm04'], ['mm02-mm0
 /** Antwortfragen am Ende jeder Aufgabe (Tabellen in sitzung08.md). */
 export const QUESTIONS: Record<'a1' | 'a2' | 'a3' | 'a4', S8Question[]> = {
   a1: [
-    number('a1a', 'Wie viele Befragte bekommen mit `min_valid = 7` einen Indexwert?', 3427,
-      '3.427 Befragte haben alle sieben Aussagen beantwortet.', 'Lies in der Ausgabe von Schritt 1 die Spalte N.', {
-        short: 'Indexwert mit min_valid = 7', help: 'Aus `describe(populismus)` in Schritt 1, Spalte N.',
+    number('a1d', 'Wie hoch ist der gewichtete Mittelwert des Index (Schritt 1)?', 2.646,
+      '2,646, gewichtet. Was das in Worten heißt, fragt die nächste Frage.', 'Lies in Schritt 1 die Spalte Mean.', {
+        tolerance: 0.005, short: 'gewichteter Mittelwert', help: 'Aus Schritt 1, Spalte Mean. R schreibt Kommazahlen mit Punkt.',
         special: [
-          { match: 3595, text: 'Das ist N mit min_valid = 5 aus Schritt 2. Gefragt ist die erste Ausgabe mit 7.' },
-          { match: 3416, text: 'Das ist N mit Gewicht (Summe der Gewichte). Personen zählst du mit der Vorlage aus Schritt 1, ohne Gewicht.' },
-          { match: 1819, text: 'Das ist Missing: so viele bekommen keinen Wert.' },
-        ],
-      }),
-    number('a1b', 'Wie viele Befragte bekommen mit `min_valid = 5` einen Indexwert?', 3595,
-      '3.595 Befragte, also 168 mehr als mit 7. Fast alle, die die Fragen bekommen haben, haben auch fast alle beantwortet.', 'Setz in Schritt 1 min_valid = 5 und lies N.', {
-        short: 'Indexwert mit min_valid = 5', help: 'Schritt 1 mit `min_valid = 5`, Spalte N.',
-        special: [
-          { match: 3427, text: 'Das ist noch das Ergebnis mit 7. Setz die markierte Zahl auf 5 und führe die Vorlage erneut aus.' },
-          { match: 3591, text: 'Das ist N mit Gewicht aus Schritt 3. Personen zählst du ohne Gewicht (Schritt 1 mit 5).' },
-          { match: 1651, text: 'Das ist Missing.' },
-        ],
-      }),
-    choice('a1c', 'Wer bekommt mit `min_valid = 5` zusätzlich einen Wert?', [
-      ['eins', 'Befragte, die eine oder zwei der sieben Aussagen nicht beantwortet haben'],
-      ['null', 'Befragte, die gar keine Aussage beantwortet haben'],
-      ['split', 'Befragte aus dem anderen Teil der Fragebögen (Split)'],
-    ], 'eins', 'Genau. Sie haben fünf oder sechs ⟪gültige Antworten⟫; ihr Wert ist der Mittelwert dieser Antworten.',
-    'Wer keine Antwort hat, bekommt nie einen Wert.', {
-      short: 'wer dazukommt',
-      special: [
-        { match: 'null', text: 'Wer keine Antwort hat, bekommt nie einen Wert, auch ohne min_valid nicht.' },
-        { match: 'split', text: 'Wer die Fragen nicht bekam, hat keine einzige Antwort und bekommt nie einen Wert.' },
-      ],
-    }),
-    number('a1d', 'Wie hoch ist der gewichtete Mittelwert des Index (Schritt 3)?', 2.646,
-      '2,646, gewichtet. Was das in Worten heißt, fragt die nächste Frage.', 'Lies in Schritt 3 die Spalte Mean.', {
-        tolerance: 0.005, short: 'gewichteter Mittelwert', help: 'Aus Schritt 3, Spalte Mean. R schreibt Kommazahlen mit Punkt.',
-        special: [
-          { match: 2.602, tolerance: 0.002, text: 'Das ist der Mittelwert ohne Gewicht aus Schritt 1. Für die Aussage über alle nimm Schritt 3.' },
-          { match: 2.604, tolerance: 0.002, text: 'Das ist der Mittelwert ohne Gewicht aus Schritt 1. Für die Aussage über alle nimm Schritt 3.' },
+          { match: 2.602, tolerance: 0.002, text: 'Das ist der Mittelwert ohne Gewicht aus Schritt 3. Für die Aussage über alle nimm Schritt 1.' },
+          { match: 2.604, tolerance: 0.002, text: 'Das ist der Mittelwert ohne Gewicht aus Schritt 3. Für die Aussage über alle nimm Schritt 1.' },
           { match: 2.714, tolerance: 0.002, text: 'Das ist der Median. Gesucht ist Mean.' },
         ],
       }),
@@ -435,6 +504,36 @@ export const QUESTIONS: Record<'a1' | 'a2' | 'a3' | 'a4', S8Question[]> = {
       special: [
         { match: 'wenig', text: 'Achte auf die Richtung: 1 heißt „stimme voll zu“. Ein niedriger Wert bedeutet hier mehr Zustimmung, also eher populistisch.' },
         { match: 'anteil', text: 'Der Index ist ein Wert je Person auf der Antwortskala 1 bis 5, kein Anteil an Personen.' },
+      ],
+    }),
+    number('a1a', 'Wie viele Befragte bekommen mit `min_valid = 7` einen Indexwert?', 3427,
+      '3.427 Befragte haben alle sieben Aussagen beantwortet.', 'Lies in der Ausgabe von Schritt 3 die Spalte N.', {
+        short: 'Indexwert mit min_valid = 7', help: 'Aus `describe(populismus)` in Schritt 3, Spalte N.',
+        special: [
+          { match: 3595, text: 'Das ist N mit min_valid = 5 aus Schritt 4. Gefragt ist die erste Ausgabe mit 7.' },
+          { match: 3416, text: 'Das ist N mit Gewicht (Summe der Gewichte). Personen zählst du mit der Vorlage aus Schritt 3, ohne Gewicht.' },
+          { match: 1819, text: 'Das ist Missing: so viele bekommen keinen Wert.' },
+        ],
+      }),
+    number('a1b', 'Wie viele Befragte bekommen mit `min_valid = 5` einen Indexwert?', 3595,
+      '3.595 Befragte, also 168 mehr als mit 7.', 'Setz in Schritt 3 min_valid = 5 und lies N.', {
+        short: 'Indexwert mit min_valid = 5', help: 'Schritt 3 mit `min_valid = 5`, Spalte N.',
+        special: [
+          { match: 3427, text: 'Das ist noch das Ergebnis mit 7. Setz die markierte Zahl auf 5 und führe die Vorlage erneut aus.' },
+          { match: 3591, text: 'Das ist N mit Gewicht aus Schritt 1. Personen zählst du ohne Gewicht (Schritt 3 mit 5).' },
+          { match: 1651, text: 'Das ist Missing.' },
+        ],
+      }),
+    choice('a1c', 'Wer bekommt mit `min_valid = 5` zusätzlich einen Wert?', [
+      ['eins', 'Befragte, die eine oder zwei der sieben Aussagen nicht beantwortet haben'],
+      ['null', 'Befragte, die gar keine Aussage beantwortet haben'],
+      ['split', 'Befragte aus dem anderen Teil der Fragebögen (Split)'],
+    ], 'eins', 'Genau. Sie haben fünf oder sechs ⟪gültige Antworten⟫; ihr Wert ist der Mittelwert dieser Antworten. Es sind nur 168: Fast alle, die die Fragen bekommen haben, haben auch fast alle beantwortet.',
+    'Wer keine Antwort hat, bekommt nie einen Wert.', {
+      short: 'wer dazukommt',
+      special: [
+        { match: 'null', text: 'Wer keine Antwort hat, bekommt nie einen Wert, auch ohne min_valid nicht.' },
+        { match: 'split', text: 'Wer die Fragen nicht bekam, hat keine einzige Antwort und bekommt nie einen Wert.' },
       ],
     }),
   ],
@@ -648,8 +747,8 @@ export const PREDICTIONS: Record<'a1' | 'a2' | 'a3' | 'a4', { id: string; prompt
 /** Stufe 1 Denkanstoß, Stufe 2 Wo schaue ich?, Stufe 3 Lösung; Code in `Backticks`. */
 export const HINTS: Record<'a1' | 'a2' | 'a3' | 'a4', [string, string, string]> = {
   a1: [
-    'Der Index ist ein Wert je Person: der Mittelwert ihrer gültigen Antworten. Mit `min_valid` bestimmst du, wie viele Antworten jemand mindestens braucht. Personen zählst du ohne Gewicht, den Mittelwert für alle rechnest du mit Gewicht.',
-    'In jeder Ausgabe von `describe()` steht eine Zeile `populismus`. N ist die Zahl der Werte, Mean der Mittelwert. Für a1a und a1b nimmst du Schritt 1 (einmal mit 7, einmal mit 5), für a1d Schritt 3. Wofür 1 und 5 stehen, steht in der Einleitung.',
+    'Der Index ist ein Wert je Person: der Mittelwert ihrer gültigen Antworten. Den Mittelwert für alle rechnest du mit Gewicht. Mit `min_valid` bestimmst du, wie viele Antworten jemand mindestens braucht; Personen zählst du ohne Gewicht.',
+    'In jeder Ausgabe von `describe()` steht eine Zeile `populismus`. N ist die Zahl der Werte, Mean der Mittelwert. Für a1d nimmst du Schritt 1, für a1a und a1b Schritt 3 (einmal mit 7, einmal mit 5). Wofür 1 und 5 stehen, steht in der Einleitung.',
     'Mit `min_valid = 7` bekommen 3.427 Befragte einen Wert, mit `min_valid = 5` sind es 3.595. Der gewichtete Mittelwert ist 2,646 (Median 2,714). Weil 1 „stimme voll zu“ heißt, bedeutet das: Im Mittel stimmen die Befragten eher zu, der Wert liegt zwischen „stimme eher zu“ und „teils/teils“.',
   ],
   a2: [
@@ -660,7 +759,7 @@ export const HINTS: Record<'a1' | 'a2' | 'a3' | 'a4', [string, string, string]> 
   a3: [
     'Lies die sechs Aussagen noch einmal: Wofür spricht bei jeder eine 7? Leg dann beide Ausgaben nebeneinander: Was ist bei α und den Trennschärfen anders, was gleich?',
     'α steht in beiden Ausgaben in der Zeile Cronbach\'s Alpha. Falsch gepolte Aussagen erkennst du in Schritt 1 an einem Minuszeichen in Corrected Item-Total. In Schritt 2 müssen in `reliability()` die Namen mit `_um` stehen, sonst rechnet R wieder mit den alten.',
-    'Negative Trennschärfen haben mm02 (−0,373) und mm05 (−0,411). α vorher 0,177. In Schritt 2 heißt die Zeile `reliability(mm01, mm02_um, mm03, mm04, mm05_um, mm06)`; dann ist α 0,840 und alle Trennschärfen sind positiv. Eine hohe Zahl steht jetzt bei allen sechs für mehr Vorbehalte gegenüber Islam und Muslimen. α war vorher so niedrig, weil zwei Aussagen andersherum gepolt waren und gegen die anderen liefen.',
+    'Negative Trennschärfen haben mm02 (−0,373) und mm05 (−0,411). α vorher 0,177. In Schritt 2 bildet die Vorlage mm02_um und mm05_um mit `rec()`. Getauscht heißt die Zeile `reliability(mm01, mm02_um, mm03, mm04, mm05_um, mm06)`. Dann ist α 0,840, und alle Trennschärfen sind positiv. Eine hohe Zahl steht jetzt bei allen sechs für mehr Vorbehalte gegenüber Islam und Muslimen. α war vorher so niedrig, weil zwei Aussagen andersherum gepolt waren und gegen die anderen liefen.',
   ],
   a4: [
     '`zustimmungen` zählt, wie vielen Aussagen jemand mit 1 oder 2 zustimmt. `kurz` ist der Mittelwert der drei Antworten. Wer allen zustimmt, hat auch im Schnitt höchstens 2, aber nicht umgekehrt.',
@@ -703,10 +802,90 @@ export const SELF_TEST: { question: string; options: string[]; answer: number; w
   { question: 'Befragte sollen vier Ziele in eine Rangfolge bringen. Welcher Index passt?', options: ['ein Mittelwertindex der vier Ränge', 'ein Kombinationsindex, der nach einer Regel aus den ersten Plätzen einen Typ bildet', 'Cronbachs α der vier Ränge'], answer: 1, why: 'Der Mittelwert von vier Rängen ist bei allen 2,5. Ein Kombinationsindex wie der Inglehart-Index nutzt die Reihenfolge (Grundlage 4b).' },
 ];
 
+/**
+ * Lernpfad, Kursplan (26.11.2026): Fragen je Abschnitt. Im Kern A1 nur Mittelwert und Deutung (a1a bis a1c stehen in Übung 3),
+ * in A2 ohne a2d (α ohne pa29, in Übung 4 mit der Gegenprobe). Die Atlas-Seite nutzt weiter QUESTIONS.
+ */
+export const KERN_FRAGEN = { a1: ['a1d', 'a1e'], a2: ['a2a', 'a2b', 'a2c', 'a2e'], u3: ['a1a', 'a1b', 'a1c'], u4: ['a2d'] } as const;
+
+/**
+ * Lernpfad, Aufgaben-Abgleich (28.11.2026): „Erst festlegen“ als Schritt 1 der Übungen 3 und 4 (Schritt-Ids u3-p und u4-p; bis zum
+ * Kursplan standen in Aufgabe 1 und 2 die Schritte a1-p und a2-p mit den alten Festlegungen). Die alten Festlegungen (PREDICTIONS.a1: Lage des Mittelwerts, PREDICTIONS.a2: schwächste Aussage) fragen
+ * heute die Kernfragen a1d und a2b; darum neue Gegenstände und neue Ids. Die Auflösung erscheint erst, wenn alle Fragen der Übung richtig
+ * sind; Optionen und Stamm nennen keine Antwort (Test in content.test.ts, Zahlen in sitzung08-zahlen.R: 3.427, 3.595, 168, 3.441).
+ */
+export const FESTLEGUNG_LERNPFAD: Record<'u3' | 'u4', { id: string; prompt: string; options: string[]; resolution: string }> = {
+  u3: { id: 'u3-tipp', prompt: 'Wie viele Befragte bekommen zusätzlich einen Indexwert, wenn du die Regel lockerst: mindestens fünf von sieben Antworten statt alle sieben?',
+    options: ['weniger als 50', 'zwischen 50 und 500', 'mehr als 500'],
+    resolution: `Zwischen 50 und 500: Es kommen ${POP.extra} dazu, ${POP.nMin5.toLocaleString('de-DE')} statt ${POP.nMin7.toLocaleString('de-DE')}. Fast alle, die die sieben Aussagen bekommen haben, haben auch alle beantwortet.` },
+  u4: { id: 'u4-tipp', prompt: 'Du lässt eine Aussage weg und rechnest α noch einmal. Wie viele Befragte gehen dann in die Rechnung ein?',
+    options: ['weniger als mit allen sieben', 'genauso viele', 'etwas mehr'],
+    resolution: `Etwas mehr: ${PA_REL.without29.n.toLocaleString('de-DE')} statt ${PA_REL.n.toLocaleString('de-DE')}. reliability() rechnet nur mit Befragten, die alle genannten Aussagen beantwortet haben. Ohne die Aussage zählen auch die ${PA_REL.without29.n - PA_REL.n}, denen nur bei ihr eine Antwort fehlte.` },
+};
+
+/**
+ * Lernpfad: Wortlaut je Frage, Ersetzung für Ersetzung (in Stamm, Optionen, Hilfe, Rückmeldungen; lernpfad/kapitel/k08/kapitel.js).
+ * Zwei Gründe: Die Texte zählen die Schritte der Atlas-Seite, und im Lernpfad stehen die Fragen eines Blocks gleichzeitig da.
+ * Darum nennt kein Stamm und keine Option die Antwort einer anderen Frage desselben Blocks (Test in content.test.ts).
+ */
+export const TEXT_LERNPFAD: Record<string, [string, string][]> = {
+  a1d: [['(Schritt 1)', '(Schritt 2)'], ['Lies in Schritt 1 die Spalte Mean.', 'Lies in Schritt 2 die Spalte Mean.'], ['Aus Schritt 1, Spalte Mean.', 'Aus Schritt 2, Spalte Mean.'],
+    ['Das ist der Mittelwert ohne Gewicht aus Schritt 3. Für die Aussage über alle nimm Schritt 1.', 'Das ist ein Mittelwert ohne Gewicht. Für die Aussage über alle nimm die Ausgabe von Schritt 2, mit Gewicht.']],
+  a1e: [['denn 2,65 ist ein niedriger Wert auf einer Skala bis 5', 'denn ihr Mittelwert liegt im unteren Teil der Skala bis 5'],
+    ['2,65 von 5 Befragten sind populistisch.', 'Der Mittelwert gibt an, wie viele von 5 Befragten populistisch sind.']],
+  a2a: [['Lies in Schritt 1 die Zeile', 'Lies in Schritt 2 die Zeile'], ['Schritt 1 oben', 'Schritt 2 oben'], ['Das ist α ohne pa29.', 'Das ist ein Wert aus „Alpha if Deleted“, α ohne eine der Aussagen.']],
+  a2b: [['in Schritt 1.', 'in Schritt 2.']],
+  a2c: [['Was sagt α = 0,833?', 'Was sagt Cronbachs α der sieben Aussagen?'], ['83 % der Befragten antworten einheitlich.', 'α ist der Anteil der Befragten, die einheitlich antworten.']],
+  a2e: [['Soll pa29 aus dem Populismus-Index?', 'Soll die Aussage mit der schwächsten Trennschärfe aus dem Index?'], ['Ja: Ohne pa29 ist α höher, also muss sie raus.', 'Ja: Ohne sie ist α höher, also muss sie raus.'],
+    ['α steigt nur wenig (0,833 auf 0,842). Ob pa29 zum Begriff gehört', 'α steigt ohne sie nur wenig. Ob sie zum Begriff gehört'], ['Ein Gewinn von 0,009 ist sehr klein.', 'Ein Gewinn in der dritten Nachkommastelle ist sehr klein.'], ['Wer pa29 streicht', 'Wer sie streicht'], ['pa29 („Abgeordnete nur dem Volk verpflichtet“) trifft einen Kern', 'Die Aussage mit der schwächsten Trennschärfe trifft einen Kern']],
+  a2d: [['McDonalds ω aus Schritt 1 (alle sieben). Gesucht ist Cronbach\'s Alpha aus Schritt 2, ohne pa29.', 'McDonalds ω aus Aufgabe 2 (alle sieben). Gesucht ist Cronbach\'s Alpha aus Schritt 2, ohne pa29.']],
+  a3c: [['Vorher 0,177.', 'Vorher war α viel niedriger.']],
+  a3e: [['steigt α auf 0,840', 'steigt α deutlich'], ['Es steigt aber auf 0,840.', 'Es steigt aber deutlich.']],
+  a4b: [['Also stimmen 7,5 ⟪Prozentpunkte⟫ mehr im Schnitt zu als durchgehend.', 'Im Schnitt stimmen also mehr zu als durchgehend.']],
+  a4c: [['Die 7,5 Prozentpunkte Unterschied sind fast alle Befragte', 'Der Unterschied besteht fast nur aus Befragten']],
+  a1c: [['Es sind nur 168:', 'Es sind nur wenige:']],
+  a1a: [['von Schritt 3 die Spalte N', 'von Schritt 2 die Spalte N'], ['in Schritt 3, Spalte N', 'in Schritt 2, Spalte N'], ['aus Schritt 4. Gefragt', 'nach Schritt 3. Gefragt'], ['Vorlage aus Schritt 3, ohne', 'Vorlage aus Schritt 2, ohne']],
+  a1b: [['Setz in Schritt 3 min_valid = 5 und lies N.', 'Setz im Block aus Schritt 2 min_valid = 5 (Schritt 3) und lies N.'], ['Schritt 3 mit `min_valid = 5`', 'Block aus Schritt 2 mit `min_valid = 5`'],
+    ['N mit Gewicht aus Schritt 1. Personen zählst du ohne Gewicht (Schritt 3 mit 5).', 'N mit Gewicht aus Aufgabe 1, Schritt 2. Personen zählst du ohne Gewicht (Block aus Schritt 2 mit 5).'], ['also 168 mehr als mit 7', 'mehr als mit 7']],
+};
+
+/** Lernpfad: Hilfe in drei Stufen für die neu geschnittenen Abschnitte (Übung 1 und 2 nutzen HINTS.a3 und HINTS.a4). Stufe 1 ohne Lösung. */
+export const HINTS_LERNPFAD: Record<'a1' | 'a2' | 'u3' | 'u4', [string, string, string]> = {
+  a1: [
+    'Der Index ist ein Wert je Person: der Mittelwert ihrer gültigen Antworten, wie bei Person A in Schritt 1. Den Mittelwert über alle rechnest du mit Gewicht. Für die Deutung zählt, wofür die 1 steht.',
+    'In der Ausgabe von Schritt 2 steht eine Zeile `populismus`: Mean ist der Mittelwert, daneben steht der Median. Wofür 1 und 5 stehen, steht in der Einleitung der Aufgabe.',
+    'Der gewichtete Mittelwert ist 2,646 (Median 2,714). Weil 1 „stimme voll zu“ heißt, bedeutet das: Im Mittel stimmen die Befragten den Aussagen eher zu; der Wert liegt zwischen „stimme eher zu“ und „teils/teils“.',
+  ],
+  a2: [
+    'Denk an Schritt 1: Die Trennschärfe sagt, wie gut eine Aussage zu den übrigen passt, „Alpha if Deleted“, wie hoch α ohne diese Aussage wäre. Was α selbst zusammenfasst, hast du in Teil 4 gesehen.',
+    'In Schritt 2 steht α unter „Reliability Statistics“ in der Zeile „Cronbach\'s Alpha“. Unter „Item-Total Statistics“ suchst du in der Spalte „Corrected Item-Total“ die kleinste Zahl; „Alpha if Deleted“ daneben zeigt α ohne diese Aussage.',
+    'α = 0,833 (Good): Die sieben Aussagen messen zusammen zuverlässig; ob sie Populismus treffen, prüft α nicht. Die schwächste Trennschärfe hat pa29 mit 0,348; ohne pa29 läge α bei 0,842. Ob pa29 bleibt, ist eine inhaltliche Entscheidung: Sie trifft einen Kern des Begriffs, unterscheidet aber kaum, weil fast alle zustimmen. Beides ist vertretbar, wenn du es begründest.',
+  ],
+  u3: [
+    'Mit `min_valid` bestimmst du, wie viele gültige Antworten jemand mindestens braucht, wie in Aufgabe 1, Teil 3. Personen zählst du ohne Gewicht.',
+    'In der Ausgabe von `describe(populismus)` ist N die Zahl der Befragten mit Wert, Missing die Zahl ohne Wert. Lies N einmal mit 7 (Schritt 2) und einmal mit 5 (nach Schritt 3).',
+    'Mit `min_valid = 7` bekommen 3.427 Befragte einen Wert, mit `min_valid = 5` sind es 3.595, also 168 mehr. Dazu kommen Befragte, die eine oder zwei der sieben Aussagen nicht beantwortet haben.',
+  ],
+  u4: [
+    '„Alpha if Deleted“ aus Aufgabe 2 sagt, wie hoch α ohne eine Aussage wäre. In der Gegenprobe rechnest du es nach.',
+    'Ohne `summary()` gibt `reliability()` eine Zeile aus: „Cronbach\'s Alpha = …“, daneben McDonalds Omega und N.',
+    'Ohne pa29 ist α 0,842, genau wie „Alpha if Deleted“ bei pa29 in Aufgabe 2; α steigt also um 0,009. N ist mit 3.441 etwas größer, weil jetzt auch zählt, wer nur pa29 übersprungen hat.',
+  ],
+};
+
+/** Prüf dich selbst im Lernpfad: wie SELF_TEST, aber die Verweise zeigen auf Aufgaben und Übungen des Lernpfads statt auf Grundlagen. */
+export const SELF_TEST_LERNPFAD: typeof SELF_TEST = [
+  { ...SELF_TEST[0], why: 'Bei 20 Items reicht schon eine mittlere Korrelation von 0,2 für ein hohes α. Und ob die Skala das Richtige misst, ist eine Frage der Validität (Verstehen zu Aufgabe 2).' },
+  { ...SELF_TEST[1], why: 'Eine stark negative Trennschärfe heißt fast immer: Das Item ist andersherum gefragt. Nach dem Umpolen passt es meist (Aufgabe 2, Teil 3, und Übung 1).' },
+  { ...SELF_TEST[2], why: 'min_valid = 4 verlangt vier gültige Antworten. Mit min_valid = 3 bekäme sie den Mittelwert ihrer drei Antworten; als 0 zählt eine fehlende Antwort nie (Aufgabe 1, Teil 3).' },
+  SELF_TEST[3],
+  { ...SELF_TEST[4], why: 'Der Mittelwert von vier Rängen ist bei allen 2,5. Ein Kombinationsindex wie der Inglehart-Index nutzt die Reihenfolge (Verstehen zu Übung 2).' },
+];
+
 /* ---------- Skript zum Mitnehmen ---------- */
 
 export const SCRIPT_FILE = 'sitzung8.R';
-export const SCRIPT_PARTS = ['start', 'r_rev', 'r_rowmeans', 'r_reliability', 'a1', 'a1w', 'a2', 'a2ohne', 'a3', 'a3um', 'a4'];
+export const SCRIPT_PARTS = ['start', 'r_rev', 'r_rowmeans', 'r_reliability', 'a1w', 'a1', 'a2', 'a2ohne', 'a3', 'a3um', 'a4'];
 /** Skript sitzung8.R: alle Vorlagen ohne Probier-Werkstätten, Marken stehen mit ihrem Beispielwert. */
 export const SCRIPT = '# Sitzung 8: Index und Skala\n# Statistikatlas, Methoden Ib, ALLBUS 2023 (ZA8831 v1.3.0)\n# Markierte Stellen aus dem Atlas stehen hier mit ihrem Beispielwert.\n'
   + '# In Aufgabe 3 (a3um) musst du mm02 und mm05 in reliability() noch gegen mm02_um und mm05_um tauschen.\n\n'

@@ -30,8 +30,22 @@ const CODEBOOK_WORDS: [string, string, string][] = [
   ['Observations: 5246', '5246 observations', 'wie viele Fälle (Befragte)'],
 ];
 
-/** Vorweg: R lesen, three cards (h4): #r1, #r2 and #r3. */
-export function ReadR() {
+/* Lernpfad (28.11.2026): Das Lernjournal zeigt codebook() als Tabelle wie der Viewer, nicht als Text. Darum dort eine eigene Fassung
+   der Karte r3 mit den Spalten der Tabelle; die Atlas-Seite (Werkstatt mit Textausgabe) bleibt unverändert. */
+const CODEBOOK_SPALTEN: [string, string][] = [
+  ['Zeile unter dem Titel', 'wie viele Fälle (observations) und Variablen das Codebuch gerade zählt'],
+  ['ID', 'Position der Variable im Datensatz'],
+  ['Name', 'Variablenname'],
+  ['Type', 'Typ, etwa lbl+dbl: Zahl mit Wertelabels'],
+  ['Label', 'Variablenlabel: was gefragt wurde'],
+  ['Values', 'die gültigen Codes untereinander, nur die, die vorkommen; bei mehr als zehn verschiedenen Werten nur ein Bereich „von - bis“'],
+  ['Value Labels', 'Wertelabels: neben jedem Code sein Wort'],
+  ['Freq.', 'wie oft jeder Code vorkommt'],
+  ['unter dem Trennstrich, kursiv', 'fehlende Werte: Code, Grund und Anzahl'],
+];
+
+/** Vorweg: R lesen, three cards (h4): #r1, #r2 and #r3. `lernpfad`: Karte r3 in der Fassung des Lernjournals (codebook() als Tabelle). */
+export function ReadR({ lernpfad = false }: { lernpfad?: boolean } = {}) {
   return <>
     <p className="hilfe-zeile">Alle Zahlen auf dieser Seite stammen aus dem ALLBUS 2023 und sind ungewichtet. Hier werden Codes gezählt, keine Anteile in der Bevölkerung geschätzt; Gewichtung ist Thema in Sitzung 6.</p>
 
@@ -62,7 +76,16 @@ export function ReadR() {
       <Mixup><code>filter()</code> und Nachschlagen. <code>filter(sex == 2)</code> braucht den Code, nicht das Wort: <code>filter(sex == "FRAU")</code> ergibt einen Fehler. Den Code findest du im Codebuch.</Mixup>
     </Card>
 
-    <Card id="r3" stone="R" title="Nachschlagen mit codebook()" badge={<><Known session={1} what="Codebuch" /> <Badge>neu heute: einzelne Variablen nachschlagen</Badge></>} tag={{ kind: 'picture', label: 'Code lesen' }}>
+    <Card id="r3" stone="R" title="Nachschlagen mit codebook()" badge={<><Known session={1} what="Codebuch" /> <Badge>heute geübt: einzelne Variablen nachschlagen</Badge></>} tag={{ kind: 'picture', label: 'Code lesen' }}>
+      {lernpfad ? <>
+      <p className="lead">In Sitzung 1 hast du die Vertrauensfrage mit <code>codebook(allbus, pt03)</code> im <Begriff id="codebuch">Codebuch</Begriff> nachgeschlagen. Heute schlägst du mehrere Variablen auf einmal nach; du trennst sie mit Komma: <code>codebook(allbus, sex, ls01)</code>. Das Codebuch zeigt keine Prozente, dafür kurz alles, was du zum Kodieren eines Fragebogens brauchst: Codes, Wertelabels und die fehlenden Werte mit ihrem Grund. Im Lernjournal erscheint es als Tabelle mit einer Zeile je Variable, genauso wie in RStudio im Viewer (unten rechts). Die Spaltenköpfe sind englisch:</p>
+      <table className="daten voll">
+        <caption>Die Tabelle von codebook()</caption>
+        <thead><tr><th scope="col">Wo</th><th scope="col">heißt</th></tr></thead>
+        <tbody>{CODEBOOK_SPALTEN.map(([w, m]) => <tr key={w}><td>{w}</td><td>{m}</td></tr>)}</tbody>
+      </table>
+      <p>Wie viele insgesamt gültig geantwortet haben, steht dort nicht als eine Zahl; die zählt <code>frequency()</code> in der Zeile ‚Total valid‘ (kennst du aus Sitzung 1). In Sitzung 3 rechnest du damit Prozente.</p>
+      </> : <>
       <p className="lead">In Sitzung 1 hast du das ganze Codebuch mit <code>codebook(allbus)</code> in RStudio geöffnet und einzelne Variablen mit <code>frequency()</code> ausgezählt. Heute schlägst du einzelne Variablen direkt im <Begriff id="codebuch">Codebuch</Begriff> nach: <code>codebook(allbus, sex)</code>; mehrere trennst du mit Komma: <code>codebook(allbus, sex, ls01)</code>. Das Codebuch zeigt keine Prozente, dafür kurz alles, was du zum Kodieren eines Fragebogens brauchst: Codes, Wertelabels und die fehlenden Werte mit ihrem Grund. In RStudio öffnet sich der Eintrag rechts unten im Viewer als Tabelle. In der Code-Werkstatt erscheint derselbe Eintrag als Text. Die Wörter darin sind englisch:</p>
       <table className="daten voll">
         <caption>Die Wörter im Codebuch</caption>
@@ -70,7 +93,8 @@ export function ReadR() {
         <tbody>{CODEBOOK_WORDS.map(([w, v, m]) => <tr key={w}><td><code>{w}</code></td><td>{v}</td><td>{m}</td></tr>)}</tbody>
       </table>
       <p>Der Viewer zeigt zusätzlich bei jedem gültigen Code, wie oft er vorkommt (Spalte Freq.). Für diese Sitzung brauchst du das nicht. Wie oft jeder gültige Code vorkommt und wie viele gültig geantwortet haben, zeigt dir <code>frequency()</code> (kennst du aus Sitzung 1); in Sitzung 3 rechnest du damit Prozente.</p>
-      <InShort><code>codebook(daten, variable)</code> zeigt Variablenlabel, Codes, Wertelabels und fehlende Werte einer Variable.</InShort>
+      </>}
+      <InShort><code>codebook(&lt;Datensatz&gt;, &lt;Variable&gt;)</code> zeigt Variablenlabel, Codes, Wertelabels und fehlende Werte einer Variable.</InShort>
     </Card>
   </>;
 }
