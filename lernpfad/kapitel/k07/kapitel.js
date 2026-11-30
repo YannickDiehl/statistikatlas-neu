@@ -1,8 +1,8 @@
 /* Kapitel 7 „Mittelwerte vergleichen“: Aufgaben und Zusatzinfos für die Lernpfad-Engine. „Verfahren zuerst“ (25.11.2026):
    A1 Mittelwerte zweier Gruppen vergleichen (ohne Test), A2 der t-Test vollständig mit Deutung und Bericht, A3 signifikant oder groß (Zusatz),
    A4 ANOVA und Tukey, A5 Korrelationsmatrix (Zusatz). Die bisherigen Aufgaben 1 bis 4 sind jetzt 2 bis 5 (A1 ohne den Gruppenvergleich).
-   „Zum Anfassen“ (25.11.2026): A1 Schritt 2 (kleines Beispiel) und A2 Schritt 2 (echte Aggregate über „Signal durch Rauschen“ bis zum
-   Konfidenzintervall) aus bausteine.tsx. Spätere Schritte knüpfen ausdrücklich daran an (Pfeil, Band, Rauschen).
+   „Zum Anfassen“ (25.11.2026): A1 Schritt 2 (kleines Beispiel) und A2 Schritt 2 (echte Aggregate bis zum Konfidenzintervall) aus
+   bausteine.tsx. Spätere Schritte knüpfen ausdrücklich daran an (Pfeil, Band, Standardfehler).
    Durchgang 2 (25.11.2026, anfassen.tsx): A2 Schritt 6 „das Ergebnis in einem Satz berichten“ (Satzbaukasten, offen nach den Fragen von A2),
    A3 Schritt 2 „signifikant oder groß?“ (konstruiert, zwei Regler), A4 Schritt 2 „zwischen den Gruppen gegen innerhalb“ (F-Labor als Aufgabe).
    Kern und Übungen (26.11.2026, docs/entwicklung/spezifikationen/2026-11-26-lernpfad-kern-uebungen-design.md): Im Reiter „Aufgaben“ stehen nur
@@ -23,11 +23,23 @@
    Übung 7 (29.11.2026, Prototyp docs/entwicklung/spezifikationen/2026-11-23-lernpfad-kapitel/prototyp/k07-streuung.html, Variante A):
    „Das Band von Hand“ (u7, bandvonhand.tsx) am Ende der Übungen, damit sich keine Nummer verschiebt; ohne Sperre, ohne Journal. Dazu im Kern
    vier Sätze: a1-1 (Rechnung der SD in Übung 7), „?“-Fenster von a2-1 (Freiheitsgrade, kurz gesagt), in bausteine.tsx A1 Teil 3 (z-Wert)
-   und A2 Teil 4 (die 1,97 hängt an den Freiheitsgraden).
+   und A2 Teil 4 (die 1,97 hängt an den Freiheitsgraden; seit 30.11.2026 im Lehrbuch-Kasten von A2 Teil 3).
    Band in Aufgabe 1 (29.11.2026, .superpowers/sdd/s7-band-in-a1/auftrag.md, vom Dozenten gebilligt): Teil 1 bis 3 von Übung 7 stehen jetzt
    im Kern, als Teil 3 bis 5 von a1-z (verdeckte Person und Freiheitsgrade, Varianz, Standardabweichung); a1-z hat sechs Teile, der alte
    Teil 3 (in Bändern messen) ist Teil 6. a1-1 und das „?“-Fenster von a2-1 verweisen auf Aufgabe 1, Teil 3 bis 5. Übung 7 (u7, Id und
    Nummer bleiben) heißt „Die Zahl hinter t“ und behält nur den bisherigen Teil 4 (df zweier Gruppen, Tabelle, Welch).
+   Aufgabe 2 neu (30.11.2026, Prototyp docs/entwicklung/spezifikationen/2026-11-23-lernpfad-kapitel/prototyp/k07-a2-v3.html, vom Dozenten
+   freigegeben; Auftrag .superpowers/sdd/s7-a2-einbau/auftrag.md): a2-z hat drei Teile (die Umfrage in Gedanken wiederholen und das Band um
+   zwei von drei Mittelwerte legen, lila Stücke von je einem Standardfehler an den Unterschied legen, Standardfehler zu jeder Seite für das
+   Intervall), Baustein in signal.tsx. „Signal durch Rauschen“, „Rauschen“ und „grauer Balken“ sind aus den Texten des Lernpfads verschwunden
+   (nur der Bildtext zur Formel TFormula der Atlas-Seite sagt, dass sie die beiden so nennt): Der Standardfehler ist das lila Stück, t der
+   Unterschied in Standardfehlern gemessen. Fragen und Hilfe aus content.ts (Atlas-Wortlaut)
+   bekommen dafür im Lernpfad den Wortlaut von BILDSPRACHE.
+   Konzept A (30.11.2026, Prototyp prototyp/k07-a2-konzept-a.html, vom Dozenten freigegeben; Auftrag .superpowers/sdd/s7-a2-konzept-a/
+   einbau-auftrag.md): a2-z „Ein Pfeil wird ein Punkt“. Teil 1 wiederholt die Umfrage und legt das Band um zwei von drei Unterschiede
+   (der Standardfehler des Unterschieds, keine Standardfehler je Gruppe, keine Tabelle „Zwei typische Abstände“), Teil 2 misst 0,66 in
+   lila Stücken, danach rutschen die Punkte auf die 0 und die t-Verteilung blendet ein (keine Glocke mehr), Teil 3 legt das Intervall.
+   Texte von a2-z, a2-1 und a2-2 nach den Vorschlägen des Prototyps.
    Vorlagen, Fragen und Frage-IDs kommen aus src/chapter/s07/content.ts. */
 'use strict';
 window.KAPITEL = ({ D, T, esc, warum, probier, denk }) => {
@@ -58,7 +70,7 @@ const VERSATZ = { a1: 2, a2: 1, a3: 2, a4: 2 };
    Hinweis nach einer falschen Antwort und nennen einen Weg, keine Lösung. Schrittnummern sind schon die der Seite. */
 const ANFASSEN_HINWEIS = {
   a1c: 'Im Bild aus Schritt 2: Ist der Pfeil länger oder kürzer als ein halbes Band?',
-  a2a: 'Im Bild aus Schritt 1 ist SE Diff. das Rauschen, der Standardfehler als grauer Balken: wie die halbe Breite deines Bands beim Stichprobenziehen, nur für rund 1.700 statt 25 Befragte je Gruppe.',
+  a2a: 'SE Diff. ist der Standardfehler des Unterschieds, das lila Stück aus Schritt 1, Teil 2 und 3, nur für rund 1.700 statt 100 Befragte je Gruppe.',
   a3b: 'Wo läge diese Lage im Bild aus Schritt 2?',
   a2d: 'Denk an die zwei Maßstäbe für deinen Pfeil: t zählt Standardfehler, Hedges\' g zählt Standardabweichungen, also halbe Bänder wie beim Messen in Aufgabe 1, Schritt 2.',
 };
@@ -79,9 +91,17 @@ const LECKFREI = {
   a3b: [['die ⟪Effektstärke⟫ g = −0,18 ist vernachlässigbar', 'die ⟪Effektstärke⟫ g ist vernachlässigbar']],
   a4e: [[' (−0,600)', ''], [' (−0,668)', '']],
 };
+/* Bildsprache seit Aufgabe 2 neu (30.11.2026): Rückmeldung und Hilfe aus content.ts (Atlas-Wortlaut) nennen den Standardfehler „Rauschen“
+   und den Unterschied „Signal“. Im Lernpfad ist er das lila Stück aus Schritt 1. Nur der Wortlaut im Lernpfad; die Atlas-Seite behält ihre Texte. */
+const BILDSPRACHE = [
+  ['Im Bild ist er das „Rauschen“, mit dem der t-Test den Unterschied vergleicht.', 'Im Bild aus Schritt 1 ist der Standardfehler das lila Stück, mit dem du den Unterschied gemessen hast.'],
+  ['Er fragt, ob das Signal, der Unterschied, deutlich größer ist als das Rauschen, sein Standardfehler.', 'Er fragt, ob der Unterschied deutlich größer ist als sein Standardfehler, das lila Stück aus Schritt 1.'],
+];
+const bildsprache = t => (typeof t === 'string' ? BILDSPRACHE.reduce((s, [x, y]) => s.split(x).join(y), t) : t);
+D.HINTS.a2 = D.HINTS.a2.map(bildsprache);
 const leckfrei = (id, t) => (typeof t === 'string' ? (LECKFREI[id] || []).reduce((s, [x, y]) => s.split(x).join(y), t) : t);
 const fragen = k => D.QUESTIONS[k].map(q => {
-  const u = t => leckfrei(q.id, umschreiben(t, VERSATZ[k] ?? 1));
+  const u = t => leckfrei(q.id, bildsprache(umschreiben(t, VERSATZ[k] ?? 1)));
   const neu = { ...q, label: u(q.label), right: [u(q.right), RICHTIG_ZUSATZ[q.id]].filter(Boolean).join(' '), hint: [u(q.hint), ANFASSEN_HINWEIS[q.id]].filter(Boolean).join(' '), help: u(q.help) };
   if (q.options) neu.options = q.options.map(o => ({ ...o, label: leckfrei(q.id, o.label) }));
   if (q.wrongByOption) neu.wrongByOption = Object.fromEntries(Object.entries(q.wrongByOption).map(([o, t]) => [o, u(t)]));
@@ -158,24 +178,23 @@ const TASKS = [
 
   { id: 'a2', n: 2, titel: 'Mehr als Zufall?', pflicht: true, grund: 'g2',
     frage: 'Geht der Unterschied im Vertrauen in den Bundestag zwischen Menschen mit und ohne Abitur über den Zufall hinaus, und wie groß ist er?',
-    ziel: 'du hast selbst gesehen, wie stark ein Unterschied von Stichprobe zu Stichprobe wackelt (der ⟪Standardfehler⟫), daraus den t-Wert als Signal durch Rauschen gebaut, das ⟪Konfidenzintervall⟫ selbst gezogen und kannst mit einem ⟪t-Test⟫ sagen, ob der Unterschied über den Zufall hinausgeht (t, p, Konfidenzintervall) und wie groß er ist (Hedges\' g).',
+    ziel: 'du hast selbst gesehen, wie stark dein Unterschied von Umfrage zu Umfrage wackelt (der ⟪Standardfehler⟫), deinen Unterschied in Standardfehlern gemessen (der t-Wert), das ⟪Konfidenzintervall⟫ selbst um dein Ergebnis gelegt und kannst mit einem ⟪t-Test⟫ sagen, ob der Unterschied über den Zufall hinausgeht (t, p, Konfidenzintervall) und wie groß er ist (Hedges\' g).',
     info: 'Du rechnest den Vergleich aus <a href="#a1">Aufgabe 1</a> noch einmal, jetzt als Test: dieselbe Frage (<code>pt03</code>), dieselben Gruppen. Für den Test braucht R beide Gruppen in <b>einer</b> ⟪Variable⟫. Darum bildet die Vorlage sie mit <code>rec()</code> aus <code>educ</code> (kennst du aus Sitzung 5).',
     schritte: [
-      { id: 'a2-z', art: 'bild', titel: 'Zum Anfassen: Unterschied, Standardfehler und t-Wert', baustein: 'AnfassenSignal', haken: 'Alle Teile erledigt',
-        text: 'Bevor R den Test rechnet, baust du ihn mit den echten Zahlen aus Aufgabe 1 selbst; Mittelwerte und Bänder stehen schon im Bild. Wie in Sitzung 5 ziehst du viele kleine ⟪Stichproben⟫ und siehst, wie stark ihr Unterschied wackelt: Diese Streuung heißt ⟪Standardfehler⟫. Mit einem Regler siehst du, wie er von der Zahl der Befragten abhängt. Dann schätzt du den t-Wert und ziehst zum Schluss das ⟪Konfidenzintervall⟫ selbst. Die Aufgaben darin prüfst du mit <b>Prüfen</b>. Weil das Bild die Ergebnisse von Aufgabe 1 zeigt, öffnet es sich, sobald dort alle Fragen richtig sind.',
+      { id: 'a2-z', art: 'bild', titel: 'Zum Anfassen: Standardfehler, t-Wert und Konfidenzintervall', baustein: 'AnfassenSignal', haken: 'Alle Teile erledigt',
+        text: 'Bevor R den Test rechnet, baust du ihn mit den Zahlen aus Aufgabe 1 selbst, in drei Teilen. Du wiederholst die Umfrage in Gedanken und siehst, wie stark dein Unterschied dabei wackelt: Das ist der ⟪Standardfehler⟫. Dann misst du deinen Unterschied in Standardfehlern, das ist der ⟪t-Wert|t-test⟫. Zum Schluss legst du das ⟪Konfidenzintervall⟫ um dein Ergebnis. Weil die Teile die Ergebnisse von Aufgabe 1 zeigen, öffnen sie sich, sobald dort alle Fragen richtig sind.',
         mehr: [denk('Wie gehe ich vor?', { grund: 'k1b',
-          kurz: 'Ein ⟪t-Test⟫ legt den Unterschied der Mittelwerte (das Signal) neben den <b>⟪Standardfehler⟫</b> (das Rauschen): wie stark der Unterschied von Stichprobe zu Stichprobe wackeln würde. Hier baust du das mit den echten Anteilen, Mittelwerten und Standardabweichungen auf; der Regler zeigt gedachte Gruppen mit 10 bis 1.000 Befragten.',
+          kurz: 'Ein ⟪t-Test⟫ misst den Unterschied der Mittelwerte in <b>⟪Standardfehlern|standardfehler⟫</b>: So weit liegt das Ergebnis einer Umfrage typischerweise neben dem wahren Unterschied. Hier baust du das an einer gedachten Umfrage mit 100 Befragten je Gruppe auf. Ein Bild trägt alle drei Teile: die Achse für den Unterschied.',
           denken: [
-            'Zieh Stichproben wie in Sitzung 5, hier wie eine Umfrage mit nur 25 Befragten je Gruppe: Wie weit liegen ihre Unterschiede auseinander? Das Band darum ziehst du wie das Band um die Personen aus Sitzung 4.',
-            'Vergleich bei der ⟪Standardabweichung⟫ und beim Standardfehler, was gemessen wird: einzelne Befragte oder der Unterschied zwischen zwei Mittelwerten?',
-            'Schieb den Regler: Was passiert mit dem grauen Balken, dem Rauschen (einem Standardfehler), und was mit den Bändern oben?',
-            'Die gestrichelte 0 ist die Welt ohne Unterschied, die ⟪Nullhypothese⟫ aus Sitzung 5. Wie oft passt das Rauschen, der Standardfehler, in das Signal? Diese Zahl ist t.',
-            'Für das Intervall: Leg um dein Ergebnis zwei Standardfehler nach links und rechts.',
+            'Wiederhol die Umfrage wie das Stichprobenziehen in Sitzung 5: Oben zeigt der Pfeil den Unterschied der beiden Mittelwerte, unten wird er ein Punkt. Das Band um zwei von drei Punkten legst du wie das Band um die Personen aus Sitzung 4.',
+            'Vergleich bei der ⟪Standardabweichung⟫ und beim Standardfehler, was gemessen wird: einzelne Personen oder der Unterschied ganzer Umfragen?',
+            'Ein lila Stück ist ein Standardfehler, eine Seite deines Bands. Wie oft passt es in deinen orangen Balken? Diese Zahl ist t. Die gestrichelte 0 ist die Welt ohne Unterschied, die ⟪Nullhypothese⟫ aus Sitzung 5.',
+            'Für das Intervall: Wie weit reichte in Teil 2 der grüne Bereich, in dem ohne Unterschied etwa 95 von 100 Ergebnisse landen? So weit gehst du um dein Ergebnis zu jeder Seite.',
           ],
-          verwechslung: 'Standardabweichung und Standardfehler sind zwei verschiedene Breiten: Die eine beschreibt Personen, die andere Mittelwerte. Welche ändert sich, wenn du schiebst?' })] },
+          verwechslung: 'Die Standardabweichung beschreibt, wie weit einzelne Antworten auseinanderliegen. Der Standardfehler des Unterschieds beschreibt, wie stark dein Unterschied von Umfrage zu Umfrage wackelt. Er ist viel kleiner und wird mit mehr Befragten noch kleiner.' })] },
       { id: 'a2-1', art: 'code', titel: 'Der t-Test in einer Zeile', wk: ['a2_kurz', 'a2_alter_lp'], neu: true,
-        text: `In Schritt 1 hast du t selbst gebaut: Signal durch Rauschen, also Unterschied durch ⟪Standardfehler⟫. Jetzt rechnet R den ⟪t-Test⟫ für die echte Stichprobe, einen Test für den Unterschied zweier Mittelwerte. Damit R die beiden Gruppen testen kann, bildet die Vorlage mit <code>rec()</code> die Variable <code>abitur</code>. Hol sie mit <b>→ Journal</b> in dein Lernjournal und führe sie dort einmal aus, wie sie ist: Sie vergleicht das Alter. Zur Kontrolle: <code>${esc(D.A2_SHORT.age)}</code>. Mit Abitur sind die Befragten im Mittel jünger. Tausch dann <b>im Journal</b> die markierte Stelle <code>age</code> gegen <code>pt03</code> und führe den Block noch einmal aus. Lies die Zeile, die mit <code>t(</code> beginnt.`
-          + '<br>Ob das Alter selbst mit dem Vertrauen zusammenhängt, rechnet die Vorlage zum Alter: <code>pearson_cor()</code> gibt ⟪Pearsons r⟫ aus Sitzung 6 für Vertrauen und Alter, gewichtet. Führ sie aus und lies r und die Sterne. Was das für den Unterschied zwischen den Gruppen heißt, besprecht ihr im Plenum.',
+        text: `In Schritt 1 hast du t selbst gebaut: deinen Unterschied, gemessen in ⟪Standardfehlern|standardfehler⟫. Jetzt rechnet R den ⟪t-Test⟫ für die echte Stichprobe. Sie hat rund 1.700 Befragte je Gruppe. Darum wackelt der Unterschied weniger, und t wird viel größer als dein t aus Schritt 1. Die Vorlage bildet dafür mit <code>rec()</code> die Variable <code>abitur</code>. Hol sie mit <b>→ Journal</b> in dein Lernjournal und führe sie einmal aus, wie sie ist: Sie vergleicht das Alter. Zur Kontrolle: <code>${esc(D.A2_SHORT.age)}</code>. Mit Abitur sind die Befragten im Mittel jünger. Tausch dann im Journal die markierte Stelle <code>age</code> gegen <code>pt03</code> und führe den Block noch einmal aus. Lies die Zeile, die mit <code>t(</code> beginnt.`
+          + '<br>Ob das Alter selbst mit dem Vertrauen zusammenhängt, rechnet die zweite Vorlage mit <code>pearson_cor()</code>: ⟪Pearsons r⟫ für Vertrauen und Alter. Führ sie aus und lies r. Was das heißt, besprecht ihr im Plenum.',
         mehr: [
           denk('Was macht die Vorlage?', { grund: 'k1-vorlage',
             kurz: 'Die Vorlage macht zwei Dinge nacheinander. <code>rec()</code> ⟪rekodiert|rekodieren⟫ <code>educ</code> in die Variable <code>abitur</code> mit zwei Gruppen; sie ist hier die ⟪unabhängige Variable⟫. <code>t_test()</code> vergleicht dann die Mittelwerte der beiden Gruppen. Sie rechnet zuerst mit dem Alter, zur Kontrolle; erst danach tauschst du <code>age</code> gegen <code>pt03</code>.',
@@ -186,13 +205,13 @@ const TASKS = [
               'Lies die Zeile, die mit <code>t(</code> beginnt, von links nach rechts: ⟪Freiheitsgrade⟫ (df), t, p, g und N. Die Freiheitsgrade in Klammern sind, kurz gesagt, wie viele Abweichungen noch frei sind, wenn die Mittelwerte der beiden Gruppen feststehen, wie bei der verdeckten Person in Aufgabe 1, Teil 3; bei zwei Gruppen etwa die Zahl der Befragten minus 2. R rechnet immer erste minus zweite Gruppe: Was sagt dir dann das Vorzeichen von t?',
               'Die Vorlage zum Alter: Lies r wie in Sitzung 6 (Vorzeichen für die Richtung, Betrag für die Stärke) und die Sterne getrennt davon.',
             ],
-            bild: 'TFormula', bildtext: 'Dasselbe wie in Schritt 1 mit einem anderen Beispiel, den Arbeitsstunden von Männern und Frauen: Der t-Wert teilt den Unterschied der Mittelwerte durch seinen ⟪Standardfehler⟫, Signal durch Rauschen.',
+            bild: 'TFormula', bildtext: 'Dasselbe wie in Schritt 1 mit einem anderen Beispiel, den Arbeitsstunden von Männern und Frauen: Der t-Wert teilt den Unterschied der Mittelwerte durch seinen ⟪Standardfehler⟫; die Formel nennt die beiden auch Signal und Rauschen.',
             verwechslung: 'Die Zeile <code>t(…) = …</code> ist nur die Kurzfassung. Mittelwerte und Konfidenzintervall stehen dort nicht; die holt erst <code>summary()</code> in Schritt 3.' }),
-          warum('Was heißen t, p und g?', '<b>t</b> kennst du aus Schritt 1: wie oft das Rauschen, der Standardfehler, in das Signal passt. <b>p</b> kennst du aus Sitzung 5: wie oft ein mindestens so großer Unterschied vorkäme, wenn es in der ⟪Grundgesamtheit⟫ keinen gäbe, die ⟪Nullhypothese⟫ also stimmt. <b>g</b> (Hedges\' g) sagt, wie groß der Unterschied ist, gemessen in Standardabweichungen.', 'k1b'),
+          warum('Was heißen t, p und g?', '<b>t</b> kennst du aus Schritt 1: wie oft der Standardfehler, das lila Stück, in deinen Unterschied passt. <b>p</b> kennst du aus Sitzung 5: wie oft ein mindestens so großer Unterschied vorkäme, wenn es in der ⟪Grundgesamtheit⟫ keinen gäbe, die ⟪Nullhypothese⟫ also stimmt. <b>g</b> (Hedges\' g) sagt, wie groß der Unterschied ist, gemessen in Standardabweichungen.', 'k1b'),
         ] },
       { id: 'a2-2', art: 'code', titel: 'Unterschied, Intervall und Effektstärke', wk: ['a2_tabelle', 'a2_anova_lp'],
-        text: 'Für die Mittelwerte, den Unterschied mit ⟪Konfidenzintervall⟫ und die Effektstärke hängt Vorlage 2 <code>summary()</code> an. Sie ist schon fertig („wie in Vorlage 1“ meint die Vorlage zum t-Test aus Schritt 2). Hol sie mit <b>→ Journal</b> ins Lernjournal und führe sie dort aus. Lies die Ausgabe in dieser Reihenfolge: zuerst die Gruppen (dieselben Mittelwerte wie in Aufgabe 1), dann die Zeile „Equal variances not assumed“. ⟪Varianzen|varianz⟫ kennst du aus Aufgabe 1, Teil 4: das Durchschnittsquadrat der Abweichungen, ein weiteres Maß für die Streuung. Kurz gesagt: Diese Zeile setzt nicht voraus, dass beide Gruppen gleich stark streuen. Dort ist Mean Diff. dein Signal aus Schritt 1, SE Diff. das Rauschen, sein ⟪Standardfehler⟫. Zuletzt die Effektstärke.'
-          + '<br>Vorlage 3 rechnet denselben Vergleich mit <code>oneway_anova()</code>, der Varianzanalyse, dem Test für mehr als zwei Gruppen (mehr dazu in Übung 3), und hängt <code>tukey_test()</code> an, der danach Paar für Paar vergleicht. Bei zwei Gruppen kommt die ANOVA zum selben Schluss wie der t-Test: F ist etwa t zum Quadrat (12,4 × 12,4 ≈ 154), p ist ebenso klein, und Tukey hat nur ein Paar zu vergleichen.',
+        text: 'Vorlage 2 hängt <code>summary()</code> an und zeigt die ganze Tabelle. Hol sie mit <b>→ Journal</b> ins Lernjournal und führe sie dort aus. Lies zuerst die Gruppen: dieselben Mittelwerte wie in Aufgabe 1. Dann die Zeile „Equal variances not assumed“. Dort ist Mean Diff. dein Unterschied, der orange Balken aus Schritt 1, und SE Diff. sein ⟪Standardfehler⟫, das lila Stück. Mit rund 1.700 statt 100 Befragten je Gruppe ist es viel kürzer. Daneben stehen t, p und das ⟪Konfidenzintervall⟫. Zuletzt die Effektstärke.'
+          + '<br>Vorlage 3 rechnet denselben Vergleich als ⟪Varianzanalyse|anova⟫ mit <code>oneway_anova()</code> und vergleicht danach mit <code>tukey_test()</code> Paar für Paar. Beides ist für mehr als zwei Gruppen gedacht (mehr dazu in Übung 3). Führ sie aus. Bei zwei Gruppen kommt sie zum selben Schluss wie der t-Test.',
         mehr: [
           denk('Wie lese ich die Tabelle?', { grund: 'k1-tabelle',
             kurz: 'Mit <code>summary()</code> zeigt R statt einer Zeile die ganze Tabelle in drei Teilen: die Gruppen, den Test und die Effektstärke. Du liest sie in dieser Reihenfolge und beim Test nur die Zeile „Equal variances not assumed“. Das ist der <b>⟪Welch-Test⟫</b>, eine Form des t-Tests. „Variances“ sind ⟪Varianzen|varianz⟫, das Quadrat der Standardabweichung. Kurz gesagt: auch ein Maß dafür, wie stark die Antworten streuen.',
@@ -204,7 +223,7 @@ const TASKS = [
               '<b>Vorlage 3:</b> In der Zeile <code>F(1, …) = …</code> stehen F und p, darunter zählt Tukey die verglichenen Paare. Nimm t aus Schritt 2 mal sich selbst und vergleich mit F.',
             ],
             verwechslung: 'Ein Minus vor t und Mean Diff. ist kein Fehler. Es heißt nur: Die zweite Gruppe liegt höher. R schreibt Kommazahlen mit Punkt: <code>-0.123</code> heißt −0,123.' }),
-          warum('Warum die Welch-Zeile?', 'Beide Zeilen testen dasselbe; sie rechnen nur den ⟪Standardfehler⟫ verschieden aus. Welch nimmt jede Gruppe mit ihrer eigenen ⟪Streuung⟫. Er braucht keine gleich starke Streuung in beiden Gruppen, also keine ⟪Varianzhomogenität⟫. Das Rauschen in Schritt 1 ist schon so gerechnet: jede Gruppe mit ihrer eigenen Streuung.', 'k2c'),
+          warum('Warum die Welch-Zeile?', 'Beide Zeilen testen dasselbe; sie rechnen nur den ⟪Standardfehler⟫ verschieden aus. Welch nimmt jede Gruppe mit ihrer eigenen ⟪Streuung⟫. Er braucht keine gleich starke Streuung in beiden Gruppen, also keine ⟪Varianzhomogenität⟫. Der Standardfehler des Unterschieds in Schritt 1 ist schon so gerechnet: jede Gruppe mit ihrer eigenen Streuung.', 'k2c'),
         ] },
       { id: 'a2-3', art: 'fragen', titel: 'Ergebnis festhalten', fragen: fragen('a2'),
         text: 'Die Fragen gehen die Ausgabe in der Reihenfolge eines Berichts durch: Wie stark schwankt der Unterschied (Standardfehler), geht er über den Zufall hinaus, wo liegt er plausibel, wie groß ist er? Sind alle richtig, öffnen sich im Reiter Übungsaufgaben <a href="#u1">Übung 1</a> (ein Satz wie in einem Bericht) und <a href="#u6">Übung 6</a> (wann die 0 ins Intervall fällt, mit der echten Stichprobe).',
@@ -212,8 +231,8 @@ const TASKS = [
           denk('Wo lese ich das ab?', { grund: 'k1-ergebnis',
             kurz: 'Die Fragen gehen die Ausgabe aus Schritt 3 in der Reihenfolge eines Berichts durch. Jede Antwort hat einen festen Ort in der Tabelle. Bei den Fragen zur Deutung hilft dir, was t, p, das Konfidenzintervall und g jeweils messen.',
             denken: [
-              '<b>Standardfehler:</b> Spalte SE Diff. in der Zeile „Equal variances not assumed“. Frag dich, was er misst: die Streuung der einzelnen Befragten oder die Schwankung des Unterschieds von Stichprobe zu Stichprobe? SE Diff. ist das Rauschen aus Schritt 1, der graue Balken.',
-              '<b>t und p:</b> Frag dich, was t durch was teilt und unter welcher Annahme p gerechnet wird: Denk an die gestrichelte 0 in Schritt 1. Beides steht in Verstehen bei „Der t-Wert“ und „p-Wert und Konfidenzintervall“.',
+              '<b>Standardfehler:</b> Spalte SE Diff. in der Zeile „Equal variances not assumed“. Frag dich, was er misst: die Streuung der einzelnen Befragten oder die Schwankung des Unterschieds von Stichprobe zu Stichprobe? SE Diff. ist das Wackeln des Unterschieds, das lila Stück aus Schritt 1.',
+              '<b>t und p:</b> Frag dich, was t durch was teilt und unter welcher Annahme p gerechnet wird: Denk an die Welt ohne Unterschied in Schritt 1, Teil 2. Beides steht in Verstehen bei „Der t-Wert“ und „p-Wert und Konfidenzintervall“.',
               '<b>Konfidenzintervall:</b> Frag dich, wofür das Intervall einen Bereich angibt, und ob die 0 darin liegt.',
               '<b>Hedges\' g:</b> unter „Effect Sizes“. Es misst deinen Pfeil nicht in Standardfehlern wie t, sondern in Standardabweichungen, dem halben Band aus Aufgabe 1. Lass ein Vorzeichen weg und vergleich den Betrag mit 0,2, 0,5 und 0,8.',
             ],
@@ -223,7 +242,7 @@ const TASKS = [
         ] },
     ],
     probier: { idee: 'Gilt der Unterschied auch beim Vertrauen in die Polizei (pt14)?', code: T.frei_a2.code },
-    plenum: 'In Aufgabe 1 überlappten die beiden Gruppen stark. Wie passt das zu eurem Testergebnis? Denkt an die Bänder um die Befragten und an das Rauschen, den Standardfehler als grauen Balken, aus Schritt 1: Was beschreibt was? Ist der Unterschied, den ihr gefunden habt, auf einer Skala von 1 bis 7 politisch bedeutsam? Und erklärt das Abitur den Unterschied, oder könnte eine ⟪Drittvariable⟫ dahinterstecken (etwa das Alter: Schaut auf Schritt 2, die Ausgabe vor dem Tausch und die Vorlage zum Alter)?',
+    plenum: 'In Aufgabe 1 überlappten die beiden Gruppen stark. Wie passt das zu eurem Testergebnis? Denkt an die Standardabweichung der Antworten (Aufgabe 1) und den Standardfehler deines Unterschieds (Schritt 1): Was beschreibt was? Ist der Unterschied, den ihr gefunden habt, auf einer Skala von 1 bis 7 politisch bedeutsam? Und erklärt das Abitur den Unterschied, oder könnte eine ⟪Drittvariable⟫ dahinterstecken (etwa das Alter: Schaut auf Schritt 2, die Ausgabe vor dem Tausch und die Vorlage zum Alter)?',
     ohneGrafik: 'Alle Antworten stehen in der Textausgabe von <code>summary()</code>; diese Aufgabe braucht keine Grafik.' },
 
   { id: 'u1', n: 6, uebung: true, titel: 'Das Ergebnis in einem Satz berichten', grund: 'gu1',
@@ -254,18 +273,18 @@ const TASKS = [
           denken: [
             '„Größer“ meint den Unterschied der Mittelwerte in Punkten der Skala von 0 bis 10, die Spalte Mean Diff.',
             'Überleg, was das Abitur mit der Lebenszufriedenheit zu tun haben könnte, und ob das in jungen Jahren anders sein könnte als über alle Altersgruppen hinweg.',
-            'Bedenk: Bei den unter 30-Jährigen gehen viel weniger Befragte ein. Das macht die Rechnung unsicherer: Der ⟪Standardfehler⟫ wird größer, wie das Rauschen, der graue Balken, bei wenigen Befragten in Aufgabe 2, Schritt 1. Es sagt aber noch nichts darüber, wie groß der Unterschied ist.',
+            'Bedenk: Bei den unter 30-Jährigen gehen viel weniger Befragte ein. Das macht die Rechnung unsicherer: Der ⟪Standardfehler⟫ wird größer: Er ist die Standardabweichung geteilt durch die Wurzel aus der Zahl der Befragten, wie im Lehrbuch-Kasten von Aufgabe 2, Schritt 1, Teil 1. Es sagt aber noch nichts darüber, wie groß der Unterschied ist.',
             'Wähl eine Antwort. Sind in Schritt 5 alle Fragen richtig, steht deine Festlegung neben dem Ergebnis.',
           ],
           verwechslung: '„Signifikant“, „groß“ und „größer als bei anderen“ sind drei verschiedene Aussagen: p sagt das Erste, die Effektstärke das Zweite, der Vergleich zweier Rechnungen das Dritte.' })] },
       { id: 'a3-z', art: 'bild', titel: 'Zum Anfassen: signifikant oder groß?', baustein: 'AnfassenGroesse', haken: 'Alle Teile erledigt',
-        text: 'Bevor du die Lebenszufriedenheit testest, trennst du an einem Beispiel zwei Fragen: Geht ein Unterschied über den Zufall hinaus, und wie groß ist er? Mit zwei Reglern stellst du die ⟪Effektstärke|effektgroesse⟫ und die Zahl der Befragten ein. Oben misst du den Unterschied an der Streuung der Befragten wie mit den Bändern in Aufgabe 1, unten am Rauschen, dem ⟪Standardfehler⟫, wie in Aufgabe 2. Jede Lage prüfst du mit <b>Prüfen</b>.',
+        text: 'Bevor du die Lebenszufriedenheit testest, trennst du an einem Beispiel zwei Fragen: Geht ein Unterschied über den Zufall hinaus, und wie groß ist er? Mit zwei Reglern stellst du die ⟪Effektstärke|effektgroesse⟫ und die Zahl der Befragten ein. Oben misst du den Unterschied an der Streuung der Befragten wie mit den Bändern in Aufgabe 1, unten am ⟪Standardfehler⟫, den lila Stücken, wie in Aufgabe 2. Jede Lage prüfst du mit <b>Prüfen</b>.',
         mehr: [denk('Wie gehe ich vor?', { grund: 'k2a',
-          kurz: 'Ein Unterschied lässt sich an zwei Maßstäben messen. Die <b>⟪Effektstärke|effektgroesse⟫</b> d misst ihn in Standardabweichungen, an der Streuung der Befragten. t misst ihn in ⟪Standardfehlern|standardfehler⟫, am Rauschen. Du stellst beides ein und suchst Lagen, in denen die zwei Maßstäbe Verschiedenes sagen.',
+          kurz: 'Ein Unterschied lässt sich an zwei Maßstäben messen. Die <b>⟪Effektstärke|effektgroesse⟫</b> d misst ihn in Standardabweichungen, an der Streuung der Befragten. t misst ihn in ⟪Standardfehlern|standardfehler⟫, den lila Stücken. Du stellst beides ein und suchst Lagen, in denen die zwei Maßstäbe Verschiedenes sagen.',
           denken: [
             'Schieb jeden Regler einmal allein: Was bewegt sich im oberen Bild, was im unteren?',
             'Lies d an der ⟪Faustregel nach Cohen|faustregel-cohen⟫ mit den Grenzen 0,2, 0,5 und 0,8. Lies p an der Grenze 0,05.',
-            'Frag dich bei jeder Lage: Was macht das Rauschen, den Standardfehler, breit oder schmal?',
+            'Frag dich bei jeder Lage: Was macht den Standardfehler, das lila Stück, breit oder schmal?',
           ],
           verwechslung: 'Das Beispiel nennt d, deine Ausgabe Hedges\' g. Beide messen den Unterschied in Standardabweichungen; g korrigiert bei kleinen Gruppen etwas nach unten.' })] },
       { id: 'a3-1', art: 'code', titel: 'Alle Befragten', wk: ['a3_alle'],
@@ -282,7 +301,7 @@ const TASKS = [
         text: 'Die Vorlage hat eine Zeile mehr: <code>filter(age &lt; 30)</code>. Führe sie im Journal aus und vergleiche die beiden Zeilen „Equal variances assumed“ und „not assumed“: Wo ist das Intervall breiter?',
         mehr: [
           denk('Zwei Zeilen, zwei Intervalle?', { grund: 'k2c',
-            kurz: '<code>filter(age &lt; 30)</code> behält nur die unter 30-Jährigen, bevor gerechnet wird. Danach vergleichst du die zwei Zeilen des Tests: „Equal variances assumed“ (<b>Student</b>) nimmt eine gemeinsame Streuung für beide Gruppen an, „not assumed“ (<b>Welch</b>) nimmt jede Gruppe mit ihrer eigenen Streuung und Größe. Das ist die Rechnung, die du in Aufgabe 2 als Rauschen gesehen hast, als ⟪Standardfehler⟫ des Unterschieds.',
+            kurz: '<code>filter(age &lt; 30)</code> behält nur die unter 30-Jährigen, bevor gerechnet wird. Danach vergleichst du die zwei Zeilen des Tests: „Equal variances assumed“ (<b>Student</b>) nimmt eine gemeinsame Streuung für beide Gruppen an, „not assumed“ (<b>Welch</b>) nimmt jede Gruppe mit ihrer eigenen Streuung und Größe. Das ist die Rechnung, die du in Aufgabe 2 als lila Stück gesehen hast, als ⟪Standardfehler⟫ des Unterschieds.',
             denken: [
               'Lies in beiden Zeilen SE Diff. und das 95-%-⟪Konfidenzintervall⟫ (Lower bis Upper): Wo ist das Intervall breiter?',
               'Schau dann oben in die Gruppentabelle: Wie viele Befragte (N) hat jede Gruppe, und wie stark streut sie (⟪Standardabweichung⟫, Std. Deviation)?',
@@ -368,7 +387,7 @@ const TASKS = [
             '<b>Am weitesten links:</b> „Weighted Descriptive Statistics“, Spalte Mean. Denk an die Richtung der Skala: 1 = links.',
             '<b>F:</b> „Weighted ANOVA Results“, Zeile „Between Groups“, Spalte F. <b>η²:</b> unter „Effect Sizes“, Spalte Eta Squared; frag dich, wovon es ein Anteil ist.',
             '<b>Signifikante Paare:</b> In der Tukey-Tabelle aus Schritt 4 die Zeilen mit p-value unter .05 zählen.',
-            '<b>Das Paar, das offen bleibt:</b> Schau auf N dieser Gruppe in der Gruppentabelle und auf Std. Error in ihrer Tukey-Zeile. Was hängt am Standardfehler, und wie breit wird dadurch das Intervall? Denk an den Regler in Aufgabe 2: Wie lang war das Rauschen, der graue Balken, bei wenigen Befragten?',
+            '<b>Das Paar, das offen bleibt:</b> Schau auf N dieser Gruppe in der Gruppentabelle und auf Std. Error in ihrer Tukey-Zeile. Was hängt am Standardfehler, und wie breit wird dadurch das Intervall? Denk an den Lehrbuch-Kasten in Aufgabe 2, Schritt 1, Teil 1: Der Standardfehler ist die Standardabweichung geteilt durch die Wurzel aus der Zahl der Befragten. Wie lang wird er bei wenigen Befragten?',
           ],
           verwechslung: 'R schreibt Kommazahlen mit Punkt: <code>12.345</code> heißt 12,345.' })] },
     ],
@@ -441,12 +460,12 @@ const TASKS = [
     ziel: 'du weißt, wie die Zahl der Befragten über das Konfidenzintervall entscheidet und warum „nicht signifikant“ nicht „kein Unterschied“ heißt.',
     schritte: [
       { id: 'u6-z', art: 'bild', titel: 'Zum Anfassen: Wann fällt die 0 hinein?', baustein: 'AnfassenNull', haken: 'Alle Teile erledigt',
-        text: 'In <a href="#a2">Aufgabe 2</a> hast du das Intervall bei 100 Befragten je Gruppe gezogen. Hier schätzt du zuerst, ab wie vielen Befragten ein Unterschied wie dieser kaum noch Zufall wäre, und suchst dann am Regler die kleinste Gruppengröße, bei der die 0 noch draußen liegt. Zum Schluss steht die echte Stichprobe im Bild. Weil sie Antworten aus Aufgabe 2 zeigt, öffnet sich die Übung, sobald dort in <a href="#a2-3">Schritt 4</a> alle Fragen richtig sind.',
+        text: 'In <a href="#a2">Aufgabe 2</a> hast du das Intervall bei 100 Befragten je Gruppe gelegt. Hier schätzt du zuerst, ab wie vielen Befragten ein Unterschied wie dieser kaum noch Zufall wäre, und suchst dann am Regler die kleinste Gruppengröße, bei der die 0 noch draußen liegt. Zum Schluss steht die echte Stichprobe im Bild. Weil sie Antworten aus Aufgabe 2 zeigt, öffnet sich die Übung, sobald dort in <a href="#a2-3">Schritt 4</a> alle Fragen richtig sind.',
         mehr: [denk('Wie gehe ich vor?', { grund: 'ku6-null',
-          kurz: 'Das 95-%-⟪Konfidenzintervall⟫ reicht etwa zwei ⟪Standardfehler|standardfehler⟫ nach links und rechts vom Unterschied. Liegt die 0 darin, ist der Unterschied nicht ⟪signifikant|signifikanzniveau⟫.',
+          kurz: 'Das 95-%-⟪Konfidenzintervall⟫ reicht einige ⟪Standardfehler|standardfehler⟫ nach links und rechts vom Unterschied (wie viele, zeigt Aufgabe 2, Schritt 1, Teil 3). Liegt die 0 darin, ist der Unterschied nicht ⟪signifikant|signifikanzniveau⟫.',
           denken: [
             'Leg dich zuerst fest: Ab wie vielen Befragten je Gruppe wäre so ein Unterschied kaum noch Zufall?',
-            'Schieb den Regler nach links: Was passiert mit dem Rauschen, dem Standardfehler, und mit dem Intervall?',
+            'Schieb den Regler nach links: Was passiert mit dem Standardfehler, dem lila Stück, und mit dem Intervall?',
             'Achte auf das linke Ende des Intervalls: Ab wann liegt es links der 0?',
           ],
           verwechslung: 'Liegt die 0 im Intervall, heißt das nicht „kein Unterschied“. Es heißt: Mit so wenigen Befragten lässt es sich nicht entscheiden.' })] },

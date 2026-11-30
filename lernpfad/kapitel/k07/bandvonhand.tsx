@@ -53,9 +53,9 @@ const summen = (werte: number[]) => {
 };
 const raster = (v: number, min: number, max: number, schritt: number) => klemmen(Math.round(v / schritt) * schritt, min, max);
 
-/* ---------- Regler mit Feinknöpfen − und + (wie K06; Baukasten bleibt in diesem Bau unverändert) ---------- */
+/* ---------- Regler mit Feinknöpfen − und + (wie K06; Baukasten bleibt in diesem Bau unverändert; auch Aufgabe 2 in signal.tsx) ---------- */
 
-function FeinRegler({ label, wert, min, max, schritt, setWert, anzeige, wertText, gesperrt }: {
+export function FeinRegler({ label, wert, min, max, schritt, setWert, anzeige, wertText, gesperrt }: {
   label: string; wert: number; min: number; max: number; schritt: number; setWert: (v: number) => void;
   anzeige: (v: number) => string; wertText: (v: number) => string; gesperrt: boolean;
 }) {
@@ -73,18 +73,23 @@ function FeinRegler({ label, wert, min, max, schritt, setWert, anzeige, wertText
   </div>;
 }
 
-/* ---------- „So steht es im Lehrbuch“ (wie der Kasten in K06) ---------- */
+/* ---------- „So steht es im Lehrbuch“ (wie der Kasten in K06; auch Aufgabe 2 in signal.tsx) ---------- */
 
-function Lehrbuch({ titel = 'So steht es im Lehrbuch', text, formel, legende }: { titel?: string; text: string; formel: ReactNode; legende: [ReactNode, ReactNode][] }) {
-  return <div className="k7-lehrbuch">
-    <p className="k7-lb-titel">{titel}</p>
+/** `children`: was nach der Legende steht (Zahlen, eine zweite Formel), etwa in Aufgabe 2. `zu`: zugeklappt als `<details>`, der Titel ist
+ *  die Zusammenfassung (Aufgabe 2, Konzept A, 30.11.2026). */
+export function Lehrbuch({ titel = 'So steht es im Lehrbuch', text, formel, legende, children, zu = false }: { titel?: string; text: string; formel: ReactNode; legende: [ReactNode, ReactNode][]; children?: ReactNode; zu?: boolean }) {
+  const inhalt = <>
     <div className="k7-lb-formel" role="img" aria-label={text}>{formel}</div>
     <ul className="k7-lb-legende">{legende.map(([z, t], i) => <li key={i}><b className="k7-lb-zeichen">{z}</b>{': '}{t}</li>)}</ul>
-  </div>;
+    {children}
+  </>;
+  return zu
+    ? <details className="k7-lehrbuch k7-lehrbuch-zu"><summary className="k7-lb-titel">{titel}</summary>{inhalt}</details>
+    : <div className="k7-lehrbuch"><p className="k7-lb-titel">{titel}</p>{inhalt}</div>;
 }
-const LbBruch = ({ oben, unten }: { oben: ReactNode; unten: ReactNode }) =>
+export const LbBruch = ({ oben, unten }: { oben: ReactNode; unten: ReactNode }) =>
   <span className="k7-lb-bruch"><span className="k7-lb-z">{oben}</span><span className="k7-lb-n">{unten}</span></span>;
-const Gl = ({ z = '=' }: { z?: string }) => <span className="k7-lb-gleich">{z}</span>;
+export const Gl = ({ z = '=' }: { z?: string }) => <span className="k7-lb-gleich">{z}</span>;
 const Sigma = () => <span className="k7-lb-sigma k7-lb-lila">Σ</span>;
 const XI = <>(x<sub>i</sub> − x̄)</>;
 const QUADRATE = <><Sigma /> {XI}<sup>2</sup></>;
@@ -478,7 +483,7 @@ function ZahlHinterT() {
           <tbody>
             {BV.quantile.map((z, i) => <tr key={z.df}>
               <td>{whole(z.df)}</td>
-              <td className="k7-bv-links">{['Gruppe A und B', '100 je Gruppe (Aufgabe 2, Teil 4)', 'die echte Stichprobe (Aufgabe 2, Schritt 2)'][i]}</td>
+              <td className="k7-bv-links">{['Gruppe A und B', '100 je Gruppe (Aufgabe 2, Teil 3)', 'die echte Stichprobe (Aufgabe 2, Schritt 2)'][i]}</td>
               <td>{de(z.q, 2)}</td>
             </tr>)}
           </tbody>

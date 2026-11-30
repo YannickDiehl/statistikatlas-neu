@@ -1,19 +1,20 @@
 /* Kapitel 7, „Zum Anfassen“ (bausteine.tsx): nur die Zeichen dieses Kapitels. Rahmen, Knöpfe, Regler, Marken, Achsen und die
    Farben der zwei Gruppen kommen aus dem Baukasten (lernpfad/react/anfassen/anfassen.css).
-   Überlappung gelb schraffiert, Signal orange, Rauschen grau, Konfidenzintervall grün, Glockenkurven in den Gruppenfarben, Pfeil zum Messen dunkel. */
+   Überlappung gelb schraffiert, Unterschied orange, ein Standardfehler als lila Stück (seit 30.11.2026, vorher „Rauschen“ grau),
+   Streuung innerhalb grau (F-Labor), Konfidenzintervall grün, Glockenkurven in den Gruppenfarben, Pfeil zum Messen dunkel. */
 .af-svg .af-ueberlapp{stroke:#7a5c0c;stroke-width:1.5}
 .af-legende .af-legende-schraffur{fill:#FFE7A3;stroke:#7a5c0c;stroke-width:1.5}
 .af-schraffur-grund{fill:#FFF6DA}
 .af-schraffur{stroke:#E0B94A;stroke-width:3}
-.af-svg .af-signal{fill:#FFD2BC;stroke:#8a4a2c;stroke-width:1.5}
-.af-svg .af-wackeln{stroke:#8a4a2c;stroke-width:2}
+.af-svg .af-signal{fill:#F2B36B;stroke:#c0661b;stroke-width:1.5}
+.af-svg .k7-se-stueck{fill:#F1EFFC;stroke:#5b4fb0;stroke-width:1.5}
+.af-svg .k7-se-stueck.alt{fill:#DCD7F7}
 .af-svg .af-rauschen{fill:#EEF0F2;stroke:#5F6A74;stroke-width:1.2}
 .af-svg .af-rauschen.alt{fill:#cfd5da}
 .af-svg .af-ki{stroke:#1f7a70;stroke-width:3}
 /* Konfidenzintervall mit der 0 darin: gestrichelt und grau (nicht nur an der Farbe erkennbar); abgeschnittene Enden als Spitze */
 .af-svg .af-ki.k7-null-drin{stroke:#7d8a96;stroke-dasharray:6 4}
 .af-svg .k7-ki-spitze{fill:#1f7a70}
-/* Stichproben ziehen: Punkte-Achse und Band kommen aus dem Baukasten (PunkteAchse.tsx, Band.tsx: af-zug, af-dein-band …) */
 /* Klassische Darstellung: beide Gruppen zusammen grau, Teilgruppen als Glocken (b gestrichelt, damit es nicht nur an der Farbe hängt) */
 .af-svg .af-gesamt{fill:#E7E9EC;stroke:#9aa4ad;stroke-width:1.5}
 .af-svg .af-glocke.a{fill:#86B9DE;fill-opacity:.35;stroke:#2C6CA8;stroke-width:2.2}
@@ -53,8 +54,8 @@
 .af .k7-luecke.leer{color:var(--mute);border:1.5px dashed var(--line)}
 
 @media (forced-colors:active){
-  .af-svg .af-wackeln{stroke:CanvasText}
-  .af-svg .af-rauschen{fill:Canvas;stroke:CanvasText}
+  .af-svg .k7-se-stueck,.af-svg .af-rauschen{fill:Canvas;stroke:CanvasText}
+  .af-svg .k7-se-stueck.alt{fill:GrayText;stroke:CanvasText}
   .af-svg .af-rauschen.alt{fill:GrayText;stroke:CanvasText}
   .af-schraffur-grund{fill:Canvas}
   .af-schraffur{stroke:GrayText}
@@ -172,4 +173,76 @@
   .af .k7-bv-personen .knopf[aria-pressed=true]{border-color:Highlight;outline:2px solid Highlight}
   .af .k7-lehrbuch{border-color:CanvasText}
   .k7-lb-blau,.k7-lb-lila{color:CanvasText}
+}
+
+/* Aufgabe 2, Schritt 1 (signal.tsx, Konzept A „Ein Pfeil wird ein Punkt“, 30.11.2026, Prototyp k07-a2-konzept-a.html): Kasten „Deine Frage“,
+   Schild, Zahlenzeile, Knöpfe zum Wiederholen. Bilder: Mini-Skala mit zwei Mittelwerten (rot) und dem Pfeil (orange), die Achse für den
+   Unterschied mit Punkten (blau, blass, wenn sie in Teil 2 und 3 nur Kulisse sind), dem gelben Band, grau gestrichelt zwei einzelne Personen,
+   orangem Balken und lila Stücken; die t-Verteilung (Kurve dunkel, grüner Bereich, Ränder grau schraffiert, p-Fläche dunkel, −0,66 orange
+   gestrichelt, Achse in Standardfehlern lila), das Konfidenzintervall grün. „Für deine Frage“ orange, Lehrbuch-Kasten zugeklappt.
+   Orange als Text dunkler (Kontrast). Rutschen und Einblenden ohne Bewegung bei prefers-reduced-motion. */
+.k7-frage{background:var(--side);border-radius:14px;padding:12px 14px;margin:10px 0 8px;max-width:720px}
+.k7-frage .k7-frage-titel{margin:0 0 6px;font:800 17px/1.3 var(--sans);color:var(--ink)}
+.k7-frage p{margin:0 0 8px;max-width:66ch}
+.k7-frage p:last-child{margin:0}
+.k7-frage .k7-frage-gross{font-size:17px;color:var(--ink)}
+.k7-hin{margin:8px 0 4px;max-width:66ch}
+.af .k7-schild{display:inline-block;background:var(--side);border:1.5px solid var(--line2);border-radius:14px;padding:2px 12px;font-size:13.5px;font-weight:700;color:var(--ink);margin:10px 0 0;max-width:100%}
+.af .k7-zahlenzeile{margin:6px 0 0;font-variant-numeric:tabular-nums;font-size:14.5px;color:var(--ink);max-width:68ch}
+.af .k7-ziehknoepfe{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 0}
+.af .k7-ziehknoepfe .knopf{min-height:44px;min-width:44px}
+.af .k7-ziehknoepfe .knopf:disabled{opacity:.45;cursor:default}
+.af .k7-absatz-block{display:block;margin:0 0 6px}
+.af .k7-absatz-block:last-child{margin:0}
+.af .k7-tabbox{max-height:260px;overflow:auto}
+.af .k7-fuerdich{background:#FDF1E6;border-left:4px solid #c0661b;padding:8px 12px;border-radius:8px;margin:12px 0 0;max-width:66ch}
+.af .k7-fuerdich .k7-fuerdich-titel{margin:0 0 4px;font:800 15px/1.3 var(--sans);color:#a8541a}
+.af .k7-fuerdich p{margin:0}
+.af .k7-lehrbuch p{margin:6px 0 0;font-size:14px}
+.af .k7-lehrbuch-zu{padding:4px 14px 8px}
+.af .k7-lehrbuch-zu summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:6px;margin:0;color:var(--blaud)}
+.af .k7-lehrbuch-zu summary::-webkit-details-marker{display:none}
+.af .k7-lehrbuch-zu summary::before{content:'▶';font-size:.8em}
+.af .k7-lehrbuch-zu[open] summary::before{content:'▼'}
+.af .k7-lb-zahlen{font-variant-numeric:tabular-nums}
+.k7-lb-orange{color:#a8541a}
+.k7-lb-gruen{color:#2f7a4f}
+.af-svg .k7-w-band{fill:#FFF6DA;stroke:#c99a1c;stroke-width:2}
+.af-svg .k7-w-punkt{fill:#86B9DE;stroke:#2C6CA8;stroke-width:1}
+.af-svg .k7-w-punkt.blass{fill:#cfe3f2;stroke:#6f9cc4}
+.af-svg .k7-w-punkt.neu{stroke:#1E2D3C;stroke-width:2.5}
+.af-svg .k7-w-wahr{stroke:#a0452f;stroke-width:3}
+.af-svg .k7-w-strich{stroke:#1E2D3C;stroke-width:1}
+.af-svg .k7-pfeil{stroke:#c0661b;stroke-width:4}
+.af-svg .k7-pfeilkopf{fill:#c0661b}
+.af-svg .k7-personen{stroke:#5F6A74;stroke-width:2;stroke-dasharray:6 4;fill:none}
+.af-svg .k7-m-erg{stroke:#c0661b;stroke-width:3}
+.af-svg .af-text.k7-m-erg-t{fill:#a8541a}
+.af-svg .k7-m-stueck-t{font-family:var(--sans);font-size:11.5px;font-weight:800;fill:#1E2D3C}
+.af-svg .k7-t-mitte{fill:#d7efdf;stroke:none}
+.af-svg .k7-t-rand{stroke:#6b7480;stroke-width:1}
+.af-svg .k7-t-rand-grund{fill:#e4e7eb}
+.af-svg .k7-t-rand-linie{stroke:#6b7480;stroke-width:2}
+.af-svg .k7-t-p{fill:#1E2D3C;stroke:#1E2D3C;stroke-width:1}
+.af-svg .k7-t-kurve{fill:none;stroke:#1E2D3C;stroke-width:2}
+.af-svg .k7-t-grenze{stroke:#2f7a4f;stroke-width:1.5;stroke-dasharray:3 3}
+.af-svg .k7-spiegel{stroke:#c0661b;stroke-width:2;stroke-dasharray:5 3}
+.af-svg .k7-lila-achse{stroke:#5b4fb0;stroke-width:1}
+.af-svg .af-text.k7-lila-t{fill:#5b4fb0;font-weight:700}
+.af-svg .k7-m-ki{stroke:#2f7a4f;stroke-width:4}
+.af-svg .k7-wolke{transition:transform .9s ease-in-out}
+.af-svg .k7-einblenden{animation:k7-ein .6s .8s both}
+@keyframes k7-ein{from{opacity:0}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){.af-svg .k7-wolke{transition:none}.af-svg .k7-einblenden{animation:none}}
+@media (forced-colors:active){
+  .af .k7-fuerdich{border-left-color:CanvasText}
+  .af-svg .k7-w-band,.af-svg .k7-t-mitte{fill:Canvas;stroke:CanvasText}
+  .af-svg .k7-w-punkt,.af-svg .k7-w-punkt.blass{fill:Canvas;stroke:CanvasText}
+  .af-svg .k7-w-punkt.neu{fill:Highlight}
+  .af-svg .k7-w-wahr,.af-svg .k7-w-strich,.af-svg .k7-m-erg,.af-svg .k7-pfeil,.af-svg .k7-personen,.af-svg .k7-t-kurve,.af-svg .k7-t-grenze,.af-svg .k7-spiegel,.af-svg .k7-lila-achse,.af-svg .k7-t-rand-linie{stroke:CanvasText}
+  .af-svg .k7-pfeilkopf,.af-svg .k7-t-p{fill:CanvasText}
+  .af-svg .k7-t-rand-grund{fill:Canvas}
+  .af-svg .k7-m-ki{stroke:Highlight}
+  .af-svg .k7-m-stueck-t,.af-svg .af-text.k7-m-erg-t,.af-svg .af-text.k7-lila-t{fill:CanvasText}
+  .k7-lb-orange,.k7-lb-gruen{color:CanvasText}
 }

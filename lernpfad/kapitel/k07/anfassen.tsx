@@ -4,8 +4,8 @@
 //    und öffnet sich erst, wenn diese Fragen richtig sind (useAufdecken(QUESTIONS.a2)).
 //  - Übung 2 (a3), Schritt 2 „Signifikant oder groß?“: konstruiertes Beispiel (SD 2 in beiden Gruppen) mit zwei Reglern, Effektstärke d und
 //    Befragte je Gruppe. Oben die Befragten als breite Kurven mit dem Pfeil (Maßstab Standardabweichung, wie die Bänder in Aufgabe 1);
-//    unten Signal und Rauschen (Maßstab Standardfehler, wie in Aufgabe 2) mit der
-//    Grenze für p < 0,05. Keine Zahl von ls01.
+//    unten der Unterschied in Standardfehlern (lila Stücke, Maßstab Standardfehler, wie in Aufgabe 2; bis 30.11.2026 „Signal und Rauschen“)
+//    mit der Grenze für p < 0,05. Keine Zahl von ls01.
 //  - Übung 3 (a4), Schritt 2 „Zwischen gegen innerhalb“: das F-Labor aus Verstehen (drei konstruierte Gruppen zu je sechs) als Aufgabe.
 //    F wird wie t als Verhältnis gezeichnet: Die Streuung innerhalb liegt so oft hintereinander, bis sie die Streuung zwischen erreicht.
 //    Keine Zahl von pa01; η² erst, wenn die Frage a4c richtig ist (deren Antwort ist die Deutung „Anteil“).
@@ -33,12 +33,13 @@ function Pfeil({ x1, x2, y, klasse = 'af-pfeil', spitze = 'af-pfeilspitze', beid
   </g>;
 }
 
-/** Stapel wie das Rauschen in Aufgabe 2: `stueck` so oft hintereinander, bis `ziel` erreicht ist (mindestens einmal), abgeschnitten bei `bis`. */
-function Stapel({ x, ziel, stueck, bis, y, h }: { x: (v: number) => number; ziel: number; stueck: number; bis: number; y: number; h: number }) {
+/** Stapel wie die lila Stücke in Aufgabe 2: `stueck` so oft hintereinander, bis `ziel` erreicht ist (mindestens einmal), abgeschnitten bei `bis`.
+ *  `klasse`: lila Standardfehler (Übung 2) oder grau die Streuung innerhalb (F-Labor in Übung 3). */
+function Stapel({ x, ziel, stueck, bis, y, h, klasse = 'k7-se-stueck' }: { x: (v: number) => number; ziel: number; stueck: number; bis: number; y: number; h: number; klasse?: string }) {
   const anzahl = stueck > 0 ? Math.max(1, Math.ceil(ziel / stueck - 1e-9)) : 0;
   return <>{Array.from({ length: anzahl }, (_, k) => {
     const von = k * stueck; if (von >= bis) return null;
-    return <rect key={k} x={x(von)} y={y} width={Math.max(0, x(Math.min((k + 1) * stueck, bis)) - x(von))} height={h} className={`af-rauschen${k % 2 ? ' alt' : ''} af-erscheint`} />;
+    return <rect key={k} x={x(von)} y={y} width={Math.max(0, x(Math.min((k + 1) * stueck, bis)) - x(von))} height={h} className={`${klasse}${k % 2 ? ' alt' : ''} af-erscheint`} />;
   })}</>;
 }
 
@@ -61,8 +62,8 @@ const lageText = (i: number, j: number) => {
 /**
  * Oben: zwei Gruppen als Normalverteilungen mit Standardabweichung 2 (Gruppe A bei 0, Gruppe B um den Unterschied rechts davon), der Pfeil
  * dazwischen und eine Klammer „1 Standardabweichung“ (seit dem Kursplan ohne schmale Kurven für den Standardfehler des Mittelwerts:
- * wie im Kern zählt nur ein Standardfehler, das Rauschen). Unten das Signal, das Rauschen (Standardfehler des Unterschieds) hintereinander und die
- * Grenze tKrit × Standardfehler: Reicht das Signal darüber, ist p < 0,05.
+ * wie im Kern zählt nur ein Standardfehler). Unten der Unterschied, die Standardfehler des Unterschieds als lila Stücke hintereinander und die
+ * Grenze tKrit × Standardfehler: Reicht der Unterschied darüber, ist p < 0,05.
  */
 function GroesseBild({ W, d, se, tk }: { W: number; d: number; se: number; tk: number }) {
   if (W < 120) return null;
@@ -77,7 +78,7 @@ function GroesseBild({ W, d, se, tk }: { W: number; d: number; se: number; tk: n
   const punkte = Array.from({ length: 161 }, (_, i) => von + (bis - von) * i / 160);
   const flaeche = (m: number) => `M${x(von).toFixed(1)},${basis} ` + punkte.map(v => `L${x(v).toFixed(1)},${y(normalDichte(v, m, G.sd)).toFixed(1)}`).join(' ') + ` L${x(bis).toFixed(1)},${basis} Z`;
   const yKlammer = basis + 12;
-  // Unteres Bild: Signal und Rauschen von 0 bis 3 Punkten
+  // Unteres Bild: Unterschied und Standardfehler von 0 bis 3 Punkten
   const a = -0.1, b = 3;
   const x2 = (v: number) => pl + (v - a) / (b - a) * inner;
   const yTitel = yKlammer + 52, ySig = yTitel + 44, bh = 14, yRau = ySig + bh + 26, yAx = yRau + bh + 14, H = yAx + 24;
@@ -100,7 +101,7 @@ function GroesseBild({ W, d, se, tk }: { W: number; d: number; se: number; tk: n
     <line x1={x(-G.sd)} x2={x(-G.sd)} y1={yKlammer - 5} y2={yKlammer + 5} className="af-fuehrung" />
     <text x={klemmen(x(-G.sd), pl, W - pr - 215)} y={yKlammer + 18} className="af-text">eine Standardabweichung: 2 Punkte</text>
 
-    <text x={pl} y={yTitel} className="af-text fett">Mittelwerte: Signal und Rauschen</text>
+    <text x={pl} y={yTitel} className="af-text fett">Mittelwerte: Unterschied in Standardfehlern</text>
     <line x1={x2(0)} x2={x2(0)} y1={ySig - 4} y2={yAx} className="af-null" />
     <line x1={x2(grenze)} x2={x2(grenze)} y1={ySig - 18} y2={yRau + bh + 4} className="k7-grenze" />
     {(() => {
@@ -108,9 +109,9 @@ function GroesseBild({ W, d, se, tk }: { W: number; d: number; se: number; tk: n
       return <text x={klemmen(x2(grenze), pl + halb, W - pr - halb)} y={ySig - 24} textAnchor="middle" className="af-text">{label}</text>;
     })()}
     {diff > 0 ? <rect x={x2(0)} y={ySig} width={x2(diff) - x2(0)} height={bh} className="af-signal" /> : null}
-    <text x={pl} y={ySig - 6} className="af-text">{d === 0 ? 'Signal: 0' : `Signal: ${de(diff, 2)} Punkte`}</text>
+    <text x={pl} y={ySig - 6} className="af-text">{d === 0 ? 'Unterschied: 0' : `Unterschied: ${de(diff, 2)} Punkte`}</text>
     <Stapel x={x2} ziel={diff} stueck={se} bis={b} y={yRau} h={bh} />
-    <text x={pl} y={yRau - 6} className="af-text">{d === 0 || t < 1 ? 'Rauschen: ein Standardfehler' : `Standardfehler ${de(t, 1)}-mal${kurz ? '' : ' hintereinander'}`}</text>
+    <text x={pl} y={yRau - 6} className="af-text">{d === 0 || t < 1 ? 'ein Standardfehler' : `Standardfehler ${de(t, 1)}-mal${kurz ? '' : ' hintereinander'}`}</text>
     <line x1={pl} x2={W - pr} y1={yAx} y2={yAx} className="af-achsenlinie" />
     {[0, 0.5, 1, 1.5, 2, 2.5, 3].map(v => <text key={v} x={x2(v)} y={yAx + 17} textAnchor="middle" className="af-text">{v === 0 ? '0' : de(v, v % 1 ? 1 : 0)}</text>)}
   </svg>;
@@ -121,8 +122,8 @@ function GroesseLegende() {
   return <Legende eintraege={[
     [<path d={glocke} className="af-glocke a" />, 'Befragte, Gruppe A'],
     [<path d={glocke} className="af-glocke b" />, 'Befragte, Gruppe B (gestrichelt)'],
-    [<rect x={1} y={3} width={20} height={10} className="af-signal" />, 'Signal: Unterschied der Mittelwerte'],
-    [<rect x={1} y={3} width={20} height={10} className="af-rauschen" />, 'Rauschen: 1 Standardfehler'],
+    [<rect x={1} y={3} width={20} height={10} className="af-signal" />, 'Unterschied der Mittelwerte, ab der 0'],
+    [<rect x={1} y={3} width={20} height={10} className="k7-se-stueck" />, 'ein Standardfehler, das lila Stück'],
     [<line x1={11} x2={11} y1={1} y2={15} className="k7-grenze" />, 'ab hier p < 0,05'],
   ]} />;
 }
@@ -178,11 +179,11 @@ function Groesse() {
           return { ok: true };
         },
         gezeigt: gezeigtText(GR.VERNACHL),
-        hilfe: 'Lass d klein und schieb den anderen Regler. Schau unten: Was passiert mit dem Rauschen, dem Standardfehler, und mit der Grenze, wenn mehr Befragte dabei sind?',
+        hilfe: 'Lass d klein und schieb den anderen Regler. Schau unten: Was passiert mit dem Standardfehler, dem lila Stück, und mit der Grenze, wenn mehr Befragte dabei sind?',
       },
-      satz: <>Mit sehr vielen Befragten ist das Rauschen, der <Begriff id="standardfehler">Standardfehler</Begriff>, winzig. Dann reicht schon ein vernachlässigbarer Unterschied über die Grenze.</>,
+      satz: <>Mit sehr vielen Befragten ist der <Begriff id="standardfehler">Standardfehler</Begriff>, das lila Stück, winzig. Dann reicht schon ein vernachlässigbarer Unterschied über die Grenze.</>,
       zahlen: `Gelöst mit: ${geloest[GR.VERNACHL] ?? lage}`,
-      bild: 'oben zwei breite Glockenkurven für die Befragten beider Gruppen mit einem Pfeil für den Unterschied und einer Klammer von einer Standardabweichung; unten das Signal, das Rauschen (Standardfehler) hintereinander gelegt und eine gestrichelte Grenze, ab der p unter 0,05 liegt. Die Zahlen stehen unter den Reglern.' },
+      bild: 'oben zwei breite Glockenkurven für die Befragten beider Gruppen mit einem Pfeil für den Unterschied und einer Klammer von einer Standardabweichung; unten den Unterschied als orangen Balken, die Standardfehler als lila Stücke hintereinander gelegt und eine gestrichelte Grenze, ab der p unter 0,05 liegt. Die Zahlen stehen unter den Reglern.' },
     { titel: 'Groß, aber nicht signifikant',
       aufgabe: {
         auftrag: <>Stell jetzt das Gegenteil ein: eine große Effektstärke (d mindestens 0,8), die nicht {signifikant} ist (p mindestens 0,05).</>,
@@ -193,26 +194,26 @@ function Groesse() {
           return { ok: true };
         },
         gezeigt: gezeigtText(GR.GROSS),
-        hilfe: 'Ein großer Pfeil reicht nur dann nicht über die Grenze, wenn das Rauschen, der Standardfehler, sehr breit ist. Wann ist er breit?',
+        hilfe: 'Ein großer Pfeil reicht nur dann nicht über die Grenze, wenn der Standardfehler, das lila Stück, sehr breit ist. Wann ist er breit?',
       },
-      satz: 'Mit wenigen Befragten ist der Standardfehler, das Rauschen, so breit, dass auch ein großer Unterschied nicht über die Grenze reicht.',
+      satz: 'Mit wenigen Befragten ist der Standardfehler, das lila Stück, so breit, dass auch ein großer Unterschied nicht über die Grenze reicht.',
       zahlen: `Gelöst mit: ${geloest[GR.GROSS] ?? lage} Nicht signifikant heißt hier „nicht entschieden“, nicht „kein Unterschied“.`,
-      bild: 'wie eben: oben die Befragten mit Pfeil, unten Signal, Rauschen (Standardfehler) und die Grenze für p unter 0,05.' },
+      bild: 'wie eben: oben die Befragten mit Pfeil, unten Unterschied, Standardfehler (lila Stücke) und die Grenze für p unter 0,05.' },
     { titel: 'Nur die Befragten',
       aufgabe: {
         auftrag: 'Lass die Effektstärke jetzt stehen (über 0) und schieb nur die Befragten einmal ganz nach links und ganz nach rechts. Was passiert oben mit d, was unten mit t? Wähl unter den Reglern.',
         pruefen: () => {
-          if (d === 0) return { ok: false, unvollstaendig: true, hinweis: 'Stell zuerst eine Effektstärke über 0 ein. Bei d = 0 gibt es kein Signal.' };
+          if (d === 0) return { ok: false, unvollstaendig: true, hinweis: 'Stell zuerst eine Effektstärke über 0 ein. Bei d = 0 gibt es keinen Unterschied.' };
           if (!besucht.includes(0) || !besucht.includes(G.n.length - 1)) return { ok: false, unvollstaendig: true, hinweis: `Schieb die Befragten einmal ganz nach links (${whole(G.n[0])} je Gruppe) und ganz nach rechts (${whole(G.n[G.n.length - 1])}), ohne d zu ändern.` };
           if (wahl === null) return { ok: false, unvollstaendig: true, hinweis: 'Wähl unter den Reglern eine Antwort.' };
           if (wahl === 'beide') return { ok: false, hinweis: 'Schau noch einmal auf die Zahl d unter dem oberen Regler, während du schiebst.' };
-          if (wahl === 'd') return { ok: false, hinweis: 'Schau noch einmal auf das Rauschen, den Standardfehler, und auf t, während du schiebst.' };
+          if (wahl === 'd') return { ok: false, hinweis: 'Schau noch einmal auf den Standardfehler, das lila Stück, und auf t, während du schiebst.' };
           return { ok: true };
         },
         hilfe: 'Achte oben auf die breiten Kurven und den Pfeil, unten auf die Breite eines Standardfehlers.',
         gezeigt: 'Richtig ist: d bleibt gleich, und t wird größer. Deine Wahl bleibt unter den Reglern stehen.',
       },
-      satz: <>Die Effektstärke misst den Unterschied an der Streuung der Personen, t am Rauschen. Mehr Befragte machen nur das Rauschen kleiner.</>,
+      satz: <>Die Effektstärke misst den Unterschied an der Streuung der Personen, t am Standardfehler. Mehr Befragte machen nur den Standardfehler kleiner.</>,
       zahlen: <>Darum wird mit genug Befragten fast jeder Unterschied signifikant, aber nicht größer. In deiner Ausgabe misst <Begriff id="hedges-g">Hedges&apos; g</Begriff> wie d, mit einer kleinen Korrektur für kleine Gruppen. Beurteil in den nächsten Schritten p und g getrennt.</>,
       bild: 'wie eben; der Regler für die Effektstärke bleibt stehen, der für die Befragten wird ganz nach links und rechts geschoben.' },
   ];
@@ -299,7 +300,7 @@ function FBild({ W, s, a, verhaeltnis }: { W: number; s: number; a: number; verh
       <text x={pl} y={yV} className="af-text fett">{kurz ? 'F = zwischen ÷ innerhalb' : 'F: Streuung zwischen gegen Streuung innerhalb (je Freiheitsgrad)'}</text>
       {row.msBetween > 0 ? <rect x={x2(0)} y={yZw} width={x2(row.msBetween) - x2(0)} height={bh} className="af-signal af-erscheint" /> : null}
       <text x={pl} y={yZw - 6} className="af-text">{`zwischen den Gruppen: ${zahl(row.msBetween)}`}</text>
-      <Stapel x={x2} ziel={row.msBetween} stueck={row.msWithin} bis={vb} y={yIn} h={bh} />
+      <Stapel x={x2} ziel={row.msBetween} stueck={row.msWithin} bis={vb} y={yIn} h={bh} klasse="af-rauschen" />
       <text x={pl} y={yIn - 6} className="af-text">{row.F >= 1
         ? (kurz ? `innerhalb ${de(row.F, row.F % 1 ? 2 : 0)}-mal: F = ${de(row.F, 2)}` : `innerhalb (${zahl(row.msWithin)}) ${de(row.F, row.F % 1 ? 2 : 0)}-mal hintereinander: F = ${de(row.F, 2)}`)
         : (kurz ? `innerhalb ist größer: F = ${de(row.F, 2)}` : `innerhalb (${zahl(row.msWithin)}) ist größer als zwischen: F = ${de(row.F, 2)}`)}</text>

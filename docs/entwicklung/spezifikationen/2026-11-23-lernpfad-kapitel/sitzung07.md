@@ -344,6 +344,8 @@ Textfassung des Bilds (für Screenreader, gleichwertig): beide Tabellen oben und
 
 #### Karte 1b „Signal durch Rauschen: der t-Wert“ (Formel lesen lernen)
 
+> Seit 30.11.2026 im Lernpfad: Der Standardfehler ist das lila Stück, t der Unterschied in Standardfehlern gemessen (Nachtrag „Aufgabe 2 neu“ am Ende). Die Atlas-Seite behält „Signal durch Rauschen“.
+
 Text:
 > Wir haben nie 1.000 Stichproben, sondern eine. Wie entscheidet man mit einer einzigen, ob ein Unterschied echt ist? Man vergleicht ihn mit dem Standardfehler: Ist der Unterschied viel größer als das, was der Zufall typischerweise anrichtet?
 
@@ -1337,3 +1339,53 @@ Technik: `useBandVonHand(status, ab)` in `bandvonhand.tsx` liefert Teil 3 bis 5 
 | **Übung 7 „Die Zahl hinter t“** | Formel einsetzen, Tabelle lesen | 2–3, typisch etwa 3 |
 
 Der Kern liegt damit über der Arbeitsphase von 45 Minuten und über den Budgets der Regeln (höchstens 8 Teile, 3–4 neue Begriffe); der Dozent hat den Umbau so gebilligt. Zeigen Testläufe deutlich mehr, ließe sich zuerst die Vorlage zum Alter in `a2-1` ins Plenum verlegen.
+
+## Nachtrag Aufgabe 2 neu (30.11.2026)
+
+> **Überholt** durch den Nachtrag „Konzept A (30.11.2026)“ unten: Teile, Bilder, Zahlen und Zeiten von Aufgabe 2, Schritt 1.
+
+Anlass: Der Dozent hat den Prototyp `prototyp/k07-a2-v3.html` (dritte Runde, mit den Nachprüfungen 3b und 3c) freigegeben („Ja, einbauen“; Auftrag `.superpowers/sdd/s7-a2-einbau/auftrag.md`, Bericht `bericht.md` dort). Aufgabe 2, Schritt 1 „Zum Anfassen“ (`a2-z`, Baustein `AnfassenSignal`, jetzt in `lernpfad/kapitel/k07/signal.tsx`) hat drei statt vier Teile. Die Zeilen zu `a2-z` in den Tabellen oben (Stichproben ziehen mit 25 je Gruppe, „der graue Balken wird kürzer“, t schätzen, Enden ziehen) sind **überholt**.
+
+Oben steht der Kasten „Deine Frage in Aufgabe 2“ (3,69, 4,35, Unterschied 0,66; „Gilt dieser Unterschied auch für alle Erwachsenen in Deutschland? …“) mit einem Wegweiser zu den drei Teilen. Jeder Teil endet mit „Für deine Frage“ und „So steht es im Lehrbuch“. Gerechnet wird an einer gedachten Umfrage mit 100 Befragten je Gruppe.
+
+1. **Wie genau ist ein Mittelwert?** Der ALLBUS ist nur eine Stichprobe; im Gedankenspiel sind seine Antworten alle Erwachsenen. Die Umfrage 30-mal wiederholen (Knöpfe 1, 10, alle 30), dann das gelbe Band so breit stellen, dass etwa zwei von drei Mittelwerten darin liegen (± 0,04 bis ± 0,60; richtig 34 bis 46 von 60, hier ± 0,12, 0,14, 0,16). Danach: Standardfehler „Kurz gesagt: die Standardabweichung der Mittelwerte“ (0,167 und 0,147), Tabelle „Zwei typische Abstände“, √100 = 10, im Bild ein Standardfehler grün und die Standardabweichung grau gestrichelt.
+2. **Ist 0,66 viel?** Lila Stücke von je 0,223 an den orangen Balken legen (3, t ≈ 3). Danach Glocke um die 0 mit grünem Bereich ± 0,45, Nullhypothese und p-Wert („unter 1 von 100“, p = 0,0034).
+3. **Wo liegt der wahre Unterschied?** Standardfehler zu jeder Seite einstellen (2): 0,21 bis 1,11 Punkte. Lehrbuch: genau 1,97, R 0,221 bis 1,099.
+
+Zahlen: `ANFASSEN_WIEDERHOLT` (Startwert 49, `umfragenWiederholen()` über `ziehenZweiGruppen`) und `ANFASSEN_MESSEN` in `src/chapter/s07/content.ts`, geprüft in `content.test.ts` und im Zahlen-Skript. `ANFASSEN_STICHPROBEN` und `stichprobenZiehen()` sind entfallen (nur der alte Teil nutzte sie).
+
+Mitgezogen: `kapitel.js` (`a2-z` Text und „Wie gehe ich vor?“, `a2-1` bis `a2-3`, Plenum, `ANFASSEN_HINWEIS.a2a`, Rückmeldung von a2a und Hilfe zu Aufgabe 2 im Lernpfad-Wortlaut über `BILDSPRACHE`, Übung 2, 3 und 6), Übung 2 und 6 in der Bildsprache von Aufgabe 2 (Standardfehler als lila Stück, keine Wörter „Rauschen“ und „grauer Balken“), Übung 7 (Tabelle „Aufgabe 2, Teil 3“), Verstehen (Weg mit drei Teilen, `k1a`, `k1b`, `k1c`, `k1d`, Karten zu Übung 3 und 6; der Warum-Absatz zum Intervall zugeklappt „Zum Nachlesen nach Schritt 1, Teil 3“), Mitnehmen, `meta.json`, Verzeichnis (Standardfehler: „die Standardabweichung der Mittelwerte“, Bild „das lila Stück“).
+
+| Teil | Was die Studierenden tun | Min. |
+|---|---|---|
+| Kern bisher (Stand „Nachtrag Band in Aufgabe 1“: 10 Teile, 3 Code-Schritte, 7 Fragen) | | 52–66, typisch etwa 56 |
+| davon A2 Schritt 1 alt (4 Teile) | Stichproben ziehen, n-Regler, t schätzen, Intervall ziehen | 12–15 |
+| **A2 Schritt 1 neu**: Frage und Wegweiser lesen | Hauptfrage, drei Teilfragen | 0,5–1 |
+| Teil 1 Wie genau ist ein Mittelwert? | Hinführung lesen, 30 Umfragen wiederholen, Band für zwei von drei, Tabelle lesen | 3,5–4 |
+| Teil 2 Ist 0,66 viel? | lila Stücke anlegen, Glocke, Nullhypothese und p-Wert lesen | 2,5–3 |
+| Teil 3 Wo liegt der wahre Unterschied? | Standardfehler zu jeder Seite einstellen, Intervall lesen | 2,5–3 |
+| **A2 Schritt 1 neu zusammen** (Lehrbuch-Kästen freiwillig) | | 9–11, typisch etwa 10 |
+| **Kern zusammen** (9 Teile zum Anfassen, 3 Code-Schritte, 7 Fragen) | | 49–62, typisch etwa 53 |
+
+## Nachtrag Konzept A (30.11.2026)
+
+Anlass: Der Dozent war mit dem Einbau nach `k07-a2-v3.html` nicht zufrieden. Der Außenblick (`.superpowers/sdd/s7-a2-aussenblick/empfehlung.md`) schlug Konzept A „Ein Pfeil wird ein Punkt“ vor. Der Prototyp `prototyp/k07-a2-konzept-a.html` ist freigegeben, mit der t-Verteilung in Teil 2 („Ja, so einarbeiten lassen, commiten und live schalten.“). Auftrag `.superpowers/sdd/s7-a2-konzept-a/einbau-auftrag.md`, Bericht `einbau-bericht.md` dort.
+
+**Aufgabe 2, Schritt 1 (`a2-z`, `signal.tsx`)**, ein Bild für alle Teile: die Achse für den Unterschied, gedachte Umfrage mit 100 Befragten je Gruppe.
+1. **Wie stark wackelt dein Unterschied?** Die Umfrage 30-mal wiederholen. Oben zeigt eine Mini-Skala (2,5 bis 5,5) die beiden Mittelwerte mit dem Pfeil aus Aufgabe 1, unten landet seine Länge als Punkt. Das gelbe Band um 0,66 für zwei von drei Punkten (± 0,05 bis ± 0,61 in ungeraden Hundertsteln, Punkte in Spalten von 0,02, damit keiner auf dem Rand liegt; richtig 17 bis 23 von 30, hier ± 0,19 bis ± 0,27; „Zeig es mir“ ± 0,21). Danach der Standardfehler des Unterschieds (0,22), zwei einzelne Personen grau gestrichelt (± 2,23, zehnmal so breit). Keine Standardfehler je Gruppe, keine Tabelle „Zwei typische Abstände“, Formeln nur im zugeklappten Lehrbuch-Kasten.
+2. **Ist 0,66 mehr als Zufall?** Lila Stücke von je 0,22 an den orangen Balken (3). Danach rutschen die 30 Punkte auf die 0 (29 im grünen Bereich ± 0,45, der weiteste 0,52), darüber die t-Verteilung (195 Freiheitsgrade) mit grünem Bereich, schraffierten Rändern (etwa 5 von 100) und der winzigen p-Fläche jenseits von ± 0,66; Achse in Standardfehlern (t). Nullhypothese, t-Verteilung (neu im Verzeichnis, Kapitel 7) und p-Wert mit „Kurz gesagt“.
+3. **Welche wahren Unterschiede passen?** Stücke zu jeder Seite (2): 0,21 bis 1,11. Danach ein Schlussbild ohne Zahlen: die Wolke bei 100 und bei rund 1.700 je Gruppe (etwa viermal schmaler).
+
+Zahlen: `ANFASSEN_UNTERSCHIED` (Startwert 238) und `umfragenUnterschied()` in `content.ts`; `ANFASSEN_WIEDERHOLT` und `umfragenWiederholen()` entfallen. Geprüft in `content.test.ts` und im Zahlen-Skript.
+
+Mitgezogen: `kapitel.js` (Ziel, `a2-z` Text und „Wie gehe ich vor?“, Verwechslung, `a2-1` und `a2-2` nach den Vorschlägen des Prototyps, Plenum, Verweise in Übung 2 und 3 auf den Lehrbuch-Kasten), Verstehen (Weg, `k1b` mit der t-Verteilung, `k1c`), Mitnehmen, `meta.json` (Ziel, Begriff `t-verteilung`), Verzeichnis (Standardfehler „So weit liegt ein Ergebnis typischerweise neben dem wahren Wert.“, neu `t-verteilung`).
+
+| Teil | Was die Studierenden tun | Min. |
+|---|---|---|
+| Frage und Hinführung | lesen | 1–1,5 |
+| Teil 1 Wie stark wackelt dein Unterschied? | 30 Umfragen wiederholen, Band stellen, Satz lesen | 2,5–3 |
+| Teil 2 Ist 0,66 mehr als Zufall? | Stücke anlegen, Rutschen ansehen, drei Begriffe lesen | 2–2,5 |
+| Teil 3 Welche wahren Unterschiede passen? | einstellen, Intervall und Schlussbild | 1,5–2 |
+| **A2 Schritt 1 zusammen** (Lehrbuch zu) | | **7–9, typisch etwa 8** (vorher 9–11) |
+| `a2-1` und `a2-2` mit kürzeren Texten | | etwa 1–2 weniger |
+| **Kern zusammen** (9 Teile zum Anfassen, 3 Code-Schritte, 7 Fragen) | | **46–58, typisch etwa 49 bis 50** |

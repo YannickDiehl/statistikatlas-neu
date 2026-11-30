@@ -1,0 +1,585 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Prototyp K07: Aufgabe 2, Konzept A</title>
+<style>
+:root{--ink:#1E2D3C;--txt:#2B3540;--paper:#FFFDF9;--side:#FFF6EC;--line:#EFE6DA;--line2:#E3D6C4;--mute:#5F6A74;
+  --blau:#86B9DE;--blaud:#2C6CA8;--blauh:#EAF5FC;--gruen:#8FCBA6;--gruend:#2f7a4f;--gruenh:#EDF8F1;--gelb:#FFE7A3;--gelbd:#7a5c0c;--gelbh:#FFF6DA;
+  --lila:#A79FE2;--lilad:#5b4fb0;--lilah:#F1EFFC;--rot:#a0452f;--orange:#c0661b;--orangeh:#F2B36B;--orangel:#FDF1E6;
+  --sans:system-ui,-apple-system,"Segoe UI",sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--txt);font:16px/1.55 var(--sans)}
+main{max-width:860px;margin:0 auto;padding:24px 16px 80px}
+h1{font-size:25px;color:var(--ink);margin:0 0 4px;line-height:1.25}
+h2{font-size:20px;color:var(--ink);margin:32px 0 6px;padding-top:12px;border-top:2px solid var(--line)}
+code{font-size:.92em;background:#f4efe7;border-radius:4px;padding:0 3px}
+.hinweis{background:var(--gelbh);border:1.5px solid var(--gelb);border-radius:12px;padding:10px 14px;font-size:14.5px}
+.aenderung{background:var(--blauh);border:1.5px solid var(--blau);border-radius:12px;padding:10px 14px;margin:12px 0;font-size:14.5px}
+.aenderung h2{border:0;margin:0 0 4px;padding:0;font-size:17px}
+.aenderung ol{margin:4px 0 0;padding-left:20px}.aenderung li{margin:3px 0}
+/* Kasten mit der Hauptfrage und Hinführung, wie im Einbau */
+.k7-frage{background:var(--side);border-radius:14px;padding:14px 16px;margin:18px 0 8px;max-width:720px}
+.k7-frage h3{margin:0 0 6px;font-size:17px;color:var(--ink)}
+.k7-frage p{margin:0 0 8px}.k7-frage p:last-child{margin:0}
+.k7-frage .gross{font-size:17px;color:var(--ink)}
+.k7-hin{max-width:720px;margin:8px 0}
+/* Teil (wie Stufen.tsx im Baukasten) */
+.af{margin:10px 0 4px;border:2px solid var(--line);border-radius:14px;background:#fff;padding:12px 14px 14px;max-width:720px}
+.af-kopf{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px}
+.af-stufe{margin:0;font:800 16px/1.3 var(--sans);color:var(--ink)}
+.af-punkte{display:flex;gap:5px;list-style:none;margin:0;padding:0}
+.af-punkte li{width:9px;height:9px;border-radius:50%;border:2px solid #9a8f80;background:#fff}
+.af-punkte li.f{background:#9a8f80}.af-punkte li.j{background:var(--ink);border-color:var(--ink)}
+.af-auftrag{margin:8px 0 0;font-size:16px;color:var(--ink);max-width:62ch;font-weight:600}
+.af-marke{display:inline-block;margin:0 6px 2px 0;padding:1px 9px;border-radius:999px;background:var(--gelbh);border:1.5px solid var(--gelb);font-size:12.5px;font-weight:800;vertical-align:1px}
+.af-satz{margin:8px 0 0;max-width:62ch}
+.af-zahlen{margin:6px 0 0;font-size:15px;color:var(--ink);max-width:68ch}
+.af-ergebnis{margin:8px 0 0;font-weight:800;font-size:15px}
+.af-ergebnis.richtig{color:var(--gruend)}.af-ergebnis.gezeigt{color:var(--ink);font-weight:700}
+.k7-schild{display:inline-block;margin:10px 0 0;padding:3px 12px;border-radius:999px;background:var(--side);border:1.5px solid var(--line2);font-size:13.5px;font-weight:600;color:var(--ink)}
+.af-bild{margin:8px 0 0;width:100%;min-width:0}
+.af-bild svg{display:block;max-width:100%;height:auto}
+.af-legende{list-style:none;padding:0;margin:6px 0 0;display:flex;flex-wrap:wrap;gap:2px 16px;font-size:13.5px;color:var(--mute)}
+.af-legende li{display:flex;align-items:center;gap:5px}
+.k7-zahlenzeile{margin:6px 0 0;font-size:14.5px;color:var(--ink);font-variant-numeric:tabular-nums}
+.af-pruefen{margin:10px 0 0;padding:2px 0 0;border-top:1.5px dashed var(--line)}
+.af-meldung{margin:6px 0 0;font-size:15px;color:#8a3a1e;max-width:62ch}
+.af-meldung:empty{margin:0}
+.af-hilfe-zeile{margin:6px 0 0;font-size:14px;color:var(--mute);max-width:68ch}
+.k7-fuerdich{background:var(--orangel);border-left:4px solid var(--orange);padding:8px 12px;border-radius:8px;margin-top:10px;max-width:68ch}
+.k7-fuerdich h4{margin:0 0 2px;font-size:15px;color:var(--orange)}
+.k7-fuerdich p{margin:0}
+/* Knöpfe und Regler */
+button{font:inherit;cursor:pointer}
+.knopf{background:var(--ink);color:#fff;border:0;border-radius:10px;padding:8px 16px;font-weight:600;min-height:44px;min-width:44px}
+.knopf.hell{background:#fff;color:var(--ink);border:1.5px solid var(--line2)}
+.knopf:disabled,.knopf[aria-disabled=true]{opacity:.45;cursor:not-allowed}
+.af-knoepfe{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 0}
+.regler{display:grid;gap:2px;margin:10px 0 0;max-width:640px}
+.regler label{font-weight:800;color:var(--ink)}
+.regler .zeile{display:grid;grid-template-columns:44px 1fr 44px auto;gap:10px;align-items:center;min-height:44px}
+.regler input{width:100%;min-height:44px;margin:0;accent-color:var(--blaud)}
+.regler output{font-weight:800;font-variant-numeric:tabular-nums;color:var(--ink)}
+.regler .fein{min-width:44px;min-height:44px;border:1.5px solid var(--line2);background:#fff;border-radius:10px;font-weight:700;font-size:18px;color:var(--ink)}
+.regler .fein:disabled{opacity:.4;cursor:default}
+@media (max-width:560px){.regler .zeile{grid-template-columns:44px minmax(0,1fr) 44px}.regler output{grid-column:1/-1}}
+/* Werte als Tabelle und Lehrbuch (zugeklappt) */
+details.af-werte,details.lehrbuch{margin:12px 0 0;max-width:68ch}
+details summary{cursor:pointer;font-weight:700;color:var(--blaud);min-height:44px;display:flex;align-items:center;gap:6px;list-style:none}
+details summary::-webkit-details-marker{display:none}
+details summary::before{content:'▶';font-size:.8em}
+details[open] summary::before{content:'▼'}
+.af-werte table{margin:8px 0 0;font-size:14px;border-collapse:collapse}
+.af-werte caption{text-align:left;font-weight:700;color:var(--ink);padding:0 0 4px}
+.af-werte th,.af-werte td{padding:2px 8px;text-align:right;font-variant-numeric:tabular-nums}
+.af-werte th[scope=row],.af-werte thead th:first-child{text-align:left}
+.af-werte .tabbox{max-height:260px;overflow:auto}
+details.lehrbuch{border:2px dashed var(--line2);border-radius:14px;background:#fff;padding:8px 14px}
+details.lehrbuch p{margin:6px 0 0;font-size:14px}
+.lb-formel{display:flex;align-items:center;justify-content:safe center;gap:8px;font:italic 22px/1.2 "Times New Roman",Georgia,serif;color:var(--ink);padding:6px 0 8px;overflow-x:auto;flex-wrap:nowrap}
+.lb-formel .lb-gleich{font-style:normal}
+.lb-bruch{display:inline-flex;flex-direction:column;align-items:center}
+.lb-bruch>.lb-z{border-bottom:1.8px solid var(--ink);padding:0 6px 3px;white-space:nowrap}
+.lb-bruch>.lb-n{padding:3px 6px 0;white-space:nowrap}
+.lb-formel sub,.lb-formel sup{font-size:.6em}
+.lb-wurzel{border-top:1.8px solid var(--ink);display:inline-flex;gap:8px;align-items:center;padding-top:4px}
+.lb-c-orange{color:var(--orange)}.lb-c-lila{color:var(--lilad)}.lb-c-blau{color:var(--blaud)}.lb-c-gruen{color:var(--gruend)}
+.lb-legende{list-style:none;margin:0;padding:0;font-size:14px;display:grid;gap:4px}
+.lb-legende b{font:italic 700 16px "Times New Roman",Georgia,serif}
+@media (max-width:520px){.lb-formel{font-size:17px;gap:5px}}
+/* SVG */
+svg text{font:12px var(--sans);fill:var(--txt);paint-order:stroke;stroke:#fff;stroke-width:4px;stroke-linejoin:round}
+svg text.fett{font-weight:800;fill:var(--ink)}
+svg text.klein{font-size:10.5px;fill:var(--mute)}
+svg text.orange{fill:var(--orange);font-weight:800}
+svg .ax{stroke:var(--ink);stroke-width:1.5}
+svg .tick{stroke:var(--ink);stroke-width:1}
+svg .dot{fill:var(--blau);stroke:var(--blaud);stroke-width:1}
+svg .dot.neu{stroke:var(--ink);stroke-width:2.5}
+svg .dot.blass{fill:#cfe3f2;stroke:#6f9cc4}
+svg .band{fill:var(--gelbh);stroke:#c99a1c;stroke-width:2}
+svg .mw{stroke:var(--rot);stroke-width:3}
+svg .pfeil{stroke:var(--orange);stroke-width:4}
+svg .pfeilkopf{fill:var(--orange)}
+svg .null{stroke:var(--ink);stroke-width:1.5;stroke-dasharray:5 4}
+svg .erg{stroke:var(--orange);stroke-width:3}
+svg .signal{fill:var(--orangeh)}
+svg .stueck{fill:var(--lilah);stroke:var(--lilad);stroke-width:1.5}
+svg .stueck.alt{fill:#d9d4f6}
+svg .personen{stroke:var(--mute);stroke-width:2;stroke-dasharray:6 4;fill:none}
+svg .gruen{fill:var(--gruenh);stroke:var(--gruend);stroke-width:1.5;stroke-dasharray:6 4}
+svg .tmitte{fill:#d7efdf;stroke:none}
+svg .trand{fill:url(#k7-schraffur);stroke:#6b7480;stroke-width:1}
+svg .tp{fill:var(--ink);stroke:var(--ink);stroke-width:1}
+svg .spiegel{stroke:var(--orange);stroke-width:2;stroke-dasharray:5 3}
+svg .tkurve{fill:none;stroke:var(--ink);stroke-width:2}
+svg .tgrenze{stroke:var(--gruend);stroke-width:1.5;stroke-dasharray:3 3}
+svg text.lila{fill:var(--lilad);font-weight:700}
+svg .ki{stroke:var(--gruend);stroke-width:4}
+svg .wolke{transition:transform .9s ease-in-out}
+svg .einblenden{animation:ein .6s .8s both}
+@keyframes ein{from{opacity:0}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){svg .wolke{transition:none}svg .einblenden{animation:none}}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.unten ul,.unten ol{padding-left:20px}.unten li{margin:4px 0}
+.vorschlag{background:#fff;border:1.5px solid var(--line2);border-radius:10px;padding:8px 12px;margin:6px 0 12px;font-size:14.5px}
+</style>
+</head>
+<body>
+<main>
+<h1>Prototyp Sitzung 7, Aufgabe 2: Konzept A „Ein Pfeil wird ein Punkt“</h1>
+<p class="hinweis">Prototyp zum Einschätzen (30.11.2026), nach der Entscheidung des Dozenten zu <code>.superpowers/sdd/s7-a2-aussenblick/empfehlung.md</code>. Er zeigt Aufgabe 2, Schritt 1 „Zum Anfassen“, ohne Lernjournal und ohne Sperre durch Aufgabe 1. Die Punkte sind wie im Lernpfad gezogen (<code>ziehenZweiGruppen</code>, mulberry32) aus den Anteilen <code>PT03_ABITUR_STUFEN</code>, je 100 Befragte pro Gruppe, mit dem neuen Startwert 238.</p>
+
+<section class="aenderung" aria-labelledby="aend">
+  <h2 id="aend">Was sich gegenüber dem Einbau ändert und warum</h2>
+  <ol>
+    <li><b>Ein Bild für alle drei Teile:</b> die Achse für den Unterschied. Bisher wechselten Punktreihen, Glocke und Stücke.</li>
+    <li><b>Der Standardfehler des Unterschieds wird gebaut,</b> nicht behauptet: Er ist eine Seite des Bands um die Punkte. In Teil 2 und 3 ist er das lila Stück. Ab Teil 2 sagt ein Schild, dass 0,66 wieder dein Ergebnis ist und nicht mehr die Wahrheit im Gedankenspiel.</li>
+    <li><b>Der Mittelwertvergleich bleibt im Bild:</b> Jede Umfrage zeigt oben die beiden Mittelwerte mit dem Pfeil aus Aufgabe 1. Seine Länge fällt unten als Punkt.</li>
+    <li><b>Weniger Stoff:</b> keine Standardfehler je Gruppe, keine Tabelle „Zwei typische Abstände“, keine Glocke. In Teil 2 rutschen dieselben Punkte auf die 0. Die Formeln stehen im zugeklappten Lehrbuch-Kasten.</li>
+    <li><b>Etwa halb so viel Text.</b> Die echten Zahlen bleiben R vorbehalten. Am Schluss steht nur ein Bild: Mit 1.700 Befragten je Gruppe wird die Wolke viel schmaler.</li>
+  </ol>
+</section>
+
+<!-- ================= Aufgabe 2, Schritt 1 ================= -->
+<section class="k7-frage" aria-labelledby="frage-t">
+  <h3 id="frage-t">Deine Frage in Aufgabe 2</h3>
+  <p>Aus Aufgabe 1 kennst du die echten Zahlen aus dem ALLBUS. Ohne Abitur liegt das Vertrauen in den Bundestag im Mittel bei 3,69 Punkten, mit Abitur bei 4,35. Der Unterschied beträgt 0,66 Punkte.</p>
+  <p class="gross"><b>Gilt dieser Unterschied auch für alle Erwachsenen in Deutschland? Oder ist er nur zufällig entstanden, weil gerade diese Menschen befragt wurden?</b></p>
+</section>
+<p class="k7-hin" id="hin">Der ALLBUS ist nur eine Stichprobe: rund 1.700 Befragte je Gruppe. Den wahren Unterschied bei allen Erwachsenen kennt niemand. Wir haben immer nur Stichproben wie den ALLBUS, und eine andere Umfrage hätte einen etwas anderen Unterschied ergeben. Trotzdem können wir abschätzen, wo der wahre Unterschied ungefähr liegt. Wie das geht, zeigt ein Gedankenspiel. Stell dir vor, die Befragten im ALLBUS wären ganz Deutschland. Dann wüssten wir: Der wahre Unterschied ist 0,66 Punkte. Aus diesem „Deutschland“ ziehen wir jetzt immer wieder neue Umfragen und schauen, wie stark ihr Ergebnis schwankt.</p>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><pattern id="k7-schraffur" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="#e4e7eb"/><line x1="0" y1="0" x2="0" y2="6" stroke="#6b7480" stroke-width="2"/></pattern></defs></svg>
+<section class="af" id="af" aria-labelledby="af-titel">
+  <div class="af-kopf">
+    <h4 class="af-stufe" id="af-titel"></h4>
+    <ol class="af-punkte" aria-hidden="true"><li></li><li></li><li></li></ol>
+  </div>
+  <div aria-live="polite" aria-atomic="true" id="af-live"></div>
+  <p class="k7-schild" id="schild"></p>
+  <div class="af-bild" id="bild"></div>
+  <ul class="af-legende" id="legende"></ul>
+  <p class="sr-only" aria-live="polite" id="live"></p>
+  <p class="k7-zahlenzeile" aria-hidden="true" id="zeile"></p>
+  <div id="bedienung"></div>
+  <div id="nachher"></div>
+  <details class="af-werte" id="werte"><summary>Werte als Tabelle</summary><div id="werte-inhalt"></div></details>
+  <div class="af-pruefen" id="pruefen">
+    <div class="af-knoepfe"><button type="button" class="knopf" id="k-pruefen">Prüfen</button><button type="button" class="knopf hell" id="k-zeig" hidden>Zeig es mir</button></div>
+    <div role="status"><p class="af-meldung" id="meldung"></p><p class="af-hilfe-zeile" id="tipp" hidden></p></div>
+  </div>
+  <div class="af-knoepfe">
+    <button type="button" class="knopf hell" id="k-zurueck">← Zurück</button>
+    <button type="button" class="knopf" id="k-weiter"></button>
+  </div>
+</section>
+
+<!-- ================= Unten: Mitziehen und R-Schritte ================= -->
+<section class="unten">
+<h2>Was im Lernpfad danach mitgezogen werden müsste</h2>
+<ul>
+  <li><b><code>lernpfad/kapitel/k07/signal.tsx</code>:</b>
+    <ul>
+      <li>Teil 1 bekommt ein neues Bild: die Mini-Skala mit beiden Mittelwerten und Pfeil über der Achse für den Unterschied. Das Band liegt um 0,66.</li>
+      <li>Teil 2: Die Punktwolke rutscht auf die 0, mit grünem Bereich ± 2 Standardfehler. Die Glocke entfällt.</li>
+      <li>Teil 3: Schlussbild mit den Reihen „100 je Gruppe“ und „1.700 je Gruppe“.</li>
+      <li>Es entfallen die Tabelle „Zwei typische Abstände“, der Absatz zu √100 und die Standardfehler je Gruppe. Die Lehrbuch-Kästen sind zugeklappt. Dafür braucht <code>Lehrbuch</code> aus <code>bandvonhand.tsx</code> eine Möglichkeit, zugeklappt zu starten.</li>
+    </ul></li>
+  <li><b><code>src/chapter/s07/content.ts</code>:</b>
+    <ul>
+      <li>Eine neue Konstante, etwa <code>ANFASSEN_UNTERSCHIED</code>: Startwert 238, 30 Umfragen, n = 100, Band 0,04 bis 0,60, richtig 17 bis 23 Punkte, fast alle ab 27, „Zeig es mir“ ± 0,22, im Bereich ± 2 Standardfehler 29 von 30, weitester Punkt in der Welt ohne Unterschied 0,52, zwei Einzelpersonen 2,225.</li>
+      <li>Prüfen in <code>content.test.ts</code> und <code>sitzung07-zahlen.R</code>.</li>
+      <li><code>ANFASSEN_WIEDERHOLT</code> (Startwert 49, Standardfehler je Gruppe) entfällt, wenn nichts anderes es nutzt.</li>
+    </ul></li>
+  <li><b><code>kapitel.js</code>:</b>
+    <ul>
+      <li>Text und „Wie gehe ich vor?“ von <code>a2-z</code> (Vorschlag unten).</li>
+      <li>Das Ziel von Aufgabe 2: „wie stark dein Unterschied von Umfrage zu Umfrage wackelt“ statt „ein Mittelwert“.</li>
+      <li>Die <code>verwechslung</code>: Standardabweichung gegen Standardfehler des Unterschieds.</li>
+      <li><code>a2-1</code> und <code>a2-2</code> (Vorschläge unten).</li>
+      <li>Das Plenum: „die zwei typischen Abstände“ heißen jetzt „die Standardabweichung der Antworten (Aufgabe 1) und der Standardfehler deines Unterschieds (Schritt 1)“.</li>
+      <li><code>ANFASSEN_HINWEIS.a2a</code> passt weiter: „das lila Stück aus Schritt 1“.</li>
+    </ul></li>
+  <li><b>Übungen:</b>
+    <ul>
+      <li>Übung 6 passt weiter („bei 100 Befragten je Gruppe gelegt“).</li>
+      <li>Übung 7 verweist auf die Tabelle in „Aufgabe 2, Teil 3“. Das 1,97 steht jetzt im zugeklappten Lehrbuch-Kasten von Teil 3.</li>
+      <li>Wer SD ÷ √n üben soll, bekommt das am besten als kleinen Teil in Übung 6 („Warum ein Zehntel?“).</li>
+    </ul></li>
+  <li><b>Verstehen, Mitnehmen, Verzeichnis, Meta:</b>
+    <ul>
+      <li>Verstehen: Karten <code>k1a</code>, <code>k1b</code> und <code>k1c</code> (Bild und Weg mit drei Teilen).</li>
+      <li>Mitnehmen: die drei Sätze zu Standardfehler, t und Intervall.</li>
+      <li>Fachbegriffe-Verzeichnis „Standardfehler“, Kurz gesagt: „So weit liegt ein Ergebnis typischerweise neben dem wahren Wert.“</li>
+      <li>Lernziel „Verfahren“ in <code>meta.json</code>: „der Standardfehler als Standardabweichung der Ergebnisse wiederholter Umfragen“.</li>
+    </ul></li>
+  <li><b>Doku:</b> die Zeittabelle in <code>sitzung07.md</code>, der Kopfkommentar von <code>Signal()</code>, die Folien zu Sitzung 7, falls sie die Glocke oder Standardfehler je Gruppe zeigen.</li>
+</ul>
+
+<h2>Vorschläge für die Texte der Schritte (wörtlich)</h2>
+<p><b><code>a2-z</code> Text:</b></p>
+<div class="vorschlag">Bevor R den Test rechnet, baust du ihn mit den Zahlen aus Aufgabe 1 selbst, in drei Teilen. Du wiederholst die Umfrage in Gedanken und siehst, wie stark dein Unterschied dabei wackelt: Das ist der ⟪Standardfehler⟫. Dann misst du deinen Unterschied in Standardfehlern, das ist der ⟪t-Wert|t-test⟫. Zum Schluss legst du das ⟪Konfidenzintervall⟫ um dein Ergebnis. Weil die Teile die Ergebnisse von Aufgabe 1 zeigen, öffnen sie sich, sobald dort alle Fragen richtig sind.</div>
+<p><b><code>a2-1</code> Text</b> (die zweite Vorlage mit <code>pearson_cor()</code> bleibt, aber nur mit zwei Sätzen):</p>
+<div class="vorschlag">In Schritt 1 hast du t selbst gebaut: deinen Unterschied, gemessen in ⟪Standardfehlern|standardfehler⟫. Jetzt rechnet R den ⟪t-Test⟫ für die echte Stichprobe. Sie hat rund 1.700 Befragte je Gruppe. Darum wackelt der Unterschied weniger, und t wird viel größer als deine 3. Die Vorlage bildet dafür mit <code>rec()</code> die Variable <code>abitur</code>. Hol sie mit <b>→ Journal</b> in dein Lernjournal und führe sie einmal aus, wie sie ist: Sie vergleicht das Alter. Zur Kontrolle: <code>t(5059.1) = 22.239, p &lt; 0.001 ***, g = 0.625 (medium), N = 5067</code>. Mit Abitur sind die Befragten im Mittel jünger. Tausch dann im Journal die markierte Stelle <code>age</code> gegen <code>pt03</code> und führe den Block noch einmal aus. Lies die Zeile, die mit <code>t(</code> beginnt.<br>Ob das Alter selbst mit dem Vertrauen zusammenhängt, rechnet die zweite Vorlage mit <code>pearson_cor()</code>: ⟪Pearsons r⟫ für Vertrauen und Alter. Führ sie aus und lies r. Was das heißt, besprecht ihr im Plenum.</div>
+<p><b><code>a2-2</code> Text</b> (Welch und Varianzen nur noch im „?“-Fenster „Warum die Welch-Zeile?“, ANOVA ohne F ≈ t²):</p>
+<div class="vorschlag">Vorlage 2 hängt <code>summary()</code> an und zeigt die ganze Tabelle. Hol sie mit <b>→ Journal</b> ins Lernjournal und führe sie dort aus. Lies zuerst die Gruppen: dieselben Mittelwerte wie in Aufgabe 1. Dann die Zeile „Equal variances not assumed“. Dort ist Mean Diff. dein Unterschied, der orange Balken aus Schritt 1, und SE Diff. sein ⟪Standardfehler⟫, das lila Stück. Mit rund 1.700 statt 100 Befragten je Gruppe ist es viel kürzer. Daneben stehen t, p und das ⟪Konfidenzintervall⟫. Zuletzt die Effektstärke.<br>Vorlage 3 rechnet denselben Vergleich als ⟪Varianzanalyse|anova⟫ mit <code>oneway_anova()</code> und vergleicht danach mit <code>tukey_test()</code> Paar für Paar. Beides ist für mehr als zwei Gruppen gedacht (mehr dazu in Übung 3). Führ sie aus. Bei zwei Gruppen kommt sie zum selben Schluss wie der t-Test.</div>
+<p>Im „?“-Fenster von <code>a2-2</code> bleibt der Denkschritt zu Vorlage 3 mit „Nimm t mal sich selbst und vergleich mit F“. Er ist dort freiwillig.</p>
+</section>
+</main>
+
+<script>
+'use strict';
+/* ---------- Zahlen (geprüft in content.ts, außer den mit NEU markierten) ---------- */
+const STUFEN = [[13.6, 13.0, 16.4, 23.4, 19.6, 9.9, 4.2], [4.7, 7.5, 13.8, 23.9, 27.4, 17.7, 5.0]]; // PT03_ABITUR_STUFEN
+const SD = [1.667, 1.474];          // PT03_ABITUR
+const DIFF = 0.66;                  // 4,348 − 3,688 = 0,660
+const SE = 0.223;                   // ANFASSEN_N, n = 100 (√(1,667² ÷ 100 + 1,474² ÷ 100) = 0,2225)
+const T100 = 2.97;                  // ANFASSEN_N, n = 100
+const KI = [0.21, 1.11];            // ANFASSEN_MESSEN lo/hi 0,214 und 1,106
+const KI_R = [0.221, 1.099], Q_R = 1.97;   // ANFASSEN_N lo/hi, t-Quantil bei 195 Welch-Freiheitsgraden
+const STUECKE = 3, SEITEN = 2;      // ANFASSEN_MESSEN
+const DF_WELCH = 195;               // Welch-Freiheitsgrade bei 100 je Gruppe (ANFASSEN_BAND_VON_HAND, Quantil 1,97)
+// NEU, noch in content.ts zu prüfen:
+const SEED = 238, ANZ = 30, N = 100;
+const BAND = { von: 0.04, bis: 0.6, schritt: 0.02, drinMin: 17, drinMax: 23, fastAlle: 27, zeig: 0.22 };
+const EINZEL = 2.225;               // √(1,667² + 1,474²): Unterschied zweier einzelner Personen, genau 10 × 0,2225
+const FAKTOR_1700 = Math.sqrt(100 / 1750); // Schlussbild ohne Zahlen: Wolke bei rund 1.700 je Gruppe (0,223 → etwa 0,053)
+
+/* ---------- Ziehen wie ziehenZweiGruppen (src/tasks/kit/stichproben.ts) ---------- */
+function random(seed) { let a = seed >>> 0; return () => { a = (a + 0x6d2b79f5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+const kum = p => { const s = p.reduce((a, b) => a + b, 0); let b = 0; return p.map(v => (b += v) / s); };
+function mittel(z, k, n) { let s = 0; for (let i = 0; i < n; i++) { const u = z(); let j = k.findIndex(c => u < c); if (j < 0) j = k.length - 1; s += j + 1; } return s / n; }
+const UMFRAGEN = (() => { const z = random(SEED), [ka, kb] = STUFEN.map(kum); return Array.from({ length: ANZ }, () => { const o = mittel(z, ka, N), m = mittel(z, kb, N); return { o, m, d: m - o }; }); })();
+const DS = UMFRAGEN.map(u => u.d);
+const imBand = (k, h) => DS.slice(0, k).filter(d => Math.abs(d - DIFF) <= h + 1e-9).length;
+const WEIT_NULL = Math.max(...DS.map(d => Math.abs(d - DIFF)));            // 0,52
+const IN_ZWEI = DS.filter(d => Math.abs(d - DIFF) <= 2 * SE + 1e-9).length; // 29
+
+/* ---------- Helfer ---------- */
+const de = (v, n = 2) => (Math.abs(v) < 1e-12 ? 0 : v).toFixed(n).replace('.', ',').replace('-', '−');
+const NB = '‑'; // geschützter Bindestrich
+const stuecke = s => (s === 1 ? '1 Stück' : `${s} Stücke`);
+const $ = id => document.getElementById(id);
+
+/* ---------- Zustand ---------- */
+const S0 = () => ({ teil: 0, status: {}, versuche: {}, k: 0, hi: 0, s: 0, kk: 0, letzte: null, gerutscht: false });
+let S = S0();
+const HALB = Array.from({ length: Math.round((BAND.bis - BAND.von) / BAND.schritt) + 1 }, (_, i) => Math.round((BAND.von + i * BAND.schritt) * 100) / 100);
+const I_ZEIG = HALB.indexOf(BAND.zeig);
+const fertig = i => !!S.status[i], gezeigt = i => S.status[i] === 'gezeigt';
+// Was im Bild steht: nach „Zeig es mir“ die Lösung
+const k1 = () => (gezeigt(0) ? ANZ : S.k), h1 = () => HALB[gezeigt(0) ? I_ZEIG : S.hi];
+const s2 = () => (gezeigt(1) ? STUECKE : S.s), k3 = () => (gezeigt(2) ? SEITEN : S.kk);
+
+/* ---------- Bild: Breite wie useBreite ---------- */
+const breite = () => Math.max(280, Math.min(680, $('bild').clientWidth || 680));
+function achse(W, von, bis, pl = 16, pr = 16) { const x = v => pl + (Math.min(bis, Math.max(von, v)) - von) / (bis - von) * (W - pl - pr); x.pl = pl; x.pr = pr; return x; }
+function striche(x, W, von, bis, y, schritt) {
+  let s = `<line class="ax" x1="${x.pl}" x2="${W - x.pr}" y1="${y}" y2="${y}"/>`;
+  const jede = (schritt / (bis - von)) * (W - x.pl - x.pr) < 34 ? 2 : 1;
+  for (let i = 0, v = Math.ceil(von / schritt - 1e-9) * schritt; v <= bis + 1e-9; v += schritt, i++) {
+    const r = Math.round(v * 10) / 10;
+    s += `<line class="tick" x1="${x(r)}" x2="${x(r)}" y1="${y}" y2="${y + 5}"/>`;
+    if (Math.round(r / schritt) % jede === 0) s += `<text x="${x(r)}" y="${y + 18}" text-anchor="middle" class="klein">${de(r, 1)}</text>`;
+  }
+  return s;
+}
+/** Punkte gestapelt in Fächern von Punktbreite; liefert Kreise und die größte Stapelhöhe. */
+function stapel(x, werte, yBase, r, cls = 'dot', neu = -1) {
+  const sch = 2 * r + 1, z = {}; let s = '';
+  werte.forEach((v, i) => { const f = Math.round((x(v) - x.pl) / sch); z[f] = (z[f] || 0) + 1; s += `<circle class="${cls}${i === neu ? ' neu' : ''}" cx="${x.pl + f * sch}" cy="${yBase - (z[f] - 1) * sch - r - 1}" r="${r}"/>`; });
+  return s;
+}
+const hoehe = (x, werte, r) => { const sch = 2 * r + 1, z = {}; werte.forEach(v => { const f = Math.round((x(v) - x.pl) / sch); z[f] = (z[f] || 0) + 1; }); return Math.max(0, ...Object.values(z)) * sch; };
+
+/* Teil 1: oben die Umfrage gerade (zwei Mittelwerte, Pfeil), unten die Achse für den Unterschied */
+function bild1(W) {
+  const k = k1(), h = h1(), r = W < 500 ? 3.5 : 4.5;
+  const xo = achse(W, 2.5, 5.5);
+  let s = `<text x="${xo.pl}" y="14" class="fett">${k ? `Umfrage ${k}: die beiden Mittelwerte` : 'Noch keine Umfrage wiederholt'}</text>`;
+  if (k) {
+    const u = UMFRAGEN[k - 1], a = xo(u.o), b = xo(u.m);
+    s += `<line class="mw" x1="${a}" x2="${a}" y1="24" y2="58"/><line class="mw" x1="${b}" x2="${b}" y1="24" y2="58"/>`
+      + `<line class="pfeil" x1="${a}" x2="${b - 8}" y1="41" y2="41"/><path class="pfeilkopf" d="M${b - 9},34 L${b},41 L${b - 9},48 Z"/>`
+      + `<text x="${a - 5}" y="33" text-anchor="end">ohne ${de(u.o)}</text><text x="${b + 5}" y="33">mit ${de(u.m)}</text>`;
+  }
+  s += striche(xo, W, 2.5, 5.5, 62, 0.5);
+  // Achse für den Unterschied
+  const x = achse(W, -0.4, 1.8), H = Math.max(6 * (2 * r + 1), hoehe(x, DS, r));
+  const yT = 104, yTop = yT + (fertig(0) ? 26 : 12), yBase = yTop + H + 8;
+  s += `<text x="${x.pl}" y="${yT}" class="fett">${W < 440 ? 'Jeder Pfeil wird ein Punkt' : 'Unterschied je Umfrage: Jeder Pfeil wird ein Punkt'}</text>`;
+  if (fertig(0)) {
+    const yp = yT + 18;
+    s += `<line class="personen" x1="${x(DIFF - EINZEL)}" x2="${x(DIFF + EINZEL)}" y1="${yp}" y2="${yp}"/>`
+      + `<path class="personen" d="M${x(-0.4) + 9},${yp - 6} L${x(-0.4) + 1},${yp} L${x(-0.4) + 9},${yp + 6}"/><path class="personen" d="M${x(1.8) - 9},${yp - 6} L${x(1.8) - 1},${yp} L${x(1.8) - 9},${yp + 6}"/>`
+      + `<text x="${W / 2}" y="${yp - 4}" text-anchor="middle" class="klein">zwei einzelne Personen: reicht weit aus dem Bild</text>`;
+  }
+  s += `<rect class="band" x="${x(DIFF - h)}" y="${yTop}" width="${Math.max(2, x(DIFF + h) - x(DIFF - h))}" height="${yBase - yTop}" rx="3"/>`;
+  s += `<line class="null" x1="${x(0)}" x2="${x(0)}" y1="${yTop}" y2="${yBase}"/>`;
+  s += stapel(x, DS.slice(0, k), yBase, r, 'dot', fertig(0) ? -1 : k - 1);
+  s += `<line class="erg" x1="${x(DIFF)}" x2="${x(DIFF)}" y1="${yTop - 4}" y2="${yBase + 2}"/>`;
+  s += striche(x, W, -0.4, 1.8, yBase + 2, 0.2);
+  s += `<text x="${x(0)}" y="${yBase + 34}" text-anchor="middle" class="klein">0: kein Unterschied</text><text x="${x(DIFF)}" y="${yBase + 34}" text-anchor="middle" class="orange">wahr: 0,66</text>`;
+  return svg(W, yBase + 40, s);
+}
+/* Teil 2: orange Balken, lila Stücke; nach dem Prüfen rutscht die Wolke aus Teil 1 auf die 0 */
+function bild2(W, rutschen) {
+  const r = W < 500 ? 3.5 : 4.5, x = achse(W, -0.8, 1.4), H = Math.max(hoehe(x, DS, r), 72);
+  const yTop = 22, yBase = yTop + H + 6, ySig = yBase + 10, ySt = ySig + 26, yAx = ySt + 26;
+  const dx = x(0) - x(DIFF), schon = S.gerutscht && !rutschen;
+  let s = '';
+  if (fertig(1)) {
+    // t-Verteilung (Welch-df) um die 0, in Punkten mit SE 0,223 skaliert; Gipfel auf die Höhe des Punktbereichs
+    const dicht = v => Math.pow(1 + (v / SE) ** 2 / DF_WELCH, -(DF_WELCH + 1) / 2), hk = H - 2;
+    const yv = v => yBase - hk * dicht(v), pkt = (a, b) => Array.from({ length: 61 }, (_, i) => { const v = a + (b - a) * i / 60; return `${x(v).toFixed(1)},${yv(v).toFixed(1)}`; }).join(' ');
+    const fl = (a, b, cls) => `<polygon class="${cls}" points="${x(a)},${yBase} ${pkt(a, b)} ${x(b)},${yBase}"/>`;
+    s += `<g class="einblenden">${fl(-0.8, -2 * SE, 'trand')}${fl(-2 * SE, 2 * SE, 'tmitte')}${fl(2 * SE, 1.4, 'trand')}${fl(-0.8, -DIFF, 'tp')}${fl(DIFF, 1.4, 'tp')}</g>`;
+  }
+  s += `<g class="wolke" ${schon ? `transform="translate(${dx},0)"` : ''} data-dx="${dx}">${stapel(x, DS, yBase, r, 'dot blass')}</g>`;
+  if (fertig(1)) {
+    const dicht = v => Math.pow(1 + (v / SE) ** 2 / DF_WELCH, -(DF_WELCH + 1) / 2), hk = H - 2;
+    const pkt = Array.from({ length: 121 }, (_, i) => { const v = -0.8 + 2.2 * i / 120; return `${x(v).toFixed(1)},${(yBase - hk * dicht(v)).toFixed(1)}`; }).join(' ');
+    s += `<g class="einblenden"><polyline class="tkurve" points="${pkt}"/>${[-2 * SE, 2 * SE].map(v => `<line class="tgrenze" x1="${x(v)}" x2="${x(v)}" y1="${yBase - hk * dicht(v) - 8}" y2="${yBase}"/>`).join('')}</g>`;
+  }
+  s += `<text x="${x.pl}" y="12" class="fett">${fertig(1) ? (W < 440 ? 'Auf die 0 gerutscht: die t-Verteilung' : 'Dieselben 30 Punkte, auf die 0 gerutscht, und die t-Verteilung') : 'Deine 30 Punkte aus dem Gedankenspiel'}</text>`;
+  s += `<rect class="signal" x="${x(0)}" y="${ySig}" width="${x(DIFF) - x(0)}" height="18" rx="3"/>`;
+  const txt = 'dein Unterschied 0,66';
+  s += (x(DIFF) - x(0) > txt.length * 6.6 + 8) ? `<text x="${(x(0) + x(DIFF)) / 2}" y="${ySig + 13}" text-anchor="middle" class="fett">${txt}</text>` : `<text x="${x(DIFF) + 5}" y="${ySig + 13}" class="fett">0,66</text>`;
+  const n = s2();
+  for (let i = 0; i < n; i++) { const a = x(i * SE), b = x((i + 1) * SE); s += `<rect class="stueck${i % 2 ? ' alt' : ''}" x="${a}" y="${ySt}" width="${b - a}" height="18" rx="3"/>${b - a > 14 ? `<text x="${(a + b) / 2}" y="${ySt + 13}" text-anchor="middle">${i + 1}</text>` : ''}`; }
+  s += `<line class="null" x1="${x(0)}" x2="${x(0)}" y1="${yTop - 6}" y2="${yAx}"/><line class="erg" x1="${x(DIFF)}" x2="${x(DIFF)}" y1="${yTop - 6}" y2="${yAx}"/>`;
+  if (fertig(1)) s += `<line class="spiegel einblenden" x1="${x(-DIFF)}" x2="${x(-DIFF)}" y1="${yTop - 6}" y2="${yBase}"/><text x="${x(-DIFF)}" y="${yBase + 14}" text-anchor="middle" class="orange einblenden">−0,66</text>`;
+  s += striche(x, W, -0.8, 1.4, yAx, 0.2);
+  if (!fertig(1)) return svg(W, yAx + 24, s);
+  // zweite Beschriftung: die Achse der t-Verteilung in Standardfehlern (lila Stücke)
+  const yT = yAx + 38;
+  s += `<line class="ax" x1="${x.pl}" x2="${W - x.pr}" y1="${yT - 12}" y2="${yT - 12}" style="stroke:var(--lilad);stroke-width:1"/>`;
+  for (let k = -3; k <= 6; k++) { const v = k * SE; if (v < -0.8 || v > 1.4) continue; s += `<line x1="${x(v)}" x2="${x(v)}" y1="${yT - 12}" y2="${yT - 7}" style="stroke:var(--lilad)"/><text x="${x(v)}" y="${yT + 4}" text-anchor="middle" class="lila">${k < 0 ? '−' + (-k) : k}</text>`; }
+  s += `<text x="${W - x.pr}" y="${yT + 22}" text-anchor="end" class="klein">obere Zahlen: Punkte, lila: Standardfehler (t)</text>`;
+  return svg(W, yT + 28, s);
+}
+/* Teil 3: Stücke zu jeder Seite um dein Ergebnis; nach dem Prüfen Intervall und Schlussbild 100 gegen 1.700 */
+function bild3(W) {
+  const x = achse(W, -0.4, 1.8), k = k3(), r = W < 500 ? 3 : 3.5;
+  let y = 26, s = `<text x="${x(DIFF) + 6}" y="14" class="orange">dein Ergebnis 0,66</text>`;
+  for (let i = 0; i < k; i++) [[DIFF - (i + 1) * SE, DIFF - i * SE], [DIFF + i * SE, DIFF + (i + 1) * SE]].forEach(([a, b]) => {
+    s += `<rect class="stueck${i % 2 ? ' alt' : ''}" x="${x(a)}" y="${y}" width="${x(b) - x(a)}" height="18" rx="3"/><text x="${(x(a) + x(b)) / 2}" y="${y + 13}" text-anchor="middle">${i + 1}</text>`;
+  });
+  y += 26;
+  if (fertig(2)) {
+    const [lo, hi] = KI, yy = y + 8;
+    s += `<line class="ki" x1="${x(lo)}" x2="${x(hi)}" y1="${yy}" y2="${yy}"/><line class="ki" x1="${x(lo)}" x2="${x(lo)}" y1="${yy - 8}" y2="${yy + 8}"/><line class="ki" x1="${x(hi)}" x2="${x(hi)}" y1="${yy - 8}" y2="${yy + 8}"/>`
+      + `<text x="${x(lo)}" y="${yy + 24}" text-anchor="middle" class="fett">${de(lo)}</text><text x="${x(hi)}" y="${yy + 24}" text-anchor="middle" class="fett">${de(hi)}</text>`;
+    y += 44;
+    // Schlussbild ohne Zahlen: die Wolke bei 100 und bei rund 1.700 je Gruppe
+    const H = hoehe(x, DS, r), y1 = y + 16 + H;
+    s += `<text x="${W - x.pr}" y="${y + 10}" text-anchor="end" class="fett">100 je Gruppe</text>` + stapel(x, DS, y1, r, 'dot blass');
+    const eng = DS.map(d => DIFF + (d - DIFF) * FAKTOR_1700), H2 = hoehe(x, eng, 2), y2 = y1 + 26 + H2;
+    s += `<text x="${W - x.pr}" y="${y1 + 18}" text-anchor="end" class="fett">${W < 440 ? '1.700 je Gruppe' : 'rund 1.700 je Gruppe: viel schmaler'}</text>` + stapel(x, eng, y2, 2, 'dot');
+    y = y2 + 4;
+  }
+  s = `<line class="null" x1="${x(0)}" x2="${x(0)}" y1="4" y2="${y + 4}"/><line class="erg" x1="${x(DIFF)}" x2="${x(DIFF)}" y1="4" y2="${y + 4}"/>` + s;
+  s += striche(x, W, -0.4, 1.8, y + 4, 0.2) + `<text x="${x(0)}" y="${y + 36}" text-anchor="middle" class="klein">0: kein Unterschied</text>`;
+  return svg(W, y + 42, s);
+}
+const svg = (W, H, inhalt) => `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" aria-hidden="true" focusable="false">${inhalt}</svg>`;
+
+/* ---------- Legenden ---------- */
+const Z = inhalt => `<svg width="22" height="16" viewBox="0 0 22 16" aria-hidden="true" focusable="false">${inhalt}</svg>`;
+const LG = {
+  mw: Z('<line class="mw" x1="11" x2="11" y1="1" y2="15"/>'), pfeil: Z('<line class="pfeil" x1="2" x2="15" y1="8" y2="8"/><path class="pfeilkopf" d="M14,3 L21,8 L14,13 Z"/>'),
+  punkt: Z('<circle class="dot" cx="11" cy="8" r="5"/>'), blass: Z('<circle class="dot blass" cx="11" cy="8" r="5"/>'), band: Z('<rect class="band" x="2" y="3" width="18" height="10" rx="2"/>'),
+  erg: Z('<line class="erg" x1="11" x2="11" y1="1" y2="15"/>'), null: Z('<line class="null" x1="11" x2="11" y1="1" y2="15"/>'),
+  personen: Z('<line class="personen" x1="1" x2="21" y1="8" y2="8"/>'), signal: Z('<rect class="signal" x="1" y="3" width="20" height="10" rx="2"/>'),
+  stueck: Z('<rect class="stueck" x="1" y="3" width="20" height="10" rx="2"/>'), gruen: Z('<rect class="gruen" x="1" y="2" width="20" height="12" rx="2"/>'),
+  kurve: Z('<path class="tkurve" d="M1,14 C6,14 7,2 11,2 C15,2 16,14 21,14"/>'), tmitte: Z('<path class="tmitte" d="M5,14 C7,10 8,2 11,2 C14,2 15,10 17,14 Z"/>'), trand: Z('<rect class="trand" x="2" y="2" width="18" height="12"/>'), tp: Z('<rect class="tp" x="2" y="9" width="5" height="5"/><rect class="tp" x="15" y="9" width="5" height="5"/>'),
+  ki: Z('<line class="ki" x1="2" x2="20" y1="8" y2="8"/><line class="ki" x1="2" x2="2" y1="2" y2="14"/><line class="ki" x1="20" x2="20" y1="2" y2="14"/>'),
+};
+const legende = eintraege => eintraege.filter(Boolean).map(([z, t]) => `<li>${z}${t}</li>`).join('');
+
+/* ---------- Lehrbuch (zugeklappt) ---------- */
+const LB = (label, formel, legende, zahlen) => `<details class="lehrbuch"><summary>So steht es im Lehrbuch</summary>
+  <div class="lb-formel" role="img" aria-label="${label}">${formel}</div><ul class="lb-legende">${legende}</ul>${zahlen}</details>`;
+const LB_SE = () => LB('S E des Unterschieds ist gleich die Wurzel aus s 1 Quadrat durch n 1 plus s 2 Quadrat durch n 2',
+  `<span>SE</span><span class="lb-gleich">=</span><span style="font-style:normal;font-size:1.6em;font-weight:300">√</span><span class="lb-wurzel"><span class="lb-bruch"><span class="lb-z lb-c-lila">s<sub>1</sub><sup>2</sup></span><span class="lb-n lb-c-blau">n<sub>1</sub></span></span><span class="lb-gleich">+</span><span class="lb-bruch"><span class="lb-z lb-c-lila">s<sub>2</sub><sup>2</sup></span><span class="lb-n lb-c-blau">n<sub>2</sub></span></span></span>`,
+  `<li><b class="lb-c-lila">s</b>: die Standardabweichungen der beiden Gruppen aus Aufgabe 1</li><li><b class="lb-c-blau">n</b>: die Zahl der Befragten je Gruppe</li>`,
+  `<p>Mit deinen Zahlen: √(1,667² ÷ 100 + 1,474² ÷ 100) ≈ 0,223.</p>
+   <p>Für eine einzelne Gruppe heißt die Formel SE = s ÷ √n. Ohne Abitur ist das 1,667 ÷ 10 ≈ 0,167, mit Abitur 1,474 ÷ 10 ≈ 0,147.</p>
+   <p>Zwei einzelne Personen streuen um √(1,667² + 1,474²) ≈ 2,23. Geteilt durch √100 = 10 ergibt das wieder 0,223. Im Mittelwert aus 100 Antworten gleichen sich hohe und niedrige Antworten aus.</p>
+   <p>R braucht keine wiederholten Umfragen. Es rechnet mit den Standardabweichungen deiner einen Umfrage.</p>`);
+const LB_T = () => LB('t ist gleich x quer 1 minus x quer 2, geteilt durch S E',
+  `<span>t</span><span class="lb-gleich">=</span><span class="lb-bruch"><span class="lb-z lb-c-orange">x̄<sub>1</sub> − x̄<sub>2</sub></span><span class="lb-n lb-c-lila">SE</span></span>`,
+  `<li><b class="lb-c-orange">x̄<sub>1</sub> − x̄<sub>2</sub></b>: der Unterschied der Mittelwerte, dein oranger Balken</li><li><b class="lb-c-lila">SE</b>: der Standardfehler, dein lila Stück</li>`,
+  `<p>Mit deinen Zahlen: t = 0,660 ÷ 0,223 ≈ 2,96. Mit dem ungerundeten Standardfehler kommt R auf ${de(T100)}.</p><p>Die Kurve ist die t-Verteilung mit rund 195 Freiheitsgraden. Bei so vielen Befragten gleicht sie fast der Normalverteilung, mehr dazu in Übung 7.</p>`);
+const LB_KI = () => LB('Konfidenzintervall: x quer 1 minus x quer 2, plus minus t mal S E',
+  `<span class="lb-c-orange">(x̄<sub>1</sub> − x̄<sub>2</sub>)</span><span class="lb-gleich">±</span><span class="lb-c-gruen">t<sub>0,975</sub></span><span class="lb-gleich">×</span><span class="lb-c-lila">SE</span>`,
+  `<li><b class="lb-c-orange">x̄<sub>1</sub> − x̄<sub>2</sub></b>: dein Ergebnis, die Mitte des Intervalls</li><li><b class="lb-c-gruen">t<sub>0,975</sub></b>: etwa 2. Der genaue Wert hängt von den Freiheitsgraden ab. Bei 100 Befragten je Gruppe ist er ${de(Q_R)}.</li><li><b class="lb-c-lila">SE</b>: der Standardfehler</li>`,
+  `<p>Mit deinen Zahlen rechnet R: 0,660 ± ${de(Q_R)} × 0,223, also ${de(KI_R[0], 3)} bis ${de(KI_R[1], 3)} Punkte.</p>`);
+
+/* ---------- Die drei Teile ---------- */
+const FD = text => `<div class="k7-fuerdich"><h4>Für deine Frage</h4><p>${text}</p></div>`;
+const TEILE = [
+  { titel: 'Wie stark wackelt dein Unterschied?',
+    schild: 'Gedankenspiel: Die Befragten im ALLBUS sind ganz Deutschland. Jede neue Umfrage zieht daraus per Zufall 100 Befragte je Gruppe. Bei 1.700 wäre das Wackeln zu klein zum Sehen.',
+    auftrag: `Wiederhol die Umfrage 30${NB}mal. Oben zeigt ein Pfeil jedes Mal den Unterschied der beiden Mittelwerte. Unten landet seine Länge als Punkt. Stell dann das gelbe Band um die 0,66 so breit, dass etwa <b>zwei von drei</b> Punkten darin liegen, wie beim Band aus Sitzung 4.`,
+    hilfe: 'Wie das Band aus Sitzung 4, nur für Unterschiede statt für Personen. Zwei von drei sind bei 30 Punkten etwa 20. Unter dem Bild steht, wie viele gerade darin liegen.',
+    pruefen() {
+      if (S.k < ANZ) return { ok: false, unvollstaendig: true, hinweis: `Wiederhol zuerst alle ${ANZ} Umfragen. Bisher sind es ${S.k}.` };
+      const d = imBand(ANZ, HALB[S.hi]);
+      if (d >= BAND.fastAlle) return { ok: false, hinweis: `Fast alle Punkte liegen in deinem Band (${d} von 30). Ein Drittel darf draußen liegen.` };
+      if (d > BAND.drinMax) return { ok: false, hinweis: `Dein Band ist noch zu breit: ${d} von 30 Punkten liegen darin.` };
+      if (d < BAND.drinMin) return { ok: false, hinweis: `Dein Band ist noch zu schmal: Nur ${d} von 30 Punkten liegen darin.` };
+      return { ok: true };
+    },
+    gezeigt: () => `Gezeigt: Ein Band von ± ${de(BAND.zeig)} Punkten fasst etwa zwei von drei Punkten. Du hattest ± ${de(HALB[S.hi])} eingestellt.`,
+    satz: () => `${S.status[0] === 'richtig' ? `${imBand(ANZ, HALB[S.hi])} von 30 Punkten liegen in deinem Band. ` : ''}Eine Seite des Bands ist der <b>Standardfehler</b> des Unterschieds, genau gerechnet 0,22 Punkte. Kurz gesagt: So weit liegt das Ergebnis einer Umfrage typischerweise neben dem wahren Unterschied.`,
+    zahlen: 'Das ist wie die Standardabweichung aus Aufgabe 1, nur für Ergebnisse statt für Personen. Vergleichst du nur eine Person ohne mit einer Person mit Abitur, streut der Unterschied zehnmal so breit, grau gestrichelt im Bild. Im Mittelwert aus 100 Antworten gleichen sich hohe und niedrige Antworten aus.',
+    fd: 'In Teil 2 misst du deine 0,66 mit diesem Standardfehler.',
+    lehrbuch: LB_SE,
+    bild: () => `oben eine Skala von 2,5 bis 5,5 mit den beiden Mittelwerten der gerade wiederholten Umfrage als roten Strichen und einem orangen Pfeil dazwischen. Darunter eine Achse für den Unterschied der Mittelwerte, gestrichelt die 0, orange der wahre Unterschied 0,66. Jede Umfrage setzt einen Punkt bei ihrem Unterschied. Um die 0,66 liegt dein gelbes Band.${fertig(0) ? ` Darüber grau gestrichelt der Unterschied zweier einzelner Personen, plus minus ${de(EINZEL)}: Er reicht weit aus dem Bild.` : ''}` },
+  { titel: 'Ist 0,66 mehr als Zufall?',
+    schild: 'Zurück aus dem Gedankenspiel: 0,66 ist wieder dein Ergebnis, gerechnet mit 100 Befragten je Gruppe. Den wahren Unterschied kennt niemand.',
+    auftrag: 'Unten ist der orange Balken dein Unterschied, von der 0 bis 0,66. Ein lila Stück ist ein Standardfehler: eine Seite des Bands aus Teil 1, genau 0,22 Punkte. Leg Stücke ab der 0 an, bis sie das Ende des Balkens erreichen.',
+    hilfe: 'Zähl die Stücke bis zum Ende des orangen Balkens. Ragt das letzte nur knapp darüber hinaus, zählt es mit.',
+    pruefen() {
+      if (S.s === 0) return { ok: false, unvollstaendig: true, hinweis: 'Leg zuerst ein Stück an.' };
+      if (S.s < STUECKE) return { ok: false, hinweis: 'Die Stücke reichen noch nicht bis zum Ende des orangen Balkens.' };
+      if (S.s > STUECKE) return { ok: false, hinweis: 'Das letzte Stück liegt ganz hinter dem Ende des orangen Balkens. Nimm eins weg.' };
+      return { ok: true };
+    },
+    gezeigt: () => `Gezeigt: Der Standardfehler passt etwa dreimal in deinen Unterschied. Du hattest ${stuecke(S.s)} angelegt.`,
+    satz: () => `Dein Unterschied ist etwa drei Standardfehler lang: Das ist der <b>t${NB}Wert</b>. Kurz gesagt: so oft passt das Wackeln in deinen Unterschied.`,
+    zahlen: ['Wie in Aufgabe 1, Teil 6, nur in Standardfehlern statt in Standardabweichungen.', 'Oben sind deine Punkte auf die 0 gerutscht: So wackeln Ergebnisse, wenn es keinen Unterschied gibt. Diese Annahme heißt <b>Nullhypothese</b>. Kurz gesagt: Der wahre Unterschied ist 0. Aus unendlich vielen Punkten wird eine glatte Kurve, die <b>t-Verteilung</b>, kurz gesagt: diese Ergebnisse, in Standardfehlern gemessen.', 'Im grünen Bereich liegen etwa 95 von 100 Ergebnissen. Deine 0,66 liegt deutlich draußen, noch hinter den Rändern. Die Fläche jenseits von ± 0,66 ist so schmal, dass man sie kaum sieht: Das ist der <b>p-Wert</b>. Kurz gesagt: wie oft der Zufall allein ein mindestens so großes Ergebnis liefert. R rechnet ihn aus: unter 1 von 100.'],
+    fd: 'Der Zufall allein liefert deine 0,66 also kaum.',
+    lehrbuch: LB_T,
+    bild: () => `eine Achse für den Unterschied der Mittelwerte, gestrichelt die 0: kein Unterschied. Dein Unterschied als oranger Balken von 0 bis 0,66. Darunter die angelegten lila Stücke von je 0,22 Punkten.${fertig(1) ? ` Darüber deine 30 Punkte aus dem Gedankenspiel, jetzt um die 0 gerutscht, und über ihnen eine glatte Glockenkurve, die t-Verteilung. Ihr grüner Bereich reicht zwei Standardfehler zu jeder Seite, von ${de(-2 * SE)} bis ${de(2 * SE)}: Dort landen etwa 95 von 100. Die Ränder außerhalb sind schraffiert: Dort liegen etwa 5 von 100. Jenseits von ± 0,66, gestrichelt auch bei −0,66, ist die Kurve fast auf null. Diese winzige, dunkel gefüllte Fläche ist der p-Wert. Von den 30 Punkten liegen ${IN_ZWEI} im grünen Bereich, der weiteste ${de(WEIT_NULL)} neben der 0, keiner reicht bis 0,66. Unter der Achse eine zweite Beschriftung in Standardfehlern von −3 bis 6: Die 0,66 liegt bei etwa 3.` : ' Darüber deine 30 Punkte aus dem Gedankenspiel um die 0,66.'}` },
+  { titel: 'Welche wahren Unterschiede passen?',
+    schild: 'Dein Ergebnis: 0,66 Punkte, gerechnet mit 100 Befragten je Gruppe. Den wahren Unterschied kennt niemand.',
+    auftrag: 'Leg lila Stücke links und rechts an dein Ergebnis, die orange Linie. Wie viele braucht es zu jeder Seite, damit der Bereich die Wahrheit bei <b>95 von 100</b> Umfragen einfängt? Denk an den grünen Bereich aus Teil 2.',
+    hilfe: 'Geh mit „Zurück“ zu Teil 2: Wie viele lila Stücke passen dort zu jeder Seite in den grünen Bereich?',
+    pruefen() {
+      if (S.kk === 0) return { ok: false, unvollstaendig: true, hinweis: 'Stell zuerst ein, wie weit dein Bereich reicht.' };
+      if (S.kk === 1) return { ok: false, hinweis: 'Ein Standardfehler zu jeder Seite fängt nur etwa zwei von drei ein, wie dein Band in Teil 1. Für 95 von 100 muss der Bereich breiter sein.' };
+      if (S.kk > SEITEN) return { ok: false, hinweis: `${S.kk === 3 ? 'Drei' : 'Vier'} Standardfehler zu jeder Seite fangen fast alle ein, mehr als 95 von 100. Der Bereich darf schmaler sein.` };
+      return { ok: true };
+    },
+    gezeigt: () => `Gezeigt: zwei Standardfehler zu jeder Seite. Du hattest ${S.kk} eingestellt.`,
+    satz: () => `Dein Bereich reicht von ${de(KI[0])} bis ${de(KI[1])} Punkte. Das ist das <b>95${NB}%${NB}Konfidenzintervall</b>. Kurz gesagt: der Bereich, in dem der wahre Unterschied plausibel liegt.`,
+    zahlen: 'Das ist wie dein Band aus Teil 1, nur um dein Ergebnis und doppelt so breit: Es fängt etwa 95 von 100 statt zwei von drei ein. Ist dein Ergebnis höchstens zwei Standardfehler von der Wahrheit entfernt, dann ist auch die Wahrheit höchstens so weit von deinem Ergebnis entfernt.',
+    fd: 'Die 0 liegt draußen: Der Unterschied ist wohl mehr als Zufall und besteht auch bei allen Erwachsenen.',
+    lehrbuch: LB_KI,
+    bild: () => `eine Achse für den Unterschied der Mittelwerte. Orange dein Ergebnis 0,66, gestrichelt die 0: kein Unterschied. Links und rechts von deinem Ergebnis liegen die lila Stücke von je 0,22 Punkten.${fertig(2) ? ` Darunter das 95-%-Konfidenzintervall von ${de(KI[0])} bis ${de(KI[1])}. Die 0 liegt außerhalb. Ganz unten zwei Punktwolken ohne Zahlen: oben die 30 Umfragen mit 100 Befragten je Gruppe, darunter, wie eng dieselbe Wolke mit rund 1.700 je Gruppe wäre, etwa viermal schmaler.` : ''}` },
+];
+
+/* ---------- Bedienelemente je Teil ---------- */
+function regler(id, label, max, wert, text, gesperrt) {
+  return `<div class="regler"><label for="${id}">${label}</label><div class="zeile">
+    <button type="button" class="fein" data-r="${id}" data-d="-1" aria-label="${label}: weniger" ${gesperrt || wert <= 0 ? 'disabled' : ''}>−</button>
+    <input type="range" id="${id}" min="0" max="${max}" step="1" value="${wert}" aria-valuetext="${text}" ${gesperrt ? 'disabled' : ''}>
+    <button type="button" class="fein" data-r="${id}" data-d="1" aria-label="${label}: mehr" ${gesperrt || wert >= max ? 'disabled' : ''}>+</button>
+    <output for="${id}" id="${id}-out">${text}</output></div></div>`;
+}
+function bedienung() {
+  const t = S.teil, zu = fertig(t);
+  if (t === 0) return `<div class="af-knoepfe">${[[1, '1 Umfrage wiederholen'], [10, '10 wiederholen'], [ANZ, `Alle ${ANZ} wiederholen`]].map(([n, txt]) => `<button type="button" class="knopf hell" data-zieh="${n}" ${S.k >= ANZ || zu ? 'disabled' : ''}>${txt}</button>`).join('')}</div>`
+    + regler('r-band', 'Halbe Breite deines Bands', HALB.length - 1, gezeigt(0) ? I_ZEIG : S.hi, `± ${de(h1())} Punkte`, zu);
+  if (t === 1) return regler('r-stuecke', 'Angelegte Stücke', 6, s2(), stuecke(s2()), zu);
+  return regler('r-seiten', 'Standardfehler zu jeder Seite', 4, k3(), `${k3()} Standardfehler zu jeder Seite`, zu);
+}
+
+/* ---------- Zeichnen ---------- */
+function zeichneBild(rutschen = false) {
+  const W = breite(), t = S.teil;
+  $('bild').innerHTML = t === 0 ? bild1(W) : t === 1 ? bild2(W, rutschen) : bild3(W);
+  if (rutschen) { const g = $('bild').querySelector('.wolke'); requestAnimationFrame(() => requestAnimationFrame(() => g.setAttribute('transform', `translate(${g.dataset.dx},0)`))); S.gerutscht = true; }
+  // Zahlenzeile (sichtbar, für Bildschirmleser verborgen)
+  if (t === 0) { const k = k1(), u = k ? UMFRAGEN[k - 1] : null; $('zeile').textContent = u ? `Umfrage ${k} von ${ANZ}: ohne ${de(u.o)}, mit ${de(u.m)}, Unterschied ${de(u.d)}. In deinem Band (± ${de(h1())}): ${imBand(k, h1())} von ${k} Punkten.` : `Noch keine Umfrage wiederholt. Dein Band: ± ${de(h1())} Punkte.`; }
+  if (t === 1) $('zeile').textContent = `Angelegt: ${stuecke(s2())} von je 0,22 Punkten, zusammen ${de(s2() * SE)} Punkte. Dein Unterschied: 0,66 Punkte.`;
+  if (t === 2) $('zeile').textContent = `Dein Bereich: 0,66 ± ${k3()} × 0,22, also ${de(DIFF - k3() * SE)} bis ${de(DIFF + k3() * SE)} Punkte.`;
+}
+function werteTabelle() {
+  const t = S.teil;
+  if (t === 0) { const k = k1(); return k ? `<div class="tabbox"><table><caption>Die wiederholten Umfragen, je 100 Befragte pro Gruppe: ${k} von ${ANZ}</caption><thead><tr><th scope="col">Umfrage</th><th scope="col">ohne Abitur</th><th scope="col">mit Abitur</th><th scope="col">Unterschied</th></tr></thead><tbody>${UMFRAGEN.slice(0, k).map((u, i) => `<tr><th scope="row">${i + 1}</th><td>${de(u.o)}</td><td>${de(u.m)}</td><td>${de(u.d)}</td></tr>`).join('')}</tbody></table></div>` : '<p class="af-hilfe-zeile">Noch keine Umfrage wiederholt.</p>'; }
+  if (t === 1) return `<table><caption>Dein Unterschied und die angelegten Stücke, in Punkten</caption><thead><tr><th scope="col">Was</th><th scope="col">von</th><th scope="col">bis</th></tr></thead><tbody><tr><th scope="row">dein Unterschied</th><td>0</td><td>0,66</td></tr>${Array.from({ length: s2() }, (_, i) => `<tr><th scope="row">Stück ${i + 1}</th><td>${de(i * SE)}</td><td>${de((i + 1) * SE)}</td></tr>`).join('')}${fertig(1) ? `<tr><th scope="row">grüner Bereich</th><td>${de(-2 * SE)}</td><td>${de(2 * SE)}</td></tr><tr><th scope="row">die 30 Punkte um die 0</th><td>${de(Math.min(...DS) - DIFF)}</td><td>${de(Math.max(...DS) - DIFF)}</td></tr>` : ''}</tbody></table>`;
+  return `<table><caption>Dein Bereich um das Ergebnis, in Punkten</caption><thead><tr><th scope="col">Was</th><th scope="col">von</th><th scope="col">bis</th></tr></thead><tbody><tr><th scope="row">${k3()} Standardfehler zu jeder Seite</th><td>${de(DIFF - k3() * SE)}</td><td>${de(DIFF + k3() * SE)}</td></tr>${fertig(2) ? `<tr><th scope="row">95-%-Konfidenzintervall, so rechnet R</th><td>${de(KI_R[0], 3)}</td><td>${de(KI_R[1], 3)}</td></tr>` : ''}</tbody></table>`;
+}
+function zeichneLegende() {
+  const t = S.teil;
+  $('legende').innerHTML = legende(t === 0 ? [[LG.mw, 'Mittelwert einer Umfrage'], [LG.pfeil, 'ihr Unterschied'], [LG.punkt, 'ein Unterschied als Punkt'], [LG.erg, 'wahrer Unterschied (Gedankenspiel)'], [LG.band, 'dein Band'], fertig(0) && [LG.personen, 'zwei einzelne Personen']]
+    : t === 1 ? [[LG.signal, 'dein Unterschied, ab der 0'], [LG.stueck, 'ein Standardfehler (0,22 Punkte)'], [LG.blass, 'deine 30 Punkte aus dem Gedankenspiel'], fertig(1) && [LG.kurve, 't-Verteilung'], fertig(1) && [LG.tmitte, 'grüner Bereich, zwei Standardfehler zu jeder Seite: etwa 95 von 100'], fertig(1) && [LG.trand, 'Ränder jenseits von zwei Standardfehlern: etwa 5 von 100'], fertig(1) && [LG.tp, 'jenseits von ± 0,66 (gestrichelt −0,66): der p-Wert, kaum zu sehen'], [LG.null, 'kein Unterschied']]
+    : [[LG.erg, 'dein Ergebnis'], [LG.stueck, 'ein Standardfehler (0,22 Punkte)'], fertig(2) && [LG.ki, `95${NB}%${NB}Konfidenzintervall`], [LG.null, 'kein Unterschied']]);
+}
+function render({ rutschen = false, fokus = null } = {}) {
+  const t = S.teil, c = TEILE[t], offen = !fertig(t), letzte = t === TEILE.length - 1;
+  $('af-titel').textContent = `Teil ${t + 1} von ${TEILE.length}: ${c.titel}`;
+  [...document.querySelectorAll('.af-punkte li')].forEach((li, i) => li.className = i < t ? 'f' : i === t ? 'j' : '');
+  $('hin').hidden = t !== 0;
+  $('schild').textContent = c.schild;
+  $('af-live').innerHTML = `<p class="sr-only">Teil ${t + 1} von ${TEILE.length}: ${c.titel}</p>` + (offen
+    ? `<p class="af-auftrag"><span class="af-marke">Deine Aufgabe</span> ${c.auftrag}</p><p class="sr-only">Im Bild: ${c.bild()}</p>`
+    : `<p class="af-ergebnis ${S.status[t]}">${S.status[t] === 'richtig' ? '✓ Richtig.' : c.gezeigt()}</p><p class="af-satz">${c.satz()}</p>${[].concat(c.zahlen).map(z => `<p class="af-zahlen">${z}</p>`).join('')}<p class="sr-only">Im Bild: ${c.bild()}</p>`);
+  $('bedienung').innerHTML = bedienung();
+  $('nachher').innerHTML = offen ? '' : FD(c.fd) + c.lehrbuch();
+  $('pruefen').hidden = !offen; $('meldung').textContent = '';
+  const fehl = S.versuche[t] || 0;
+  $('k-zeig').hidden = fehl < 2;
+  $('tipp').hidden = fehl < 1; $('tipp').innerHTML = `<b>Tipp:</b> ${c.hilfe}`;
+  $('k-zurueck').setAttribute('aria-disabled', t === 0 ? 'true' : 'false');
+  $('k-weiter').textContent = letzte ? 'Von vorn' : `Weiter: ${TEILE[t + 1].titel} →`;
+  $('k-weiter').setAttribute('aria-disabled', offen ? 'true' : 'false');
+  zeichneLegende(); zeichneBild(rutschen); $('werte-inhalt').innerHTML = werteTabelle();
+  binde();
+  if (fokus) { const el = typeof fokus === 'string' ? document.querySelector(fokus) : fokus; if (el && !el.disabled) el.focus(); }
+}
+/* Nur das, was sich beim Bedienen ändert, neu zeichnen: Fokus und Ziehen am Regler bleiben erhalten */
+function aktualisiere(liveText) {
+  zeichneBild(); $('werte-inhalt').innerHTML = werteTabelle(); $('meldung').textContent = '';
+  const t = S.teil;
+  const setz = (id, wert, text, max) => { const r = $(id); r.value = wert; r.setAttribute('aria-valuetext', text); $(id + '-out').textContent = text;
+    document.querySelector(`[data-r="${id}"][data-d="-1"]`).disabled = wert <= 0; document.querySelector(`[data-r="${id}"][data-d="1"]`).disabled = wert >= max; };
+  if (t === 0) { setz('r-band', S.hi, `± ${de(h1())} Punkte`, HALB.length - 1); document.querySelectorAll('[data-zieh]').forEach(b => b.disabled = S.k >= ANZ); }
+  if (t === 1) setz('r-stuecke', S.s, stuecke(S.s), 6);
+  if (t === 2) setz('r-seiten', S.kk, `${S.kk} Standardfehler zu jeder Seite`, 4);
+  $('live').textContent = liveText;
+}
+const liveText = () => {
+  const t = S.teil;
+  if (t === 0) { if (S.letzte === 'ziehen') { const u = UMFRAGEN[S.k - 1]; return `Umfrage ${S.k}: ohne ${de(u.o)}, mit ${de(u.m)}, Unterschied ${de(u.d)}. ${imBand(S.k, h1())} von ${S.k} im Band.`; } return S.k ? `± ${de(h1())} Punkte: ${imBand(S.k, h1())} von ${S.k} im Band.` : `Dein Band: ± ${de(h1())} Punkte.`; }
+  if (t === 1) return `${stuecke(S.s)}, zusammen ${de(S.s * SE)} Punkte, dein Unterschied 0,66 Punkte.`;
+  return `${S.kk} Standardfehler zu jeder Seite: ${de(DIFF - S.kk * SE)} bis ${de(DIFF + S.kk * SE)} Punkte.`;
+};
+function setze(id, wert) {
+  if (id === 'r-band') { S.hi = wert; S.letzte = 'regler'; } else if (id === 'r-stuecke') S.s = wert; else S.kk = wert;
+  aktualisiere(liveText());
+}
+function binde() {
+  document.querySelectorAll('[data-zieh]').forEach(b => b.onclick = () => { S.k = Math.min(ANZ, S.k + +b.dataset.zieh); S.letzte = 'ziehen'; aktualisiere(liveText()); if (b.disabled) $('r-band').focus(); });
+  document.querySelectorAll('.regler input').forEach(r => r.oninput = () => setze(r.id, +r.value));
+  document.querySelectorAll('[data-r]').forEach(b => b.onclick = () => { const r = $(b.dataset.r); setze(r.id, Math.min(+r.max, Math.max(0, +r.value + +b.dataset.d))); if (b.disabled) r.focus(); });
+}
+let meldNr = 0;
+function melde(text) { meldNr++; $('meldung').textContent = ''; requestAnimationFrame(() => { $('meldung').textContent = text; }); }
+$('k-pruefen').onclick = () => {
+  const t = S.teil, r = TEILE[t].pruefen();
+  if (r.ok) { S.status[t] = 'richtig'; render({ rutschen: t === 1, fokus: '#k-weiter' }); return; }
+  if (r.unvollstaendig) { melde(r.hinweis); return; }
+  const n = (S.versuche[t] || 0) + 1; S.versuche[t] = n;
+  $('k-zeig').hidden = n < 2; $('tipp').hidden = false;
+  melde(`${n}. Versuch: ${r.hinweis}${n >= 2 ? ' Wenn du nicht weiterkommst: „Zeig es mir“.' : ''}`);
+};
+$('k-zeig').onclick = () => { const t = S.teil; S.status[t] = 'gezeigt'; render({ rutschen: t === 1, fokus: '#k-weiter' }); };
+$('k-zurueck').onclick = () => { if (S.teil > 0) { S.teil--; render(); } };
+$('k-weiter').onclick = () => {
+  const t = S.teil;
+  if (!fertig(t)) { melde('Prüf zuerst deine Lösung. Weiter geht es, wenn sie passt oder du sie dir zeigen lässt.'); $('k-pruefen').focus(); return; }
+  if (t === TEILE.length - 1) { S = S0(); render({ fokus: '#af-titel' }); $('af-titel').setAttribute('tabindex', '-1'); $('af-titel').focus(); return; }
+  S.teil++; render();
+};
+let rt; window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => zeichneBild(), 120); });
+render();
+</script>
+</body>
+</html>

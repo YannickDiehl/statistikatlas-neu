@@ -86,17 +86,50 @@ export const PT03_ABITUR_STUFEN: [number[], number[]] = [
   [13.6, 13.0, 16.4, 23.4, 19.6, 9.9, 4.2],
   [4.7, 7.5, 13.8, 23.9, 27.4, 17.7, 5.0],
 ];
-/** Aufgabe 2, Teil „Stichproben ziehen“: Je Stichprobe werden n Befragte pro Gruppe aus PT03_ABITUR_STUFEN gezogen (umgekehrte
- *  Verteilungsfunktion der Anteile, Zufallsgenerator mulberry32 mit festem Startwert `seed`: alle sehen dieselbe Folge), höchstens `anzahl`.
- *  se: Standardfehler des Unterschieds bei n je Gruppe aus den gewichteten Standardabweichungen in PT03_ABITUR,
- *  √(1,667² ÷ 25 + 1,474² ÷ 25) = 0,445 (wie die Zeile n = 25 in ANFASSEN_N). Geprüft in content.test.ts und sitzung07-zahlen.R. */
-export const ANFASSEN_STICHPROBEN = { n: 25, anzahl: 50, se: 0.445, seed: 1864 };
-/** Die Stichproben des Teils „Stichproben ziehen“ in fester Folge: Mittelwerte ohne und mit Abitur, Unterschied mit minus ohne.
- *  Gezogen mit dem gemeinsamen Helfer `ziehenZweiGruppen` (src/tasks/kit/stichproben.ts); dieselbe Folge wie vor dem Umzug. */
-export function stichprobenZiehen(anzahl = ANFASSEN_STICHPROBEN.anzahl, { n, seed } = ANFASSEN_STICHPROBEN): { ohne: number; mit: number; diff: number }[] {
+/** Aufgabe 2, Schritt 1 „Ein Pfeil wird ein Punkt“ (nur Lernpfad, Prototyp k07-a2-konzept-a.html, Konzept A, 30.11.2026). Gedankenspiel: Die
+ *  Befragten im ALLBUS sind ganz Deutschland. Die Umfrage wird `anzahl`-mal wiederholt, je `n` Befragte pro Gruppe, gezogen aus PT03_ABITUR_STUFEN
+ *  mit `ziehenZweiGruppen` (mulberry32, fester Startwert `seed`). Jede Umfrage ergibt zwei Mittelwerte und ihren Unterschied (mit minus ohne),
+ *  der als Punkt auf der Achse für den Unterschied landet. Mittel der 30 Unterschiede 0,662, Streuung 0,218, Spanne 0,30 bis 1,18.
+ *  Teil 1: das gelbe Band um 0,66, halbe Breite 0,05 bis 0,61 in Schritten von 0,02 (`band`, ungerade Hundertstel; seit der Einbau-Prüfung,
+ *  vorher 0,04 bis 0,60). Richtig sind `drinMin` bis `drinMax` der 30 Punkte (etwa zwei von drei), mit diesem Startwert ± 0,19 (18), ± 0,21 (19),
+ *  ± 0,23 (19), ± 0,25 (23) und ± 0,27 (23); ± 0,17 hat 16, ± 0,29 hat 24. Ab `fastAlle` meldet die Prüfung „fast alle“ (ab ± 0,35: 28).
+ *  „Zeig es mir“ stellt `zeig` ein (19 Punkte). Gezeichnet wird jeder Punkt in einer Spalte von `spalte` = 0,02 Punkten (punktSpalte):
+ *  So liegt kein gezeichneter Punkt auf einem Bandrand, und im Bild liegt im Band genau, was gezählt wird.
+ *  Teil 2: dieselben Punkte auf die 0 verschoben (Punkt minus 0,66, also −0,36 bis 0,52): `inZwei` liegen im grünen Bereich ± 2 × 0,223,
+ *  der weiteste `weitNull` neben der 0, keiner erreicht 0,66. Die Kurve darüber ist die t-Verteilung mit `df` (Welch-Freiheitsgrade bei 100
+ *  je Gruppe, wie ANFASSEN_BAND_VON_HAND.quantile), mit 0,223 auf die Punkte-Achse skaliert.
+ *  `einzel`: Streuung des Unterschieds zweier einzelner Personen, √(1,667² + 1,474²) = 2,225, genau zehnmal der Standardfehler bei 100 je Gruppe.
+ *  `seed`: der erste Startwert ab 1, bei dem das Mittel der 30 Unterschiede höchstens 0,01 neben 0,66 liegt, ihre Streuung höchstens 0,015 neben
+ *  0,223, bei ± 0,22 19 bis 21 und bei ± 0,20, 0,22 und 0,24 je 17 bis 23 im Band liegen, der weiteste Punkt 0,50 bis 0,58 neben 0,66 liegt
+ *  und 1 bis 2 Punkte außerhalb von ± 2 Standardfehlern. Geprüft in content.test.ts und sitzung07-zahlen.R. */
+export const ANFASSEN_UNTERSCHIED = {
+  n: 100, anzahl: 30, seed: 238,
+  band: { von: 0.05, bis: 0.61, schritt: 0.02 }, drinMin: 17, drinMax: 23, fastAlle: 27, zeig: 0.21, spalte: 0.02,
+  inZwei: 29, weitNull: 0.52, einzel: 2.225, df: 195,
+};
+/** Wo ein Unterschied in Teil 1 gezeichnet wird: in der Spalte, deren Mitte eine gerade Zahl von Hundertsteln neben `mitte` liegt (Breite 0,02).
+ *  Ein Unterschied genau zwischen zwei Spalten (ungerade Hundertstel daneben) kommt in die Spalte näher an `mitte`. Weil die Bandränder auf
+ *  ungeraden Hundertsteln liegen, ist jeder gezeichnete Punkt mindestens 0,01 vom Rand entfernt und im Bild genau dann im Band, wenn er
+ *  gezählt wird (Rand zählt mit). Geprüft in content.test.ts. */
+export function punktSpalte(diff: number, mitte = 0.66): number {
+  const k = Math.round((diff - mitte) * 100);
+  return mitte + (k % 2 === 0 ? k : k - Math.sign(k)) / 100;
+}
+/** Die wiederholten Umfragen aus Aufgabe 2, Schritt 1 in fester Folge: Mittelwerte ohne und mit Abitur und ihr Unterschied (mit minus ohne).
+ *  Gezogen mit dem gemeinsamen Helfer `ziehenZweiGruppen` (src/tasks/kit/stichproben.ts). */
+export function umfragenUnterschied(anzahl = ANFASSEN_UNTERSCHIED.anzahl, { n, seed } = ANFASSEN_UNTERSCHIED): { ohne: number; mit: number; diff: number }[] {
   return ziehenZweiGruppen({ anteile: PT03_ABITUR_STUFEN, n, anzahl, seed, kennwert: { art: 'mittelwert' } })
     .map(z => ({ ohne: z.a, mit: z.b, diff: z.diff }));
 }
+/** Aufgabe 2, Schritt 1, Teil 2 und 3 (nur Lernpfad): dein Ergebnis 0,660, gerechnet mit 100 Befragten je Gruppe,
+ *  Standardfehler des Unterschieds 0,223 (die Zeile n = 100 in ANFASSEN_N).
+ *  `stuecke`: so viele lila Stücke von je einem Standardfehler reichen bis zum Ende des orangen Balkens (3 × 0,223 = 0,669, t ≈ 3).
+ *  `seiten`: Standardfehler zu jeder Seite, damit der Bereich bei 95 von 100 Stichproben die Wahrheit einfängt.
+ *  `gruen`: der grüne Bereich der t-Verteilung um die 0, ± 2 × 0,223 = ± 0,446 (gezeigt ± 0,45).
+ *  `lo`, `hi`: 0,660 ∓ 0,446 = 0,214 und 1,106 (gezeigt 0,21 und 1,11; mit dem ungerundeten Standardfehler 0,215 und 1,105).
+ *  `p`: zweiseitig bei t = 0,660 ÷ 0,2225 = 2,97 und 195 Welch-Freiheitsgraden, 0,0034 („unter 1 von 100“).
+ *  Geprüft in content.test.ts und sitzung07-zahlen.R. */
+export const ANFASSEN_MESSEN = { stuecke: 3, seiten: 2, gruen: 0.446, lo: 0.214, hi: 1.106, p: 0.0034 };
 /** Aufgabe 2, n-Regler: Unterschied 0,660 und Standardabweichungen 1,667 und 1,474 wie in PT03_ABITUR, aber gleich viele Befragte je Gruppe (n).
  *  Standardfehler wie Welch: √(1,667² ÷ n + 1,474² ÷ n); t = 0,660 ÷ Standardfehler.
  *  lo, hi: 95-%-Konfidenzintervall des Unterschieds wie in der Welch-Zeile, 0,660 ± t-Quantil (0,975; Welch-Freiheitsgrade) × Standardfehler. */
@@ -133,7 +166,7 @@ export const ANFASSEN_N_MIN = 45;
  *  Quadratsumme 20, Freiheitsgrade 11, Varianz 20 ÷ 11 ≈ 1,818, Standardabweichung √1,818 ≈ 1,348 (wie describe()); durch 12 geteilt
  *  1,667 und 1,291. Im Band 5 ± 1,348 liegen 8 der 12. Zwei Gruppen (A: 10, B: 12): df = 9 + 11 = 20 (Student), Welch 18,42.
  *  `quantile`: Statt „etwa zwei Standardfehler“ nimmt R qt(0,975; df): 2,086 bei 20, 1,972 bei 195 (Welch-df bei 100 je Gruppe in
- *  Aufgabe 2, Teil 4), 1,961 bei 3.482,2 (echte Stichprobe). `toleranz`: erlaubter Abstand der Fläche in Aufgabe 1, Teil 5 (Kästchen).
+ *  Aufgabe 2, Teil 3), 1,961 bei 3.482,2 (echte Stichprobe). `toleranz`: erlaubter Abstand der Fläche in Aufgabe 1, Teil 5 (Kästchen).
  *  Geprüft in content.test.ts und sitzung07-zahlen.R. */
 export const ANFASSEN_BAND_VON_HAND = {
   reihe: [4, 6, 3, 5, 7, 5, 4, 3, 6, 5, 5, 7],

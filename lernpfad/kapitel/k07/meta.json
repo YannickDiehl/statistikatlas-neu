@@ -4,7 +4,7 @@
   "leitfrage": "Unterscheiden sich Gruppen im Mittel – und ist das mehr als Zufall?",
   "ziele": [
     "<b>Verstehen:</b> die Mittelwerte zweier Gruppen vergleichen, den Unterschied in Punkten der Skala und in Standardabweichungen einordnen (der Mittelwert beschreibt die Gruppe, nicht jede Person) und sehen, warum er von Stichprobe zu Stichprobe schwankt",
-    "<b>Verfahren:</b> erklären, wie ein t-Test den Unterschied der Mittelwerte gegen seinen Standardfehler abwägt (im Bild: Signal gegen Rauschen), dass der Standardfehler zeigt, wie stark ein Unterschied von Stichprobe zu Stichprobe schwankt, und wie daraus das Konfidenzintervall entsteht; Varianz und Standardabweichung an einem kleinen Beispiel von Hand aus den Abweichungen rechnen und erklären, warum R durch die Freiheitsgrade n − 1 teilt; in den Übungsaufgaben: die Freiheitsgrade zweier Gruppen zählen (die Zahl hinter t) und erklären, warum man bei mehr als zwei Gruppen eine Varianzanalyse (ANOVA) mit anschließendem Tukey-Test rechnet statt vieler t-Tests",
+    "<b>Verfahren:</b> erklären, wie ein t-Test den Unterschied der Mittelwerte in Standardfehlern misst (im Bild: lila Stücke am orangen Balken), dass der Standardfehler als Standardabweichung der Ergebnisse wiederholter Umfragen zeigt, wie stark ein Unterschied von Stichprobe zu Stichprobe schwankt, und wie daraus die t-Verteilung und das Konfidenzintervall entstehen; Varianz und Standardabweichung an einem kleinen Beispiel von Hand aus den Abweichungen rechnen und erklären, warum R durch die Freiheitsgrade n − 1 teilt; in den Übungsaufgaben: die Freiheitsgrade zweier Gruppen zählen (die Zahl hinter t) und erklären, warum man bei mehr als zwei Gruppen eine Varianzanalyse (ANOVA) mit anschließendem Tukey-Test rechnet statt vieler t-Tests",
     "<b>Deuten und berichten:</b> t, p-Wert und Konfidenzintervall in eigenen Worten erklären und die Größe eines Unterschieds mit einer Effektstärke (Hedges' g) einordnen; in den Übungsaufgaben: η² und einen Mittelwertvergleich in einem Satz berichten",
     "<b>Voraussetzungen und Grenzen:</b> wissen, dass „signifikant“ nicht „groß“ und „nicht signifikant“ nicht „gleich“ heißt (vertieft in den Übungsaufgaben 2 und 6) und dass ein Test keine Ursache zeigt; in den Übungsaufgaben: prüfen, ob ein Mittelwertvergleich passt (metrische Variable, unabhängige Gruppen, genug Befragte je Gruppe, ähnliche Streuung, sonst Welch)",
     "<b>Werkzeug in R:</b> <code>t_test()</code> mit <code>weights = wghtpew</code> und <code>summary()</code>; Gruppen bilden mit <code>rec()</code>; <code>pearson_cor()</code> für eine mögliche Drittvariable und denselben Vergleich mit <code>oneway_anova()</code> und <code>tukey_test()</code> ausführen; in den Übungsaufgaben ANOVA und Tukey mit mehr als zwei Gruppen sowie viele Paare auf einmal mit <code>pearson_cor()</code>"
@@ -43,6 +43,7 @@
     "standardfehler",
     "normalverteilung",
     "t-test",
+    "t-verteilung",
     "nullhypothese",
     "konfidenzintervall",
     "fehlerarten",

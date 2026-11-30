@@ -5,6 +5,9 @@
 // gu5 (Wer passt wohin?) und gu6 (Wann fällt die 0 hinein?) gehören zu den neuen Übungen 5 und 6, gu7 (Das Band von Hand, 29.11.2026) zu Übung 7. Karten-IDs bleiben, wo Karten nur umziehen (begriffe.json und ReadR zeigen auf k1a … k4a).
 // Band in Aufgabe 1 (29.11.2026): Die Karte k1-band (bisher ku7-band, ohne den Teil zur Zahl hinter t) erklärt Teil 3 bis 5 von Schritt 2;
 // gu7 heißt „Die Zahl hinter t“ mit der Karte ku7-df. Keine Karte nennt eine Lösung der Teile.
+// Konzept A (30.11.2026, Prototyp k07-a2-konzept-a.html): Weg zu Teil 1 und 2 von Schritt 1 neu gefasst, k1b erklärt die t-Verteilung, k1c das Band um den wahren Unterschied.
+// Aufgabe 2 neu (30.11.2026, Prototyp k07-a2-v3.html): Weg mit drei Teilen von Schritt 1; k1b, k1c, k1d und die Karten zu Übung 3 und 6 sprechen
+// vom lila Stück statt vom „Rauschen“; der Warum-Absatz zum Intervall um das eigene Ergebnis steht zugeklappt „Zum Nachlesen nach Schritt 1, Teil 3“.
 // Keine Übungsfragen: Die „Kurz überlegen“-Fragen der alten Grundlagen (g1b, g1c, g2c) und das Zuordnen im Überblick (ue1–ue4)
 // stehen hier als rhetorische Fragen mit ihrer Antwort. Karten-IDs der alten Grundlagen (k1a … k4a) bleiben, weil
 // „Ein t-Test in R“ (ReadR) auf sie verweist.
@@ -125,7 +128,7 @@ export function Verstehen1() {
       <p className="lead">Reicht der Unterschied aus Aufgabe 1 schon als Antwort? Stell dir vor, der ALLBUS wäre die <Begriff id="grundgesamtheit">Grundgesamtheit</Begriff>, also ganz Deutschland. Dort arbeiten erwerbstätige Männer im Mittel 7,99 Stunden pro Woche mehr als erwerbstätige Frauen, und bei der Lebenszufriedenheit (0 bis 10) liegen beide fast gleich: Frauen 0,01 Punkte höher.</p>
       <p className="absatz">Eine Umfrage fragt aber nie alle. Was sieht man, wenn man nur 50 Männer und 50 Frauen zufällig zieht, also eine kleine <Begriff id="stichprobe">Stichprobe</Begriff>? Die Simulation zieht für dich: erst 20 Stichproben einzeln, dann 980 weitere auf einmal. Jeder Unterschied landet als Kästchen in seiner <Begriff id="klasse">Klasse</Begriff>, einem Bereich von gleicher Breite. So wächst ein <Begriff id="histogramm">Histogramm</Begriff>.</p>
       <StichprobenMaschine />
-      <p className="absatz">Wie in Sitzung 5 zeigt jede Stichprobe ein etwas anderes Ergebnis. Auch die gut 3.500 Befragten, die die Vertrauensfrage beantwortet haben, sind eine Stichprobe. Was das für ihren Unterschied heißt, siehst du in Aufgabe 2 beim Stichprobenziehen; ob er über den Zufall hinausgeht, prüft dort der <Begriff id="t-test">t-Test</Begriff>.</p>
+      <p className="absatz">Wie in Sitzung 5 zeigt jede Stichprobe ein etwas anderes Ergebnis. Auch die gut 3.500 Befragten, die die Vertrauensfrage beantwortet haben, sind eine Stichprobe. Was das für ihren Unterschied heißt, siehst du in Aufgabe 2, wenn du die Umfrage in Gedanken wiederholst; ob er über den Zufall hinausgeht, prüft dort der <Begriff id="t-test">t-Test</Begriff>.</p>
       <InShort>Der Unterschied in einer Stichprobe schwankt von Stichprobe zu Stichprobe. Wie er schwankt, zeigt die <b><Begriff id="stichprobenverteilung">Stichprobenverteilung</Begriff></b>: Sie hat annähernd die Form einer <Begriff id="normalverteilung">Normalverteilung</Begriff>, einer Glocke um den wahren Unterschied. Ihre Breite heißt <b><Begriff id="standardfehler">Standardfehler</Begriff></b>: der typische Abstand zwischen dem Unterschied in einer Stichprobe und dem in der Grundgesamtheit.</InShort>
       <MoreDetail summary="Warum eine Normalverteilung, und warum wird sie schmaler?">
         <p>Die <Begriff id="verteilung">Verteilung</Begriff> der Arbeitsstunden selbst ist keine Normalverteilung: Viele arbeiten genau 40 Stunden, wenige 10 oder 60. Mittelwerte aus 50 Personen verteilen sich trotzdem fast normal. Dahinter steht der <b>zentrale Grenzwertsatz</b>: Je mehr Personen in einen Mittelwert eingehen, desto mehr ähnelt die Verteilung solcher Mittelwerte einer Normalverteilung, egal wie die einzelnen Werte verteilt sind. Als Faustregel reichen etwa 30 Personen je Gruppe; bei sehr <Begriff id="schiefe">schief</Begriff> verteilten Werten braucht es mehr.</p>
@@ -152,7 +155,9 @@ export function Verstehen2() {
   return <Abschnitt id="g2" n={2} titel="Mehr als Zufall?" frage="Geht der Unterschied im Vertrauen in den Bundestag zwischen Menschen mit und ohne Abitur über den Zufall hinaus, und wie groß ist er?"
     ziel="eine Antwort darauf, ob der Unterschied aus Aufgabe 1 über den Zufall hinausgeht, wo er plausibel liegt und wie groß er ist."
     weg={[
-      ['Schritt 1', '#a2-z', 'zum Anfassen: Stichproben ziehen und sehen, wie stark der Unterschied wackelt (der Standardfehler), dann t-Wert mit der Nullhypothese und Konfidenzintervall', 'k1b'],
+      ['Schritt 1', '#a2-z', 'zum Anfassen, Teil 1: die Umfrage in Gedanken wiederholen; jeder Unterschied wird ein Punkt, und das Band um zwei von drei zeigt, wie stark er wackelt (der Standardfehler)', 'k1a'],
+      ['Schritt 1', '#a2-z', 'Teil 2: den Unterschied in Standardfehlern messen, der t-Wert; dazu Nullhypothese, t-Verteilung und p-Wert', 'k1b'],
+      ['Schritt 1', '#a2-z', 'Teil 3: das Konfidenzintervall um dein Ergebnis legen', 'k1c'],
       ['Schritt 2', '#a2-1', 'die Vorlage lesen: rec() bildet die Gruppen, t_test() vergleicht', 'k1-vorlage'],
       ['Schritt 2', '#a2-1', 'die Zahl t: Unterschied durch Standardfehler', 'k1b'],
       ['Schritt 2', '#a2-1', 'die Vorlage zum Alter: pearson_cor()', 'k1-vorlage'],
@@ -205,8 +210,9 @@ export function Verstehen2() {
       <p className="absatz">Mit nur 50 je Gruppe wäre der Standardfehler der Arbeitsstunden √(8,443² ÷ 50 + 10,287² ÷ 50) = √(1,4257 + 2,1164) ≈ 1,88 Stunden und t ≈ 7,99 ÷ 1,88 ≈ 4,2. Kleinere Stichprobe, größerer Standardfehler, kleineres t.</p>
       <Frage>Und wenn die Gruppen viermal so groß wären, bei gleichem Unterschied und gleicher Streuung?</Frage>
       <p>Dann würde t etwa doppelt so groß. Unter der Wurzel steht die Anzahl im Nenner. Viermal so viele Befragte machen den Standardfehler halb so groß (die Wurzel aus 4 ist 2), und damit wird t doppelt so groß.</p>
-      <p>In der Kurzfassung aus Schritt 2 steht t direkt hinter <code>t(…) =</code>, in der ganzen Tabelle aus Schritt 3 in der Spalte t. Im Schritt „Zum Anfassen“ (Schritt 1) siehst du am Regler, wie das Rauschen mit 10 bis 1.000 Befragten je Gruppe schrumpft, und schätzt bei 100 je Gruppe selbst, wie oft es in das Signal passt.</p>
-      <InShort>Der <b><Begriff id="t-test">t-Wert</Begriff></b> teilt den Unterschied der Mittelwerte durch seinen Standardfehler, im Bild: Signal durch Rauschen. Je weiter t von 0 weg ist, desto weniger lässt sich der Unterschied mit Zufall erklären. Der <b>t-Test für unabhängige Stichproben</b> vergleicht so die Mittelwerte zweier Gruppen.</InShort>
+      <p>In der Kurzfassung aus Schritt 2 steht t direkt hinter <code>t(…) =</code>, in der ganzen Tabelle aus Schritt 3 in der Spalte t. Im Schritt „Zum Anfassen“ (Schritt 1) legst du bei einer gedachten Umfrage mit 100 Befragten je Gruppe selbst lila Stücke von je einem Standardfehler an deinen Unterschied und zählst, wie oft er hineinpasst.</p>
+      <p>Danach rutschen dort die Punkte der wiederholten Umfragen auf die 0, in die Welt ohne Unterschied. Mit unendlich vielen Punkten würde daraus eine glatte Kurve: die <Begriff id="t-verteilung">t-Verteilung</Begriff>. Kurz gesagt: so verteilen sich Ergebnisse ohne echten Unterschied, in Standardfehlern gemessen. Wie weit ein Ergebnis in ihren Rändern liegt, sagt der p-Wert (nächste Karte).</p>
+      <InShort>Der <b><Begriff id="t-test">t-Wert</Begriff></b> teilt den Unterschied der Mittelwerte durch seinen Standardfehler, im Bild aus Schritt 1: wie viele lila Stücke in den orangen Balken passen. Die Formel oben nennt die beiden auch Signal und Rauschen. Je weiter t von 0 weg ist, desto weniger lässt sich der Unterschied mit Zufall erklären. Der <b>t-Test für unabhängige Stichproben</b> vergleicht so die Mittelwerte zweier Gruppen.</InShort>
       <MoreDetail summary="Freiheitsgrade (df)">
         <p>In der Ausgabe steht neben t die Spalte df (<Begriff id="freiheitsgrade">Freiheitsgrade</Begriff>). Sie hängt an der Zahl der Befragten und bestimmt, wie streng R das t beurteilt. Bei mehr als etwa 100 Befragten spielt sie kaum noch eine Rolle. Dass df beim Welch-Test eine krumme Zahl ist (2763.588), ist richtig so.</p>
       </MoreDetail>
@@ -242,9 +248,10 @@ export function Verstehen2() {
       <h6 className="zwischen">20 Konfidenzintervalle</h6>
       <p className="unter-zwischen">Je ein 95-%-Intervall der Arbeitsstunden-Stichproben 1 bis 20 aus der Simulation, der Punkt in der Mitte ist der Unterschied der Stichprobe.</p>
       <Intervals />
-      <p className="absatz">Das <b>95-%-Konfidenzintervall</b> ist der Bereich, in dem der Unterschied in der Bevölkerung plausibel liegt. Auf lange Sicht treffen etwa 95 von 100 solcher Intervalle den wahren Wert; hier waren es 963 von 1.000. Liegt die 0 nicht im Intervall, ist der Unterschied signifikant (p &lt; 0,05). Liegt sie darin, kann man „kein Unterschied“ nicht ausschließen. Im Schritt „Zum Anfassen“ (Schritt 1) ziehst du so ein Intervall selbst: etwa zwei Standardfehler links und rechts vom Unterschied.</p>
-      <Frage>Warum fängt ein Intervall um mein eigenes Ergebnis den wahren Unterschied ein?</Frage>
-      <p>Das Band beim Stichprobenziehen lag um die wahre Mitte, das Intervall liegt um das eigene Ergebnis. Wie bei den 95-von-100-Grenzen aus Sitzung 5 liegen etwa 95 von 100 Stichprobenergebnisse höchstens zwei Standardfehler von der wahren Mitte entfernt, wenn sich die Ergebnisse etwa wie eine <Begriff id="normalverteilung">Normalverteilung</Begriff> verteilen. Liegt mein Ergebnis so nah, reicht ein Intervall von zwei Standardfehlern um mein Ergebnis bis zur wahren Mitte. Darum trifft es in 95 von 100 Stichproben. Es heißt aber nicht, dass 95 von 100 künftigen Ergebnissen in meinem Intervall liegen.</p>
+      <p className="absatz">Das <b>95-%-Konfidenzintervall</b> ist der Bereich, in dem der Unterschied in der Bevölkerung plausibel liegt. Auf lange Sicht treffen etwa 95 von 100 solcher Intervalle den wahren Wert; hier waren es 963 von 1.000. Liegt die 0 nicht im Intervall, ist der Unterschied signifikant (p &lt; 0,05). Liegt sie darin, kann man „kein Unterschied“ nicht ausschließen. In Schritt 1, Teil 3 legst du so ein Intervall selbst um dein Ergebnis.</p>
+      <MoreDetail summary="Zum Nachlesen nach Schritt 1, Teil 3: Warum fängt ein Intervall um mein eigenes Ergebnis den wahren Unterschied ein?">
+        <p>Das gelbe Band in Schritt 1, Teil 1 lag um den wahren Unterschied, das Intervall liegt um das eigene Ergebnis. Wie bei den 95-von-100-Grenzen aus Sitzung 5 liegen etwa 95 von 100 Stichprobenergebnisse höchstens zwei Standardfehler von der wahren Mitte entfernt, wenn sich die Ergebnisse etwa wie eine <Begriff id="normalverteilung">Normalverteilung</Begriff> verteilen. Liegt mein Ergebnis so nah, reicht ein Intervall von zwei Standardfehlern um mein Ergebnis bis zur wahren Mitte. Darum trifft es in 95 von 100 Stichproben. Es heißt aber nicht, dass 95 von 100 künftigen Ergebnissen in meinem Intervall liegen.</p>
+      </MoreDetail>
       <Frage>Was folgt also aus Stichprobe 12: Frauen 0,60 Punkte vorn, p = 0,11, Intervall −1,33 bis 0,13?</Frage>
       <p>Die Stichprobe reicht nicht als Beleg: Ein Unterschied dieser Größe entsteht auch ohne echten Unterschied leicht. p = 0,11 liegt über 0,05, und die 0 liegt im Intervall. Das heißt aber nicht, dass Männer und Frauen gleich zufrieden sind; diese Stichprobe kann es nur nicht entscheiden. Nicht signifikant heißt „nicht entschieden“.</p>
       <InShort>Der <b>p-Wert</b> sagt, wie oft ein mindestens so großer Unterschied vorkäme, wenn es in der Bevölkerung keinen gäbe (Nullhypothese). Unter 0,05 (dem Signifikanzniveau α) heißt <b>signifikant</b>. Das <b>Konfidenzintervall</b> zeigt, wo der wahre Unterschied plausibel liegt; enthält es die 0, ist der Unterschied nicht signifikant.</InShort>
@@ -257,7 +264,7 @@ export function Verstehen2() {
 
     <Card id="k1d" title="Wie groß ist der Unterschied? Die Effektstärke" badge={<><Bezug href="#a2-1">zu Schritt 2</Bezug><Bezug href="#a2-2">zu Schritt 3</Bezug><Known session={6} what="Effektstärke" /></>} tag={{ kind: 'picture', label: 'Im Bild' }}>
       <p className="lead">Bei den Arbeitsstunden liegen Männer 7,99 Stunden vorn. Ist das viel? Das hängt davon ab, wie stark die Stunden ohnehin streuen. Die <b><Begriff id="effektgroesse">Effektstärke</Begriff></b> (auch Effektgröße, kennst du aus Sitzung 6 als Cramér-V) sagt, wie groß ein Unterschied ist. <Begriff id="hedges-g">Hedges&apos; g</Begriff> misst ihn in Standardabweichungen: 7,988 ÷ 9,38 (gemeinsame Standardabweichung beider Gruppen) ≈ 0,85. Die beiden Gruppen liegen also knapp eine Standardabweichung auseinander.</p>
-      <p className="absatz">Im Bild aus den Aufgaben ist das derselbe Pfeil mit zwei Maßstäben: Hedges&apos; g misst ihn am halben Band, in Standardabweichungen; t misst ihn am Rauschen, in Standardfehlern.</p>
+      <p className="absatz">Im Bild aus den Aufgaben ist das derselbe Pfeil mit zwei Maßstäben: Hedges&apos; g misst ihn am halben Band, in Standardabweichungen; t misst ihn am lila Stück, in Standardfehlern.</p>
       <EffectRuler />
       <InShort><b>Cohen&apos;s d</b> teilt den Unterschied durch die gemeinsame Standardabweichung. <b>Hedges&apos; g</b> ist dasselbe mit einer kleinen Korrektur; mariposa empfiehlt es und zeigt es in der Kurzfassung. <Begriff id="faustregel-cohen">Faustregel nach Cohen</Begriff>: ab 0,2 klein, ab 0,5 mittel, ab 0,8 groß. Das Vorzeichen zeigt nur die Richtung.</InShort>
       <MoreDetail summary="Warum eine eigene Zahl für die Größe?">
@@ -442,11 +449,11 @@ export function Verstehen4() {
     </Card>
 
     <Card id="k3b" title="Zwischen den Gruppen gegen innerhalb der Gruppen: F" badge={<><Bezug href="#a4-z">zu Schritt 2</Bezug><Bezug href="#a4-1">zu Schritt 3</Bezug></>} tag={{ kind: 'picture', label: 'Im Bild' }}>
-      <p className="lead">Die <Begriff id="anova">ANOVA</Begriff> stellt dieselbe Frage wie der t-Test, nur mit mehr Gruppen. Sie vergleicht, wie weit die Gruppenmittelwerte auseinanderliegen (im Bild: das Signal), mit der Streuung der Befragten <b>innerhalb</b> ihrer Gruppe (wie die Bänder aus Aufgabe 1). Wie beim t-Wert gilt: Bei gleichem Abstand und mehr Befragten wird F größer.</p>
+      <p className="lead">Die <Begriff id="anova">ANOVA</Begriff> stellt dieselbe Frage wie der t-Test, nur mit mehr Gruppen. Sie vergleicht, wie weit die Gruppenmittelwerte auseinanderliegen (wie der Unterschied beim t-Test), mit der Streuung der Befragten <b>innerhalb</b> ihrer Gruppe (wie die Bänder aus Aufgabe 1). Wie beim t-Wert gilt: Bei gleichem Abstand und mehr Befragten wird F größer.</p>
       <h6 className="zwischen">F-Labor</h6>
       <p className="unter-zwischen">Wähl Abstand und Streuung und sieh, wie sich F ändert.</p>
       <FLabor />
-      <p className="absatz">Im Schritt „Zum Anfassen“ (Schritt 2) stellst du solche Lagen selbst ein. Dort siehst du F auch als Bild: die Streuung innerhalb hintereinander gelegt, bis sie die Streuung zwischen erreicht, so wie das Rauschen beim t-Wert.</p>
+      <p className="absatz">Im Schritt „Zum Anfassen“ (Schritt 2) stellst du solche Lagen selbst ein. Dort siehst du F auch als Bild: die Streuung innerhalb hintereinander gelegt, bis sie die Streuung zwischen erreicht, so wie die lila Stücke, die Standardfehler, beim t-Wert.</p>
       <h6 className="zwischen">F als Bausteine</h6>
       <p className="unter-zwischen">Mit den echten Zahlen für das Alter nach Erhebungsweg (gewichtet).</p>
       <FFormula />
@@ -564,9 +571,9 @@ export function VerstehenU6() {
     ]}>
 
     <Card id="ku6-null" title="Wenige Befragte, breites Intervall" badge={<><Bezug href="#u6-z">zu Schritt 1</Bezug><Known session={5} what="Signifikanz" /></>} tag={{ kind: 'picture', label: 'Im Bild' }}>
-      <p className="lead">Das 95-%-<Begriff id="konfidenzintervall">Konfidenzintervall</Begriff> reicht etwa zwei <Begriff id="standardfehler">Standardfehler</Begriff> nach links und rechts vom Unterschied. Der Standardfehler hängt an der Zahl der Befragten: Viermal so viele machen ihn halb so groß.</p>
+      <p className="lead">Das 95-%-<Begriff id="konfidenzintervall">Konfidenzintervall</Begriff> reicht einige <Begriff id="standardfehler">Standardfehler</Begriff> nach links und rechts vom Unterschied (wie viele, zeigt Aufgabe 2, Schritt 1, Teil 3). Der Standardfehler hängt an der Zahl der Befragten: Viermal so viele machen ihn halb so groß.</p>
       <Frage>Was passiert, wenn du den Regler nach links schiebst?</Frage>
-      <p>Mit weniger Befragten wird das Rauschen länger und das Intervall breiter. Irgendwann reicht sein linkes Ende über die 0. Dann ist „kein Unterschied“ mit diesen Daten nicht auszuschließen, und der Unterschied ist nicht <Begriff id="signifikanzniveau">signifikant</Begriff>. Derselbe Unterschied, dieselbe Streuung: Es entscheidet nur die Zahl der Befragten.</p>
+      <p>Mit weniger Befragten wird der Standardfehler, das lila Stück, länger und das Intervall breiter. Irgendwann reicht sein linkes Ende über die 0. Dann ist „kein Unterschied“ mit diesen Daten nicht auszuschließen, und der Unterschied ist nicht <Begriff id="signifikanzniveau">signifikant</Begriff>. Derselbe Unterschied, dieselbe Streuung: Es entscheidet nur die Zahl der Befragten.</p>
       <Frage>Und warum zuerst schätzen?</Frage>
       <p>Viele schätzen, dass man für einen Unterschied dieser Größe Hunderte Befragte je Gruppe braucht. Deine Schätzung steht nach dem Prüfen neben dem Ergebnis. In Sitzung 5 hast du dasselbe vielleicht in Übung 5 mit Prozentpunkten gesehen.</p>
       <InShort>Liegt die 0 im Konfidenzintervall, ist der Unterschied nicht signifikant. Das heißt nicht „kein Unterschied“, sondern: Mit so wenigen Befragten lässt es sich nicht entscheiden.</InShort>

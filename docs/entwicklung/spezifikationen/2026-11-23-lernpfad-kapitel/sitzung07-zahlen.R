@@ -398,7 +398,7 @@ bv_t <- t.test(bsp_b, bsp_a)
 ok("Übung 7: Welch-Freiheitsgrade A und B", round(unname(bv_t$parameter), 2), 18.42)
 ok("Übung 7: Student-Freiheitsgrade wie t.test(var.equal = TRUE)", unname(t.test(bsp_b, bsp_a, var.equal = TRUE)$parameter), 20)
 ok("Übung 7: qt(0,975; 20)", round(qt(0.975, 20), 3), 2.086)
-ok("Übung 7: qt(0,975; 195), Welch-df bei 100 je Gruppe in Aufgabe 2, Teil 4", round(qt(0.975, 195), 3), 1.972)
+ok("Übung 7: qt(0,975; 195), Welch-df bei 100 je Gruppe in Aufgabe 2, Teil 3", round(qt(0.975, 195), 3), 1.972)
 ok("Übung 7: qt(0,975; 3482,2), echte Stichprobe", round(qt(0.975, 3482.193), 3), 1.961)
 
 # Aufgabe 2: gewichtete Anteile je Stufe von pt03 nach abitur (PT03_ABITUR_STUFEN), nur Aggregate
@@ -452,22 +452,40 @@ welch_p <- function(n) {
 ok("kleinstes n je Gruppe mit p < 0,05 (Welch)", min(which(sapply(2:500, welch_p) < 0.05)) + 1, 45)
 ok("echte Gruppen: Standardfehler wie SE Diff. der Welch-Zeile", round(sqrt(sd_ohne^2 / 1793 + sd_mit^2 / 1712), 3), 0.053)
 
-# Teil „Stichproben ziehen“ (ANFASSEN_STICHPROBEN): je 25 Befragte pro Gruppe aus den Anteilen je Stufe gezogen;
-# die Unterschiede der Mittelwerte streuen um den Standardfehler des Unterschieds bei 25 je Gruppe
-se_25 <- sqrt(sd_ohne^2 / 25 + sd_mit^2 / 25)
-ok("Stichproben ziehen: Standardfehler des Unterschieds bei 25 je Gruppe", round(se_25, 3), 0.445)
-ok("Stichproben ziehen: gleich der Zeile n = 25 im n-Regler", round(n_anf$se[n_anf$n == 25], 3), 0.445)
+# Aufgabe 2, Schritt 1, Konzept A „Ein Pfeil wird ein Punkt“ (ANFASSEN_UNTERSCHIED, ANFASSEN_MESSEN, 30.11.2026): die Umfrage wird in
+# Gedanken 30-mal wiederholt, je 100 Befragte pro Gruppe aus den Anteilen je Stufe; jeder Unterschied der Mittelwerte wird ein Punkt
 # Gezogen wird aus den gerundeten Anteilen: ihre Standardabweichungen weichen höchstens 0,01 von den gewichteten ab
 sd_anteile <- sapply(plan_stufen, function(p) { p <- p / sum(p); m <- sum(p * 1:7); sqrt(sum(p * (1:7 - m)^2)) })
-ok("Stichproben ziehen: SD aus den Anteilen ohne Abitur", round(sd_anteile[1], 3), sd_ohne, tol = 0.01)
-ok("Stichproben ziehen: SD aus den Anteilen mit Abitur", round(sd_anteile[2], 3), sd_mit, tol = 0.01)
-# Gegenprobe mit dem Zufallsgenerator von R (der Lernpfad nutzt einen eigenen mit festem Startwert, Prüfung in content.test.ts)
-set.seed(1864)
-sim_diff <- replicate(20000, mean(sample(1:7, 25, replace = TRUE, prob = plan_stufen[[2]])) -
-                             mean(sample(1:7, 25, replace = TRUE, prob = plan_stufen[[1]])))
-ok("Stichproben ziehen: Streuung von 20.000 gezogenen Unterschieden", round(sd(sim_diff), 3), 0.445, tol = 0.01)
-ok("Stichproben ziehen: Mitte der gezogenen Unterschiede", round(mean(sim_diff), 2), 0.66, tol = 0.01)
-ok("Stichproben ziehen: Anteil der Unterschiede im Band ± 1 Standardfehler", round(mean(abs(sim_diff - mean(sim_diff)) <= se_25), 2), 0.68, tol = 0.03)
+ok("Aufgabe 2, Schritt 1: SD aus den Anteilen ohne Abitur", round(sd_anteile[1], 3), sd_ohne, tol = 0.01)
+ok("Aufgabe 2, Schritt 1: SD aus den Anteilen mit Abitur", round(sd_anteile[2], 3), sd_mit, tol = 0.01)
+se_100 <- sqrt(sd_ohne^2 / 100 + sd_mit^2 / 100)
+ok("Aufgabe 2, Teil 1 bis 3: Standardfehler des Unterschieds bei 100 je Gruppe", round(se_100, 3), 0.223)
+ok("Aufgabe 2, Teil 1: zwei einzelne Personen, √(1,667² + 1,474²)", round(sqrt(sd_ohne^2 + sd_mit^2), 3), 2.225)
+ok("Aufgabe 2, Teil 1: zwei einzelne Personen ÷ √100 = Standardfehler", round(sqrt(sd_ohne^2 + sd_mit^2) / 10, 3), 0.223)
+# Gegenprobe mit dem Zufallsgenerator von R (der Lernpfad nutzt einen eigenen mit festem Startwert 238, Prüfung in content.test.ts):
+# Unterschiede aus je 100 Befragten streuen um 0,66 mit dem Standardfehler; im Band ± 1 Standardfehler liegen etwa zwei von drei,
+# im Band ± 2 Standardfehler etwa 95 von 100
+set.seed(238)
+sim_d <- replicate(20000, mean(sample(1:7, 100, replace = TRUE, prob = plan_stufen[[2]])) -
+                          mean(sample(1:7, 100, replace = TRUE, prob = plan_stufen[[1]])))
+ok("Aufgabe 2, Teil 1: Streuung von 20.000 Unterschieden", round(sd(sim_d), 3), 0.223, tol = 0.005)
+ok("Aufgabe 2, Teil 1: Mitte der Unterschiede", round(mean(sim_d), 2), 0.66, tol = 0.01)
+ok("Aufgabe 2, Teil 1: Anteil im Band ± 1 Standardfehler", round(mean(abs(sim_d - mean(sim_d)) <= se_100), 2), 0.68, tol = 0.03)
+ok("Aufgabe 2, Teil 1: Anteil im Band ± 0,21 (Zeig es mir), etwa zwei von drei", round(mean(abs(sim_d - mean(sim_d)) <= 0.21), 2), 0.67, tol = 0.05)
+ok("Aufgabe 2, Teil 2: Anteil im grünen Bereich ± 2 Standardfehler", round(mean(abs(sim_d - mean(sim_d)) <= 2 * se_100), 2), 0.95, tol = 0.02)
+# Teil 2 und 3: dein Ergebnis 0,66, gemessen in Standardfehlern; t-Verteilung mit den Welch-Freiheitsgraden bei 100 je Gruppe
+ok("Aufgabe 2, Teil 2: Stücke bis zum Ende des orangen Balkens (3 × 0,223 = 0,669)", ceiling(unterschied / 0.223), 3)
+ok("Aufgabe 2, Teil 2: t = 0,660 ÷ 0,223, gerundet", round(unterschied / se_100), 3)
+ok("Aufgabe 2, Teil 2: grüner Bereich ± 2 Standardfehler um die 0", round(2 * 0.223, 3), 0.446)
+df_100 <- se_100^4 / ((sd_ohne^2 / 100)^2 / 99 + (sd_mit^2 / 100)^2 / 99)
+ok("Aufgabe 2, Teil 2: Freiheitsgrade der t-Verteilung (Welch, 100 je Gruppe)", round(df_100), 195)
+ok("Aufgabe 2, Teil 2: t-Verteilung, Ränder jenseits von ± 2 Standardfehlern, etwa 5 von 100", round(2 * pt(-2, 195), 3), 0.047)
+ok("Aufgabe 2, Teil 2: p bei t = 2,97 und 195 Welch-Freiheitsgraden", round(2 * pt(-unterschied / se_100, df_100), 4), 0.0034)
+ok("Aufgabe 2, Teil 3: untere Grenze 0,660 − 2 × 0,223", round(unterschied - 2 * 0.223, 3), 0.214)
+ok("Aufgabe 2, Teil 3: obere Grenze 0,660 + 2 × 0,223", round(unterschied + 2 * 0.223, 3), 1.106)
+ok("Aufgabe 2, Teil 3: untere Grenze mit ungerundetem Standardfehler, gerundet", round(unterschied - 2 * se_100, 2), 0.21)
+ok("Aufgabe 2, Teil 3: obere Grenze mit ungerundetem Standardfehler, gerundet", round(unterschied + 2 * se_100, 2), 1.11)
+ok("Aufgabe 2, Teil 3: Schlussbild, Faktor SE echt ÷ SE bei 100 (etwa viermal schmaler)", round(sqrt(sd_ohne^2 / 1793 + sd_mit^2 / 1712) / se_100, 2), 0.24)
 
 # Aufgabe 2, Bericht bauen (ANFASSEN_BERICHT): Zahlen der Bausteine wie in der Musterformulierung
 ok("Bericht: Mittelwert mit Abitur, gerundet", round(mw_mit, 2), 4.35)

@@ -1380,9 +1380,9 @@
       "Std. Error"
     ],
     "fach": "Der Standardfehler ist die geschätzte Standardabweichung der Stichprobenverteilung eines Kennwerts und misst, wie stark dieser von Stichprobe zu Stichprobe schwankt.",
-    "kurz": "Der Standardfehler sagt dir, wie stark ein Ergebnis von Stichprobe zu Stichprobe wackeln würde. Je kleiner er ist, desto genauer ist die Schätzung.",
+    "kurz": "So weit liegt ein Ergebnis typischerweise neben dem wahren Wert. Je kleiner der Standardfehler ist, desto genauer ist die Schätzung.",
     "bild": [
-      "Rauschen"
+      "das lila Stück"
     ],
     "karte": "k1a",
     "kapitel": 7
@@ -1413,7 +1413,20 @@
     "fach": "Der t-Test teilt den Unterschied zweier Gruppenmittelwerte durch seinen Standardfehler und prüft mit dem Ergebnis t, ob der Unterschied zur Nullhypothese gleicher Mittelwerte passt.",
     "kurz": "Der t-Test vergleicht den Unterschied zweier Mittelwerte mit dem Wackeln, das der Zufall allein erzeugen würde. Je weiter t von 0 entfernt ist, desto schlechter passt der Unterschied zum Zufall allein.",
     "bild": [
-      "Signal durch Rauschen"
+      "der Unterschied in Standardfehlern gemessen"
+    ],
+    "karte": "k1b",
+    "kapitel": 7
+  },
+  "t-verteilung": {
+    "name": "t-Verteilung",
+    "alias": [
+      "t-Verteilungen"
+    ],
+    "fach": "Die t-Verteilung ist die Verteilung der Teststatistik t unter der Nullhypothese; ihre Form hängt von den Freiheitsgraden ab und nähert sich mit vielen Freiheitsgraden der Standardnormalverteilung.",
+    "kurz": "Die t-Verteilung zeigt, wie sich Ergebnisse ohne echten Unterschied verteilen, in Standardfehlern gemessen. Aus ihr liest R den p-Wert ab.",
+    "bild": [
+      "die Kurve über den auf die 0 gerutschten Punkten"
     ],
     "karte": "k1b",
     "kapitel": 7

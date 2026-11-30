@@ -11,8 +11,8 @@ import { parseMarks } from '../workshop/editor';
 import { rScript } from '../../../scripts/chapter-r-export';
 import * as content from './content';
 import {
-  A2_MODEL, ALARM, ANFASSEN_BAND_VON_HAND, ANFASSEN_BEISPIEL, ANFASSEN_BERICHT, ANFASSEN_IN_BAENDERN, ANFASSEN_KREUZ, ANFASSEN_UEBER_KREUZ, KERN_FRAGEN, ANFASSEN_GROESSE, ANFASSEN_N, ANFASSEN_N_MIN, ANFASSEN_STICHPROBEN, PT03_ABITUR_STUFEN, DW15_SEX, ERROR_HELP, F_LAB, F_LAB_DISTANCES, F_LAB_OFFSETS, F_LAB_SPREADS, G1B_Q, G1C_Q, G2C_Q, HINTS, LS01_SEX, MACHINE_FACTS, N_DIFF, N_SD, N_STEPS,
-  PREDICTIONS, PT03_ABITUR, QUESTIONS, REQUIRED, SAMPLES, SCRIPT, SCRIPT_IDEAS, SCRIPT_PARTS, SELF_TEST, STACKS, TEMPLATES, UE_QUESTIONS, WELCH_EXAMPLE, stichprobenZiehen,
+  A2_MODEL, ALARM, ANFASSEN_BAND_VON_HAND, ANFASSEN_BEISPIEL, ANFASSEN_BERICHT, ANFASSEN_IN_BAENDERN, ANFASSEN_KREUZ, ANFASSEN_UEBER_KREUZ, KERN_FRAGEN, ANFASSEN_GROESSE, ANFASSEN_MESSEN, ANFASSEN_N, ANFASSEN_N_MIN, ANFASSEN_UNTERSCHIED, PT03_ABITUR_STUFEN, punktSpalte, DW15_SEX, ERROR_HELP, F_LAB, F_LAB_DISTANCES, F_LAB_OFFSETS, F_LAB_SPREADS, G1B_Q, G1C_Q, G2C_Q, HINTS, LS01_SEX, MACHINE_FACTS, N_DIFF, N_SD, N_STEPS,
+  PREDICTIONS, PT03_ABITUR, QUESTIONS, REQUIRED, SAMPLES, SCRIPT, SCRIPT_IDEAS, SCRIPT_PARTS, SELF_TEST, STACKS, TEMPLATES, UE_QUESTIONS, WELCH_EXAMPLE, umfragenUnterschied,
 } from './content';
 import { binOf, firstStacks } from './figures/Machine';
 
@@ -210,39 +210,87 @@ test('Zum Anfassen: the small example (A1) and the n slider with the spreads of 
   assert.ok(welchP(ANFASSEN_N_MIN) < 0.05 && welchP(ANFASSEN_N_MIN - 1) >= 0.05, `n min ${welchP(ANFASSEN_N_MIN)}`);
   // Mit den echten Gruppengrößen ergibt dieselbe Formel den Standardfehler der Welch-Zeile.
   assert.equal(round(Math.sqrt(o.sd ** 2 / o.n + m.sd ** 2 / m.n), 3), PT03_ABITUR.welch.se);
-  // Stichproben ziehen: Standardfehler des Unterschieds bei 25 je Gruppe aus den gewichteten Standardabweichungen (wie die Zeile n = 25).
-  const S = ANFASSEN_STICHPROBEN;
-  assert.equal(round(Math.sqrt(o.sd ** 2 / S.n + m.sd ** 2 / S.n), 3), S.se);
-  assert.equal(ANFASSEN_N.find(r => r.n === S.n)!.se, S.se);
-  // Feste Folge: zweimal gezogen, dieselben Stichproben; Mittelwerte von 25 Antworten auf 1 bis 7.
-  const zug = stichprobenZiehen();
-  assert.deepEqual(stichprobenZiehen(), zug);
-  assert.equal(zug.length, S.anzahl);
-  assert.deepEqual(stichprobenZiehen(10), zug.slice(0, 10));
-  for (const z of zug) {
-    for (const v of [z.ohne, z.mit]) assert.ok(v >= 1 && v <= 7 && Math.abs(v * S.n - Math.round(v * S.n)) < 1e-9, `Mittelwert ${v}`);
-    assert.ok(Math.abs(z.diff - (z.mit - z.ohne)) < 1e-12);
-  }
-  const d = zug.map(z => z.diff), mitte = d.reduce((s, v) => s + v, 0) / d.length;
-  const streu = Math.sqrt(d.reduce((s, v) => s + (v - mitte) ** 2, 0) / (d.length - 1));
-  // Die 50 Unterschiede streuen um 0,66 etwa so stark wie der Standardfehler.
-  assert.ok(Math.abs(mitte - diff) < 0.03, `Mitte ${mitte}`);
-  assert.ok(Math.abs(streu - S.se) < 0.03, `Streuung ${streu}`);
-  // „Zeig es mir“ (Band ± 1 Standardfehler um die Mitte) besteht die eigene Prüfung (55 bis 80 % im Band), kein Punkt liegt knapp am Rand.
-  const drin = d.filter(v => Math.abs(v - mitte) <= S.se).length;
-  assert.equal(drin, 34);
-  assert.ok(drin / d.length >= 0.55 && drin / d.length <= 0.8);
-  assert.ok(d.every(v => Math.abs(Math.abs(v - mitte) - S.se) > 0.005));
-  // Einige Stichproben zeigen einen Unterschied unter 0 (in die andere Richtung), eine davon schon unter den ersten zehn.
-  assert.equal(d.filter(v => v < 0).length, 3);
-  assert.equal(d.slice(0, 10).filter(v => v < 0).length, 1);
-  // Alle Punkte passen auf die Achse des Bilds (−1 bis 2 Punkte).
-  assert.ok(Math.min(...d) > -1 && Math.max(...d) < 2);
   // Anteile je Stufe: je Gruppe rund 100 %, und sie geben die Mittelwerte bis auf die Rundung wieder.
   PT03_ABITUR_STUFEN.forEach((p, k) => {
     assert.ok(Math.abs(p.reduce((s, v) => s + v, 0) - 100) <= 0.2, `Summe ${k}`);
     assert.ok(Math.abs(p.reduce((s, v, i) => s + v * (i + 1), 0) / 100 - PT03_ABITUR.groups[k].mean) < 0.01, `Mittelwert ${k}`);
   });
+});
+
+test('Zum Anfassen A2, Konzept A (30.11.2026): ein Pfeil wird ein Punkt, Stücke anlegen, t-Verteilung, Intervall (100 je Gruppe)', () => {
+  const U = ANFASSEN_UNTERSCHIED, M = ANFASSEN_MESSEN;
+  const [o, m] = PT03_ABITUR.groups, diff = -PT03_ABITUR.welch.diff;
+  // Feste Folge: zweimal gezogen, dieselben Umfragen; Mittelwerte von 100 Antworten auf 1 bis 7, Unterschied mit minus ohne.
+  const u = umfragenUnterschied();
+  assert.deepEqual(umfragenUnterschied(), u);
+  assert.equal(u.length, U.anzahl);
+  assert.deepEqual(umfragenUnterschied(10), u.slice(0, 10));
+  for (const z of u) {
+    for (const v of [z.ohne, z.mit]) assert.ok(v >= 2.5 && v <= 5.5 && Math.abs(v * U.n - Math.round(v * U.n)) < 1e-9, `Mittelwert ${v} auf der Mini-Skala 2,5 bis 5,5`);
+    assert.ok(Math.abs(z.diff - (z.mit - z.ohne)) < 1e-12);
+  }
+  const d = u.map(z => z.diff);
+  const drin = (h: number) => d.filter(v => Math.abs(v - diff) <= h + 1e-9).length;
+  // Startwert 238: Mittel und Streuung der 30 Unterschiede nah an 0,66 und am Standardfehler 0,223; Spanne auf der Achse −0,4 bis 1,8.
+  const z100 = ANFASSEN_N.find(r => r.n === U.n)!;
+  const mi = d.reduce((s, v) => s + v, 0) / d.length, sd = Math.sqrt(d.reduce((s, v) => s + (v - mi) ** 2, 0) / (d.length - 1));
+  assert.ok(Math.abs(mi - diff) <= 0.01, `Mittel ${mi}`);
+  assert.ok(Math.abs(sd - z100.se) <= 0.015, `Streuung ${sd}`);
+  assert.deepEqual([round(Math.min(...d), 2), round(Math.max(...d), 2)], [0.3, 1.18]);
+  assert.ok(Math.min(...d) > -0.4 && Math.max(...d) < 1.8);
+  // Teil 1: Bandstufen 0,05 bis 0,61 in 0,02 (ungerade Hundertstel). Richtig (17 bis 23 von 30) sind genau ± 0,19 bis ± 0,27;
+  // „Zeig es mir“ nimmt 0,21 (19), nah am Standardfehler 0,22.
+  const stufen = Array.from({ length: Math.round((U.band.bis - U.band.von) / U.band.schritt) + 1 }, (_, i) => round(U.band.von + i * U.band.schritt, 2));
+  assert.equal(stufen.length, 29);
+  assert.ok(stufen.every(h => Math.round(h * 100) % 2 === 1), 'Bandränder auf ungeraden Hundertsteln');
+  assert.deepEqual(stufen.filter(h => drin(h) >= U.drinMin && drin(h) <= U.drinMax), [0.19, 0.21, 0.23, 0.25, 0.27]);
+  assert.deepEqual([0.17, 0.19, 0.21, 0.23, 0.25, 0.27, 0.29, 0.35].map(drin), [16, 18, 19, 19, 23, 23, 24, 28]);
+  assert.ok(stufen.includes(U.zeig) && drin(U.zeig) === 19 && Math.abs(U.zeig - 0.22) <= 0.01 + 1e-9);
+  assert.ok(drin(U.band.von) < U.drinMin, 'Start ± 0,05 ist zu schmal');
+  assert.ok(stufen.some(h => drin(h) >= U.fastAlle) && stufen.filter(h => drin(h) >= U.fastAlle).every(h => h >= 0.35));
+  // Kein Punkt am Rand: Gezeichnet wird jeder Punkt in seiner Spalte (punktSpalte). Für jede Reglerstufe liegt jeder gezeichnete Punkt mindestens
+  // 0,01 vom Rand entfernt, und er liegt im Bild genau dann im Band, wenn er gezählt wird. Die Spalte weicht höchstens 0,01 vom Unterschied ab.
+  for (const v of d) assert.ok(Math.abs(punktSpalte(v) - v) <= 0.01 + 1e-9 && Math.abs(punktSpalte(v) - diff) <= Math.abs(v - diff) + 1e-9, `Spalte ${v}`);
+  for (const h of stufen) for (const v of d) {
+    const g = Math.abs(punktSpalte(v) - 0.66);
+    assert.ok(Math.abs(g - h) >= 0.01 - 1e-9, `Rand ${h}: Punkt ${v}`);
+    assert.equal(g < h, Math.abs(v - diff) <= h + 1e-9, `Bild = Zählung bei ${h}: Punkt ${v}`);
+  }
+  // „genau gerechnet 0,22 Punkte“: der Standardfehler bei 100 je Gruppe liegt in den richtigen Bändern.
+  assert.equal(round(z100.se, 2), 0.22);
+  assert.ok(drin(z100.se) >= U.drinMin && drin(z100.se) <= U.drinMax);
+  // Zwei einzelne Personen: √(1,667² + 1,474²) = 2,225, genau zehnmal der Standardfehler bei 100 je Gruppe („zehnmal so breit“).
+  assert.equal(round(Math.sqrt(o.sd ** 2 + m.sd ** 2), 3), U.einzel);
+  assert.equal(round(U.einzel / Math.sqrt(U.n), 3), z100.se);
+  // Teil 2: die Punkte auf die 0 verschoben. 29 von 30 im grünen Bereich ± 2 × 0,223, der weiteste 0,52 neben der 0, keiner erreicht 0,66.
+  const null0 = d.map(v => v - diff);
+  assert.equal(null0.filter(v => Math.abs(v) <= M.gruen + 1e-9).length, U.inZwei);
+  assert.equal(round(Math.max(...null0.map(Math.abs)), 2), U.weitNull);
+  assert.ok(null0.every(v => Math.abs(v) < diff), 'kein Punkt erreicht 0,66');
+  assert.deepEqual([round(Math.min(...null0), 2), round(Math.max(...null0), 2)], [-0.36, 0.52]);
+  // Teil 2: 3 Stücke reichen knapp über 0,66 (t ≈ 3); grüner Bereich ± 0,446; p bei t = 2,97 und 195 Welch-Freiheitsgraden 0,0034.
+  const se = Math.sqrt(o.sd ** 2 / U.n + m.sd ** 2 / U.n);
+  assert.equal(round(se, 3), z100.se);
+  assert.ok((M.stuecke - 1) * z100.se < diff && M.stuecke * z100.se > diff && M.stuecke * z100.se - diff < 0.01, 'das dritte Stück ragt knapp hinaus');
+  assert.equal(Math.round(diff / se), M.stuecke);
+  assert.equal(round(M.seiten * z100.se, 3), M.gruen);
+  assert.ok(diff > M.gruen, 'Unterschied außerhalb des grünen Bereichs');
+  const df = se ** 4 / ((o.sd ** 2 / U.n) ** 2 / (U.n - 1) + (m.sd ** 2 / U.n) ** 2 / (U.n - 1));
+  assert.equal(Math.round(df), U.df);
+  assert.equal(U.df, ANFASSEN_BAND_VON_HAND.quantile[1].df);
+  const p = 2 * pt(-diff / se, df);
+  assert.equal(round(p, 4), M.p);
+  assert.ok(p < 0.01, 'unter 1 von 100');
+  // t-Verteilung mit 195 Freiheitsgraden: Die Ränder jenseits von ± 2 Standardfehlern fassen etwa 5 von 100 (4,7).
+  assert.ok(Math.abs(2 * pt(-2, U.df) - 0.05) < 0.005, `Ränder ${2 * pt(-2, U.df)}`);
+  // Teil 3: 0,66 ± 2 × 0,223 = 0,214 bis 1,106 (gezeigt 0,21 bis 1,11); t-Quantil etwa 2.
+  assert.deepEqual([round(diff - M.gruen, 3), round(diff + M.gruen, 3)], [M.lo, M.hi]);
+  assert.deepEqual([round(M.lo, 2), round(M.hi, 2)], [0.21, 1.11]);
+  assert.deepEqual([round(diff - M.seiten * se, 2), round(diff + M.seiten * se, 2)], [0.21, 1.11]);
+  assert.ok(Math.abs(qt(0.975, df) - M.seiten) < 0.03);
+  // Schlussbild ohne Zahlen: mit den echten Gruppen wird die Wolke um den Faktor SE echt ÷ SE bei 100 schmaler, etwa viermal.
+  const faktor = PT03_ABITUR.welch.se / z100.se;
+  assert.ok(faktor > 0.2 && faktor < 0.3, `Faktor ${faktor}`);
 });
 
 test('Zum Anfassen A1 Teil 3 und Übung 5: den Unterschied in Bändern messen, wer passt wohin', () => {
@@ -314,14 +362,14 @@ test('Zum Anfassen: das Band von Hand in Aufgabe 1, Teil 3 bis 5 (Gruppe B, Frei
   assert.equal((a.length - 1) + (b.length - 1), B.dfZwei);
   const va = sd(a) ** 2 / a.length, vb = sd(b) ** 2 / b.length;
   assert.equal(round((va + vb) ** 2 / (va ** 2 / (a.length - 1) + vb ** 2 / (b.length - 1)), 2), B.welchDf);
-  // t-Quantile der Tabelle: 20 (A und B), Welch-df bei 100 je Gruppe aus Aufgabe 2, Teil 4 (gerundet 195), echte Stichprobe 3.482,2.
+  // t-Quantile der Tabelle: 20 (A und B), Welch-df bei 100 je Gruppe aus Aufgabe 2, Teil 3 (gerundet 195), echte Stichprobe 3.482,2.
   const [o, mi] = PT03_ABITUR.groups;
   const v1 = o.sd ** 2 / 100, v2 = mi.sd ** 2 / 100;
   assert.equal(Math.round((v1 + v2) ** 2 / (v1 ** 2 / 99 + v2 ** 2 / 99)), B.quantile[1].df);
   assert.equal(round(PT03_ABITUR.welch.df, 1), B.quantile[2].df);
   for (const z of B.quantile) assert.equal(round(qt(0.975, z.df), 3), z.q, `qt ${z.df}`);
   assert.deepEqual(B.quantile.map(z => round(z.q, 2)), [2.09, 1.97, 1.96]);
-  // Der Satz in Aufgabe 2, Teil 4 („R rechnet genau mit 1,97“) passt zur Zeile mit 195 Freiheitsgraden.
+  // Der Lehrbuch-Kasten in Aufgabe 2, Teil 3 („Bei 100 Befragten je Gruppe ist er 1,97“) passt zur Zeile mit 195 Freiheitsgraden.
   const z100 = ANFASSEN_N.find(r => r.n === 100)!;
   assert.equal(round((z100.hi - z100.lo) / (2 * z100.se), 2), round(B.quantile[1].q, 2));
   // Student-df der echten Stichprobe: 1.793 + 1.712 − 2 = 3.503.

@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Skizze K07 A2: ein Pfeil wird ein Punkt</title>
+<style>
+:root{--ink:#1E2D3C;--txt:#2B3540;--paper:#FFFDF9;--side:#FFF6EC;--line2:#E3D6C4;--mute:#5F6A74;
+  --blau:#86B9DE;--blaud:#2C6CA8;--gruend:#2f7a4f;--gruenh:#EDF8F1;--gruen:#8FCBA6;--gelb:#FFE7A3;--gelbh:#FFF6DA;
+  --lila:#A79FE2;--lilad:#5b4fb0;--lilah:#F1EFFC;--rot:#a0452f;--orange:#c0661b;--orangeh:#F2B36B;--orangel:#FDF1E6}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--txt);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:760px;margin:0 auto;padding:24px 16px 80px}
+h1{font-size:24px;color:var(--ink);margin:0 0 6px;line-height:1.25}
+h2{font-size:19px;color:var(--ink);margin:0 0 6px}
+.hinweis{background:var(--gelbh);border:1.5px solid var(--gelb);border-radius:12px;padding:10px 14px;font-size:14.5px}
+.frage{background:var(--side);border-radius:14px;padding:12px 16px;margin:16px 0}
+.frage p{margin:0 0 6px}
+.teile{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.teile button{min-height:44px;border:2px solid var(--line2);background:#fff;border-radius:12px;padding:6px 12px;color:var(--ink);font:inherit;font-weight:600}
+.teile button[aria-current=step]{border-color:var(--ink)}
+.teile button:disabled{opacity:.45}
+.af{border:2px solid var(--line2);border-radius:16px;padding:16px;background:#fff}
+.auftrag{margin:4px 0 8px}
+.schild{display:inline-block;background:var(--side);border:1.5px solid var(--line2);border-radius:999px;padding:2px 12px;font-size:13.5px;font-weight:600;color:var(--ink)}
+svg{width:100%;height:auto;display:block;margin:6px 0}
+svg text{font:12px system-ui,sans-serif;fill:var(--txt)}
+.zeile{font-variant-numeric:tabular-nums;font-size:14.5px;color:var(--ink);margin:4px 0}
+.knoepfe{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.knopf{background:var(--ink);color:#fff;border:0;border-radius:10px;padding:8px 16px;font:inherit;font-weight:600;min-height:44px;min-width:44px;cursor:pointer}
+.knopf.hell{background:#fff;color:var(--ink);border:1.5px solid var(--line2)}
+.knopf:disabled{opacity:.45;cursor:default}
+.regler{display:grid;grid-template-columns:44px 1fr 44px;gap:10px;align-items:center;max-width:560px;margin:6px 0}
+.regler input{width:100%;min-height:44px}
+.regler output{grid-column:1/-1;font-weight:700}
+.meldung{min-height:1.4em;font-weight:600;margin:6px 0}
+.meldung.ok{color:var(--gruend)}.meldung.nein{color:var(--rot)}.meldung.gezeigt{color:var(--blaud)}
+.satz{background:var(--gruenh);border-left:4px solid var(--gruen);padding:8px 12px;border-radius:8px;margin-top:10px}
+.satz p{margin:0 0 6px}.satz p:last-child{margin:0}
+.fuer{background:var(--orangel);border-left:4px solid var(--orange);padding:8px 12px;border-radius:8px;margin-top:10px}
+.fuer b{color:var(--orange)}
+details{margin-top:10px;font-size:14.5px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.notiz{margin-top:28px;font-size:14px;color:var(--mute)}
+</style>
+</head>
+<body>
+<main>
+<h1>Skizze zum Außenblick: Aufgabe 2, „Ein Pfeil wird ein Punkt“</h1>
+<p class="hinweis">Skizze zu Konzept A in <code>.superpowers/sdd/s7-a2-aussenblick/empfehlung.md</code>, nicht zum Einbau. Die Punkte stammen aus einem eigenen Zufallsgenerator: Er zieht je 100 Befragte pro Gruppe aus den veröffentlichten Anteilen von <code>pt03</code> nach Abitur. Die Texte sind bewusst kurz, die Sprache ist noch nicht gegengelesen. Wichtig ist das Bild: Alle drei Teile spielen auf <b>einer</b> Achse für den Unterschied, und das lila Stück ist das Band, das man in Teil 1 selbst gestellt hat.</p>
+
+<section class="frage" aria-label="Deine Frage">
+  <p>Im ALLBUS vertrauen Befragte ohne Abitur dem Bundestag im Mittel mit 3,69 Punkten, mit Abitur mit 4,35. Der Unterschied beträgt <b>0,66 Punkte</b>.</p>
+  <p><b>Gilt das auch für alle Erwachsenen, oder hat der Zufall bei der Auswahl diesen Unterschied geliefert?</b></p>
+</section>
+
+<nav class="teile" aria-label="Teile">
+  <button type="button" data-t="0" aria-current="step">1 Wie stark wackelt dein Unterschied?</button>
+  <button type="button" data-t="1" disabled>2 Ist 0,66 mehr als Zufall?</button>
+  <button type="button" data-t="2" disabled>3 Welche wahren Unterschiede passen?</button>
+</nav>
+
+<div class="af" id="af"></div>
+
+<p class="notiz">Was hier fehlt, weil es eine Skizze ist: Tipp nach dem ersten Fehlversuch, „Werte als Tabelle“, „Von vorn“ und der Lehrbuch-Kasten. Der Kasten bliebe eingeklappt, mit SE = √(s₁²/n₁ + s₂²/n₂).</p>
+</main>
+
+<script>
+'use strict';
+/* ---------- Zahlen ---------- */
+const P_OHNE=[13.6,13.0,16.4,23.4,19.6,9.9,4.2], P_MIT=[4.7,7.5,13.8,23.9,27.4,17.7,5.0]; // gewichtete Prozent je Stufe (sitzung07.md)
+const M_OHNE=3.688, M_MIT=4.348, DIFF=0.66, SE=0.223, N=100, ANZ=30;
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const rnd=mulberry32(1864);
+const kum=p=>{const s=p.reduce((a,b)=>a+b,0);let c=0;return p.map(x=>(c+=x/s))};
+const K_O=kum(P_OHNE),K_M=kum(P_MIT);
+const zieh=k=>{let s=0;for(let i=0;i<N;i++){const u=rnd();s+=k.findIndex(c=>u<=c)+1}return s/N};
+const UMFRAGEN=Array.from({length:ANZ},()=>{const o=zieh(K_O),m=zieh(K_M);return{o,m,d:m-o}});
+// Gedankenspiel-Wahrheit: die Mittelwerte aus Aufgabe 1; die Punkte werden auf sie zentriert (wie Bootstrap um die Stichprobe)
+const VERS=DIFF-UMFRAGEN.reduce((s,u)=>s+u.d,0)/ANZ;
+UMFRAGEN.forEach(u=>{u.o-=VERS/2;u.m+=VERS/2;u.d=u.m-u.o});
+const de=(v,n=2)=>v.toFixed(n).replace('.',',').replace('-','−');
+
+/* ---------- Zustand ---------- */
+const S={t:0,fertig:[false,false,false],k:0,h:0.04,s:0,kk:0,fehl:[0,0,0]};
+const af=document.getElementById('af');
+const navBtns=[...document.querySelectorAll('.teile button')];
+navBtns.forEach(b=>b.onclick=()=>{S.t=+b.dataset.t;render()});
+
+/* ---------- SVG-Helfer ---------- */
+const W=680, PL=20, PR=20;
+function achse(von,bis){const x=v=>PL+(Math.min(bis,Math.max(von,v))-von)/(bis-von)*(W-PL-PR);return x}
+function ticks(x,von,bis,y,schritt,fmt){let s='';for(let v=Math.ceil(von/schritt)*schritt;v<=bis+1e-9;v+=schritt){const r=Math.round(v*10)/10;s+=`<line x1="${x(r)}" x2="${x(r)}" y1="${y}" y2="${y+5}" stroke="#1E2D3C"/><text x="${x(r)}" y="${y+18}" text-anchor="middle">${fmt(r)}</text>`}return `<line x1="${PL}" x2="${W-PR}" y1="${y}" y2="${y}" stroke="#1E2D3C" stroke-width="1.5"/>`+s}
+function punkte(x,werte,yBase,cls){const z={},r=4.5,sch=10;let s='';werte.forEach((v,i)=>{const f=Math.round((x(v)-PL)/sch);z[f]=(z[f]||0)+1;s+=`<circle cx="${PL+f*sch}" cy="${yBase-(z[f]-1)*sch-r-1}" r="${r}" fill="${cls||'#86B9DE'}" stroke="#2C6CA8"${i===werte.length-1&&cls==null?' stroke-width="2.5"':''}/>`});return s}
+
+/* ---------- Teil 1 ---------- */
+function bild1(){
+  const k=S.fertig[0]?ANZ:S.k, h=S.fertig[0]?0.22:S.h;
+  // oben: Mini-Skala mit dem Pfeil der letzten Umfrage
+  const xo=achse(2.5,5.5); let s='';
+  s+=`<text x="${PL}" y="14" font-weight="700">Die Umfrage gerade: zwei Mittelwerte und ihr Unterschied (wie in Aufgabe 1)</text>`;
+  if(k){const u=UMFRAGEN[k-1];
+    s+=`<line x1="${xo(u.o)}" x2="${xo(u.o)}" y1="26" y2="58" stroke="#a0452f" stroke-width="3"/><line x1="${xo(u.m)}" x2="${xo(u.m)}" y1="26" y2="58" stroke="#a0452f" stroke-width="3"/>`
+      +`<line x1="${xo(u.o)}" x2="${xo(u.m)-6}" y1="42" y2="42" stroke="#c0661b" stroke-width="4"/><path d="M${xo(u.m)-8},35 L${xo(u.m)},42 L${xo(u.m)-8},49 Z" fill="#c0661b"/>`
+      +`<text x="${xo(u.o)-4}" y="36" text-anchor="end">ohne ${de(u.o)}</text><text x="${xo(u.m)+4}" y="36">mit ${de(u.m)}</text>`;
+  } else s+=`<text x="${W/2}" y="44" text-anchor="middle" fill="#5F6A74">Noch keine Umfrage wiederholt.</text>`;
+  s+=ticks(xo,2.5,5.5,64,0.5,v=>de(v,1)).replace(/<text/g,'<text font-size="11"');
+  // unten: Achse für den Unterschied
+  const x=achse(-0.4,1.8), yB=220;
+  s+=`<text x="${PL}" y="104" font-weight="700">Jeder Pfeil fällt als Punkt auf die Achse für den Unterschied</text>`;
+  if(S.fertig[0]){ // Vergleich: einzelne Personen ± 2,2 (reicht weit aus dem Bild)
+    s+=`<line x1="${x(DIFF-2.225)}" x2="${x(DIFF+2.225)}" y1="124" y2="124" stroke="#5F6A74" stroke-width="2" stroke-dasharray="6 4"/>`
+      +`<path d="M${x(-0.4)+8},118 L${x(-0.4)},124 L${x(-0.4)+8},130" fill="none" stroke="#5F6A74" stroke-width="2"/><path d="M${x(1.8)-8},118 L${x(1.8)},124 L${x(1.8)-8},130" fill="none" stroke="#5F6A74" stroke-width="2"/>`
+      +`<text x="${W/2}" y="118" text-anchor="middle" fill="#5F6A74">zwei einzelne Personen: ± 2,2, reicht weit aus dem Bild</text>`;
+  }
+  s+=`<rect x="${x(DIFF-h)}" y="134" width="${x(DIFF+h)-x(DIFF-h)}" height="${yB-130}" rx="3" fill="#FFF6DA" stroke="#c99a1c" stroke-width="2"/>`;
+  s+=`<line x1="${x(0)}" x2="${x(0)}" y1="132" y2="${yB}" stroke="#1E2D3C" stroke-dasharray="5 4"/><text x="${x(0)}" y="${yB+34}" text-anchor="middle" font-size="11">0: kein Unterschied</text>`;
+  s+=punkte(x,UMFRAGEN.slice(0,k).map(u=>u.d),yB);
+  s+=`<line x1="${x(DIFF)}" x2="${x(DIFF)}" y1="132" y2="${yB+2}" stroke="#c0661b" stroke-width="3"/><text x="${x(DIFF)+6}" y="146" fill="#c0661b" font-weight="700">wahrer Unterschied im Gedankenspiel: 0,66</text>`;
+  s+=ticks(x,-0.4,1.8,yB+2,0.2,v=>de(v,1));
+  return `<svg viewBox="0 0 ${W} ${yB+44}" aria-hidden="true">${s}</svg>`;
+}
+const imBand=h=>UMFRAGEN.filter(u=>Math.abs(u.d-DIFF)<=h+1e-9).length;
+function teil1(){
+  const k=S.fertig[0]?ANZ:S.k, h=S.fertig[0]?0.22:S.h, drin=UMFRAGEN.slice(0,k).filter(u=>Math.abs(u.d-DIFF)<=h+1e-9).length;
+  const u=k?UMFRAGEN[k-1]:null;
+  return `<h2>Teil 1: Wie stark wackelt dein Unterschied?</h2>
+  <p class="schild">Gedankenspiel: Die Befragten im ALLBUS sind ganz Deutschland. Jede neue Umfrage zieht daraus per Zufall 100 Befragte je Gruppe.</p>
+  <p class="auftrag">Eine neue Umfrage hätte andere Menschen befragt, und ihr Pfeil wäre etwas anders lang. Wiederhol die Umfrage 30-mal. Stell dann das gelbe Band um die 0,66 so breit, dass <b>zwei von drei</b> Punkten darin liegen, wie das Band aus Sitzung 4.</p>
+  ${bild1()}
+  <p class="zeile" aria-hidden="true">${u?`Umfrage ${k}: ohne ${de(u.o)}, mit ${de(u.m)}, Unterschied ${de(u.d)}. Im Band (± ${de(h)}): ${drin} von ${k}.`:`Dein Band: ± ${de(h)}.`}</p>
+  <p class="sr" aria-live="polite" id="live"></p>
+  <div class="knoepfe">${[[1,'1 Umfrage wiederholen'],[10,'10 wiederholen'],[ANZ,'Alle 30']].map(([n,t])=>`<button class="knopf hell" data-zieh="${n}" ${S.k>=ANZ||S.fertig[0]?'disabled':''}>${t}</button>`).join('')}</div>
+  <div class="regler"><button class="knopf hell" data-h="-1" ${S.fertig[0]?'disabled':''} aria-label="Band schmaler">−</button>
+    <input type="range" min="0.04" max="0.6" step="0.02" value="${h}" id="h" aria-label="Halbe Breite des Bands" aria-valuetext="± ${de(h)} Punkte" ${S.fertig[0]?'disabled':''}>
+    <button class="knopf hell" data-h="1" ${S.fertig[0]?'disabled':''} aria-label="Band breiter">+</button><output>± ${de(h)} Punkte</output></div>
+  ${pruefzeile(0)}
+  ${S.fertig[0]?`<div class="satz"><p>Dein Band ist etwa ± 0,22 breit. So weit liegt der Unterschied einer Umfrage typischerweise neben dem wahren Unterschied. Diese Zahl heißt <b>Standardfehler des Unterschieds</b>. Kurz gesagt: wie stark dein Ergebnis von Umfrage zu Umfrage wackelt.</p>
+  <p>Grau gestrichelt: Vergleicht man nur zwei einzelne Personen, streut ihr Unterschied zehnmal so breit. In einem Mittelwert aus 100 Antworten gleichen sich hohe und niedrige Antworten aus.</p></div>
+  <div class="fuer"><b>Für deine Frage:</b> In Teil 2 misst du die 0,66 mit diesem Band.</div>`:''}`;
+}
+
+/* ---------- Teil 2 ---------- */
+function teil2(){
+  const s=S.fertig[1]?3:S.s, x=achse(-0.8,1.4), yB=S.fertig[1]?150:40;
+  let g='';
+  if(S.fertig[1]){ // dieselben Punkte, auf die 0 geschoben
+    const welt=UMFRAGEN.map(u=>u.d-DIFF);
+    g+=`<rect x="${x(-2*SE)}" y="20" width="${x(2*SE)-x(-2*SE)}" height="${yB-16}" rx="3" fill="#EDF8F1" stroke="#2f7a4f" stroke-dasharray="6 4"/>`;
+    g+=punkte(x,welt,yB,'#cfe3f2');
+    g+=`<text x="${x(0)}" y="14" text-anchor="middle" font-weight="700">Welt ohne Unterschied: dieselben 30 Punkte, auf die 0 geschoben</text>`;
+  }
+  const y0=yB+12;
+  g+=`<rect x="${x(0)}" y="${y0}" width="${x(DIFF)-x(0)}" height="18" rx="3" fill="#F2B36B"/><text x="${(x(0)+x(DIFF))/2}" y="${y0+13}" text-anchor="middle" font-weight="700">dein Unterschied 0,66</text>`;
+  for(let i=0;i<s;i++) g+=`<rect x="${x(i*SE)}" y="${y0+24}" width="${x((i+1)*SE)-x(i*SE)}" height="18" rx="3" fill="${i%2?'#d9d4f6':'#F1EFFC'}" stroke="#5b4fb0"/><text x="${(x(i*SE)+x((i+1)*SE))/2}" y="${y0+37}" text-anchor="middle">${i+1}</text>`;
+  g+=`<line x1="${x(0)}" x2="${x(0)}" y1="${S.fertig[1]?20:4}" y2="${y0+48}" stroke="#1E2D3C" stroke-dasharray="5 4"/><line x1="${x(DIFF)}" x2="${x(DIFF)}" y1="${S.fertig[1]?20:4}" y2="${y0+48}" stroke="#c0661b" stroke-width="3"/>`;
+  g+=ticks(x,-0.8,1.4,y0+50,0.2,v=>de(v,1));
+  const maxWelt=Math.max(...UMFRAGEN.map(u=>Math.abs(u.d-DIFF)));
+  return `<h2>Teil 2: Ist 0,66 mehr als Zufall?</h2>
+  <p class="auftrag">Ein lila Stück ist dein Band aus Teil 1, ein Standardfehler (0,22). Leg so viele Stücke von der 0 an, bis sie das Ende deines Unterschieds erreichen.</p>
+  <svg viewBox="0 0 ${W} ${y0+72}" aria-hidden="true">${g}</svg>
+  <p class="zeile" aria-hidden="true">Angelegt: ${s} ${s===1?'Stück':'Stücke'}, zusammen ${de(s*SE)} Punkte. Dein Unterschied: 0,66.</p>
+  <p class="sr" aria-live="polite" id="live"></p>
+  <div class="regler"><button class="knopf hell" data-s="-1" ${S.fertig[1]?'disabled':''} aria-label="ein Stück weniger">−</button>
+    <input type="range" min="0" max="6" step="1" value="${s}" id="s" aria-label="Angelegte Stücke" aria-valuetext="${s} Stücke" ${S.fertig[1]?'disabled':''}>
+    <button class="knopf hell" data-s="1" ${S.fertig[1]?'disabled':''} aria-label="ein Stück mehr">+</button><output>${s} ${s===1?'Stück':'Stücke'}</output></div>
+  ${pruefzeile(1)}
+  ${S.fertig[1]?`<div class="satz"><p>Dein Unterschied ist etwa drei Standardfehler lang. Diese Zahl heißt <b>t-Wert</b>. Kurz gesagt: dein Unterschied, gemessen in Standardfehlern.</p>
+  <p>Oben steht die Welt ohne Unterschied aus Sitzung 5, die <b>Nullhypothese</b>: dieselben Punkte, um die 0 statt um die 0,66. Etwa 95 von 100 landen im grünen Bereich, höchstens zwei Standardfehler neben der 0. Hier reicht keiner der 30 Punkte weiter als ${de(maxWelt)} von der 0, also nicht bis 0,66. Der <b>p-Wert</b> sagt, wie selten so etwas wäre: hier unter 1 von 100.</p></div>
+  <div class="fuer"><b>Für deine Frage:</b> Der Zufall allein liefert 0,66 kaum. In Aufgabe 1 hast du dieselbe 0,66 in Standardabweichungen gemessen: Das sagt, wie <i>groß</i> sie ist. t sagt, wie <i>deutlich</i>.</div>`:''}`;
+}
+
+/* ---------- Teil 3 ---------- */
+function teil3(){
+  const k=S.fertig[2]?2:S.kk, x=achse(-0.4,1.8), y=40;
+  let g=`<line x1="${x(0)}" x2="${x(0)}" y1="8" y2="${y+70}" stroke="#1E2D3C" stroke-dasharray="5 4"/><text x="${x(0)}" y="${y+104}" text-anchor="middle" font-size="11">0: kein Unterschied</text>`
+   +`<line x1="${x(DIFF)}" x2="${x(DIFF)}" y1="8" y2="${y+70}" stroke="#c0661b" stroke-width="3"/><text x="${x(DIFF)+6}" y="20" fill="#c0661b" font-weight="700">dein Ergebnis 0,66</text>`;
+  for(let i=0;i<k;i++){[[DIFF-(i+1)*SE,DIFF-i*SE],[DIFF+i*SE,DIFF+(i+1)*SE]].forEach(([a,b])=>{g+=`<rect x="${x(a)}" y="${y}" width="${x(b)-x(a)}" height="18" rx="3" fill="${i%2?'#d9d4f6':'#F1EFFC'}" stroke="#5b4fb0"/><text x="${(x(a)+x(b))/2}" y="${y+13}" text-anchor="middle">${i+1}</text>`})}
+  if(S.fertig[2]){const lo=DIFF-2*SE,hi=DIFF+2*SE;
+    g+=`<line x1="${x(lo)}" x2="${x(hi)}" y1="${y+34}" y2="${y+34}" stroke="#2f7a4f" stroke-width="4"/><line x1="${x(lo)}" x2="${x(lo)}" y1="${y+26}" y2="${y+42}" stroke="#2f7a4f" stroke-width="3"/><line x1="${x(hi)}" x2="${x(hi)}" y1="${y+26}" y2="${y+42}" stroke="#2f7a4f" stroke-width="3"/>`
+     +`<text x="${x(lo)}" y="${y+56}" text-anchor="middle">${de(lo)}</text><text x="${x(hi)}" y="${y+56}" text-anchor="middle">${de(hi)}</text>`
+     +`<rect x="${x(DIFF-2*0.053)}" y="${y+62}" width="${x(DIFF+2*0.053)-x(DIFF-2*0.053)}" height="8" rx="3" fill="#2f7a4f" opacity=".55"/><text x="${x(DIFF+0.13)}" y="${y+70}" font-size="11" fill="#2f7a4f">mit den echten 1.700 je Gruppe</text>`;}
+  g+=ticks(x,-0.4,1.8,y+76,0.2,v=>de(v,1));
+  return `<h2>Teil 3: Welche wahren Unterschiede passen zu 0,66?</h2>
+  <p class="auftrag">Den wahren Unterschied kennst du nicht. Leg einen Bereich um dein Ergebnis, der ihn bei <b>95 von 100</b> Umfragen einfängt. Wie viele Standardfehler braucht er zu jeder Seite?</p>
+  <svg viewBox="0 0 ${W} ${y+110}" aria-hidden="true">${g}</svg>
+  <p class="zeile" aria-hidden="true">Dein Bereich: 0,66 ± ${k} × 0,22, also ${de(DIFF-k*SE)} bis ${de(DIFF+k*SE)}.</p>
+  <p class="sr" aria-live="polite" id="live"></p>
+  <div class="regler"><button class="knopf hell" data-kk="-1" ${S.fertig[2]?'disabled':''} aria-label="schmaler">−</button>
+    <input type="range" min="0" max="4" step="1" value="${k}" id="kk" aria-label="Standardfehler zu jeder Seite" aria-valuetext="${k} Standardfehler zu jeder Seite" ${S.fertig[2]?'disabled':''}>
+    <button class="knopf hell" data-kk="1" ${S.fertig[2]?'disabled':''} aria-label="breiter">+</button><output>${k} Standardfehler zu jeder Seite</output></div>
+  ${pruefzeile(2)}
+  ${S.fertig[2]?`<div class="satz"><p>0,66 ± zwei Standardfehler: 0,21 bis 1,11. Das ist das <b>95-%-Konfidenzintervall</b>. Kurz gesagt: der Bereich, in dem der wahre Unterschied plausibel liegt. Die 0 liegt draußen.</p></div>
+  <div class="fuer"><b>Für deine Frage:</b> Schon mit 100 Befragten je Gruppe spricht viel für einen echten Unterschied. Der ALLBUS hat 1.700 je Gruppe. Dort ist das Wackeln etwa viermal kleiner (dunkelgrüner Streifen). R rechnet es in Schritt 2 genau aus.</div>`:''}`;
+}
+
+/* ---------- Prüfen ---------- */
+function pruefzeile(t){
+  if(S.fertig[t]) return `<p class="meldung ${S.fertig[t]==='gezeigt'?'gezeigt':'ok'}" role="status">${S.fertig[t]==='gezeigt'?'Gezeigt.':'✓ Richtig.'}</p>`;
+  return `<div class="knoepfe"><button class="knopf" data-pruef="${t}">Prüfen</button>${S.fehl[t]>=2?`<button class="knopf hell" data-zeig="${t}">Zeig es mir</button>`:''}</div><p class="meldung nein" role="status" id="meld"></p>`;
+}
+function pruefe(t){
+  let ok=false,hin='';
+  if(t===0){ if(S.k<ANZ){hin=`Wiederhol zuerst alle 30 Umfragen. Bisher sind es ${S.k}.`;}
+    else{const d=imBand(S.h); ok=d>=17&&d<=23; hin=d>23?`Dein Band ist noch zu breit: ${d} von 30 liegen darin. Ein Drittel darf draußen liegen.`:`Dein Band ist noch zu schmal: Nur ${d} von 30 liegen darin.`; if(!ok)S.fehl[0]++;} }
+  if(t===1){ ok=S.s===3; hin=S.s<3?'Die Stücke reichen noch nicht bis zum Ende deines Unterschieds.':'Das letzte Stück liegt ganz hinter dem Ende. Nimm eins weg.'; if(!ok&&S.s)S.fehl[1]++; if(!S.s)hin='Leg zuerst ein Stück an.'; }
+  if(t===2){ ok=S.kk===2; hin=S.kk===0?'Stell zuerst ein, wie weit dein Bereich reicht.':S.kk===1?'Ein Standardfehler zu jeder Seite fängt nur etwa zwei von drei ein, wie dein Band in Teil 1.':'So fängt der Bereich mehr als 95 von 100 ein. Er darf schmaler sein.'; if(!ok&&S.kk)S.fehl[2]++; }
+  if(ok){S.fertig[t]='richtig';render();}
+  else{render();const m=document.getElementById('meld'); if(m)m.textContent=hin;}
+}
+
+/* ---------- Zeichnen ---------- */
+function render(){
+  navBtns.forEach((b,i)=>{b.disabled=i>0&&!S.fertig[i-1];b.toggleAttribute('aria-current',i===S.t);if(i===S.t)b.setAttribute('aria-current','step')});
+  // Fokus über das Neuzeichnen retten (Regler und − / +), damit Tastatur und VoiceOver nicht springen
+  const a=document.activeElement, sel=a&&af.contains(a)?(a.id?'#'+a.id:['data-h','data-s','data-kk','data-zieh'].map(n=>a.hasAttribute(n)?`[${n}="${a.getAttribute(n)}"]`:'').join('')):'';
+  af.innerHTML=[teil1,teil2,teil3][S.t]();
+  if(sel){const b=af.querySelector(sel); if(b&&!b.disabled)b.focus();}
+  af.querySelectorAll('[data-zieh]').forEach(b=>b.onclick=()=>{S.k=Math.min(ANZ,S.k+ +b.dataset.zieh);render();live(`Umfrage ${S.k}: Unterschied ${de(UMFRAGEN[S.k-1].d)}.`)});
+  const hEl=af.querySelector('#h'); if(hEl) hEl.oninput=()=>{S.h=+hEl.value;render();live(`± ${de(S.h)}: ${imBand(S.h)} von 30 im Band.`)};
+  af.querySelectorAll('[data-h]').forEach(b=>b.onclick=()=>{S.h=Math.min(0.6,Math.max(0.04,Math.round((S.h+0.02*b.dataset.h)*100)/100));render();live(`± ${de(S.h)}: ${S.k?imBand(S.h)+' von 30 im Band':''}`)});
+  const sEl=af.querySelector('#s'); if(sEl) sEl.oninput=()=>{S.s=+sEl.value;render();live(`${S.s} Stücke, zusammen ${de(S.s*SE)}.`)};
+  af.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{S.s=Math.min(6,Math.max(0,S.s+ +b.dataset.s));render();live(`${S.s} Stücke, zusammen ${de(S.s*SE)}.`)});
+  const kEl=af.querySelector('#kk'); if(kEl) kEl.oninput=()=>{S.kk=+kEl.value;render();live(`${de(DIFF-S.kk*SE)} bis ${de(DIFF+S.kk*SE)}.`)};
+  af.querySelectorAll('[data-kk]').forEach(b=>b.onclick=()=>{S.kk=Math.min(4,Math.max(0,S.kk+ +b.dataset.kk));render();live(`${de(DIFF-S.kk*SE)} bis ${de(DIFF+S.kk*SE)}.`)});
+  af.querySelectorAll('[data-pruef]').forEach(b=>b.onclick=()=>pruefe(+b.dataset.pruef));
+  af.querySelectorAll('[data-zeig]').forEach(b=>b.onclick=()=>{S.fertig[+b.dataset.zeig]='gezeigt';if(+b.dataset.zeig===0)S.k=ANZ;render()});
+}
+function live(t){const l=document.getElementById('live');if(l)l.textContent=t}
+render();
+</script>
+</body>
+</html>

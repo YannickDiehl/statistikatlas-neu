@@ -1,6 +1,6 @@
 // Kapitel 7: „Verfahren zum Anfassen“ in den Aufgaben (Design docs/entwicklung/spezifikationen/2026-11-25-lernpfad-anfassen-design.md).
-// Jeder Teil ist eine Aufgabe: Die Studierenden setzen Mittelwerte, zeichnen den Unterschied ein, messen ihn an den Bändern, ziehen
-// Stichproben, stellen Regler ein und ziehen ein Intervall. Sie prüfen selbst; nach dem ersten falschen Versuch gibt es einen Tipp,
+// Jeder Teil ist eine Aufgabe: Die Studierenden setzen Mittelwerte, zeichnen den Unterschied ein, messen ihn an den Bändern, wiederholen
+// Umfragen in Gedanken, stellen Regler ein und legen ein Intervall. Sie prüfen selbst; nach dem ersten falschen Versuch gibt es einen Tipp,
 // nach dem zweiten „Zeig es mir“ (der eigene Versuch bleibt im Bild). Erst danach kommt die Erklärung.
 // Kursplan 26.11.2026 (docs/entwicklung/plaene/2026-11-26-begriffsaufbau-kurs.md, §4): Mittelwert (K03), Band (K04), Punkte-Achse,
 // Welt ohne Zusammenhang und p-Wert (K05) sind bekannt und werden nur aufgefrischt. Neu gebaut werden Standardfehler, t-Wert und
@@ -10,33 +10,35 @@
 //    bandvonhand.tsx: eine verdeckte Person und die Freiheitsgrade, die Varianz als Durchschnittsquadrat, die Standardabweichung als
 //    seine Seite), zuletzt den Unterschied in Bändern messen (die Bänder stehen da, der Pfeil wird daneben gelegt). Danach wächst darunter
 //    das Lehrbuch-Bild (zwei Glockenkurven, grau beide Gruppen zusammen). Es nennt keine Zahl der echten Daten.
-//  - Aufgabe 2, Schritt 1 (Signal; seit dem Kursplan ohne „Erst festlegen“): die echten Aggregate von pt03 nach Abitur (Anteile je Stufe, Mittelwerte, SD, n); Mittelwerte,
-//    Pfeil und Bänder stehen da. Vier Teile: Stichproben ziehen (je 25 Befragte pro Gruppe; ein Band um zwei Drittel der Unterschiede
-//    ist der Standardfehler), der Standardfehler am Regler (nur das Rauschen), der t-Wert (die gestrichelte 0 als Nullhypothese),
-//    das Konfidenzintervall selbst ziehen. Alle Teile zeigen die Antworten von Aufgabe 1 und öffnen sich erst, wenn deren Fragen richtig sind.
+//  - Aufgabe 2, Schritt 1 (Baustein AnfassenSignal): in signal.tsx, seit dem 30.11.2026 Konzept A „Ein Pfeil wird ein Punkt“ (Prototyp
+//    k07-a2-konzept-a.html). Drei Teile mit einer gedachten Umfrage von 100 Befragten je Gruppe: die Umfrage 30-mal wiederholen, jeder
+//    Unterschied wird ein Punkt, das Band um zwei von drei ist der Standardfehler; lila Stücke an den Unterschied legen (t-Wert, danach
+//    rutschen die Punkte auf die 0 und die t-Verteilung blendet ein); Standardfehler zu jeder Seite (Konfidenzintervall). Bis dahin stand hier
+//    Signal() mit vier Teilen (Stichproben mit 25 je Gruppe, „Rauschen“ als grauer Balken am n-Regler).
 //  - Übung 5 (Wer passt wohin?) und Übung 6 (Wann fällt die 0 hinein?) stehen im Reiter „Übungsaufgaben“; Übung 6 zeigt zum Schluss
 //    die echte Stichprobe (Antworten von a2a bis a2c) und öffnet sich erst nach den Fragen von Aufgabe 2. Übung 5 hat seit dem
 //    Aufgaben-Abgleich (28.11.2026) einen zweiten Teil „Über Kreuz“ mit den echten Anteilen; er öffnet sich nach den Fragen von Aufgabe 1.
 // Drei weitere Aufgaben (Bericht in Übung 1, Signifikant oder groß in Übung 2, Zwischen gegen innerhalb in Übung 3) stehen in anfassen.tsx,
 // Übung 7 „Die Zahl hinter t“ in bandvonhand.tsx (29.11.2026 als „Das Band von Hand“ mit vier Teilen; die ersten drei stehen jetzt
-// in Aufgabe 1). Im Kern stehen außerdem A1 Teil 6 die Brücke zum z-Wert und A2 Teil 4 „die 1,97 hängt an den Freiheitsgraden“.
-// Gerüst mit Aufgaben, Marken, Regler, Sperre und Breite kommen aus dem Baukasten lernpfad/react/anfassen/ (README dort), ebenso die
-// wiederkehrenden Bilder: das Band (Band) und die Punkte-Achse mit dem Stichprobenziehen (PunkteAchse, useZiehen, pruefZweiVonDrei).
+// in Aufgabe 1). Im Kern stehen außerdem A1 Teil 6 die Brücke zum z-Wert und im Lehrbuch-Kasten von A2 Teil 3 „die 1,97 hängt an den
+// Freiheitsgraden“. Übung 6 nutzt SignalBild: seit dem 30.11.2026 in der Bildsprache von Aufgabe 2 (oranger Balken, lila Stücke).
+// Gerüst mit Aufgaben, Marken, Regler, Sperre und Breite kommen aus dem Baukasten lernpfad/react/anfassen/ (README dort), ebenso das
+// wiederkehrende Band (Band).
 // Alle Zahlen: src/chapter/s07/content.ts, geprüft in content.test.ts, allbus.local.test.ts und sitzung07-zahlen.R.
 // Nichts wird gespeichert; die Zeichnung gilt bis zum Neuladen.
 import { useId, useRef, useState, type KeyboardEvent } from 'react';
 import type { Baustein } from '../../react/typen';
 import { Begriff } from '@lernpfad/Begriff';
 import {
-  Band, Legende, Marke, PunkteAchse, Regler, Stufen, ZugTabelle, klemmen, mitteDer, normalDichte, pruefZweiVonDrei,
-  useAufdecken, useBreite, useStatus, useZiehen, zaehleImBand, type Pruefung, type Stufe,
+  Band, Legende, Marke, Regler, Stufen, klemmen, normalDichte, useAufdecken, useBreite, useStatus, type Pruefung, type Stufe,
 } from '@lernpfad/anfassen';
 import {
-  ANFASSEN_BEISPIEL, ANFASSEN_IN_BAENDERN, ANFASSEN_N, ANFASSEN_N_MIN, ANFASSEN_STICHPROBEN, ANFASSEN_UEBER_KREUZ, KERN_FRAGEN, PT03_ABITUR, PT03_ABITUR_STUFEN, QUESTIONS, stichprobenZiehen,
+  ANFASSEN_BEISPIEL, ANFASSEN_IN_BAENDERN, ANFASSEN_N, ANFASSEN_N_MIN, ANFASSEN_UEBER_KREUZ, KERN_FRAGEN, PT03_ABITUR, PT03_ABITUR_STUFEN, QUESTIONS,
 } from '@atlas/chapter/s07/content';
 import { de, whole } from '@atlas/chapter/s07/format';
 import { BAUSTEINE_WEITER } from './anfassen';
 import { BAUSTEINE_BAND, useBandVonHand } from './bandvonhand';
+import { Signal } from './signal';
 import './anfassen.css';
 
 /* ---------- Daten ---------- */
@@ -54,9 +56,6 @@ const ECHT: Gruppe[] = PT03_ABITUR.groups.map((g, i) => ({ name: g.label, n: g.n
 const DIFF = ECHT[1].mean - ECHT[0].mean; // 0,660: mit minus ohne Abitur, wie in Aufgabe 1
 const SE_ECHT = Math.sqrt(ECHT[0].sd ** 2 / ECHT[0].n + ECHT[1].sd ** 2 / ECHT[1].n);
 const SCHAETZ_N = [10, 20, 30, 50, 75, 100, 150, 200, 300, 500, 750, 1000, 1500, 2000];
-/** Gruppengröße, bei der in Aufgabe 2 der t-Wert geschätzt und das Intervall gezogen wird. */
-const N_T = 100;
-const T_SCHAETZ = Array.from({ length: 25 }, (_, i) => i / 2); // 0 bis 12 in halben Schritten
 const UNTERSCHIEDE = Array.from({ length: 31 }, (_, i) => i / 10); // 0 bis 3 Punkte in Zehnteln
 /** Kleinste Gruppengröße im Regler, bei der die 0 nicht mehr im 95-%-Konfidenzintervall liegt. */
 const N_NULL = ANFASSEN_N.find(r => r.lo > 0)!.n;
@@ -292,47 +291,29 @@ function GlockenLegende({ namen }: { namen: [string, string] }) {
   ]} />;
 }
 
-/* ---------- Bild: Signal und Rauschen (Aufgabe 2 und Übung 6) ---------- */
+/* ---------- Bild: der Unterschied in Standardfehlern (Übung 6) ---------- */
 
 /**
- * Signal (Unterschied als Balken ab 0), darunter das Rauschen (ein Standardfehler, nach dem t-Wert hintereinander gelegt).
- * `klammer`: der Unterschied ± 1 Standardfehler als Klammer (nur beim Intervall, als halbe Breite des Intervalls).
+ * Dein Unterschied als oranger Balken ab 0, darunter die Standardfehler als lila Stücke hintereinander, bis sie den Unterschied erreichen
+ * (dieselbe Bildsprache wie Aufgabe 2, Schritt 1, Teil 2 in signal.tsx; bis zum Umbau vom 30.11.2026 „Signal“ und „Rauschen“ als grauer Balken).
  * `ki`: das 95-%-Konfidenzintervall; Enden außerhalb der Achse werden abgeschnitten und mit einer Spitze markiert. Liegt die 0 darin,
- * ist es gestrichelt und grau (nicht nur an der Farbe erkennbar). `kiMarken`: die Enden eines eigenen Intervalls zum Ziehen.
+ * ist es gestrichelt und grau (nicht nur an der Farbe erkennbar).
  */
-function SignalBild({ W, se, t, zaehlen, klammer = false, ki, kiMarken }: { W: number; se: number; t: number; zaehlen: boolean; klammer?: boolean; ki?: [number, number]; kiMarken?: Marken }) {
+function SignalBild({ W, se, t, ki }: { W: number; se: number; t: number; ki?: [number, number] }) {
   const pl = 16, pr = 16, inner = W - pl - pr, a = -0.25, b = 1.5;
   const x = (v: number) => pl + (v - a) / (b - a) * inner;
-  const wertAusX = (px: number) => a + (px - pl) / inner * (b - a);
-  const kiZeile = !!ki || !!kiMarken;
-  const ySig = 22, bh = 14, yW = ySig + bh + 8, yUnter = klammer ? yW + 8 : ySig + bh;
-  const yKi = kiZeile ? yUnter + 26 : 0, yRau = kiZeile ? yKi + (kiMarken ? 52 : 36) : yUnter + 30, yAx = yRau + 32, H = yAx + 24;
-  const stuecke = zaehlen ? Math.max(1, Math.ceil(DIFF / se - 1e-9)) : 1;
+  const ySig = 22, bh = 14, yUnter = ySig + bh;
+  const yKi = ki ? yUnter + 26 : 0, yRau = ki ? yKi + 36 : yUnter + 30, yAx = yRau + 32, H = yAx + 24;
+  const stuecke = Math.max(1, Math.ceil(DIFF / se - 1e-9));
   const kurz = W < 420;
   if (W < 120) return null;
   const drin = !!ki && ki[0] <= 0 && ki[1] >= 0;
   const kv = ki ? [Math.max(ki[0], a), Math.min(ki[1], b)] : null;
-  const km = kiMarken?.werte;
-  const ziehbar = !!kiMarken?.bearbeitbar;
-  return <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} className={`af-svg${ziehbar ? ' zieht' : ''}`}
-    {...(ziehbar ? { role: 'group', 'aria-label': 'Enden des Intervalls einzeichnen' } : { 'aria-hidden': true, focusable: false })}>
+  return <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} className="af-svg" aria-hidden="true" focusable="false">
     <line x1={x(0)} x2={x(0)} y1={6} y2={yAx} className="af-null" />
-    {zaehlen ? <line x1={x(DIFF)} x2={x(DIFF)} y1={ySig + bh} y2={yRau + bh + 4} className="af-fuehrung" /> : null}
-    <text x={pl} y={ySig - 6} className="af-text fett">{`Signal: Unterschied ${de(DIFF, 2)}${kurz ? '' : ' Punkte'}`}</text>
+    <line x1={x(DIFF)} x2={x(DIFF)} y1={ySig + bh} y2={yRau + bh + 4} className="af-fuehrung" />
+    <text x={pl} y={ySig - 6} className="af-text fett">{`Dein Unterschied: ${de(DIFF, 2)}${kurz ? '' : ' Punkte'}`}</text>
     <rect x={x(0)} y={ySig} width={x(DIFF) - x(0)} height={bh} className="af-signal" />
-    {/* Klammer: der Unterschied ± 1 Standardfehler, knapp unter dem Signalbalken (nur beim Intervall) */}
-    {klammer ? <g className="af-erscheint" key={`w${se}`}>
-      <line x1={x(DIFF - se)} x2={x(DIFF + se)} y1={yW} y2={yW} className="af-wackeln" />
-      <line x1={x(DIFF - se)} x2={x(DIFF - se)} y1={yW - 5} y2={yW + 5} className="af-wackeln" />
-      <line x1={x(DIFF + se)} x2={x(DIFF + se)} y1={yW - 5} y2={yW + 5} className="af-wackeln" />
-      {(() => {
-        const label = kurz ? '± SE' : '± 1 Standardfehler', breite = label.length * 6.6;
-        const rechts = x(Math.min(DIFF + se, b)) + 6;
-        return rechts + breite <= W - pr
-          ? <text x={rechts} y={yW + 4} className="af-text">{label}</text>
-          : <text x={x(Math.max(DIFF - se, a)) - 6} y={yW + 4} textAnchor="end" className="af-text">{x(Math.max(DIFF - se, a)) - 6 - breite >= pl ? label : ''}</text>;
-      })()}
-    </g> : null}
     {ki && kv ? <g className="af-erscheint" key={`k${ki.join()}`}>
       <text x={pl} y={yKi - 10} className="af-text fett">{`${kurz ? '95-%-KI' : '95-%-Konfidenzintervall'}: ${de(ki[0], 2)} bis ${de(ki[1], 2)}`}</text>
       <line x1={x(kv[0])} x2={x(kv[1])} y1={yKi} y2={yKi} className={`af-ki${drin ? ' k7-null-drin' : ''}`} />
@@ -343,57 +324,21 @@ function SignalBild({ W, se, t, zaehlen, klammer = false, ki, kiMarken }: { W: n
         ? <line x1={x(ki[1])} x2={x(ki[1])} y1={yKi - 6} y2={yKi + 6} className={`af-ki${drin ? ' k7-null-drin' : ''}`} />
         : <polygon points={`${x(b)},${yKi} ${x(b) - 8},${yKi - 5} ${x(b) - 8},${yKi + 5}`} className="k7-ki-spitze" />}
     </g> : null}
-    {km ? <>
-      {!ki ? <text x={pl} y={yKi - 10} className="af-text fett">Dein Intervall</text> : null}
-      <line x1={x(km[0])} x2={x(km[1])} y1={yKi + (ki ? 8 : 0)} y2={yKi + (ki ? 8 : 0)} className="k7-dein-pfeil" />
-      {[0, 1].map(k => {
-        const mitte = (x(km[0]) + x(km[1])) / 2, links = k === 0 ? km[0] <= km[1] : km[1] < km[0];
-        return <Marke key={k} wert={km[k]} min={a} max={b} schritt={0.01} grossSchritt={0.1} vSchritt={0.05} x={x} wertAusX={wertAusX} y={yKi + 10}
-          ziel={links ? { x: pl - 8, y: yKi - 22, breite: mitte - pl + 8, hoehe: 52 } : { x: mitte, y: yKi - 22, breite: W - pr + 8 - mitte, hoehe: 52 }}
-          bearbeitbar={kiMarken!.bearbeitbar} label={`${k === 0 ? 'Linkes' : 'Rechtes'} Ende deines Intervalls`}
-          wertText={v => `Ende bei ${de(v, 2)} Punkten`} onWert={v => kiMarken!.setze?.(k, v)} />;
-      })}
-    </> : null}
-    <text x={pl} y={yRau - 6} className="af-text fett">{!zaehlen ? 'Rauschen: ein Standardfehler' : t < 1 ? 'Standardfehler: länger als das Signal' : `Standardfehler ${de(t, 1)}-mal${kurz ? '' : ' hintereinander'}`}</text>
-    {Array.from({ length: stuecke }, (_, k) => <rect key={k} x={x(k * se)} y={yRau} width={Math.max(0, Math.min(x((k + 1) * se), x(b)) - x(k * se))} height={bh} className={`af-rauschen${k % 2 ? ' alt' : ''} af-erscheint`} />)}
+    <text x={pl} y={yRau - 6} className="af-text fett">{t < 1 ? 'Ein Standardfehler: länger als dein Unterschied' : `Standardfehler ${de(t, 1)}-mal${kurz ? '' : ' hintereinander'}`}</text>
+    {Array.from({ length: stuecke }, (_, k) => <rect key={k} x={x(k * se)} y={yRau} width={Math.max(0, Math.min(x((k + 1) * se), x(b)) - x(k * se))} height={bh} className={`k7-se-stueck${k % 2 ? ' alt' : ''} af-erscheint`} />)}
     <line x1={pl} x2={W - pr} y1={yAx} y2={yAx} className="af-achsenlinie" />
     {[0, 0.5, 1, 1.5].map(v => <text key={v} x={x(v)} y={yAx + 17} textAnchor="middle" className="af-text">{v === 0 ? '0' : de(v, v % 1 ? 1 : 0)}</text>)}
   </svg>;
 }
 
-function SignalLegende({ ki, dein, klammer = false }: { ki: boolean; dein?: boolean; klammer?: boolean }) {
+function SignalLegende({ ki }: { ki: boolean }) {
   return <Legende eintraege={[
-    [<rect x={1} y={3} width={20} height={10} className="af-signal" />, 'Signal: Unterschied der Mittelwerte'],
-    klammer && [<><line x1={2} x2={20} y1={8} y2={8} className="af-wackeln" /><line x1={2} x2={2} y1={3} y2={13} className="af-wackeln" /><line x1={20} x2={20} y1={3} y2={13} className="af-wackeln" /></>, 'Klammer: Unterschied ± 1 Standardfehler'],
-    [<rect x={1} y={3} width={20} height={10} className="af-rauschen" />, 'Rauschen: 1 Standardfehler'],
-    !!dein && [<><line x1={2} x2={20} y1={8} y2={8} className="k7-dein-pfeil" /><polygon points="6,8 2,15 10,15" className="af-du" /></>, 'dein Intervall'],
+    [<rect x={1} y={3} width={20} height={10} className="af-signal" />, 'dein Unterschied der Mittelwerte, ab der 0'],
+    [<rect x={1} y={3} width={20} height={10} className="k7-se-stueck" />, 'ein Standardfehler, das lila Stück'],
     ki && [<><line x1={2} x2={20} y1={8} y2={8} className="af-ki" /><line x1={2} x2={2} y1={2} y2={14} className="af-ki" /><line x1={20} x2={20} y1={2} y2={14} className="af-ki" /></>, '95-%-Konfidenzintervall (gestrichelt und grau, wenn die 0 darin liegt)'],
     [<line x1={11} x2={11} y1={1} y2={15} className="af-null" />, 'die 0: kein Unterschied (die Nullhypothese)'],
   ]} />;
 }
-
-/* ---------- Punkte-Achse: Unterschiede vieler Stichproben (nur Aufgabe 2; Bild und Knöpfe aus dem Baukasten) ---------- */
-
-/** Alle Stichproben des Teils in fester Folge (fester Startwert, geprüft in content.test.ts); gezogen wird nur, was schon gezeigt ist. */
-const ZUEGE = stichprobenZiehen();
-const ZUG_DIFF = ZUEGE.map(z => z.diff);
-const ZUG = ANFASSEN_STICHPROBEN;
-/** Achse des Punktbilds in Punkten (mit minus ohne Abitur); alle Unterschiede liegen darin (content.test.ts). */
-const ZUG_VON = -1, ZUG_BIS = 2;
-const ZUG_STRICHE = [-1, -0.5, 0, 0.5, 1, 1.5, 2];
-/** Halbe Breite des Bands zu Beginn: deutlich zu schmal. */
-const BAND_START = 0.15;
-/** Ab so vielen einzeln gezogenen Stichproben gibt es „40 auf einmal“. */
-const ZUG_EINZELN = 10;
-
-/** Unterschied als Text; −0,00 wird zu 0,00. */
-const deDiff = (v: number) => de(Math.abs(v) < 1e-9 ? 0 : v, 2);
-/** Mitte (Mittelwert) der ersten k gezogenen Unterschiede; vor dem ersten Zug der echte Unterschied. */
-const mitteVon = (k: number) => mitteDer(ZUG_DIFF, k, DIFF);
-/** Wie viele der ersten k Unterschiede liegen im Band Mitte ± w? */
-const imZugBand = (k: number, mitte: number, w: number) => zaehleImBand(ZUG_DIFF.slice(0, k), mitte, w);
-/** Ansage einer Stichprobe (Index i) nach dem Ziehen. */
-const zugText = (i: number) => `ohne Abitur ${de(ZUEGE[i].ohne, 2)}, mit Abitur ${de(ZUEGE[i].mit, 2)}, Unterschied ${deDiff(ZUEGE[i].diff)}`;
 
 /* ---------- Prüfungen ---------- */
 
@@ -619,195 +564,6 @@ function Kreuz({ schrittA1 }: { schrittA1: number }) {
   </Stufen>;
 }
 
-/* ---------- Aufgabe 2: echte Aggregate über „Signal durch Rauschen“ bis zum Konfidenzintervall ---------- */
-
-// Teile: 0 Stichproben ziehen (je 25 Befragte pro Gruppe aus den Anteilen, Unterschiede als Punkte auf der Achse aus Sitzung 5; ein Band
-// um die Mitte so breit ziehen, dass etwa zwei Drittel darin liegen: der Standardfehler), 1 Der Standardfehler (n-Regler ganz nach links
-// und rechts, Wirkung auf das Rauschen benennen), 2 t-Wert (die gestrichelte 0 als Nullhypothese wählen, bei 100 je Gruppe t schätzen),
-// 3 Das Intervall (bei 100 je Gruppe die Enden ziehen). Mittelwerte, Pfeil und Bänder stehen von Anfang an im Bild.
-// Alle Teile bleiben zu, bis die Fragen von Aufgabe 1 richtig sind. Die echte Stichprobe im Bild zeigt erst Übung 6.
-const A2 = { STICHPROBEN: 0, STANDARDFEHLER: 1, TWERT: 2, INTERVALL: 3 };
-const ZEILE_T = ANFASSEN_N.find(r => r.n === N_T)!;
-const NI_T = ANFASSEN_N.findIndex(r => r.n === N_T);
-/** t-Quantil bei N_T je Gruppe (aus den geprüften Intervallgrenzen zurückgerechnet) für den Satz „genau mit … statt 2“. */
-const Q_T = (ZEILE_T.hi - ZEILE_T.lo) / (2 * ZEILE_T.se);
-/** Toleranz für die Enden des eigenen Intervalls (Punkte); die Marken gehen mit VoiceOver in Schritten von 0,05. */
-const KI_TOL = 0.04;
-/** Der n-Regler beginnt bei 25 je Gruppe, so viele wie beim Stichprobenziehen. */
-const NI_START = ANFASSEN_N.findIndex(r => r.n === ZUG.n);
-const NULL_OPTIONEN: [string, string][] = [
-  ['genau', 'alle genau auf der 0'],
-  ['diff', `um ${de(DIFF, 2)}, nur enger`],
-  ['null', 'um die gestrichelte 0, ähnlich breit gestreut'],
-];
-
-function Signal({ schrittA1, schrittA2 }: { schrittA1: number; schrittA2: number }) {
-  const [stufe, setStufeRoh] = useState(0);
-  const [status, setStatus] = useStatus();
-  const zug = useZiehen(ZUG.anzahl, zugText);
-  const gezogen = zug.gezogen;
-  const [zugBand, setZugBand] = useState(BAND_START);
-  const [ni, setNiRoh] = useState(NI_START);
-  const [besucht, setBesucht] = useState<number[]>([]);
-  const [seWahl, setSeWahl] = useState<string | null>(null);
-  const [nullWahl, setNullWahl] = useState<string | null>(null);
-  const [tI, setTI] = useState(0);
-  const [kiM, setKiM] = useState([0.5, 0.8]);
-  const [ref, W] = useBreite();
-  const a1Frei = useAufdecken(KERN_A1);
-  const fertig = (i: number) => !!status[i];
-  const zeile = ANFASSEN_N[ni];
-  const [o, m] = ECHT;
-  const se = zeile.se, t = zeile.t;
-  const ki: [number, number] = [zeile.lo, zeile.hi];
-  const [kiL, kiR] = [...kiM].sort((u, v) => u - v);
-  const setNi = (i: number) => { setNiRoh(i); setBesucht(alt => (alt.includes(i) ? alt : [...alt, i])); };
-  // Beim t-Wert und beim Intervall steht der Regler schon auf 100 je Gruppe (eine Einstellung weniger).
-  const setStufe = (s: number) => { if ((s === A2.TWERT || s === A2.INTERVALL) && s !== stufe) setNiRoh(NI_T); setStufeRoh(s); };
-  const vonVorn = () => { zug.zuruecksetzen(); setZugBand(BAND_START); setNiRoh(NI_START); setBesucht([]); setSeWahl(null); setNullWahl(null); setTI(0); setKiM([0.5, 0.8]); };
-
-  const zugMitte = mitteVon(gezogen), zugDrin = imZugBand(gezogen, zugMitte, zugBand);
-  const zugUnterNull = ZUG_DIFF.slice(0, gezogen).filter(d => d < 0).length;
-  const nicht100: Pruefung = { ok: false, unvollstaendig: true, hinweis: `Stell den Regler wieder auf ${N_T} Befragte je Gruppe.` };
-  const stufen: Stufe[] = [
-    { titel: 'Stichproben ziehen',
-      aufgabe: {
-        auftrag: <>Oben stehen die echten Antworten aus Aufgabe 1 mit Mittelwerten, Unterschied und den Bändern. Stell dir vor, die Balken zeigen alle Erwachsenen in Deutschland, die <Begriff id="grundgesamtheit">Grundgesamtheit</Begriff>. Wie in Sitzung 5 zieht jede Stichprobe daraus Befragte, hier {ZUG.n} je Gruppe, und ihr Unterschied der Mittelwerte landet als Punkt auf der Achse. Zieh alle {ZUG.anzahl} Stichproben. Zieh dann das Band um die Mitte der Punkte so breit, dass etwa zwei von drei Unterschieden darin liegen, wie beim Band um die Befragten.<span className="af-hilfe"> Den rechten Rand ziehst du mit Maus oder Finger; mit der Tastatur Tab zur Marke, dann Pfeiltasten.</span></>,
-        pruefen: () => pruefZweiVonDrei({ drin: zugDrin, gesamt: gezogen, noetig: ZUG.anzahl, was: 'Unterschieden' }),
-        hilfe: 'Wie das Band aus Sitzung 4, nur für Unterschiede statt für Personen. Zwei von drei sind bei 50 Punkten etwa 33; ein Drittel liegt draußen, links und rechts zusammen.',
-        gezeigt: 'So sieht es richtig aus: das Band von einem Standardfehler um die Mitte. Dein Band bleibt gestrichelt zum Vergleich im Bild.',
-      },
-      satz: <>Die halbe Breite dieses Bands heißt <Begriff id="standardfehler">Standardfehler</Begriff>. Kurz gesagt: So stark wackelt ein Ergebnis, wenn man neu zieht.</>,
-      zahlen: <>{`Bei ${ZUG.n} Befragten je Gruppe sind das ${de(ZUG.se, 3)} Punkte, aus den Standardabweichungen beider Gruppen gerechnet; im Band von ± ${de(ZUG.se, 3)} liegen ${imZugBand(gezogen, zugMitte, ZUG.se)} von ${gezogen} Unterschieden, in deinem (± ${de(zugBand, 2)}) ${zugDrin}. Die Punkte häufen sich in der Mitte und laufen nach beiden Seiten ähnlich aus; darum passt die Faustregel „zwei von drei“ hier. Die Bänder oben zeigen die Standardabweichung der Personen, dieses Band zeigt den Standardfehler der Unterschiede. `}
-        {zugUnterNull ? `Von deinen ${gezogen} Stichproben zeigen ${zugUnterNull} einen Unterschied unter 0, also in die andere Richtung.` : ''}</>,
-      bild: 'Oben die Balken beider Gruppen mit Mittelwerten, dem Pfeil für ihren Unterschied und je einem Band von einer Standardabweichung. Darunter eine Achse für den Unterschied der Mittelwerte, gestrichelt die 0: kein Unterschied. Jede gezogene Stichprobe setzt dort einen Punkt, die neueste ist umrandet. Um die Mitte der Punkte liegt ein Band, dessen rechten Rand du ziehst; nach dem Prüfen das Band von einem Standardfehler, dein Band gestrichelt daneben. Alle gezogenen Stichproben stehen unter „Werte als Tabelle“.' },
-    { titel: 'Der Standardfehler',
-      aufgabe: {
-        auftrag: `Unten siehst du den Unterschied als Signal (orange) und darunter das Rauschen, den grauen Balken: einen Standardfehler, so lang wie die halbe Breite deines Bands eben, bei ${ZUG.n} je Gruppe. Schieb den Regler einmal ganz nach links und ganz nach rechts. Was passiert mit dem grauen Balken, wenn mehr Befragte dabei sind?`,
-        pruefen: () => {
-          if (!besucht.includes(0) || !besucht.includes(ANFASSEN_N.length - 1)) return { ok: false, unvollstaendig: true, hinweis: `Schieb den Regler einmal ganz nach links (${whole(ANFASSEN_N[0].n)} je Gruppe) und ganz nach rechts (${whole(ANFASSEN_N[ANFASSEN_N.length - 1].n)} je Gruppe).` };
-          if (seWahl === null) return { ok: false, unvollstaendig: true, hinweis: 'Wähl unter dem Regler eine Antwort.' };
-          if (seWahl !== 'schmaler') return { ok: false, hinweis: `Vergleich den grauen Balken bei ${whole(ANFASSEN_N[0].n)} und bei ${whole(ANFASSEN_N[ANFASSEN_N.length - 1].n)} Befragten noch einmal.` };
-          return { ok: true };
-        },
-        hilfe: 'Achte nur auf den grauen Balken unten. Die Bänder oben bleiben, wie sie sind: Sie zeigen die Befragten.',
-      },
-      satz: <>Mit mehr Befragten wackelt der Unterschied weniger: Der <Begriff id="standardfehler">Standardfehler</Begriff> wird kleiner. Die Befragten streuen aber gleich breit, die Bänder oben bleiben.</>,
-      zahlen: `Bei ${whole(ANFASSEN_N[0].n)} je Gruppe ist ein Standardfehler ${de(ANFASSEN_N[0].se, 3)} Punkte, bei ${whole(ANFASSEN_N[ANFASSEN_N.length - 1].n)} je Gruppe nur ${de(ANFASSEN_N[ANFASSEN_N.length - 1].se, 3)}. Viermal so viele Befragte machen ihn halb so groß: Er schrumpft mit der Wurzel aus der Zahl der Befragten.`,
-      bild: 'oben die Balken mit Mittelwerten, Pfeil und Bändern wie eben; darunter das Signal als oranger Balken und das Rauschen als grauer Balken von einem Standardfehler, darunter ein Regler für die Befragten je Gruppe und drei Antworten.' },
-    { titel: 'Der t-Wert',
-      aufgabe: {
-        auftrag: <>Die gestrichelte 0 im Bild steht für eine Welt ohne Unterschied, wie die Welt ohne Zusammenhang aus Sitzung 5: Mit und ohne Abitur vertrauen im Mittel gleich viel. Wähl zuerst, wo die Punkte vom Stichprobenziehen in dieser Welt lägen. Der Regler steht auf {N_T} Befragten je Gruppe: Schätz dann, wie oft das Rauschen, der graue Balken für einen Standardfehler, in das Signal passt.</>,
-        pruefen: () => {
-          if (zeile.n !== N_T) return nicht100;
-          if (nullWahl === null) return { ok: false, unvollstaendig: true, hinweis: 'Wähl zuerst unter dem Bild, wo die Punkte in der Welt ohne Unterschied lägen.' };
-          const tipps: string[] = [];
-          if (nullWahl === 'genau') tipps.push('Auch ohne Unterschied zieht der Zufall: Jede Stichprobe zeigt einen etwas anderen Unterschied, wie in Sitzung 5.');
-          if (nullWahl === 'diff') tipps.push(`In der Welt ohne Unterschied gibt es keinen Unterschied von ${de(DIFF, 2)}. Um welchen Wert streuen die Stichproben dann?`);
-          const d = T_SCHAETZ[tI] - ZEILE_T.t;
-          if (Math.abs(d) > 0.5) tipps.push(`Deine Schätzung für t ist zu ${d > 0 ? 'groß' : 'klein'}.`);
-          return tipps.length ? { ok: false, hinweis: tipps.join(' ') } : { ok: true };
-        },
-        hilfe: <>Die <Begriff id="nullhypothese">Nullhypothese</Begriff> legt fest, wo die Mitte der Punkte läge. Denk an Sitzung 5: Landeten dort alle Stichproben genau auf demselben Wert? Für t: Leg den grauen Balken gedanklich so oft hintereinander, bis er das Ende des orangen Balkens erreicht.</>,
-        gezeigt: `So ist es richtig: Ohne Unterschied lägen die Punkte ähnlich breit um die gestrichelte 0, und das Rauschen, ein Standardfehler, passt etwa ${de(ZEILE_T.t, 0)}-mal in das Signal. Deine Wahl und deine Schätzung bleiben stehen.`,
-      },
-      satz: <>Signal geteilt durch Rauschen ist der <Begriff id="t-test">t-Wert</Begriff>. Er zählt, wie viele Standardfehler dein Unterschied von der gestrichelten 0 entfernt liegt, der <Begriff id="nullhypothese">Nullhypothese</Begriff> „kein Unterschied“.</>,
-      zahlen: `Je größer t, desto seltener käme so ein Unterschied vor, wenn die Nullhypothese stimmt. Wie selten, sagt der p-Wert: In Sitzung 5 hast du ihn gezählt, als Anteil der Zufallsstichproben, die mindestens so weit von der 0 entfernt lagen. Bei ${N_T} je Gruppe: t = ${de(DIFF, 2)} ÷ ${de(ZEILE_T.se, 3)} ≈ ${de(ZEILE_T.t, 1)}; du hattest ${de(T_SCHAETZ[tI], 1)} geschätzt. Mehr Befragte, kleinerer Standardfehler, größeres t: Schieb den Regler weiter und sieh, wie t wächst.`,
-      bild: 'das Signal als oranger Balken, darunter das Rauschen (ein Standardfehler), senkrecht gestrichelt die 0; darunter drei Antworten und ein Regler für deine Schätzung. Nach dem Prüfen ist das Rauschen so oft hintereinander gelegt, bis es das Signal erreicht. Wie oft es passt, ist t.' },
-    { titel: 'Das Intervall',
-      aufgabe: {
-        auftrag: <>Neu ist die Klammer ± 1 Standardfehler um das Ende des Signals, deinen Unterschied: ein Band wie beim Stichprobenziehen, hier für 100 Befragte je Gruppe und um dein eigenes Ergebnis gelegt. Zieh unter dem Signal die Enden eines Intervalls, je etwa zwei Standardfehler links und rechts von deinem Unterschied. Dein Intervall ist also doppelt so breit wie die Klammer.</>,
-        pruefen: () => {
-          if (zeile.n !== N_T) return nicht100;
-          const dl = kiL - ZEILE_T.lo, dr = kiR - ZEILE_T.hi;
-          if (Math.abs(dl) <= KI_TOL && Math.abs(dr) <= KI_TOL) return { ok: true };
-          return { ok: false, hinweis: [Math.abs(dl) > KI_TOL ? `Das linke Ende liegt zu weit ${dl > 0 ? 'rechts' : 'links'}.` : '', Math.abs(dr) > KI_TOL ? `Das rechte Ende liegt zu weit ${dr > 0 ? 'rechts' : 'links'}.` : ''].join(' ').trim() };
-        },
-        hilfe: `Bei ${N_T} je Gruppe ist ein Standardfehler ${de(ZEILE_T.se, 3)} Punkte, zwei sind knapp ${de(2 * ZEILE_T.se, 2)}. Rechne ${de(DIFF, 2)} minus und plus das; unter dem Bild stehen deine Enden als Zahlen.`,
-      },
-      satz: <>Unterschied ± etwa zwei Standardfehler: Das ist das 95-%-<Begriff id="konfidenzintervall">Konfidenzintervall</Begriff>. Kurz gesagt: ein Bereich, so breit, dass er bei 95 von 100 Stichproben den Unterschied der Grundgesamtheit einfängt.</>,
-      zahlen: `Das Band beim Stichprobenziehen lag um die Mitte der Punkte, also um den Unterschied der Grundgesamtheit, die wahre Mitte. Das Intervall liegt um dein eigenes Ergebnis. Wie bei den 95-von-100-Grenzen aus Sitzung 5 liegen etwa 95 von 100 Stichproben höchstens zwei Standardfehler von der wahren Mitte entfernt, wenn sich ihre Ergebnisse etwa wie eine Normalverteilung verteilen, so wie deine Punkte. Bei diesen 95 reicht das Intervall um das eigene Ergebnis bis zur wahren Mitte; darum fängt es sie bei 95 von 100 Stichproben ein. R rechnet genau mit ${de(Q_T, 2)} statt 2 Standardfehlern: ${de(ZEILE_T.lo, 2)} bis ${de(ZEILE_T.hi, 2)} Punkte. Die ${de(Q_T, 2)} hängt an den Freiheitsgraden: Je mehr es sind, desto näher rückt sie an 1,96. Warum, zeigt Übung 7. Deine Enden: ${de(kiL, 2)} und ${de(kiR, 2)}.`,
-      bild: 'das Signal mit der Klammer ± 1 Standardfehler und dem Rauschen; dazwischen zwei Marken für die Enden deines Intervalls. Nach dem Prüfen das 95-%-Konfidenzintervall, dein Intervall gestrichelt darunter.' },
-  ];
-
-  const gesperrt = !a1Frei
-    ? <p className="af-gesperrt">Dieser Teil zeigt die Ergebnisse von Aufgabe 1. Er öffnet sich, sobald in <a href="#a1-3">{`Aufgabe 1, Schritt ${schrittA1}`}</a>, alle Fragen richtig sind.</p>
-    : undefined;
-  const zeige: Zeige = { werte: true, mittel: true, abstand: true, band: true, ueberlapp: false };
-  const signal = stufe >= A2.STANDARDFEHLER;
-  const zaehlen = stufe > A2.TWERT || (stufe === A2.TWERT && fertig(A2.TWERT));
-  const klammer = stufe === A2.INTERVALL;
-  const kiZeigen = stufe === A2.INTERVALL && fertig(A2.INTERVALL);
-  const kiMarken = stufe === A2.INTERVALL ? { werte: kiM, bearbeitbar: !fertig(A2.INTERVALL), setze: tausche(setKiM) } : undefined;
-  const zeileSe = `Standardfehler bei ${whole(zeile.n)} je Gruppe: ${de(se, 3)} Punkte.`;
-  const zeileT = ` t = ${de(DIFF, 2)} ÷ ${de(se, 3)} ≈ ${de(t, 1)}. ${t < 1 ? 'Das Signal ist kleiner als der Standardfehler.' : `Der Standardfehler passt etwa ${de(t, 1)}-mal in das Signal.`}`;
-  const zeileKi = kiZeigen ? ` 95-%-Konfidenzintervall: ${de(ki[0], 2)} bis ${de(ki[1], 2)} Punkte; die 0 liegt ${ki[0] <= 0 ? 'darin' : 'draußen'}.` : '';
-  const breite = Math.min(W, 680);
-
-  const stand = JSON.stringify([stufe, gezogen, zugBand, besucht, seWahl, nullWahl, tI, ni, kiM]);
-  return <Stufen stufen={stufen} stufe={stufe} setStufe={setStufe} gesperrt={gesperrt} status={status} setStatus={setStatus} onVonVorn={vonVorn} stand={stand}>
-    <div className="af-bild" ref={ref} hidden={!!gesperrt}>
-      {gesperrt ? null : <GruppenBild W={breite} gruppen={ECHT} dm={2} zeige={zeige} />}
-    </div>
-    {gesperrt ? null : <>
-      {/* Ohne Sehen (Stufe 2b): die Zahlen, die im oberen Bild stehen (das Signal brauchen Teil 3 und 4). */}
-      <p className="sr-only">{`Im Bild oben: ${o.name}, Mittelwert ${de(o.mean, 2)} ± ${de(o.sd, 2)}; ${m.name}, Mittelwert ${de(m.mean, 2)} ± ${de(m.sd, 2)}; dazwischen der Pfeil: Unterschied ${de(DIFF, 2)} Punkte. Die Prozent je Stufe stehen unter „Werte als Tabelle“.`}</p>
-      <p className="af-achse">Vertrauen in den Bundestag (<code>pt03</code>): 1 = gar kein Vertrauen bis 7 = großes Vertrauen. ALLBUS 2023, gewichtet.</p>
-      <GruppenLegende zeige={zeige} punkte={false} />
-      {stufe === A2.STICHPROBEN ? <PunkteAchse zug={zug} einzeln={ZUG_EINZELN} viele={40} W={breite} werte={ZUG_DIFF}
-          titel={`Unterschiede der gezogenen Stichproben (${ZUG.n} Befragte je Gruppe): ${gezogen} von ${ZUG.anzahl}`}
-          von={ZUG_VON} bis={ZUG_BIS} striche={ZUG_STRICHE} referenz={{ wert: 0, text: 'kein Unterschied' }}
-          band={{ halb: zugBand, bearbeitbar: !fertig(A2.STICHPROBEN), setze: setZugBand, minHalb: 0.05, maxHalb: 1.5, schritt: 0.01, grossSchritt: 0.1, vSchritt: 0.05,
-            wertText: (h, mitte) => `Band ± ${de(h, 2)} Punkte um die Mitte ${deDiff(mitte)}` }}
-          loesungBand={fertig(A2.STICHPROBEN) ? ZUG.se : undefined} ariaLabel="Band um die Mitte der Unterschiede einzeichnen"
-          achse="Unterschied der Mittelwerte in Punkten: mit minus ohne Abitur. Gezogen wird aus den Anteilen je Stufe oben."
-          texte={{ punkt: 'eine Stichprobe: Unterschied der Mittelwerte', mitte: 'Mitte der Unterschiede', band: 'dein Band', loesung: 'Mitte ± 1 Standardfehler', referenz: 'die 0: kein Unterschied' }}>
-        {gezogen ? <p className="af-hilfe-zeile">{`Dein Band: Mitte ${deDiff(zugMitte)}, ± ${de(zugBand, 2)} Punkte.`}</p> : null}
-      </PunkteAchse> : null}
-      {signal ? <div>
-        <p className="af-unterbild">Signal und Rauschen (Standardfehler)</p>
-        <div className="af-bild">
-          <SignalBild W={breite} se={se} t={t} zaehlen={zaehlen} klammer={klammer} ki={kiZeigen ? ki : undefined} kiMarken={kiMarken} />
-        </div>
-        <SignalLegende ki={kiZeigen} dein={!!kiMarken} klammer={klammer} />
-        <Regler label="Befragte je Gruppe" anzahl={ANFASSEN_N.length} index={ni} setIndex={setNi}
-          anzeige={i => whole(ANFASSEN_N[i].n)} wertText={i => `${whole(ANFASSEN_N[i].n)} Befragte je Gruppe`} />
-        {stufe === A2.STANDARDFEHLER ? <Wahl name="k7-se-wahl" frage="Mit mehr Befragten wird der graue Balken, das Rauschen (ein Standardfehler), …"
-          optionen={[['schmaler', 'kürzer'], ['breiter', 'länger'], ['gleich', 'gleich lang']]} wahl={seWahl} setWahl={setSeWahl} fertig={fertig(A2.STANDARDFEHLER)} /> : null}
-        {stufe === A2.TWERT ? <Wahl name="k7-null-wahl" frage="Gäbe es keinen Unterschied (die Nullhypothese): Wo lägen die Punkte vom Stichprobenziehen?"
-          optionen={NULL_OPTIONEN} wahl={nullWahl} setWahl={setNullWahl} fertig={fertig(A2.TWERT)} /> : null}
-        {stufe === A2.INTERVALL ? <p className="af-hilfe-zeile">{`Deine Enden: ${de(kiL, 2)} und ${de(kiR, 2)} Punkte.`}</p> : null}
-        {stufe === A2.TWERT && !fertig(A2.TWERT)
-          ? <Regler label="Deine Schätzung: Wie oft passt das Rauschen (der Standardfehler) in das Signal?" anzahl={T_SCHAETZ.length} index={tI} setIndex={setTI}
-              anzeige={i => `${de(T_SCHAETZ[i], 1)}-mal`} wertText={i => `${de(T_SCHAETZ[i], 1)}-mal`} />
-          : null}
-        {/* Ohne Sehen (Stufe 2b): Beim Schätzen sieht man das Rauschen als Balken; ohne Bild steht seine Länge hier. */}
-        {stufe === A2.TWERT && !fertig(A2.TWERT) ? <p className="sr-only" aria-live="polite">{`Im Bild: das Signal ${de(DIFF, 2)} Punkte; das Rauschen, ein Standardfehler bei ${whole(zeile.n)} je Gruppe, ${de(se, 3)} Punkte.`}</p>
-          : <p className="af-zahlen af-rechnung" aria-live="polite">{`${zeileSe}${zaehlen ? zeileT : ''}${zeileKi}`}</p>}
-        <p className="af-hilfe-zeile">{`Der Regler zeigt gedachte, gleich große Gruppen mit denselben Mittelwerten und Streuungen. Die echte Stichprobe hat rund 1.700 je Gruppe; ihren Standardfehler liest du in Schritt ${schrittA2 - 1} in der Spalte SE Diff.`}</p>
-      </div> : null}
-      <details className="af-werte">
-        <summary>Werte als Tabelle</summary>
-        <table className="daten">
-          <caption>Vertrauen in den Bundestag nach Abitur: Prozent je Stufe, gewichtet</caption>
-          <thead><tr><th scope="col">Gruppe</th>{[1, 2, 3, 4, 5, 6, 7].map(k => <th key={k} scope="col">{k}</th>)}<th scope="col">Befragte</th><th scope="col">Mittelwert</th><th scope="col">SD</th></tr></thead>
-          <tbody>{ECHT.map(g => <tr key={g.name}><th scope="row">{g.name}</th>{g.prozent!.map((p, i) => <td key={i}>{de(p, 1)}</td>)}<td>{whole(g.n)}</td><td>{de(g.mean, 3)}</td><td>{de(g.sd, 3)}</td></tr>)}</tbody>
-        </table>
-        {stufe === A2.STICHPROBEN && gezogen ? <ZugTabelle titel={`Gezogene Stichproben, je ${ZUG.n} Befragte pro Gruppe: Mittelwerte und Unterschied (mit minus ohne)`}
-          spalten={['ohne Abitur', 'mit Abitur', 'Unterschied']} gezogen={gezogen}
-          zeile={i => [de(ZUEGE[i].ohne, 2), de(ZUEGE[i].mit, 2), deDiff(ZUEGE[i].diff)]} /> : null}
-        {fertig(A2.STANDARDFEHLER) ? <table className="daten">
-          <caption>{`Gedachte gleich große Gruppen: Standardfehler des Unterschieds √(${de(o.sd, 3)}² ÷ n + ${de(m.sd, 3)}² ÷ n)${zaehlen ? ', t = Unterschied ÷ Standardfehler' : ''}${fertig(A2.INTERVALL) ? ' und 95-%-Konfidenzintervall' : ''}`}</caption>
-          <thead><tr><th scope="col">Befragte je Gruppe</th><th scope="col">Standardfehler</th>{zaehlen ? <th scope="col">t</th> : null}{fertig(A2.INTERVALL) ? <th scope="col">95-%-Konfidenzintervall</th> : null}</tr></thead>
-          <tbody>
-            {ANFASSEN_N.map(r => <tr key={r.n}><td>{whole(r.n)}</td><td>{de(r.se, 3)}</td>{zaehlen ? <td>{de(r.t, 2)}</td> : null}{fertig(A2.INTERVALL) ? <td>{`${de(r.lo, 3)} bis ${de(r.hi, 3)}`}</td> : null}</tr>)}
-          </tbody>
-        </table> : null}
-      </details>
-    </>}
-  </Stufen>;
-}
-
 /* ---------- Übung 6: Wann fällt die 0 hinein? (bisher Aufgabe 2, Teil 6) ---------- */
 
 /** Der Regler beginnt ganz rechts (1.000 je Gruppe): Die 0 liegt draußen; geschoben wird nach links. */
@@ -842,7 +598,7 @@ function NullImIntervall({ schrittA2 }: { schrittA2: number }) {
       aufgabe: {
         auftrag: geschaetzt
           ? 'Schieb den Regler nach links, bis die 0 ins Intervall fällt. Stell dann die kleinste Gruppengröße ein, bei der die 0 noch draußen liegt.'
-          : 'Das Bild kennst du aus Aufgabe 2: Signal, Rauschen (der Standardfehler) und das 95-%-Konfidenzintervall bei gedachten, gleich großen Gruppen. Bevor du schiebst: Ab wie vielen Befragten je Gruppe wäre ein Unterschied wie dieser kaum noch durch Zufall zu erklären? Stell deine Schätzung ein und leg sie fest.',
+          : 'Das Bild kennst du aus Aufgabe 2: dein Unterschied als oranger Balken, die Standardfehler als lila Stücke und das 95-%-Konfidenzintervall bei gedachten, gleich großen Gruppen. Bevor du schiebst: Ab wie vielen Befragten je Gruppe wäre ein Unterschied wie dieser kaum noch durch Zufall zu erklären? Stell deine Schätzung ein und leg sie fest.',
         pruefen: () => {
           if (!geschaetzt) return { ok: false, unvollstaendig: true, hinweis: 'Leg zuerst unter dem Bild deine Schätzung fest.' };
           if (!nullGesehen) return { ok: false, unvollstaendig: true, hinweis: 'Schieb den Regler zuerst so weit nach links, dass die 0 ins Intervall fällt.' };
@@ -854,7 +610,7 @@ function NullImIntervall({ schrittA2 }: { schrittA2: number }) {
       },
       satz: <>Ab {N_NULL} je Gruppe liegt die 0 draußen: Dann wäre der Unterschied {signifikant}. Du hattest geschätzt: ab {whole(E)} je Gruppe. {bewertung}</>,
       zahlen: <>Liegt die 0 im Intervall, heißt das nicht „kein Unterschied“, sondern „mit so wenigen Befragten nicht entschieden“. Genau gerechnet reicht es ab {ANFASSEN_N_MIN} je Gruppe (p knapp unter 0,05). Die echte Stichprobe hat rund 1.700 je Gruppe, jetzt ganz rechts im Regler: Standardfehler {de(w.se, 3)}, t = {de(Math.abs(w.t), 2)}, p &lt; 0,001, Intervall {de(-w.hi, 2)} bis {de(-w.lo, 2)} Punkte. <span className="af-hilfe">R druckt t = {de(w.t, 3)} und das Intervall {de(w.lo, 3)} bis {de(w.hi, 3)}: Das Minus heißt nur, dass R ohne minus mit Abitur rechnet.</span></>,
-      bild: 'das Signal mit dem Rauschen (Standardfehler), darunter das 95-%-Konfidenzintervall bei der eingestellten Gruppengröße und eine senkrechte Linie bei 0; liegt die 0 darin, ist das Intervall gestrichelt und grau. Vor dem Schieben ein Regler für deine Schätzung. Nach dem Prüfen steht ganz rechts im Regler zusätzlich die echte Stichprobe.' },
+      bild: 'dein Unterschied als oranger Balken mit den Standardfehlern als lila Stücken, darunter das 95-%-Konfidenzintervall bei der eingestellten Gruppengröße und eine senkrechte Linie bei 0; liegt die 0 darin, ist das Intervall gestrichelt und grau. Vor dem Schieben ein Regler für deine Schätzung. Nach dem Prüfen steht ganz rechts im Regler zusätzlich die echte Stichprobe.' },
   ];
   const gesperrt = frei ? undefined
     : <p className="af-gesperrt">Diese Übung zeigt zum Schluss die echte Stichprobe, also Antworten auf die Fragen von Aufgabe 2. Sie öffnet sich, sobald dort in <a href="#a2-3">{`Schritt ${schrittA2}`}</a> alle Fragen richtig sind.</p>;
@@ -865,7 +621,7 @@ function NullImIntervall({ schrittA2 }: { schrittA2: number }) {
   const stand = JSON.stringify([stufe, geschaetzt, schaetzI, nIndex, nullGesehen]);
   return <Stufen stufen={stufen} stufe={stufe} setStufe={setStufe} gesperrt={gesperrt} status={status} setStatus={setStatus} onVonVorn={vonVorn} stand={stand}>
     <div className="af-bild" ref={ref} hidden={!!gesperrt}>
-      {gesperrt ? null : <SignalBild W={breite} se={se} t={t} zaehlen ki={geschaetzt ? ki : undefined} />}
+      {gesperrt ? null : <SignalBild W={breite} se={se} t={t} ki={geschaetzt ? ki : undefined} />}
     </div>
     {gesperrt ? null : <>
       <SignalLegende ki={geschaetzt} />
@@ -888,7 +644,7 @@ function NullImIntervall({ schrittA2 }: { schrittA2: number }) {
 
 export const BAUSTEINE: Record<string, Baustein> = {
   AnfassenBeispiel: () => <Beispiel />,
-  AnfassenSignal: () => <Signal schrittA1={4} schrittA2={4} />,
+  AnfassenSignal: () => <Signal schrittA1={4} />,
   AnfassenKreuz: () => <Kreuz schrittA1={4} />,
   AnfassenNull: () => <NullImIntervall schrittA2={4} />,
   ...BAUSTEINE_WEITER,
