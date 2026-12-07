@@ -4,7 +4,8 @@
 - **Vergleich 0.7.4 gegen 0.7.5:** alle 300 vollständigen Codebeispiele bei 80 Zeichen Breite. Zahlen ändern sich nur in Kapitel 6 (Tau-b); in den Kapiteln 5 und 7 bis 11 ändert sich nur der Umbruch. Einzelheiten zu Kapitel 6: Nachtrag in `sitzung06.md`.
 - **Angepasst:** Vorlagen, Fragen und Texte in Kapitel 6; nachgebaute R-Ausgaben in Kapitel 7, 9, 10 und 11; freie Karte mit neu erfassten Ausgaben (`docs/ABDECKUNG-MARIPOSA.md`).
 - **Prüfung:** 1.628 Tests mit ZA8831 v1.3.0, 1.627 bestanden, 0 fehlgeschlagen, 1 übersprungen; Build erfolgreich; alle elf `sitzungNN-zahlen.R` bestanden; Barrierefreiheit in Kapitel 6, 7, 9, 10 und 11 ohne Verstöße.
-- **R im Browser:** alle Vorlagen der elf Kapitel mit webR und einem selbst gebauten 0.7.5 ausgeführt. Fehler nur bei den fünf absichtlich fehlerhaften Vorlagen in Kapitel 1.
+- **Praxistest durch einen unabhängigen Agenten:** Kapitel 6 vollständig, dazu alle Fragen in Kapitel 5 und 7 bis 11 aus der echten Ausgabe beantwortet; seine Befunde zu 0.7.5 und die eindeutigen Fehler in Kapitel 6 sind behoben. Offen (älter): breite Tabellen in „Verstehen“ bei 390 px, „Offline öffnen“ in der freien Karte, einzelne alte Aufgabennummern.
+- **R im Browser:** alle Vorlagen der elf Kapitel mit webR und mariposa 0.7.5 von r-universe ausgeführt. Fehler nur bei den fünf absichtlich fehlerhaften Vorlagen in Kapitel 1.
 
 ## 23. November 2026 – Lernpfad als Kapitel (alle Sitzungen, Vorschau)
 

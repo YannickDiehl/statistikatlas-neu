@@ -236,7 +236,7 @@ test('predictions, hints, overview assignment, self-test and error help are comp
   assert.equal(SELF_TEST.length, 5);
   assert.deepEqual(SELF_TEST.map(s => s.answer), [0, 0, 1, 1, 1]);
   for (const s of SELF_TEST) assert.ok(s.answer < s.options.length && s.why, s.question);
-  assert.equal(ERROR_HELP.length, 8);
+  assert.equal(ERROR_HELP.length, 9);
 });
 
 test('texts: no „(fiktiv)“, no middle dot next to numbers', () => {

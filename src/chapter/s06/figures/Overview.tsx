@@ -94,7 +94,7 @@ export function MeasureAssignment() {
 
 /** Ü3: dieselben Daten, fünf Maße auf einem Lineal von −1 bis +1. */
 export function FiveMeasures() {
-  return <Picture text={ALT.fuenf} caption="Zufriedenheit (umgepolt) und Wirtschaftslage aus Aufgabe 3, ALLBUS 2023, gewichtet (Tau-b und ρ ohne Gewicht).">
+  return <Picture text={ALT.fuenf} caption="Zufriedenheit (umgepolt) und Wirtschaftslage, ALLBUS 2023, gewichtet (Tau-b und ρ ohne Gewicht).">
     <Ruler from={-1} to={1} ticks={[-1, -0.5, 0, 0.5, 1]} height={200}
       marks={FIVE.map((m, i) => ({ value: m.value, label: `${m.label} ${de(m.value, 2)}`, color: CAT_DARK[i], row: m.value > 0 ? 0 : i - 1, shape: i % 2 ? 'diamond' : 'circle' }))} />
   </Picture>;

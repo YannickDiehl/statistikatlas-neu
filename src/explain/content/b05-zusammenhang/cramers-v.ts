@@ -162,7 +162,7 @@ export const cramersTabs: ConceptTabs = {
     ],
     check: {
       question: 'Welche Zahl in der Ausgabe ist Cramér-V? Tippe sie an.', correct: 'V',
-      wrong: { p: 'Fast! Das ist der p-Wert. Er sagt, wie überraschend V wäre, wenn es keinen Zusammenhang gäbe. Cramér-V steht hinter V =.', N: 'Fast! Das ist die Zahl der Befragten. Cramér-V steht hinter V =.' },
+      wrong: { p: 'Fast! Das ist der p-Wert. Er sagt, wie überraschend V wäre, wenn es keinen Zusammenhang gäbe. Cramér-V steht hinter V =.', N: 'Fast! Das ist die Zahl der Befragten. Cramér-V steht hinter V =.', small: 'Fast! small ist die Einordnung in Worten, keine Zahl. Cramér-V steht hinter V =.' },
     },
   },
   next: {

@@ -51,7 +51,7 @@ Object.assign(T, D.TEMPLATES_KURSPLAN);
 // kein Befund, nach dem eine Frage oder ein Arbeitsauftrag fragt; die Zahlen dazu stehen in der Tabelle, die R zur Laufzeit bildet.
 D.BILDTEXTE = {
   a4a: 'Streudiagramm: Waagrecht steht die Lebenszufriedenheit (0 bis 10), senkrecht die Zufriedenheit mit der Demokratie nach dem Umpolen (1 bis 6, höher heißt zufriedener). Jeder Punkt ist eine Person. Beide Fragen haben nur ganze Zahlen; geom_jitter() streut die Punkte darum ein wenig um ihre Stelle, und alpha = 0.2 macht sie blass, sodass dunkle Stellen viele Personen zeigen.',
-  a4d: 'Streudiagramm: Waagrecht steht die Lebenszufriedenheit (0 bis 10), senkrecht die Zufriedenheit mit der Demokratie nach dem Umpolen (1 bis 6, höher heißt zufriedener). Jeder Punkt ist eine Person. Beide Fragen haben nur ganze Zahlen; geom_jitter() streut die Punkte darum ein wenig um ihre Stelle, und alpha = 0.2 macht sie blass, sodass dunkle Stellen viele Personen zeigen. Die Maße stehen nach der Grafik als Text.',
+  a4d: 'Streudiagramm: Waagrecht steht die Lebenszufriedenheit (0 bis 10), senkrecht die Zufriedenheit mit der Demokratie nach dem Umpolen (1 bis 6, höher heißt zufriedener). Jeder Punkt ist eine Person. Beide Fragen haben nur ganze Zahlen; geom_jitter() streut die Punkte darum ein wenig um ihre Stelle, und alpha = 0.2 macht sie blass, sodass dunkle Stellen viele Personen zeigen. Die Maße stehen über der Grafik als Text.',
 };
 
 /* ---------- Fragen: Nummern und Rückbezüge dieser Seite ----------
@@ -66,7 +66,7 @@ const NEU = {
     right: 'Stimmt: Mit Gewicht sind es 73,58 %. Ohne Gewicht wären es 70,73 %, fast drei ⟪Prozentpunkte⟫ weniger.' },
   'a4-r': {
     right: 'Stimmt: r = 0,265, nach der ⟪Faustregel nach Cohen⟫ schwach (ab 0,1 schwach, ab 0,3 mittel).',
-    hint: 'Lies in der Ausgabe von Schritt 2 die Zahl hinter `r =`, nicht die hinter `rho =` oder `tau =` darunter. Bei 0,260 fehlt das Gewicht.' },
+    hint: 'Lies in der Ausgabe von Schritt 2 die Zahl hinter `r =`, nicht die hinter `rho =`, `tau =` oder `gamma =` darunter. Bei 0,260 fehlt das Gewicht.' },
   'a1-warum': {
     label: 'Mit Gewicht steigt der Anteil der Zufriedenen. Was folgt daraus für den Osten?',
     options: [
@@ -75,7 +75,7 @@ const NEU = {
       { value: 'c', label: 'Nichts: Das Gewicht macht die Antworten im Osten zufriedener.' },
     ],
     right: 'Genau. Der ALLBUS befragt den Osten absichtlich stärker, eine ⟪disproportionale Stichprobe⟫. Ohne ⟪Gewicht|gewichte⟫ stammt darum knapp ein Drittel der Antworten aus dem Osten, mit Gewicht nur ein Sechstel. Weil im Osten weniger Menschen zufrieden sind (wie viele, zeigt Übung 4), steigt der Anteil für ganz Deutschland.',
-    hint: 'Denk an Teil 2 von Schritt 1: Zählt ein Landesteil weniger, rückt der Anteil für ganz Deutschland von ihm weg. Mit Gewicht zählt der Osten weniger. Das Gewicht ändert keine Antwort und keine Personenzahl.' },
+    hint: 'Denk an Teil 2 beim Anfassen: Zählt ein Landesteil weniger, rückt der Anteil für ganz Deutschland von ihm weg. Mit Gewicht zählt der Osten weniger. Das Gewicht ändert keine Antwort und keine Personenzahl.' },
   'a2-v': { hint: 'Lies in der Ausgabe von Schritt 2 die Zahl hinter `V =`. Hast du `weights = wghtpew` drin? Ohne Gewicht kommt 0,484 heraus.' },
   'a2-staerke': {
     // Endprüfung (27.11.2026, fallstricke 14): ohne die Antwort von a2-v, die im selben Block steht.
@@ -88,7 +88,7 @@ const NEU = {
     hint: 'Für die Stärke zählt der Betrag von Tau-b, ohne Vorzeichen. Leg ihn auf die Faustregel: ab 0,1 schwach, ab 0,3 mittel, ab 0,5 stark.' },
   'a4-west': { hint: 'Führe Schritt 3 mit `eastwest == 1` aus. Der Wert für alle aus Schritt 2 ist hier nicht gefragt.' },
   'a4-dritt': { right: 'Genau: Im Westen und im Osten ist r etwa so groß wie insgesamt. Der Zusammenhang hält in beiden Landesteilen; die ⟪Drittvariable⟫ erklärt ihn nicht.' },
-  'a3-warum': { hint: 'Denk an Teil 3 in Schritt 4: Was steht bei Gamma im Nenner, was bei Tau-b? Am Gewicht liegt es nicht: Auch ohne Gewicht fällt Gamma größer aus.' },
+  'a3-warum': { hint: 'Denk an Teil 3 in Schritt 4: Oben steht bei beiden derselbe Überschuss, Gleichlauf minus Gegenlauf. Was steht bei Gamma im Nenner, was bei Tau-b?' },
   'a2-niveau': { right: 'Genau: Parteien haben keine Reihenfolge, die Wahlabsicht ist ⟪nominal⟫. Darum passt ⟪Cramér-V⟫, wie in Aufgabe 2.' },
 };
 // FRAGEN_KURSPLAN.u2 ersetzt a4-rho (Übung 2) durch eine Deutungsfrage mit derselben Id (Gegenlesung Nr. 5); sie steht darum zuletzt.
@@ -256,7 +256,7 @@ const TASKS = [
         text: 'Die Vorlage polt oben die Zufriedenheit mit der Demokratie um: <code>rec(ps03, rules = "rev")</code> dreht die Codes (aus 1 wird 6, aus 6 wird 1), danach heißt ein höherer Code „zufriedener“. Dann zeichnet <code>ggplot()</code> das ⟪Streudiagramm⟫ aller Befragten ohne Gewicht: <code>drop_na()</code> lässt weg, wem eine Angabe fehlt, <code>aes()</code> legt die Lebenszufriedenheit nach rechts und die Zufriedenheit nach oben, <code>geom_jitter()</code> streut die Punkte leicht. Danach rechnet <code>pearson_cor()</code> r, gewichtet. Hol die Vorlage ins Journal, führe sie aus, schau ins Bild und lies die Zahl hinter <code>r =</code>.'
           + '<br>Streng genommen sind beide Variablen ⟪ordinal⟫ (siehe Einleitung). Am Ende rechnet die Vorlage darum zum Vergleich drei Maße für geordnete Kategorien: <code>spearman_rho()</code> (hinter <code>rho =</code>), <code>kendall_tau()</code> (Tau-b, hinter <code>tau =</code>) und <code>goodman_gamma()</code> (Gamma, hinter <code>gamma =</code>). Wie r zeigen sie mit dem Vorzeichen die Richtung und mit dem Betrag die Stärke, nutzen aber nur die Reihenfolge der Antworten, nicht ihre Abstände. Wie sie rechnen, zeigen Übung 1 und 2; für die Frage in Schritt 3 zählt r.',
         mehr: [denk('Wie lese ich die Ausgabe?', { grund: 'k4-ausgabe',
-          kurz: 'R zeichnet zuerst das Bild und antwortet dann als Erstes mit einer Zeile: <code>r = …</code> ist ⟪Pearson-r|pearson⟫, dahinter stehen der ⟪p-Wert⟫ mit Sternen und N, die gewichtete ⟪Fallzahl⟫.',
+          kurz: 'Im Journal steht zuerst der Text, darunter das Bild. Der Text beginnt mit der Zeile von <code>pearson_cor()</code>: <code>r = …</code> ist ⟪Pearson-r|pearson⟫, dahinter stehen der ⟪p-Wert⟫ mit Sternen und N, die gewichtete ⟪Fallzahl⟫.',
           denken: [
             'Lies die Vorlage: Welche Variable wird umgepolt, und wie heißt die neue?',
             'Schau ins Bild: Wo liegen die Punkte dicht? Steigt die Wolke nach rechts an, fällt sie ab oder liegt sie flach? Die Punkte liegen nicht wirklich nebeneinander, <code>geom_jitter()</code> streut sie nur leicht.',
@@ -568,11 +568,11 @@ const FREI = {
     { stufe: 'Erweitern', text: 'Wie viele gehören keiner Religionsgemeinschaft an, ohne und mit Gewicht?', tipp: 'Die Konfession steht in <code>rd01</code>; Code 6 heißt „keine“. Zähl sie wie in Schritt 2 einmal ohne, einmal mit Gewicht aus. Im Mischpult in „Verstehen“ siehst du, warum sich die Zahl hier stark ändert.' },
   ],
   a2: [
-    { stufe: 'Abwandeln', text: 'Wie unterscheiden sich West und Ost in der Zufriedenheit, und was sagt Phi dazu?', tipp: 'Die Probier-Vorlage bildet <code>zufrieden</code>, zeigt <code>crosstab(eastwest, zufrieden, percentages = "row", weights = wghtpew)</code> und rechnet <code>phi(eastwest, zufrieden, weights = wghtpew)</code>. Bei einer Vierfeldertafel zeigt <code>phi()</code> ein Vorzeichen; für die Stärke zählt der Betrag.' },
+    { stufe: 'Abwandeln', text: 'Wie unterscheiden sich West und Ost in der Zufriedenheit, und was sagt Phi dazu?', tipp: 'Bilde <code>zufrieden</code> wie in Schritt 2. Dann zeigt <code>crosstab(eastwest, zufrieden, percentages = "row", weights = wghtpew)</code> die Anteile, und <code>phi(eastwest, zufrieden, weights = wghtpew)</code> rechnet Phi. Bei einer Vierfeldertafel zeigt <code>phi()</code> ein Vorzeichen; für die Stärke zählt der Betrag.' },
     { stufe: 'Erweitern', text: 'Was ändert sich an V, wenn du die Zufriedenheit mit allen sechs Ausprägungen nimmst statt in zwei Gruppen?', tipp: '<code>chi_square(pv01, ps03, weights = wghtpew)</code>, ganz ohne <code>mutate()</code>. Vergleiche V mit Schritt 2.' },
   ],
   a4: [
-    { stufe: 'Abwandeln', text: 'Hängt die Links-rechts-Einstufung (pa01: 1 = links, 10 = rechts) mit der Zufriedenheit zusammen?', tipp: 'Bilde <code>zufriedenheit</code> wie in Schritt 2 (umgepolt) und rechne dann <code>pearson_cor(zufriedenheit, pa01, weights = wghtpew)</code>; die Probier-Vorlage macht beides schon. Achte aufs Vorzeichen: Was heißt ein höherer Code bei <code>pa01</code>?' },
+    { stufe: 'Abwandeln', text: 'Hängt die Links-rechts-Einstufung (pa01: 1 = links, 10 = rechts) mit der Zufriedenheit zusammen?', tipp: 'Bilde <code>zufriedenheit</code> wie in Schritt 2 (umgepolt) und rechne dann <code>pearson_cor(zufriedenheit, pa01, weights = wghtpew)</code>. Achte aufs Vorzeichen: Was heißt ein höherer Code bei <code>pa01</code>?' },
     { stufe: 'Erweitern', text: 'Folgen die Punkte im ⟪Streudiagramm⟫ eher einer Geraden oder einer Kurve, und gibt es Ausreißer?', tipp: 'Das schaust du dir in Übung 2, Schritt 2 genauer an, auch einmal ohne das Streuen von <code>geom_jitter()</code>.' },
   ],
   a3: [

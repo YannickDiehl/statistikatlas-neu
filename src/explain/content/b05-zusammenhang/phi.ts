@@ -176,7 +176,7 @@ export const phiTabs: ConceptTabs = {
     ],
     check: {
       question: 'Welche Zahl in der Ausgabe ist φ? Tippe sie an.', correct: 'phi',
-      wrong: { p: 'Fast! Das ist der p-Wert. Er sagt, wie überraschend φ wäre, wenn es keinen Zusammenhang gäbe. φ steht hinter phi =.', N: 'Fast! Das ist die Zahl der Befragten. φ steht hinter phi =.' },
+      wrong: { p: 'Fast! Das ist der p-Wert. Er sagt, wie überraschend φ wäre, wenn es keinen Zusammenhang gäbe. φ steht hinter phi =.', N: 'Fast! Das ist die Zahl der Befragten. φ steht hinter phi =.', negligible: 'Fast! negligible ist die Einordnung in Worten, keine Zahl. φ steht hinter phi =.' },
     },
   },
   next: {

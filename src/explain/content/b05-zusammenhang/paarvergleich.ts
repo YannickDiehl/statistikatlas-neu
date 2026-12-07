@@ -501,7 +501,7 @@ export const gammaTabs: ConceptTabs = {
     ],
     check: {
       question: 'Welche Zahl in der Ausgabe ist Gamma? Tippe sie an.', correct: 'gamma',
-      wrong: { p: 'Fast! Das ist der p-Wert. Er sagt, wie überraschend Gamma wäre, wenn es keinen Zusammenhang gäbe. Gamma steht hinter gamma =.', N: 'Fast! Das ist die Zahl der Befragten. Gamma steht hinter gamma =.' },
+      wrong: { p: 'Fast! Das ist der p-Wert. Er sagt, wie überraschend Gamma wäre, wenn es keinen Zusammenhang gäbe. Gamma steht hinter gamma =.', N: 'Fast! Das ist die Zahl der Befragten. Gamma steht hinter gamma =.', small: 'Fast! small ist die Einordnung in Worten, keine Zahl. Gamma steht hinter gamma =.' },
     },
   },
   next: {

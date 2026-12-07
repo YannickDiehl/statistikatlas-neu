@@ -104,7 +104,7 @@ test('every task: goal, link to its foundation, prediction, three help levels, c
     assert.match(task, /aria-label="R-Code: Deine Probier-Werkstatt"/);
     assert.match(task, /<summary>Hilfe: R meldet einen Fehler<\/summary>/, id);
     const errors = task.match(/<details class="hilfe"><summary>Hilfe: R meldet einen Fehler<\/summary>[\s\S]*?<\/details>/)?.[0] ?? '';
-    assert.equal([...errors.matchAll(/<tr>/g)].length - 1, 8, `${id}: eight error rows`);
+    assert.equal([...errors.matchAll(/<tr>/g)].length - 1, 9, `${id}: nine error rows`);
     assert.doesNotMatch(task.replace(/<code>[^<]*<\/code>/g, ''), /`/, `${id}: backticks only inside code`);
   });
 });

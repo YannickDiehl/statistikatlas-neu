@@ -25,7 +25,7 @@ export function ReadR() {
       </div>
       <p className="hilfe-zeile">Nimm allbus, und dann schätz ein logistisches Modell für lm30, erklärt durch das Alter, gewichtet, und leg es unter dem Namen smartphone ab.</p>
       <Workshop k="r_modell" live />
-      <p className="hilfe-zeile">Ausgabe der Kurzzeile zur Kontrolle: <code>Nagelkerke R2 = 0.203, chi2(1) = 453.95, p &lt; 0.001 ***, Accuracy = 91.4%, N = 4813</code></p>
+      <p className="hilfe-zeile">Ausgabe der Kurzfassung zur Kontrolle (bei schmaler Konsole steht N in der nächsten Zeile): <code>Nagelkerke R2 = 0.203, chi2(1) = 453.95, p &lt; 0.001 ***, Accuracy = 91.4%, N = 4813</code></p>
       <InShort><code>logistic_regression()</code> schätzt ein Modell für eine Variable mit 0 und 1. Aufgebaut ist es wie <code>linear_regression()</code>. Mit <code>summary()</code> siehst du alle Tabellen; was darin steht, lernst du in den Grundlagen 2 und 4.</InShort>
       <MoreDetail summary="Was die ersten Zeilen der Ausgabe sagen">
         <ul>

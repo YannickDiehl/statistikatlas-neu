@@ -1510,6 +1510,7 @@ function Paare({ schrittFragen }: { schrittFragen: number }) {
           return { ok: false, hinweis: `Gamma ist noch ${de(mJ.gamma, 2)}. Es müssen mehr Gegenlauf-Paare (diskordant) entstehen.` };
         },
         hilfe: 'Ein Gegenlauf-Paar heißt: höherer Abschluss, aber weniger Interesse. Zieh Personen mit Abitur nach unten oder Personen mit Hauptschule nach oben.',
+        gezeigt: 'So geht es: Zieh zum Beispiel von der Ausgangslage aus A ganz nach oben und F ganz nach unten. Dann gibt es 1 Gleichlauf-Paar und 8 Gegenlauf-Paare, und Gamma ist −0,78. Dein Versuch bleibt im Bild.',
       },
       satz: 'Negativ heißt: Die Gegenlauf-Paare überwiegen, je höher der Abschluss, desto weniger Interesse. Unten siehst du, wie Lehrbücher die Paare zählen.',
       zahlen: `So zählen Lehrbücher die Paare in der Kreuztabelle: Jede Zelle bildet mit allen Zellen rechts darunter Gleichlauf-Paare (konkordant), mit allen links darunter Gegenlauf-Paare (diskordant). Wähl eine Zelle als Bezug. In Schritt ${schrittFragen} liest du Gamma und Tau-b der echten Befragten.`,

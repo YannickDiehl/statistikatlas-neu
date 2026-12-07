@@ -419,7 +419,7 @@ export const QUESTIONS: Record<'a1' | 'a2' | 'a3' | 'a4', Question[]> = {
       'Stimmt: Gamma = −0,544.', 'Führe Schritt 3 aus und lies die Zahl hinter `gamma =`. Achte auf das Minus. Bei 0,544 ohne Minus: Hast du `ps03` umgepolt und `zufriedenheit` verwendet? Bei −0,553: Da fehlt `weights = wghtpew`.',
       { tolerance: 0.005, short: 'Gamma', help: 'Mit Vorzeichen und drei Nachkommastellen, zum Beispiel −0,123.' }),
     number('a3-tau', 'Wie groß ist Tau-b?', -0.393,
-      'Stimmt: Tau-b = −0,393.', 'Lies in Schritt 3 im Block „Kendall\'s Tau“ die Zahl hinter `tau =`. Bei −0,387: So rechnete mariposa bis Version 0.7.4 mit Gewicht. Hol die Vorlage neu und führe sie noch einmal aus.',
+      'Stimmt: Tau-b = −0,393.', 'Lies in Schritt 3 im Block „Kendall\'s Tau“ die Zahl hinter `tau =`. Bei −0,387: So rechnete mariposa bis Version 0.7.4 mit Gewicht. Führ den Block noch einmal aus, ohne Gewicht bei `kendall_tau()`.',
       { tolerance: 0.005, short: 'Tau-b', help: 'Mit Vorzeichen, aus der Zeile `tau = …`.' }),
     choice('a3-richtung', 'Welcher Satz beschreibt die Richtung?', [
       ['a', 'Wer die Wirtschaftslage schlechter einschätzt, ist eher unzufriedener mit der Demokratie.'],
@@ -438,7 +438,7 @@ export const QUESTIONS: Record<'a1' | 'a2' | 'a3' | 'a4', Question[]> = {
       ['c', 'Gamma misst einen anderen Zusammenhang als Tau-b.'],
     ], 'a',
     'Genau: Bei fünf und sechs ⟪Ausprägungen|auspraegung⟫ haben sehr viele Paare bei einem Merkmal einen Gleichstand, eine ⟪Bindung⟫. Gamma übergeht diese Gleichstände, darum fällt es größer aus.',
-    'Schau in Grundlage 3b: Was steht bei Gamma im Nenner, was bei Tau-b? Am Gewicht liegt es nicht: Auch ohne Gewicht fällt Gamma größer aus.',
+    'Schau in Grundlage 3b: Oben steht bei beiden derselbe Überschuss, Gleichlauf minus Gegenlauf. Was steht bei Gamma im Nenner, was bei Tau-b?',
     { short: 'Gamma größer' }),
   ],
   a4: [
@@ -573,7 +573,8 @@ export const ERROR_HELP: { says: Rich; why: Rich; helps: Rich }[] = [
   { says: [{ code: "Can't select columns that don't exist. ✖ Column `zufriedenheit` doesn't exist." }], why: ['Die neue Variable gibt es noch nicht: Der Block mit ', { code: 'mutate()' }, ' wurde nicht ausgeführt (oder der Name ist anders geschrieben).'], helps: ['Erst den Block mit ', { code: 'mutate()' }, ' ausführen, dann das Maß. In RStudio nach einem Neustart auch den ', { href: '#r1', text: 'Startblock' }, '.'] },
   { says: [{ code: 'unexpected symbol' }, ' (deutsch: ', { code: 'unerwartetes Symbol' }, ')'], why: ['Zwischen den zwei Variablen fehlt ein Komma, z. B. ', { code: 'kendall_tau(hs01 id02)' }, '.'], helps: ['Komma setzen: ', { code: 'kendall_tau(hs01, id02)' }, '.'] },
   { says: [{ code: 'could not find function "cramers_v"' }, ' (deutsch: ', { code: 'konnte Funktion "cramers_v" nicht finden' }, ')'], why: ['mariposa ist nicht geladen.'], helps: [{ href: '#r1', text: 'Startblock' }, ' ausführen (', { code: 'library(mariposa)' }, ').'] },
-  { says: ['Warnung in Rot: ', { code: '2 cells (6.7%) has expected count < 5. Chi-squared approximation may be unreliable.' }], why: ['Kein Fehler: ein Hinweis zum χ²-Test, weil einige Zellen der Tabelle sehr klein sind.'], helps: ['Nichts; die Zahl darüber gilt.'] },
+  { says: ['Warnung in Rot: ', { code: '2 cells (6.7%) has expected count < 5. Chi-squared approximation may be unreliable.' }], why: ['Kein Fehler: ein Hinweis zum χ²-Test bei ', { code: 'chi_square()' }, ', ', { code: 'cramers_v()' }, ' und ', { code: 'phi()' }, ', weil einige Zellen der Tabelle sehr klein sind.'], helps: ['Nichts; die Zahl darüber gilt.'] },
+  { says: ['Warnung in Rot: ', { code: 'The weights have no effect: all weights of `wghtpew` round to 1.' }], why: ['Kein Fehler: ', { code: 'kendall_tau()' }, ' und ', { code: 'spearman_rho()' }, ' runden jedes Gewicht auf eine ganze Zahl, im ALLBUS überall auf 1. Gerechnet ist darum ohne Gewicht.'], helps: ['Nichts; die Zahl gilt. Ohne ', { code: 'weights = wghtpew' }, ' kommt dieselbe Zahl ohne Warnung.'] },
   { says: ['Kein Fehler, aber eine andere Zahl als erwartet (z. B. −0,553 statt −0,544)'], why: [{ code: 'weights = wghtpew' }, ' fehlt.'], helps: ['Gewicht in die Klammer setzen.'] },
   { says: ['Kein Fehler, aber das Vorzeichen ist umgekehrt (z. B. 0,544 statt −0,544)'], why: [{ code: 'ps03' }, ' statt ', { code: 'zufriedenheit' }, ' verwendet, also nicht umgepolt.'], helps: ['Den Block mit ', { code: 'rec(ps03, rules = "rev")' }, ' ausführen und ', { code: 'zufriedenheit' }, ' einsetzen.'] },
 ];

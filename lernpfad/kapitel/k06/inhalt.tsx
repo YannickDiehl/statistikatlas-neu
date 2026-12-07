@@ -29,7 +29,7 @@ export function Vorweg() {
       <span className="st m c7" aria-hidden="true">R</span>
       <div><div className="ueber">Werkzeug, für alle Aufgaben</div><h4 id="vorweg-h">R lesen</h4></div>
     </div>
-    <p className="g-intro">Die Vorlagen rechnen gewichtet, wenn es um Aussagen über ganz Deutschland geht, und alle Zusammenhangsmaße haben dieselbe Form: Datensatz vorn (<code>allbus %&gt;%</code>), dann <code>&lt;maß&gt;(&lt;x&gt;, &lt;y&gt;, weights = wghtpew)</code>. Hier steht, wie du solche Zeilen liest und was R antwortet.</p>
+    <p className="g-intro">Die Vorlagen rechnen gewichtet, wenn es um Aussagen über ganz Deutschland geht, und alle Zusammenhangsmaße haben dieselbe Form: Datensatz vorn (<code>allbus %&gt;%</code>), dann <code>&lt;maß&gt;(&lt;x&gt;, &lt;y&gt;, weights = wghtpew)</code>. Nur Tau-b und Spearman-ρ stehen ohne Gewicht. Hier steht, wie du solche Zeilen liest und was R antwortet.</p>
     {/* Die breiten Tabellen (r2, k5-tabelle) passen nicht in den Verstehen-Reiter: Code darf umbrechen, notfalls scrollt die Tabelle. */}
     <style>{'#p-verstehen :is(#r2,#k5-tabelle) table.daten{display:block;overflow-x:auto}#p-verstehen :is(#r2,#k5-tabelle) table.daten code{white-space:normal;overflow-wrap:anywhere}'}</style>
     <HeadingLevel.Provider value={5}><ReadR /></HeadingLevel.Provider>
@@ -324,7 +324,7 @@ export function Verstehen3() {
       <InShort><b><Begriff id="gamma">Gamma</Begriff></b> (Fachbegriff: Goodman-Kruskal-Gamma) und <b><Begriff id="tau-b">Tau-b</Begriff></b> (Kendall-Tau-b) reichen von −1 bis +1. Gamma lässt Gleichstände (Bindungen) weg, Tau-b zählt sie im Nenner mit. Darum ist Tau-b dem Betrag nach nie größer als Gamma, meist deutlich kleiner.</InShort>
       <MoreDetail summary="Echte Zahlen und warum Bindungen so wichtig sind">
         <p>Bei Variablen mit wenigen Ausprägungen haben sehr viele Paare einen Gleichstand, eine Bindung: Von Tausenden Befragten mit „Mittelschicht“ liegt jedes Paar bei der Schicht gleich auf. Gamma übergeht all diese Paare und fällt deshalb groß aus.</p>
-        <p>Im ALLBUS hängen Schicht und Gesundheit so zusammen: Gamma 0,36 (gewichtet), Tau-b 0,24 (ohne Gewicht), wenn die Gesundheit so gepolt ist, dass ein höherer Code „besser“ heißt (warum das fürs Vorzeichen wichtig ist, zeigt <a href="#k3-richtung">die Karte zur Richtung</a>). Unter denen, die sich der Unterschicht zurechnen, beurteilen 22,9 % ihre Gesundheit als gut oder sehr gut, in der Arbeiterschicht 45,3 %, in der Mittelschicht 58,9 %, in der oberen Mittelschicht 76,8 %, in der Oberschicht 72,6 % (alle Anteile gewichtet; Oberschicht nur 62 Befragte). Spearman-ρ passt ebenfalls zu geordneten Stufen; es kommt in Übung 2.</p>
+        <p>Im ALLBUS hängen Schicht und Gesundheit so zusammen: Gamma 0,36 (gewichtet), Tau-b 0,24 (ohne Gewicht), wenn die Gesundheit so gepolt ist, dass ein höherer Code „besser“ heißt (warum das fürs Vorzeichen wichtig ist, zeigt <a href="#k3-richtung">die Karte zur Richtung</a>). Unter denen, die sich der Unterschicht zurechnen, beurteilen 22,9 % ihre Gesundheit als gut oder sehr gut, in der Arbeiterschicht 45,3 %, in der Mittelschicht 58,9 %, in der oberen Mittelschicht 76,8 %, in der Oberschicht 72,6 % (alle Anteile gewichtet; die Oberschicht zählt gewichtet nur 62). Spearman-ρ passt ebenfalls zu geordneten Stufen; es kommt in Übung 2.</p>
         <LayerStack />
       </MoreDetail>
       <Frage>Was steht in der Vorlage von Schritt 5, und wie liest du die Ausgabe?</Frage>
