@@ -9,7 +9,7 @@ import { ReadR } from '@atlas/chapter/s06/ReadR';
 import { CumTable, MixingDesk, WeightBricks } from '@atlas/chapter/s06/figures/Weighting';
 import { StrengthRuler } from '@atlas/chapter/s06/figures/Crosstab';
 import { Direction, GammaBricks, LayerStack, SignSchema } from '@atlas/chapter/s06/figures/Pairs';
-import { OutlierRuler, PointLab, RBricks, ThirdVariable } from '@atlas/chapter/s06/figures/Correlation';
+import { OutlierRuler, PointLab, ThirdVariable } from '@atlas/chapter/s06/figures/Correlation';
 import { MeasureTree } from '@atlas/chapter/s06/figures/Overview';
 import { ANFASSEN_ABSTAND, ANFASSEN_GEWICHT, ANFASSEN_PEARSON, ANFASSEN_WOLKE, FRAGEN_WIEDERHOLUNG } from '@atlas/chapter/s06/content';
 import { de } from '@atlas/chapter/s06/figures/util';
@@ -210,13 +210,13 @@ export function Verstehen2() {
 const W0 = ANFASSEN_WOLKE.personen, PR = ANFASSEN_PEARSON, PF = W0.find(p => p.name === ANFASSEN_PEARSON.person)!;
 export function Verstehen4() {
   return <Abschnitt id="g4" n={3} href="#a4" titel="Je mehr, desto mehr?" frage="Sind Menschen, die mit ihrem Leben zufriedener sind, auch zufriedener mit der Demokratie?"
-    ziel="an einem Streudiagramm Schritt für Schritt gebaut, was Pearson-r zählt (Abweichungen vom Mittelwert, in Standardabweichungen gemessen als z-Werte, Rechtecke, Summe geteilt durch n − 1), gesehen, was r nicht sieht, und kannst r für die echten Befragten ablesen und einordnen."
+    ziel="an einem Streudiagramm Schritt für Schritt gebaut, was Pearson-r zählt (Abweichungen vom Mittelwert, ein Rechteck je Person, Summe der Rechtecke, Rahmen aus den Quadratsummen, erreicht ÷ höchstens möglich), gesehen, was r nicht sieht, und kannst r für die echten Befragten ablesen und einordnen."
     weg={[
       ['Schritt 1', '#a4-z', 'Zum Anfassen, Teil 1: das Streudiagramm und das Kreuz der Mittelwerte', 'k4-punktwolke'],
       ['Schritt 1', '#a4-z', 'Zum Anfassen, Teil 2: die Abweichungen einer Person von den Mittelwerten, in Jahren und Minuten', 'k4-pearson'],
-      ['Schritt 1', '#a4-z', 'Zum Anfassen, Teil 3: Jahre und Minuten vergleichbar machen, mit der Standardabweichung als Maßstab: der z-Wert', 'k4-pearson'],
-      ['Schritt 1', '#a4-z', 'Zum Anfassen, Teil 4: das Rechteck einer Person, (Abweichung ÷ SD) × (Abweichung ÷ SD)', 'k4-pearson'],
-      ['Schritt 1', '#a4-z', 'Zum Anfassen, Teil 5: aus acht Rechtecken wird r, neben der ganzen Formel', 'k4-pearson'],
+      ['Schritt 1', '#a4-z', 'Zum Anfassen, Teil 3: das Rechteck einer Person, Abweichung × Abweichung; Gleichlauf und Gegenlauf', 'k4-pearson'],
+      ['Schritt 1', '#a4-z', 'Zum Anfassen, Teil 4: die Summe der Rechtecke und der Rahmen aus den Quadratsummen', 'k4-pearson'],
+      ['Schritt 1', '#a4-z', 'Zum Anfassen, Teil 5: r = erreicht ÷ höchstens möglich', 'k4-pearson'],
       ['Schritt 1', '#a4-z', 'Zum Anfassen, Teil 6: was r nicht sieht', 'k4-ausreisser'],
       ['Schritt 2', '#a4-2', 'das echte Streudiagramm und pearson_cor() lesen; Spearman, Tau-b und Gamma zum Vergleich', 'k4-ausgabe'],
       ['Schritt 3', '#a4-4', 'Ergebnis festhalten: r und die Stärke', 'k4-ausgabe'],
@@ -230,31 +230,32 @@ export function Verstehen4() {
       <Mixup>Ein Punkt ist eine Person, keine Gruppe und kein Mittelwert. Liegen viele Personen auf demselben Wert, liegen auch ihre Punkte übereinander; darum streut R sie in Aufgabe 3, Schritt 2 leicht.</Mixup>
     </Card>
 
-    <Card id="k4-pearson" title="Formel lesen lernen: Pearson-r" badge={<><Bezug href="#a4-z">zu Schritt 1</Bezug><Known session={4} what="Standardabweichung als Band" /></>} tag={{ kind: 'picture', label: 'Im Bild' }}>
-      <p className="lead">{`In Teil 1 hast du die Personen angetippt, die bei beiden Merkmalen auf derselben Seite des Mittelwerts liegen: rechts oben oder links unten vom Kreuz, in den Plus-Feldern. Im Beispiel sind das ${W0.filter(p => (p.x - ANFASSEN_WOLKE.mx) * (p.y - ANFASSEN_WOLKE.my) > 0).length} von 8. Aber nicht jede Person zählt gleich viel.`}</p>
+    <Card id="k4-pearson" title="Formel lesen lernen: Pearson-r" badge={<Bezug href="#a4-z">zu Schritt 1</Bezug>} tag={{ kind: 'picture', label: 'Im Bild' }}>
+      <p className="lead">{`In Teil 1 hast du die Personen angetippt, die bei beiden Merkmalen auf derselben Seite des Mittelwerts liegen: rechts oben oder links unten vom Kreuz, in den Plus-Feldern. Das ist Gleichlauf; links oben und rechts unten, in den Minus-Feldern, ist Gegenlauf. Im Beispiel liegen ${W0.filter(p => (p.x - ANFASSEN_WOLKE.mx) * (p.y - ANFASSEN_WOLKE.my) > 0).length} von 8 im Gleichlauf. Aber nicht jede Person zählt gleich viel.`}</p>
       <Frage>Wie weit liegt eine Person vom Kreuz entfernt?</Frage>
       <p>Jede Person hat zwei <Begriff id="abweichung">Abweichungen</Begriff>: wie weit sie beim einen Merkmal von seinem <Begriff id="mittelwert">Mittelwert</Begriff> entfernt ist und wie weit beim anderen. Eine Abweichung ist <b>Wert minus Mittelwert</b>, wie an der Wippe aus Sitzung 3: positiv, wenn die Person über dem Mittelwert liegt (rechts vom Kreuz oder darüber), negativ, wenn sie darunter liegt. Im Bild sind die beiden Abweichungen Pfeile vom Kreuz zur Person.</p>
-      <Frage>Warum in Standardabweichungen?</Frage>
-      <p>Jahre und Minuten kann man nicht direkt vergleichen. Darum misst man jede Abweichung mit einem gemeinsamen Maßstab: der <Begriff id="standardabweichung">Standardabweichung</Begriff> ihres eigenen Merkmals, dem halben Band aus Sitzung 4. Im Bild reicht eine Standardabweichung vom Kreuz bis zum Rand des Bands. Eine Abweichung, gemessen in Standardabweichungen, heißt <b><Begriff id="z-wert">z-Wert</Begriff></b>. Kurz gesagt: wie viele halbe Bänder jemand über oder unter dem Mittelwert liegt. So werden Merkmale mit ganz verschiedenen Einheiten vergleichbar.</p>
-      <p className="hilfe-zeile">z-Wert = Abweichung ÷ Standardabweichung = (Wert − Mittelwert) ÷ Standardabweichung</p>
-      <p>Die Standardabweichungen rechnest du in Sitzung 6 nicht selbst. Es sind die Zahlen, die R in der Spalte SD von <code>describe()</code> druckt, wie in Sitzung 4. Wie R sie aus den Abweichungen ausrechnet, baust du in Sitzung 9.</p>
-      <Frage>Wie wird daraus r?</Frage>
-      <p>Die beiden z-Werte einer Person sind die Seiten ihres Rechtecks zwischen Kreuz und Punkt; seine Fläche ist z-Wert beim einen Merkmal mal z-Wert beim anderen, also (Abweichung ÷ Standardabweichung) mal (Abweichung ÷ Standardabweichung). In den Plus-Feldern sind beide Seiten positiv oder beide negativ, und minus mal minus gibt plus. In den Minus-Feldern hat eine Seite ein Minus, das Rechteck zählt minus. Personen nahe am Kreuz haben kleine Rechtecke und zählen kaum. r zählt alle Rechtecke zusammen und teilt durch die Zahl der Personen minus 1:</p>
-      <p className="hilfe-zeile">r = Summe aus (z-Wert beim einen Merkmal × z-Wert beim anderen) ÷ (n − 1)</p>
-      <p>So ist r ungefähr das durchschnittliche Rechteck. Ein Durchschnitt teilt durch die Zahl der Personen; R teilt durch n − 1, weil es auch die Standardabweichungen mit n − 1 rechnet (so stehen sie in der Spalte SD). Die beiden gleichen sich aus: Rechnet man überall mit n, auch bei den Standardabweichungen, kommt genau dasselbe r heraus. Für r ist das n − 1 also nur Buchführung.</p>
-      <p>Im Lehrbuch steht dieselbe Rechnung in einer Zeile: oben das Summenzeichen Σ über alle Personen, dahinter die beiden Brüche Abweichung durch Standardabweichung, malgenommen; unten n − 1. Manche Lehrbücher ziehen die Teilung durch die beiden Standardabweichungen ans Ende; es ist dieselbe Rechnung.</p>
+      <Frage>Was misst das Rechteck?</Frage>
+      <p>Die beiden Abweichungen sind die Seiten eines Rechtecks zwischen Kreuz und Person: <b>Rechteck = Abweichung beim einen Merkmal × Abweichung beim anderen</b>. Im Gleichlauf sind beide Seiten positiv oder beide negativ, und minus mal minus gibt plus: Das Rechteck zählt plus (grün). Im Gegenlauf ist eine Seite negativ: Es zählt minus (rot). Die Fläche ist das Gewicht. Wer bei beidem weit weg liegt, zählt viel; wer nahe am Kreuz liegt, kaum.</p>
+      <Frage>Ist die Summe der Rechtecke viel?</Frage>
+      <p>Die Summe der Rechtecke, grün minus rot, sagt, wie viel Gleichlauf erreicht ist. Ob das viel ist, hängt an den Einheiten: In Stunden statt Minuten gerechnet würde dieselbe Summe 60-mal kleiner, obwohl sich an den Personen nichts ändert. Ihr fehlt ein Vergleich: Wie viel Gleichlauf wäre höchstens möglich?</p>
+      <Frage>Wie viel Gleichlauf wäre höchstens möglich?</Frage>
+      <p>Mit sich selbst läuft jedes Merkmal perfekt gleich: Abweichung mal dieselbe Abweichung ergibt ein Quadrat, und das ist nie negativ. Alle Quadrate eines Merkmals zusammen heißen seine <Begriff id="quadratsumme">Quadratsumme</Begriff>. Die Wurzel aus Quadratsumme mal Quadratsumme ist der Rahmen: Größer als er kann die Summe der Rechtecke nie werden. Die Wurzel bringt dabei die Einheit zurück; aus Jahren mal Jahren und Minuten mal Minuten wird wieder Jahre mal Minuten.</p>
+      <p className="hilfe-zeile">r = Summe der Rechtecke ÷ √(Quadratsumme beim einen Merkmal × Quadratsumme beim anderen) = erreicht ÷ höchstens möglich</p>
+      <p>Bei +1 ist der Rahmen voll: perfekter Gleichlauf, alle Punkte liegen auf einer steigenden Geraden. Bei −1 perfekter Gegenlauf, bei 0 heben sich Gleichlauf und Gegenlauf auf. Oben und unten stehen dieselben Einheiten, sie kürzen sich weg; darum ist r gleich, ob man in Minuten oder Stunden misst. Im Lehrbuch steht dasselbe in Zeichen: r = Σ(x − x̄)(y − ȳ) ÷ √(Σ(x − x̄)² × Σ(y − ȳ)²). Σ heißt „Summe über alle Personen“; oben stehen die Rechtecke, unten die Quadrate.</p>
       <MoreDetail summary="Zum Nachlesen nach Teil 5 von Schritt 1: die Rechnung im Beispiel">
-        <p>{`Person F ist ${PF.x} Jahre alt und sieht ${PF.y} Minuten Nachrichten am Tag; die Mittelwerte sind ${de(ANFASSEN_WOLKE.mx, 0)} Jahre und ${de(ANFASSEN_WOLKE.my, 1)} Minuten. Ihre Abweichungen: ${de(PR.abweichung.alter, 0)} Jahre und ${de(PR.abweichung.minuten, 1)} Minuten. Geteilt durch die Standardabweichungen (${de(PR.sd.alter, 1)} Jahre und ${de(PR.sd.minuten, 1)} Minuten): ${de(PR.inSd.gerundet[0], 2)} und ${de(PR.inSd.gerundet[1], 2)}. Ihr Rechteck: (${de(PR.quellenF.alter.abweichung, 0)} ÷ ${de(PR.quellenF.alter.sd, 1)}) × (${de(PR.quellenF.minuten.abweichung, 1)} ÷ ${de(PR.quellenF.minuten.sd, 1)}) ≈ ${de(PR.inSd.gerundet[0], 2)} × ${de(PR.inSd.gerundet[1], 2)} ≈ ${de(PR.rechteckF, 2)}. Alle acht Rechtecke zusammen: ${de(PR.summePlus, 2)} plus, ${de(PR.summeMinus, 2)} minus, Summe ${de(PR.summe, 2)}. r = ${de(PR.summe, 2)} ÷ (${PR.n} − 1) ≈ ${de(PR.r, 2)}.`}</p>
+        <p>{`Person F ist ${PF.x} Jahre alt und sieht ${PF.y} Minuten Nachrichten am Tag; die Mittelwerte sind ${de(ANFASSEN_WOLKE.mx, 0)} Jahre und ${de(PR.quellenF.minuten.mittel, 1)} Minuten. Ihre Abweichungen: ${de(PR.quellenF.alter.abweichung, 0)} Jahre und ${de(PR.quellenF.minuten.abweichung, 1)} Minuten. Ihr Rechteck: ${de(PR.quellenF.alter.abweichung, 0)} × ${de(PR.quellenF.minuten.abweichung, 1)} = ${de(PR.rechteckF, 0)}. Alle acht Rechtecke zusammen: grün ${de(PR.gruen, 1)} minus rot ${de(PR.rot, 1)} = ${de(PR.summe, 0)}. Die Quadratsummen: ${de(PR.qsAlter, 0)} beim Alter, ${de(PR.qsMinuten, 2)} bei den Minuten; der Rahmen √(${de(PR.qsAlter, 0)} × ${de(PR.qsMinuten, 2)}) ≈ ${de(PR.rahmen, 0)}. r = ${de(PR.summe, 0)} ÷ ${de(PR.rahmen, 0)} ≈ ${de(PR.r, 2)}.`}</p>
+      </MoreDetail>
+      <MoreDetail summary="Eine gleichwertige zweite Lesart: z-Werte">
+        <p>Teilt man jede Abweichung durch die <Begriff id="standardabweichung">Standardabweichung</Begriff> ihres Merkmals (das halbe Band aus Sitzung 4), hat sie keine Einheit mehr. Eine solche Abweichung heißt <Begriff id="z-wert">z-Wert</Begriff>: wie viele Standardabweichungen jemand über oder unter dem Mittelwert liegt. Mit z-Werten ist r die Summe der Produkte z mal z, geteilt durch die Zahl der Personen minus 1, also ungefähr das durchschnittliche Produkt. Es kommt genau dasselbe r heraus. Für diese Aufgabe brauchst du die Lesart nicht.</p>
       </MoreDetail>
       <p>Ein zweites Beispiel mit acht Befragten, Alter und Minuten für einen Fragebogen: Fast alle liegen in Plus-Feldern, r ist fast 1.</p>
       <PointLab />
-      <InShort><b><Begriff id="pearson">Pearson-r</Begriff></b> misst, wie eng Punkte an einer steigenden oder fallenden Geraden liegen, von −1 bis +1. Kurz gesagt: Es zählt nicht Personen, sondern Rechtecke aus z-Werten: wie stark die Rechtecke in den Plus-Feldern die in den Minus-Feldern überwiegen. Plus heißt steigend, minus fallend. Für die Stärke gilt die <Begriff id="faustregel-cohen">Faustregel nach Cohen</Begriff> wie bei V: ab 0,1 schwach, ab 0,3 mittel, ab 0,5 stark.</InShort>
+      <InShort><b><Begriff id="pearson">Pearson-r</Begriff></b> misst, wie eng Punkte an einer steigenden oder fallenden Geraden liegen, von −1 bis +1. Kurz gesagt: erreichter Gleichlauf geteilt durch den höchstens möglichen. Es zählt nicht Personen, sondern Rechtecke: wie stark die Rechtecke im Gleichlauf die im Gegenlauf überwiegen, gemessen am Rahmen aus den Quadratsummen. Plus heißt steigend, minus fallend. Für die Stärke gilt die <Begriff id="faustregel-cohen">Faustregel nach Cohen</Begriff> wie bei V: ab 0,1 schwach, ab 0,3 mittel, ab 0,5 stark.</InShort>
       <Mixup>„r = 0,7 heißt: Ältere sehen 70 % mehr Nachrichten.“ r ist keine Prozentzahl und keine Steigung. Es sagt nur, wie eng die Punkte an einer Geraden liegen.</Mixup>
     </Card>
 
     <Card id="k4-ausreisser" title="Was r nicht sieht: Ausreißer und Bögen" badge={<Bezug href="#a4-z">zu Schritt 1</Bezug>} tag={{ kind: 'picture', label: 'Im Bild' }}>
       <p className="lead">In Teil 6 hast du eine einzige Person weit hinausgezogen, und r ist deutlich kleiner geworden. Ein Punkt weit draußen spannt ein riesiges Rechteck auf; liegt es in einem Minus-Feld, zieht es r nach unten.</p>
-      <RBricks />
       <Frage>Und warum sieht r keinen Bogen?</Frage>
       <p>Steigt etwas erst an und fällt dann wieder (ein Bogen wie ein umgedrehtes U), liegen die Punkte links und rechts unten, in der Mitte oben. Plus- und Minus-Rechtecke heben sich auf, und r liegt nahe 0 (im Lehrbuch-Bild am Ende von Schritt 1 ist r beim Bogen genau 0), obwohl der Zusammenhang deutlich ist.</p>
       <InShort>Pearson-r misst nur <Begriff id="linear">lineare</Begriff> Zusammenhänge, bei denen die Punkte grob einer Geraden folgen. Bei einem <Begriff id="nichtlinear">nichtlinearen</Begriff> Verlauf kann r nahe 0 liegen, und ein einzelner <Begriff id="ausreisser">Ausreißer</Begriff> kann r stark verändern. Darum schaust du vor jedem r ins Streudiagramm.</InShort>
@@ -304,24 +305,25 @@ export function Verstehen3() {
       <Mixup>Umpolen ändert nicht, was jemand geantwortet hat. Wer „sehr zufrieden“ gesagt hat, steht danach bei Code 6 statt bei Code 1.</Mixup>
     </Card>
 
-    <Card id="k3-paare" title="Konkordant oder diskordant?" badge={<Bezug href="#a3-z">zu Schritt 4 und 5</Bezug>} tag={{ kind: 'picture', label: 'Im Bild' }}>
+    <Card id="k3-paare" title="Gleichlauf-Paar oder Gegenlauf-Paar?" badge={<Bezug href="#a3-z">zu Schritt 4 und 5</Bezug>} tag={{ kind: 'picture', label: 'Im Bild' }}>
       <p className="lead">Gamma und Tau-b vergleichen Paare von Befragten. Zum Beispiel fünf Befragte, A bis E. Jede Person stuft ihre Schicht ein (1 Unterschicht, 2 Arbeiterschicht, 3 Mittelschicht, 4 obere Mittelschicht) und ihre Gesundheit (1 schlecht, 2 weniger gut, 3 zufriedenstellend, 4 gut). A: Schicht 1, Gesundheit 1. B: 2 und 3. C: 3 und 2. D: 3 und 4. E: 4 und 3. Klick dich durch die zehn Paare.</p>
       <PaareZeigen />
       <Frage>Woran erkennst du, wie ein Paar einzuordnen ist?</Frage>
-      <p>Vergleiche zuerst die Schicht: Wer liegt höher? Hat diese Person auch die bessere Gesundheit, ist das Paar <Begriff id="konkordanz">konkordant</Begriff> (gleichläufig), sonst diskordant (gegenläufig). Liegen beide bei einem Merkmal gleich, ist es eine <Begriff id="bindung">Bindung</Begriff> (ein Gleichstand); dann ist keine Richtung erkennbar.</p>
-      <InShort>Gamma und Tau-b vergleichen Paare von Befragten. <b>Konkordant</b> (gleichläufig): Wer bei einem Merkmal höher liegt, liegt auch beim anderen höher. <b>Diskordant</b> (gegenläufig): umgekehrt. <b>Bindung</b> (Gleichstand): Beide liegen bei mindestens einem Merkmal gleich hoch.</InShort>
+      <p>Vergleiche zuerst die Schicht: Wer liegt höher? Hat diese Person auch die bessere Gesundheit, ist es ein Gleichlauf-Paar (Fachbegriff: <Begriff id="konkordanz">konkordant</Begriff>), sonst ein Gegenlauf-Paar (diskordant). Liegen beide bei einem Merkmal gleich, ist das ein Gleichstand (Fachbegriff: <Begriff id="bindung">Bindung</Begriff>); das Paar entscheidet dann nichts.</p>
+      <InShort>Gamma und Tau-b vergleichen Paare von Befragten. <b>Gleichlauf-Paar</b> (konkordant): Wer bei einem Merkmal höher liegt, liegt auch beim anderen höher. <b>Gegenlauf-Paar</b> (diskordant): umgekehrt. <b>Gleichstand</b> (Bindung): Beide liegen bei mindestens einem Merkmal gleich hoch.</InShort>
       <p>In Schritt 4 ordnest du die Paare an sechs anderen Personen selbst ein, zeichnest Gamma ein, verschiebst Personen und siehst am Ende die Kreuztabelle, mit der Lehrbücher die Paare zählen.</p>
-      <Mixup>„Konkordant“ heißt nicht „gleiche Werte“. B (2 und 3) und D (3 und 4) sind konkordant, obwohl keine Zahl gleich ist: D liegt bei beiden höher.</Mixup>
+      <Mixup>„Gleichlauf-Paar“ heißt nicht „gleiche Werte“. B (2 und 3) und D (3 und 4) sind ein Gleichlauf-Paar, obwohl keine Zahl gleich ist: D liegt bei beiden höher.</Mixup>
     </Card>
 
     <Card id="k3-formel" title="Formel lesen lernen: Gamma und Tau-b" badge={<Bezug href="#a3-2">zu Schritt 5 und 6</Bezug>} tag={{ kind: 'picture', label: 'Im Bild' }}>
-      <p className="lead">Aus den gezählten Paaren werden zwei Zahlen. Hier mit dem Endstand der fünf Befragten: 6 konkordant, 2 diskordant, 1 Bindung bei der Schicht, 1 bei der Gesundheit.</p>
+      <p className="lead">Aus den gezählten Paaren werden zwei Zahlen. Hier mit dem Endstand der fünf Befragten: 6 Gleichlauf-Paare, 2 Gegenlauf-Paare, 1 Gleichstand bei der Schicht, 1 bei der Gesundheit.</p>
       <GammaBricks />
-      <Frage>In einer Tabelle gibt es 30 konkordante und 10 diskordante Paare, dazu 20 Paare mit einer Bindung. Wie groß ist Gamma?</Frage>
-      <p>(30 − 10) / (30 + 10) = 0,5. Die 20 Paare mit Bindung spielen für Gamma keine Rolle; Tau-b wäre kleiner.</p>
-      <InShort><b><Begriff id="gamma">Gamma</Begriff></b> (Fachbegriff: Goodman-Kruskal-Gamma) und <b><Begriff id="tau-b">Tau-b</Begriff></b> (Kendall-Tau-b) reichen von −1 bis +1. Gamma lässt Paare mit Bindung weg, Tau-b zählt sie im Nenner mit. Darum ist Tau-b dem Betrag nach nie größer als Gamma, meist deutlich kleiner.</InShort>
+      <p className="hilfe-zeile">Gamma = (Gleichlauf − Gegenlauf) ÷ (Gleichlauf + Gegenlauf), immer so, nicht nur im Beispiel.<br />Tau-b = derselbe Überschuss ÷ √(Paare, die sich im einen Merkmal unterscheiden × Paare, die sich im anderen unterscheiden), gebaut wie r.</p>
+      <Frage>In einer Tabelle gibt es 30 Gleichlauf-Paare und 10 Gegenlauf-Paare, dazu 20 Paare mit Gleichstand. Wie groß ist Gamma?</Frage>
+      <p>(30 − 10) / (30 + 10) = 0,5. Die 20 Gleichstände spielen für Gamma keine Rolle; Tau-b wäre kleiner.</p>
+      <InShort><b><Begriff id="gamma">Gamma</Begriff></b> (Fachbegriff: Goodman-Kruskal-Gamma) und <b><Begriff id="tau-b">Tau-b</Begriff></b> (Kendall-Tau-b) reichen von −1 bis +1. Gamma lässt Gleichstände (Bindungen) weg, Tau-b zählt sie im Nenner mit. Darum ist Tau-b dem Betrag nach nie größer als Gamma, meist deutlich kleiner.</InShort>
       <MoreDetail summary="Echte Zahlen und warum Bindungen so wichtig sind">
-        <p>Bei Variablen mit wenigen Ausprägungen haben sehr viele Paare eine Bindung: Von Tausenden Befragten mit „Mittelschicht“ liegt jedes Paar bei der Schicht gleich auf. Gamma übergeht all diese Paare und fällt deshalb groß aus.</p>
+        <p>Bei Variablen mit wenigen Ausprägungen haben sehr viele Paare einen Gleichstand, eine Bindung: Von Tausenden Befragten mit „Mittelschicht“ liegt jedes Paar bei der Schicht gleich auf. Gamma übergeht all diese Paare und fällt deshalb groß aus.</p>
         <p>Im ALLBUS (gewichtet) hängen Schicht und Gesundheit so zusammen: Gamma 0,36, Tau-b 0,24, wenn die Gesundheit so gepolt ist, dass ein höherer Code „besser“ heißt (warum das fürs Vorzeichen wichtig ist, zeigt <a href="#k3-richtung">die Karte zur Richtung</a>). Unter denen, die sich der Unterschicht zurechnen, beurteilen 22,9 % ihre Gesundheit als gut oder sehr gut, in der Arbeiterschicht 45,3 %, in der Mittelschicht 58,9 %, in der oberen Mittelschicht 76,8 %, in der Oberschicht 72,6 % (gewichtet nur 62). Spearman-ρ passt ebenfalls zu geordneten Stufen; es kommt in Übung 2.</p>
         <LayerStack />
       </MoreDetail>
@@ -331,7 +333,7 @@ export function Verstehen3() {
       <MoreDetail summary="Gamma braucht eine sinnvolle Reihenfolge">
         <p>Bei nominalen Merkmalen ist jede Reihenfolge willkürlich, und Gamma hängt davon ab. Beispiel Konfession und Gesundheit (gewichtet): In der Reihenfolge evangelisch, katholisch, andere, keine ist Gamma 0,04; in der Reihenfolge keine, evangelisch, katholisch, andere 0,01; in der Reihenfolge katholisch, keine, andere, evangelisch −0,03. Cramér-V bleibt in allen drei Fällen 0,045. Darum gilt: Gamma und Tau-b nur, wenn beide Merkmale eine Reihenfolge haben.</p>
       </MoreDetail>
-      <Mixup>„Gamma ist größer, also ist Gamma besser.“ Gamma ist nur großzügiger, weil es Bindungen weglässt. Vergleiche nie Gamma des einen mit Tau-b des anderen Zusammenhangs.</Mixup>
+      <Mixup>„Gamma ist größer, also ist Gamma besser.“ Gamma ist nur großzügiger, weil es die Gleichstände weglässt. Vergleiche nie Gamma des einen mit Tau-b des anderen Zusammenhangs.</Mixup>
     </Card>
 
     <Card id="k3-richtung" title="Richtung: Das Vorzeichen hängt an der Kodierung" badge={<Bezug href="#a3-4">zu Schritt 1, 5 und 6</Bezug>} tag={{ kind: 'interpret', label: 'Deuten' }}>
@@ -643,7 +645,7 @@ export const THEMEN: Thema[] = [
   { id: 'g4', n: '3', kurz: 'Aufgabe 3', titel: 'Je mehr, desto mehr?', minuten: 15, Inhalt: Verstehen4, zu: ['#a4', 'Aufgabe 3'],
     karten: [['k4-punktwolke', 'Das Streudiagramm'], ['k4-pearson', 'Pearson-r'], ['k4-ausreisser', 'Was r nicht sieht'], ['k4-ausgabe', 'Die Zeile von pearson_cor()']] },
   { id: 'g3', n: 'Ü1', kurz: 'Übung 1', titel: 'Gamma und Tau-b: Wirtschaftslage und Demokratie', minuten: 15, Inhalt: Verstehen3, zu: ['#a3', 'Übung 1'],
-    karten: [['k3-umpolen', 'Umpolen'], ['k3-paare', 'Konkordant oder diskordant?'], ['k3-formel', 'Paare zählen: zwei Maße'], ['k3-richtung', 'Richtung und Vorzeichen']] },
+    karten: [['k3-umpolen', 'Umpolen'], ['k3-paare', 'Gleichlauf- oder Gegenlauf-Paar?'], ['k3-formel', 'Paare zählen: zwei Maße'], ['k3-richtung', 'Richtung und Vorzeichen']] },
   { id: 'gu2', n: 'Ü2', kurz: 'Übung 2', titel: 'Spearman und die Drittvariable', minuten: 12, Inhalt: VerstehenU2, zu: ['#u2', 'Übung 2'],
     karten: [['ku2-bild', 'Das echte Streudiagramm'], ['ku2-rho', 'Pearson oder Spearman?'], ['k4-dritt', 'Die Drittvariable']] },
   { id: 'gu3', n: 'Ü3', kurz: 'Übung 3', titel: 'Welches Maß passt?', minuten: 6, Inhalt: VerstehenU3, zu: ['#u3', 'Übung 3'],

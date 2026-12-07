@@ -453,101 +453,88 @@ test('Kursplan A3: Plus-Felder A, C, F, G, H; eine Person verschoben kann r unte
   assert.ok(Math.abs(pearsonR(bogen.map(p => p.x), bogen.map(p => p.y))!) < 1e-9);
 });
 
-test('Pearson-r-Weg A3 Teil 2 bis 5: Abweichungen, z-Werte, Rechtecke, Summen, r; Toleranzen mit den Reglern erreichbar', () => {
+test('Pearson-r-Weg A3 Teil 2 bis 5 (Folienweg): Abweichungen, Rechtecke, Quadratsummen, Rahmen, r; Toleranzen mit den Reglern erreichbar', () => {
   const P = ANFASSEN_PEARSON, ps = ANFASSEN_WOLKE.personen, x = ps.map(p => p.x), y = ps.map(p => p.y);
   const r2 = (v: number) => Math.round(v * 100) / 100, n = ps.length;
   const mx = x.reduce((a, b) => a + b, 0) / n, my = y.reduce((a, b) => a + b, 0) / n;
-  const sd = (v: number[], m: number) => Math.sqrt(v.reduce((a, w) => a + (w - m) ** 2, 0) / (v.length - 1));
-  // Standardabweichungen mit n − 1, auf fünf Stellen; gezeigt mit einer Stelle (16,5 und 12,3)
-  assert.equal(Math.round(sd(x, mx) * 1e5) / 1e5, P.sd.alter);
-  assert.equal(Math.round(sd(y, my) * 1e5) / 1e5, P.sd.minuten);
-  assert.equal(Math.round(P.sd.alter * 10) / 10, 16.5);
-  assert.equal(Math.round(P.sd.minuten * 10) / 10, 12.3);
-  // Teil 2: F = 55 Jahre, 45 Minuten; Abweichungen 10 und 16,625 (gezeigt 16,6)
+  // Teil 2: F = 55 Jahre, 45 Minuten; Abweichungen 10 und 16,625 (gezeigt 16,6 = 45 − 28,4)
   const F = ps.find(p => p.name === P.person)!;
   assert.deepEqual([F.x, F.y], [55, 45]);
   assert.equal(F.x - mx, P.abweichung.alter);
   assert.equal(F.y - my, P.abweichung.minuten);
-  assert.equal(Math.round((F.y - 28.4) * 10) / 10, 16.6); // Rechenweg mit dem gerundeten Mittelwert 28,4
-  // Teil 3: in Standardabweichungen 0,6057 und 1,3524 (gezeigt 0,61 und 1,35)
-  const zx = zWerte(x), zy = zWerte(y), i = ps.indexOf(F);
-  assert.equal(Math.round(zx[i] * 1e4) / 1e4, P.inSd.alter);
-  assert.equal(Math.round(zy[i] * 1e4) / 1e4, P.inSd.minuten);
-  assert.deepEqual([r2(zx[i]), r2(zy[i])], P.inSd.gerundet);
-  // Rechenweg mit den gezeigten Zahlen: 10 ÷ 16,5 ≈ 0,61 und 16,6 ÷ 12,3 ≈ 1,35
-  assert.equal(r2(10 / 16.5), 0.61);
-  assert.equal(r2(16.6 / 12.3), 1.35);
-  // Mit den Reglern (Schritt 1 Jahr / 0,1 Minuten; 0,05 Standardabweichungen) ist ein richtiger Wert erreichbar, die Nachbarn des Bands nicht zu breit.
+  assert.equal(Math.round((F.y - 28.4) * 10) / 10, 16.6);
   const raster = (von: number, bis: number, schritt: number) => Array.from({ length: Math.round((bis - von) / schritt) + 1 }, (_, k) => Math.round((von + k * schritt) * 100) / 100);
   const ok = (werte: number[], soll: number, tol: number) => werte.filter(v => Math.abs(v - soll) <= tol);
   assert.deepEqual(ok(raster(P.abweichung.von, P.abweichung.bis, P.abweichung.schrittAlter), P.abweichung.alter, P.abweichung.toleranz), [9, 10, 11]);
   assert.equal(ok(raster(P.abweichung.von, P.abweichung.bis, P.abweichung.schrittMinuten), P.abweichung.minuten, P.abweichung.toleranz).length, 20);
-  assert.deepEqual(ok(raster(P.inSd.von, P.inSd.bis, P.inSd.schritt), P.inSd.alter, P.inSd.toleranz), [0.55, 0.6, 0.65]);
-  assert.deepEqual(ok(raster(P.inSd.von, P.inSd.bis, P.inSd.schritt), P.inSd.minuten, P.inSd.toleranz), [1.3, 1.35, 1.4]);
-  // Wer F im Bild trifft, landet im Toleranzbereich: genau 10 / 16,6 bzw. 0,6 / 1,35 nach dem Raster
-  assert.ok(Math.abs(Math.round((P.abweichung.minuten) * 10) / 10 - P.abweichung.minuten) <= P.abweichung.toleranz);
-  // Teil 4 und 5: z-Werte je Person gerundet; jedes Rechteck ist das Produkt der gezeigten (gerundeten) z-Werte, so wie die
-  // Live-Rechnung es zeigt („(−1,39) × (−1,49) ≈ 2,07“). Vom genauen Produkt weicht es um weniger als 0,015 ab (A: genau 2,082).
-  for (const [k, p] of ps.entries()) {
-    const [a, m, re] = P.z[p.name];
-    assert.deepEqual([r2(zx[k]), r2(zy[k])], [a, m], p.name);
-    assert.equal(r2(a * m), re, `${p.name} aus gerundeten z-Werten`);
-    assert.ok(Math.abs(zx[k] * zy[k] - re) < 0.015, `${p.name} nahe am genauen Produkt`);
-    assert.equal(re > 0, (p.x - mx) * (p.y - my) > 0, `${p.name} Feld`);
-  }
-  assert.equal(P.rechteckF, P.z.F[2]);
-  assert.equal(r2(P.inSd.gerundet[0] * P.inSd.gerundet[1]), P.rechteckF);
-  const re = ps.map(p => P.z[p.name][2]), exakt = zx.map((v, k) => v * zy[k]);
-  assert.equal(r2(exakt.reduce((a, b) => a + b, 0)), P.summe);
-  assert.equal(r2(re.reduce((a, b) => a + b, 0)), P.summe);
-  assert.equal(r2(re.filter(v => v > 0).reduce((a, b) => a + b, 0)), P.summePlus);
-  assert.equal(r2(re.filter(v => v < 0).reduce((a, b) => a + b, 0)), P.summeMinus);
-  assert.equal(r2(P.summePlus + P.summeMinus), P.summe);
-  assert.equal(re.filter(v => v > 0).length, P.plusFelder);
-  assert.equal(P.n, n);
-  assert.equal(r2(P.summe / (P.n - 1)), P.r);
-  assert.equal(r2(exakt.reduce((a, b) => a + b, 0) / (n - 1)), r2(pearsonR(x, y)!));
-  assert.equal(P.r, r2(ANFASSEN_WOLKE.r));
-  // Teil 4 (neue Fassung): die Tabelle von F mit Wert, Mittelwert, Abweichung und Standardabweichung je Merkmal, so wie sie dasteht
-  const Q = P.quellenF;
+  // Teil 3: die Tabelle von F, so wie sie dasteht; richtig sind die beiden Abweichungen, ihr Produkt ist das Rechteck von F
+  const Q = P.quellenF, my1 = Math.round(my * 10) / 10;
+  assert.equal(my1, 28.4);
   assert.deepEqual([Q.alter.wert, Q.minuten.wert], [F.x, F.y]);
-  assert.deepEqual([Q.alter.mittel, Q.minuten.mittel], [mx, Math.round(my * 10) / 10]);
-  assert.deepEqual([Q.alter.abweichung, Q.minuten.abweichung], [P.abweichung.alter, Math.round(P.abweichung.minuten * 10) / 10]);
-  assert.deepEqual([Q.alter.sd, Q.minuten.sd], [Math.round(P.sd.alter * 10) / 10, Math.round(P.sd.minuten * 10) / 10]);
+  assert.deepEqual([Q.alter.mittel, Q.minuten.mittel], [mx, my1]);
   assert.equal(Q.alter.abweichung, Q.alter.wert - Q.alter.mittel);
   assert.equal(Math.round((Q.minuten.wert - Q.minuten.mittel) * 10) / 10, Q.minuten.abweichung);
-  // Die richtigen Plätze (Abweichung oben, SD unten) ergeben die gezeigten z-Werte und das Rechteck von F
-  assert.deepEqual([r2(Q.alter.abweichung / Q.alter.sd), r2(Q.minuten.abweichung / Q.minuten.sd)], P.inSd.gerundet);
-  assert.equal(r2(r2(Q.alter.abweichung / Q.alter.sd) * r2(Q.minuten.abweichung / Q.minuten.sd)), P.rechteckF);
+  assert.equal(Math.round(Q.alter.abweichung * Q.minuten.abweichung * 10) / 10, P.rechteckF);
   // Nur zwei Zahlen der Tabelle stimmen überein (Alter, Mittelwert 45 und Minuten, Wert von F 45); der Baustein unterscheidet sie
   // für den Tipp über eine Kennung (MINUTEN_F). Sonst ist jede Zahl eindeutig.
-  const q4 = [Q.alter.wert, Q.alter.mittel, Q.alter.abweichung, Q.alter.sd, Q.minuten.mittel, Q.minuten.abweichung, Q.minuten.sd];
-  assert.equal(new Set(q4).size, q4.length);
+  const q3 = [Q.alter.wert, Q.alter.mittel, Q.alter.abweichung, Q.minuten.mittel, Q.minuten.abweichung];
+  assert.equal(new Set(q3).size, q3.length);
   assert.equal(Q.minuten.wert, Q.alter.mittel);
-  const q5 = [P.summePlus, P.summeMinus, P.summe, P.plusFelder, P.n];
+  // Teil 4: Tabelle aller acht Personen, Minuten vom gezeigten Mittelwert 28,4 aus; jede Zeile geht genau auf
+  const r1 = (v: number) => Math.round(v * 10) / 10;
+  for (const p of ps) {
+    const [ax, am, re, qa, qm] = P.tabelle[p.name];
+    assert.equal(ax, p.x - mx, p.name);
+    assert.equal(am, r1(p.y - my1), p.name);
+    assert.equal(re, r1(ax * am), `${p.name} Rechteck`);
+    assert.equal(qa, ax * ax, `${p.name} Quadrat Alter`);
+    assert.equal(qm, r2(am * am), `${p.name} Quadrat Minuten`);
+    assert.equal(re > 0, (p.x - mx) * (p.y - my) > 0, `${p.name} Feld`);
+  }
+  assert.equal(P.tabelle.F[2], P.rechteckF);
+  const spalte = (k: number) => ps.map(p => P.tabelle[p.name][k]);
+  const summe = (v: number[]) => Math.round(v.reduce((a, b) => a + b, 0) * 100) / 100;
+  // Summe der Rechtecke: genau dieselbe wie mit dem genauen Mittelwert 28,375 (die Abweichungen beim Alter summieren sich zu 0)
+  const exaktRe = x.reduce((a, xv, k) => a + (xv - mx) * (y[k] - my), 0);
+  assert.equal(exaktRe, P.summe);
+  assert.equal(summe(spalte(2)), P.summe);
+  assert.equal(summe(spalte(2).filter(v => v > 0)), P.gruen);
+  assert.equal(summe(spalte(2).filter(v => v < 0).map(v => -v)), P.rot);
+  assert.equal(r1(P.gruen - P.rot), P.summe);
+  // Quadratsummen: Alter genau 1.908; Minuten 1.057,88 aus der Tabelle, genau 1.057,875
+  const exaktQa = x.reduce((a, v) => a + (v - mx) ** 2, 0), exaktQm = y.reduce((a, v) => a + (v - my) ** 2, 0);
+  assert.equal(exaktQa, P.qsAlter);
+  assert.equal(summe(spalte(3)), P.qsAlter);
+  assert.equal(summe(spalte(4)), P.qsMinuten);
+  assert.ok(Math.abs(exaktQm - P.qsMinuten) < 0.01);
+  // Rahmen und r: mit den Zahlen der Tabelle wie mit den genauen Werten
+  assert.equal(Math.round(Math.sqrt(P.qsAlter * P.qsMinuten)), P.rahmen);
+  assert.equal(Math.round(Math.sqrt(exaktQa * exaktQm)), P.rahmen);
+  assert.equal(r2(P.summe / P.rahmen), P.r);
+  assert.equal(r2(exaktRe / Math.sqrt(exaktQa * exaktQm)), P.r);
+  assert.equal(P.r, r2(ANFASSEN_WOLKE.r));
+  assert.equal(P.n, n);
+  assert.equal(r1(P.summe / 60), P.stunden);
+  // Teil 5: Die Zahlen zur Auswahl sind alle verschieden
+  const q5 = [P.summe, P.gruen, P.rahmen, P.qsAlter, P.qsMinuten];
   assert.equal(new Set(q5).size, q5.length);
-  // Teil 5, n − 1: Rechnet man überall mit n (Standardabweichungen und Teiler), kommt genau dasselbe r heraus.
-  const sdN = (v: number[], m: number) => Math.sqrt(v.reduce((a, w) => a + (w - m) ** 2, 0) / v.length);
-  const mitN = x.reduce((a, xv, k) => a + (xv - mx) / sdN(x, mx) * (y[k] - my) / sdN(y, my), 0) / n;
-  assert.ok(Math.abs(mitN - pearsonR(x, y)!) < 1e-12);
-  // Teil 5, zweite Lesart: r Standardabweichungen der Minuten sind „gut 8 Minuten“
-  assert.equal(Math.round(pearsonR(x, y)! * P.sd.minuten * 100) / 100, P.lesartMinuten);
-  assert.ok(P.lesartMinuten > 8 && P.lesartMinuten < 9);
-  // Der Bausteins-Quelltext prüft gegen diese Konstanten, nicht gegen eigene Zahlen
+  // zweite Lesart in Verstehen: Standardabweichungen mit n − 1 (die Spalte SD von describe())
+  const sd = (v: number[], m: number) => Math.sqrt(v.reduce((a, w) => a + (w - m) ** 2, 0) / (v.length - 1));
+  assert.equal(Math.round(sd(x, mx) * 1e5) / 1e5, P.sd.alter);
+  assert.equal(Math.round(sd(y, my) * 1e5) / 1e5, P.sd.minuten);
+  // Der Baustein prüft gegen diese Konstanten, nicht gegen eigene Zahlen; im Bild wird nichts gezogen (Pfeile nur über Regler)
   const src = readFileSync(new URL('../../../lernpfad/kapitel/k06/bausteine.tsx', import.meta.url), 'utf8');
   assert.match(src, /pfeilFehler\(ab, \{ x: A\.alter, y: A\.minuten \}, A\.toleranz\)/);
-  // Seit der neuen Fassung wird im Bild nichts mehr gezogen (Pfeile nur über Regler mit − und +)
   assert.doesNotMatch(src, /ziehe=\{/);
   assert.doesNotMatch(src, /k6-zieh-bild/);
-  // Neue Fassung: Kein Text in K06 verspricht mehr, Sitzung 7 zeige, wie die Standardabweichung gerechnet wird oder warum n − 1
-  // (die 16,5 ist die Spalte SD von describe(); n − 1 ist für r „nur Buchführung“). Auch keine Freiheitsgrade in Aufgabe 3.
+  // Folienweg (4.12.2026): kein z-Wert und kein n − 1 mehr in Aufgabe 3 zum Anfassen; „Rechteck“ heißt nur noch Abweichung × Abweichung
+  const a3 = src.slice(src.indexOf('Kern, Aufgabe 3'), src.indexOf('Übung 1: Paare zählen (Gamma und Tau-b)'));
+  assert.doesNotMatch(a3, /z-Wert|n − 1|Standardabweichung/);
   for (const datei of ['bausteine.tsx', 'inhalt.tsx', 'kapitel.js', 'mitnehmen.tsx', 'meta.json']) {
     const t = readFileSync(new URL(`../../../lernpfad/kapitel/k06/${datei}`, import.meta.url), 'utf8');
     assert.doesNotMatch(t, /(ausrechnet|rechnet)[^.]{0,40}Sitzung 7|Sitzung 7 mit den Freiheitsgraden|n − 1[^.]{0,60}Sitzung 7/, datei);
+    assert.doesNotMatch(t, /Buchführung|gleichsinnig|gegensinnig/, datei);
   }
-  assert.match(src, /Spalte SD von `\}<code>describe\(\)<\/code>/);
-  assert.match(src, /nur Buchführung/);
-  assert.match(src, /pfeilFehler\(sd, \{ x: S\.alter, y: S\.minuten \}, S\.toleranz\)/);
   assert.doesNotMatch(src, /\(fiktiv\)/);
 });
 

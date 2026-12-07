@@ -244,6 +244,8 @@
 /* Teil 4: lange linke Seite der Formel bricht bei schmaler Breite um */
 @media (max-width:520px){
   .af .k6-formel-lang .af-f-links{white-space:normal;text-align:right;max-width:5.2em;line-height:1.15}
+  .af .k6-formel-lang .af-formel{gap:4px}
+  .af .k6-formel-lang .af-f-platz .af-f-zeichen{white-space:normal;text-align:center;line-height:1.1}
   .af .k6-fein-zeile{grid-template-columns:44px minmax(0,1fr) 44px}
   .af .k6-fein-zeile output{grid-column:1 / -1}
 }
@@ -251,6 +253,9 @@
 /* Teil 5: Tabelle der Rechtecke, Plus grün, Minus rot (Vorzeichen trägt die Bedeutung mit) */
 .af .k6-rtab{margin:10px 0 0;font-variant-numeric:tabular-nums}
 .af .k6-rtab td{text-align:right}
+.af .k6-rtab thead th[scope=colgroup]{text-align:center;border-bottom:1px solid #d8cfc0}
+.af .k6-rtab thead th[scope=col]{text-align:right}
+.af .k6-rtab thead th[scope=col]:first-child{text-align:left}
 .af .k6-rtab td.k6-re-plus{background:#EDF8F1;color:#2f7a4f;font-weight:800}
 .af .k6-rtab td.k6-re-minus{background:#fdeeea;color:#a0452f;font-weight:800}
 @media (forced-colors:active){

@@ -110,12 +110,12 @@ export function Foundation3() {
   return <Foundation id="g3" n={3} title="Paare vergleichen" taskHref="#a3"
     intro="Wenn beide Merkmale eine Reihenfolge haben, kann man mehr sagen als „hängt zusammen“: in welche Richtung. Drei Schritte, etwa 15 Minuten.">
 
-    <Card id="k3a" step="3a" title="Konkordant oder diskordant?" tag={{ kind: 'picture', label: 'Im Bild' }}>
+    <Card id="k3a" step="3a" title="Gleichlauf-Paar oder Gegenlauf-Paar?" tag={{ kind: 'picture', label: 'Im Bild' }}>
       <p className="lead">Zum Beispiel fünf Befragte, A bis E. Jede Person stuft ihre Schicht ein (1 Unterschicht, 2 Arbeiterschicht, 3 Mittelschicht, 4 obere Mittelschicht) und ihre Gesundheit (1 schlecht, 2 weniger gut, 3 zufriedenstellend, 4 gut). A: Schicht 1, Gesundheit 1. B: 2 und 3. C: 3 und 2. D: 3 und 4. E: 4 und 3.</p>
-      <p className="hilfe-zeile">Wähle ein Paar und ordne es ein: konkordant (gleichläufig), diskordant (gegenläufig) oder Bindung (Gleichstand).</p>
+      <p className="hilfe-zeile">Wähle ein Paar und ordne es ein: konkordant (Gleichlauf-Paar), diskordant (Gegenlauf-Paar) oder Bindung (Gleichstand).</p>
       <PairCounter />
-      <InShort>Gamma und Tau-b vergleichen Paare von Befragten. <b>Gleichläufig</b> (Fachbegriff: konkordant): Wer bei einem Merkmal höher liegt, liegt auch beim anderen höher. <b>Gegenläufig</b> (diskordant): umgekehrt. <b>Gleichstand</b> (Bindung): Beide liegen bei mindestens einem Merkmal gleich hoch.</InShort>
-      <Mixup>„Gleichläufig“ heißt nicht „gleiche Werte“. B (2 und 3) und D (3 und 4) sind gleichläufig, obwohl keine Zahl gleich ist: D liegt bei beiden höher.</Mixup>
+      <InShort>Gamma und Tau-b vergleichen Paare von Befragten. <b>Gleichlauf-Paar</b> (Fachbegriff: konkordant): Wer bei einem Merkmal höher liegt, liegt auch beim anderen höher. <b>Gegenlauf-Paar</b> (diskordant): umgekehrt. <b>Gleichstand</b> (Bindung): Beide liegen bei mindestens einem Merkmal gleich hoch.</InShort>
+      <Mixup>„Gleichlauf-Paar“ heißt nicht „gleiche Werte“. B (2 und 3) und D (3 und 4) sind ein Gleichlauf-Paar, obwohl keine Zahl gleich ist: D liegt bei beiden höher.</Mixup>
     </Card>
 
     <Card id="k3b" step="3b" title="Formel lesen lernen: Gamma und Tau-b" tag={{ kind: 'picture', label: 'Im Bild' }}>

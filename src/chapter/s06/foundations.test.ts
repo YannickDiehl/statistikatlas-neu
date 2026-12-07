@@ -120,12 +120,12 @@ test('2a: table with three views, live sentence, all three tables as text; 2b fi
 
 test('3a: pair sentences of the plan; 3c: both codings as text', () => {
   const s = (id: string) => pairSentence(PAIRS.find(p => p.id === id)!);
-  assert.equal(s('AB'), 'B hat die höhere Schicht und die bessere Gesundheit: konkordant (gleichläufig).');
-  assert.equal(s('BC'), 'C hat die höhere Schicht, aber die schlechtere Gesundheit: diskordant (gegenläufig).');
-  assert.equal(s('DE'), 'E hat die höhere Schicht, aber die schlechtere Gesundheit: diskordant (gegenläufig).');
-  assert.equal(s('CD'), 'C und D haben dieselbe Schicht: eine Bindung (Gleichstand), keine Richtung erkennbar.');
-  assert.equal(s('BE'), 'B und E haben dieselbe Gesundheit: eine Bindung (Gleichstand).');
-  assert.equal(END_TEXT, 'Endstand: 6 konkordant, 2 diskordant, 1 Bindung bei der Schicht, 1 bei der Gesundheit.');
+  assert.equal(s('AB'), 'B hat die höhere Schicht und die bessere Gesundheit: ein Gleichlauf-Paar (konkordant).');
+  assert.equal(s('BC'), 'C hat die höhere Schicht, aber die schlechtere Gesundheit: ein Gegenlauf-Paar (diskordant).');
+  assert.equal(s('DE'), 'E hat die höhere Schicht, aber die schlechtere Gesundheit: ein Gegenlauf-Paar (diskordant).');
+  assert.equal(s('CD'), 'C und D haben dieselbe Schicht: ein Gleichstand (Bindung), das Paar entscheidet nichts.');
+  assert.equal(s('BE'), 'B und E haben dieselbe Gesundheit: ein Gleichstand (Bindung).');
+  assert.equal(END_TEXT, 'Endstand: 6 Gleichlauf-Paare (konkordant), 2 Gegenlauf-Paare (diskordant), 1 Gleichstand (Bindung) bei der Schicht, 1 bei der Gesundheit.');
   const g3 = render(Foundation3);
   assert.equal([...g3.matchAll(/aria-pressed="false"[^>]*>[A-E]{2}</g)].length, 10, 'ten pair buttons');
   assert.match(textOf(g3), /Textfassung: Personen und Paare A: Schicht 1, Gesundheit 1/);

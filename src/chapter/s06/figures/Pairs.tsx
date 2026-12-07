@@ -19,10 +19,10 @@ export const PAIRS: Pair[] = PERSONS.flatMap((a, i) => PERSONS.slice(i + 1).map(
 /** Rückmeldesatz zu einem Paar (richtig eingeordnet). */
 export function pairSentence(p: Pair): string {
   const hi = p.a.layer > p.b.layer ? p.a : p.b;
-  if (p.kind === 'konkordant') return `${hi.name} hat die höhere Schicht und die bessere Gesundheit: konkordant (gleichläufig).`;
-  if (p.kind === 'diskordant') return `${hi.name} hat die höhere Schicht, aber die schlechtere Gesundheit: diskordant (gegenläufig).`;
-  if (p.kind === 'Bindung Schicht') return `${p.a.name} und ${p.b.name} haben dieselbe Schicht: eine Bindung (Gleichstand), keine Richtung erkennbar.`;
-  return `${p.a.name} und ${p.b.name} haben dieselbe Gesundheit: eine Bindung (Gleichstand).`;
+  if (p.kind === 'konkordant') return `${hi.name} hat die höhere Schicht und die bessere Gesundheit: ein Gleichlauf-Paar (konkordant).`;
+  if (p.kind === 'diskordant') return `${hi.name} hat die höhere Schicht, aber die schlechtere Gesundheit: ein Gegenlauf-Paar (diskordant).`;
+  if (p.kind === 'Bindung Schicht') return `${p.a.name} und ${p.b.name} haben dieselbe Schicht: ein Gleichstand (Bindung), das Paar entscheidet nichts.`;
+  return `${p.a.name} und ${p.b.name} haben dieselbe Gesundheit: ein Gleichstand (Bindung).`;
 }
 const WRONG = 'Vergleiche zuerst die Schicht: Wer liegt höher? Hat diese Person auch die bessere Gesundheit?';
 type Choice = 'konkordant' | 'diskordant' | 'Bindung';
@@ -32,7 +32,7 @@ export function pairCounts(done: Record<string, true>) {
   const of = (k: PairKind) => PAIRS.filter(p => done[p.id] && p.kind === k).length;
   return { con: of('konkordant'), dis: of('diskordant'), tieLayer: of('Bindung Schicht'), tieHealth: of('Bindung Gesundheit') };
 }
-export const END_TEXT = 'Endstand: 6 konkordant, 2 diskordant, 1 Bindung bei der Schicht, 1 bei der Gesundheit.';
+export const END_TEXT = 'Endstand: 6 Gleichlauf-Paare (konkordant), 2 Gegenlauf-Paare (diskordant), 1 Gleichstand (Bindung) bei der Schicht, 1 bei der Gesundheit.';
 
 function Raster({ pair }: { pair: Pair | null }) {
   const w = 300, h = 260, l = 46, b = 40, step = 52;
@@ -114,22 +114,22 @@ export function GammaBricks() {
     <div aria-hidden="true">
       <div className="formel">
         <b>Gamma</b><span>=</span>
-        <span className="frac"><span>konkordant − diskordant</span><span>konkordant + diskordant</span></span><span>=</span>
+        <span className="frac"><span>Gleichlauf − Gegenlauf</span><span>Gleichlauf + Gegenlauf</span></span><span>=</span>
         <span className="frac"><span>6 − 2</span><span>6 + 2</span></span><span>=</span><span>4 / 8</span><span>=</span><span className="gross">0,5</span>
-        <span className="s6-merke">Paare mit Gleichstand fallen weg.</span>
+        <span className="s6-merke">Paare mit Gleichstand fallen weg. Immer so gerechnet, nicht nur im Beispiel.</span>
       </div>
       <div className="formel">
         <b>Tau-b</b><span>=</span>
-        <span className="frac"><span>konkordant − diskordant</span><span>√( [konkordant + diskordant + Gleichstand nur bei der Schicht] × [konkordant + diskordant + Gleichstand nur bei der Gesundheit] )</span></span><span>=</span>
+        <span className="frac"><span>derselbe Überschuss</span><span>√( in der Schicht verschieden × in der Gesundheit verschieden )</span></span><span>=</span>
         <span className="frac"><span>4</span><span>√(9 × 9)</span></span><span>=</span><span>4 / 9</span><span>=</span><span className="gross">0,44</span>
-        <span className="s6-merke">Paare mit Gleichstand zählen mit.</span>
+        <span className="s6-merke">Jedes Merkmal zählt die Paare, die sich darin unterscheiden: 6 + 2 + 1 = 9. Gebaut wie r.</span>
       </div>
-      <p className="s6-probe">Zähler: Überwiegen die konkordanten Paare, wird das Maß positiv, überwiegen die diskordanten, negativ.</p>
+      <p className="s6-probe">Zähler: Überwiegen die Gleichlauf-Paare (konkordant), wird das Maß positiv, überwiegen die Gegenlauf-Paare (diskordant), negativ.</p>
     </div>
     <ul className="sr-only">
-      <li>Gamma gleich konkordant minus diskordant, geteilt durch konkordant plus diskordant. Eingesetzt: 6 minus 2 geteilt durch 6 plus 2, also 4 geteilt durch 8 gleich 0,5. Paare mit Gleichstand fallen weg.</li>
-      <li>Tau-b gleich konkordant minus diskordant, geteilt durch die Wurzel aus dem Produkt von zwei Klammern: konkordant plus diskordant plus Gleichstand nur bei der Schicht, mal konkordant plus diskordant plus Gleichstand nur bei der Gesundheit. Eingesetzt: 4 geteilt durch Wurzel aus 9 mal 9, also 4 geteilt durch 9 gleich 0,44. Paare mit Gleichstand zählen mit.</li>
-      <li>Zähler: Überwiegen die konkordanten Paare, wird das Maß positiv, überwiegen die diskordanten, negativ.</li>
+      <li>Gamma gleich Gleichlauf-Paare minus Gegenlauf-Paare, geteilt durch Gleichlauf-Paare plus Gegenlauf-Paare. Eingesetzt: 6 minus 2 geteilt durch 6 plus 2, also 4 geteilt durch 8 gleich 0,5. Paare mit Gleichstand fallen weg. Immer so gerechnet, nicht nur im Beispiel.</li>
+      <li>Tau-b gleich derselbe Überschuss, geteilt durch die Wurzel aus dem Produkt: Paare, die sich in der Schicht unterscheiden, mal Paare, die sich in der Gesundheit unterscheiden. Jedes Merkmal zählt 6 plus 2 plus 1 gleich 9 Paare. Eingesetzt: 4 geteilt durch Wurzel aus 9 mal 9, also 4 geteilt durch 9 gleich 0,44. Gebaut wie r.</li>
+      <li>Zähler: Überwiegen die Gleichlauf-Paare (konkordant), wird das Maß positiv, überwiegen die Gegenlauf-Paare (diskordant), negativ.</li>
     </ul>
   </figure>;
 }

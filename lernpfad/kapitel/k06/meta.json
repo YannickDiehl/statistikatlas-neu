@@ -4,7 +4,7 @@
   "leitfrage": "Was hängt mit der Zufriedenheit mit der Demokratie zusammen, und wie misst man, wie stark?",
   "ziele": [
     "<b>Verstehen:</b> sehen, warum eine Zahl über ganz Deutschland gewichtet werden muss, wenn der ALLBUS den Osten absichtlich stärker befragt, und wie weit eine Kreuztabelle von „kein Zusammenhang“ entfernt ist",
-    "<b>Verfahren:</b> ein Gewicht als Anteil in Deutschland geteilt durch Anteil in der Stichprobe einstellen; Chi-Quadrat aus beobachteten und erwarteten Häufigkeiten bauen, das größtmögliche Chi-Quadrat n × (k − 1) selbst finden und Cramér-V aus Chi-Quadrat, n und k in seine Formel einsetzen; im Streudiagramm Pearson-r Schritt für Schritt aufbauen: Abweichungen vom Mittelwert, in Standardabweichungen gemessen (z-Werte), ein Rechteck je Person, Summe geteilt durch n − 1; in den Übungsaufgaben: Gamma, Tau-b und Spearman-ρ",
+    "<b>Verfahren:</b> ein Gewicht als Anteil in Deutschland geteilt durch Anteil in der Stichprobe einstellen; Chi-Quadrat aus beobachteten und erwarteten Häufigkeiten bauen, das größtmögliche Chi-Quadrat n × (k − 1) selbst finden und Cramér-V aus Chi-Quadrat, n und k in seine Formel einsetzen; im Streudiagramm Pearson-r Schritt für Schritt aufbauen: Abweichungen vom Mittelwert, ein Rechteck je Person (Abweichung × Abweichung), die Summe der Rechtecke und der Rahmen aus den Quadratsummen, r = erreicht ÷ höchstens möglich; in den Übungsaufgaben: Gamma, Tau-b und Spearman-ρ",
     "<b>Deuten und berichten:</b> Cramér-V und Pearson-r als Effektstärke mit der Faustregel nach Cohen einordnen, p und V auseinanderhalten und bei r Stärke am Betrag und Richtung am Vorzeichen ablesen; in der Wiederholung (Übung 6): Mitte, Prozentbasis, fehlende Werte, Gewicht, Polung und Zusammenhangsmaße aus Sitzung 1 bis 6 auseinanderhalten",
     "<b>Voraussetzungen und Grenzen:</b> wissen, dass Chi-Quadrat mit der Zahl der Befragten wächst, dass Pearson-r nur Geraden sieht und auf Ausreißer reagiert und dass ein Zusammenhang keine Ursache ist; in den Übungsaufgaben: welches Skalenniveau ein Maß braucht, warum Gamma größer ausfällt als Tau-b und wie man mit einer Drittvariable prüft, ob ein Zusammenhang von etwas Drittem herrührt",
     "<b>Werkzeug in R:</b> <code>weights = wghtpew</code> in eine Funktion setzen; <code>chi_square()</code>, <code>cramers_v()</code> und <code>pearson_cor()</code> mit zwei Variablen aufrufen und ihre Ausgabe lesen; ein Streudiagramm mit <code>drop_na()</code>, <code>ggplot()</code>, <code>aes()</code> und <code>geom_jitter()</code> zeichnen; <code>spearman_rho()</code>, <code>kendall_tau()</code> und <code>goodman_gamma()</code> zum Vergleich ausführen; in den Übungsaufgaben Gamma, Tau-b und ρ selbst deuten und <code>crosstab()</code> mit Zeilenprozenten"
@@ -61,6 +61,7 @@
     "streudiagramm",
     "pearson",
     "z-wert",
+    "quadratsumme",
     "spearman",
     "linear",
     "nichtlinear",

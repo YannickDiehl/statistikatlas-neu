@@ -431,11 +431,11 @@ export const QUESTIONS: Record<'a1' | 'a2' | 'a3' | 'a4', Question[]> = {
       'Ja: Der Betrag von Tau-b ist 0,387, also mittel.', 'Für die Stärke zählt der Betrag, ohne Vorzeichen: 0,387 liegt zwischen 0,3 und 0,5.',
       { short: 'Stärke' }),
     choice('a3-warum', 'Warum ist Gamma dem Betrag nach größer als Tau-b?', [
-      ['a', 'Gamma lässt die vielen gleichauf liegenden Paare weg, Tau-b zählt sie mit.'],
+      ['a', 'Gamma lässt die vielen Paare mit Gleichstand (Bindung) weg, Tau-b zählt sie mit.'],
       ['b', 'Gamma rechnet mit Gewicht, Tau-b ohne.'],
       ['c', 'Gamma misst einen anderen Zusammenhang als Tau-b.'],
     ], 'a',
-    'Genau: Bei fünf und sechs ⟪Ausprägungen|auspraegung⟫ liegen sehr viele Paare bei einem Merkmal gleichauf, eine ⟪Bindung⟫. Gamma übergeht diese Bindungen, darum fällt es größer aus.',
+    'Genau: Bei fünf und sechs ⟪Ausprägungen|auspraegung⟫ haben sehr viele Paare bei einem Merkmal einen Gleichstand, eine ⟪Bindung⟫. Gamma übergeht diese Gleichstände, darum fällt es größer aus.',
     'Schau in Grundlage 3b: Was steht bei Gamma im Nenner, was bei Tau-b? Beide hast du hier gewichtet gerechnet.',
     { short: 'Gamma größer' }),
   ],
@@ -487,9 +487,9 @@ export const THINK: Record<'g1b' | 'g2a' | 'g2c' | 'g3b' | 'g3c' | 'g4a' | 'g4b'
     { tolerance: 0.05, short: 'erwartet', help: 'Zeilensumme Ost mal Spaltensumme „keine“ geteilt durch alle 100.' }),
   g2c: choice('g2c', 'Phi für Konfession und Region ist 0,33. Wie stark ist der Zusammenhang nach der Faustregel?', STRENGTH, 'mittel',
     'Ja: 0,33 liegt knapp über 0,3, also mittel.', 'Schau aufs Lineal der Faustregel nach Cohen: Ab 0,3 beginnt „mittel“, ab 0,5 „stark“.', { short: 'Stärke' }),
-  g3b: number('g3b', 'In einer Tabelle gibt es 30 konkordante und 10 diskordante Paare, dazu 20 Paare mit einer Bindung. Wie groß ist Gamma?', 0.5,
-    'Stimmt: (30 − 10) / (30 + 10) = 0,5. Die 20 Paare mit Bindung spielen für Gamma keine Rolle; Tau-b wäre kleiner.', 'Die Paare mit Bindung gehören bei Gamma nicht in den Nenner: (30 − 10) / (30 + 10).',
-    { tolerance: 0.01, short: 'Gamma', help: 'Konkordant minus diskordant, geteilt durch konkordant plus diskordant.' }),
+  g3b: number('g3b', 'In einer Tabelle gibt es 30 Gleichlauf-Paare (konkordant) und 10 Gegenlauf-Paare (diskordant), dazu 20 Paare mit Gleichstand (Bindung). Wie groß ist Gamma?', 0.5,
+    'Stimmt: (30 − 10) / (30 + 10) = 0,5. Die 20 Gleichstände spielen für Gamma keine Rolle; Tau-b wäre kleiner.', 'Die Paare mit Gleichstand (Bindung) gehören bei Gamma nicht in den Nenner: (30 − 10) / (30 + 10).',
+    { tolerance: 0.01, short: 'Gamma', help: 'Gleichlauf-Paare minus Gegenlauf-Paare, geteilt durch beide zusammen.' }),
   g3c: choice('g3c', 'Gamma für Schicht und Gesundheit ist −0,36, mit der Gesundheit wie im Datensatz (1 = sehr gut, 5 = schlecht). Was heißt das?', [
     ['a', 'Je höher die Schicht, desto besser die Gesundheit.'],
     ['b', 'Je höher die Schicht, desto schlechter die Gesundheit.'],
@@ -796,41 +796,37 @@ export const ANFASSEN_EINORDNEN = {
 export const ANFASSEN_WOLKE_KLEINER = 0.5;
 
 /**
- * Kern A3, Teil 2 bis 5 (29.11.2026, gebilligter Prototyp „Wie Pearson-r rechnet“, neue Fassung nach Variante A,
- * docs/entwicklung/spezifikationen/2026-11-23-lernpfad-kapitel/prototyp/k06-pearson-r.html):
+ * Kern A3, Teil 2 bis 5 (4.12.2026, angeglichen an die Seminarfolien „Pearson-r in sechs Schritten“, Sitzung 6):
  *  - Teil 2: Abweichungen von F (55 Jahre, 45 Minuten) von den Mittelwerten, als Pfeile: 10 Jahre und 16,625 Minuten (± 1).
- *  - Teil 3: dieselben Abweichungen in Standardabweichungen (SD mit n − 1, die Spalte SD von describe() aus Sitzung 4):
- *    0,61 und 1,35 (± 0,06); die Regler zählen in Standardabweichungen, daneben die Umrechnung in Jahre und Minuten.
- *  - Teil 4: Rechteck von F = (10 ÷ 16,5) × (16,6 ÷ 12,3) ≈ 0,61 × 1,35 ≈ 0,82 (Formel zum Einsetzen mit vier Plätzen).
- *  - Teil 5: r = Summe ÷ (n − 1) = 4,85 ÷ 7 ≈ 0,69; z-Werte und Rechtecke aller acht Personen gerundet auf zwei Stellen
- *    (die Summe der gerundeten Rechtecke ist ebenfalls 4,85; plus 5,23, minus −0,38). Mit n überall (auch in den
- *    Standardabweichungen) käme genau dasselbe r heraus. Zweite Lesart: 0,69 Standardabweichungen der Minuten sind gut 8 Minuten.
+ *  - Teil 3: Rechteck von F = Abweichung Alter × Abweichung Minuten = 10 × 16,6 = 166 (Formel zum Einsetzen mit zwei Plätzen).
+ *  - Teil 4: alle Rechtecke und Quadrate in einer Tabelle; Rahmen = √(Quadratsumme Alter × Quadratsumme Minuten)
+ *    = √(1.908 × 1.057,88) ≈ 1.421 (Formel zum Einsetzen).
+ *  - Teil 5: r = Summe der Rechtecke ÷ Rahmen = 984 ÷ 1.421 ≈ 0,69 (erreicht ÷ höchstens möglich).
+ * Die Abweichungen der Minuten stehen vom gezeigten Mittelwert 28,4 aus da (genau 28,375). Die Summe der Rechtecke ist damit genau
+ * dieselbe (984; die Abweichungen beim Alter summieren sich zu 0), die Quadratsumme der Minuten 1.057,88 (genau 1.057,875). So geht
+ * jede Zeile der Tabelle genau auf. `tabelle`: je Person Abweichung Alter, Abweichung Minuten, Rechteck, Quadrat Alter, Quadrat Minuten.
+ * `sd` braucht nur die zweite Lesart über z-Werte in Verstehen (SD mit n − 1, die Spalte SD von describe()).
  * Geprüft in content.test.ts und sitzung06-zahlen.R. Die Atlas-Seite nutzt nichts davon.
  */
 export const ANFASSEN_PEARSON = {
   person: 'F',
-  sd: { alter: 16.50974, minuten: 12.29329 },
   /** Teil 2: Regler in Jahren (Schritt 1) und Minuten (Schritt 0,1), je −30 bis +30. */
   abweichung: { alter: 10, minuten: 16.625, toleranz: 1, von: -30, bis: 30, schrittAlter: 1, schrittMinuten: 0.1 },
-  /** Teil 3: Regler in Standardabweichungen (−2 bis +2, Schritt 0,05); geprüft um die genauen Werte, gezeigt gerundet. */
-  inSd: { alter: 0.6057, minuten: 1.3524, gerundet: [0.61, 1.35] as [number, number], toleranz: 0.06, von: -2, bis: 2, schritt: 0.05 },
-  /**
-   * Teil 4: die Zahlen von F zur Auswahl (Tabelle), so wie sie dastehen: Wert, Mittelwert, Abweichung, Standardabweichung.
-   * Richtig sind Abweichung oben und Standardabweichung unten, je Merkmal.
-   */
+  /** Teil 3: die Zahlen von F zur Auswahl (Tabelle), so wie sie dastehen. Richtig sind die beiden Abweichungen. */
   quellenF: {
-    alter: { wert: 55, mittel: 45, abweichung: 10, sd: 16.5 },
-    minuten: { wert: 45, mittel: 28.4, abweichung: 16.6, sd: 12.3 },
+    alter: { wert: 55, mittel: 45, abweichung: 10 },
+    minuten: { wert: 45, mittel: 28.4, abweichung: 16.6 },
   },
-  rechteckF: 0.82,
-  /** Teil 5, zweite Lesart: r Standardabweichungen der Minuten, in Minuten (0,6926 × 12,293 ≈ 8,5: „gut 8 Minuten“). */
-  lesartMinuten: 8.51,
-  /** z-Wert Alter, z-Wert Minuten, Rechteck (gerundet), je Person. */
-  z: {
-    A: [-1.39, -1.49, 2.07], B: [-1.03, 0.13, -0.13], C: [-0.61, -1.09, 0.66], D: [-0.24, 0.54, -0.13],
-    E: [0.18, -0.68, -0.12], F: [0.61, 1.35, 0.82], G: [1.03, 0.29, 0.30], H: [1.45, 0.95, 1.38],
-  } as Record<string, [number, number, number]>,
-  summe: 4.85, summePlus: 5.23, summeMinus: -0.38, plusFelder: 5, n: 8, r: 0.69,
+  rechteckF: 166,
+  tabelle: {
+    A: [-23, -18.4, 423.2, 529, 338.56], B: [-17, 1.6, -27.2, 289, 2.56], C: [-10, -13.4, 134, 100, 179.56], D: [-4, 6.6, -26.4, 16, 43.56],
+    E: [3, -8.4, -25.2, 9, 70.56], F: [10, 16.6, 166, 100, 275.56], G: [17, 3.6, 61.2, 289, 12.96], H: [24, 11.6, 278.4, 576, 134.56],
+  } as Record<string, [number, number, number, number, number]>,
+  /** Summe der Rechtecke (grün minus rot), Quadratsummen, Rahmen (gerundet), r (zwei Stellen). */
+  summe: 984, gruen: 1062.8, rot: 78.8, qsAlter: 1908, qsMinuten: 1057.88, rahmen: 1421, n: 8, r: 0.69,
+  /** „Ist das viel?“: dieselbe Summe der Rechtecke mit Stunden statt Minuten (984 ÷ 60). */
+  stunden: 16.4,
+  sd: { alter: 16.50974, minuten: 12.29329 },
 };
 
 /**

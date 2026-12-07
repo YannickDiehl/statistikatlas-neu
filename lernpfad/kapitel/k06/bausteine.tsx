@@ -12,12 +12,11 @@
 //    n × (k − 1)), Cramér-V als Formel zum Einsetzen für A
 //    (Baukasten `FormelEinsetzen`, Rechenweg, Bild „Was die Wurzel macht“, A auf dem Lineal der Faustregel). Tabelle B einsetzen und
 //    einordnen steht seit 29.11.2026 (Zeitrahmen des Kerns) in Übung 7 (AnfassenTabelleB).
-//  - AnfassenWolke (Aufgabe 3, Schritt 1): acht Personen im Streudiagramm; seit 29.11.2026 sechs Teile nach dem gebilligten
-//    Prototyp „Wie Pearson-r rechnet“ (neue Fassung nach Variante A): Personen in den Plus-Feldern antippen, die Abweichungen
-//    von F als Pfeile mit Reglern einstellen (Jahre und Minuten, dann in einem eigenen Teil in Standardabweichungen: z-Wert),
-//    das Rechteck von F als (Abweichung ÷ SD) × (Abweichung ÷ SD) und r = Summe ÷ (n − 1) als Formeln zum Einsetzen (Baukasten
-//    `FormelEinsetzen`), Punkte antippen zeigt oder hebt das Rechteck einer Person hervor; zuletzt eine Person verschieben und
-//    wählen, was r nicht sieht. Nach jeder Formel „So steht es im Lehrbuch“; dazu Zahlenstrahl mit r, Reihe von Punktwolken.
+//  - AnfassenWolke (Aufgabe 3, Schritt 1): acht Personen im Streudiagramm, sechs Teile; seit 4.12.2026 auf dem Weg der
+//    Seminarfolien „Pearson-r in sechs Schritten“: Personen in den Plus-Feldern antippen, die Abweichungen von F als Pfeile mit
+//    Reglern einstellen, das Rechteck von F als Abweichung × Abweichung, den Rahmen √(Quadratsumme × Quadratsumme) und
+//    r = Summe der Rechtecke ÷ Rahmen als Formeln zum Einsetzen (Baukasten `FormelEinsetzen`); Punkte antippen zeigt das Rechteck
+//    einer Person; zuletzt eine Person verschieben und wählen, was r nicht sieht. Lehrbuch-Formeln, Zahlenstrahl, Punktwolken.
 //  Übungen
 //  - AnfassenPaare (Übung 1): Paare einordnen, Gamma einzeichnen, Tau-b vergleichen, Gamma negativ machen; Lehrbuch: Kreuztabelle.
 //  - AnfassenMasse (Übung 3): je Paar von Variablen das Maß wählen (Skalenniveautafel), dann unter fünf Zahlen Cramér-V finden
@@ -40,7 +39,7 @@ import {
   ANFASSEN_ABSTAND, ANFASSEN_EINORDNEN, ANFASSEN_GEWICHT, ANFASSEN_PAARE, ANFASSEN_PEARSON, ANFASSEN_STAERKER, ANFASSEN_WOLKE, ANFASSEN_WOLKE_KLEINER, ASSIGN, FIVE, MEASURE_OPTIONS, QUESTIONS,
 } from '@atlas/chapter/s06/content';
 import { de, whole } from '@atlas/chapter/s06/figures/util';
-import { bindungen, chiQuadrat, erwartet, galerie, gammaTau, paare, pearsonR, unterhalb, verteile, zaehlen, zWerte, type Paar, type PaarArt, type Punkt } from './rechnen';
+import { bindungen, chiQuadrat, erwartet, galerie, gammaTau, paare, pearsonR, unterhalb, verteile, zaehlen, type Paar, type PaarArt, type Punkt } from './rechnen';
 import '@atlas/chapter/s06/s06.css';
 import './anfassen.css';
 
@@ -181,13 +180,13 @@ const P0: Punkt[] = ANFASSEN_PAARE.personen;
 const XS = ANFASSEN_PAARE.x.stufen, YS = ANFASSEN_PAARE.y.stufen;
 const lage = (p: Punkt) => `${XS[p.x - 1]}, ${YS[p.y - 1]} interessiert`;
 const ART: Record<PaarArt, string> = {
-  konkordant: 'konkordant (gleichläufig)', diskordant: 'diskordant (gegenläufig)', bindungX: 'gleichauf beim Abschluss', bindungY: 'gleichauf beim Interesse', bindungXY: 'gleichauf bei beidem',
+  konkordant: 'Gleichlauf-Paar (konkordant)', diskordant: 'Gegenlauf-Paar (diskordant)', bindungX: 'Gleichstand beim Abschluss (Bindung)', bindungY: 'Gleichstand beim Interesse (Bindung)', bindungXY: 'Gleichstand bei beidem (Bindung)',
 };
 const artKlasse = (a: PaarArt) => (a.startsWith('bindung') ? 'bindung' : a);
 /** Ein Paar als Bogen; `notiz` beschriftet ihn (nur bei genug Breite), `seite: -1` setzt die Beschriftung auf die andere Seite. */
 type Bogen = { paar: Paar; stil?: 'blass' | 'dick'; notiz?: string; seite?: 1 | -1; neutral?: boolean };
 
-/** Gitter Schulabschluss × Interesse mit den Personen und Paaren als Bögen (gleichläufig durchgezogen, gegenläufig gestrichelt, gleichauf gepunktet). */
+/** Gitter Schulabschluss × Interesse mit den Personen und Paaren als Bögen (Gleichlauf-Paar durchgezogen, Gegenlauf-Paar gestrichelt, Gleichstand gepunktet). */
 function GitterBild({ W, personen, boegen, ziehbar, setze }: {
   W: number; personen: Punkt[]; boegen: Bogen[]; ziehbar: boolean; setze?: (name: string, x: number, y: number) => void;
 }) {
@@ -235,14 +234,14 @@ function GitterBild({ W, personen, boegen, ziehbar, setze }: {
 }
 
 const PaarLegende = () => <Legende eintraege={[
-  [<path d="M1,13 Q11,1 21,13" className="k6-paar konkordant" />, 'gleichläufig (konkordant)'],
-  [<path d="M1,13 Q11,1 21,13" className="k6-paar diskordant" />, 'gegenläufig (diskordant)'],
-  [<path d="M1,13 Q11,1 21,13" className="k6-paar bindung" />, 'gleichauf (Bindung)'],
+  [<path d="M1,13 Q11,1 21,13" className="k6-paar konkordant" />, 'Gleichlauf-Paar (konkordant)'],
+  [<path d="M1,13 Q11,1 21,13" className="k6-paar diskordant" />, 'Gegenlauf-Paar (diskordant)'],
+  [<path d="M1,13 Q11,1 21,13" className="k6-paar bindung" />, 'Gleichstand (Bindung)'],
 ]} />;
 
 /**
- * Kreuztabelle mit dem Zellen-Schema der Lehrbücher: Bezugszelle umrandet, rechts darunter „+“ (gleichläufige Partner),
- * links darunter „−“ (gegenläufige), gleiche Zeile oder Spalte gepunktet (Bindungen). Jede Zelle ist ein Knopf.
+ * Kreuztabelle mit dem Zellen-Schema der Lehrbücher: Bezugszelle umrandet, rechts darunter „+“ (Partner im Gleichlauf),
+ * links darunter „−“ (im Gegenlauf), gleiche Zeile oder Spalte gepunktet (Gleichstand). Jede Zelle ist ein Knopf.
  */
 function PaarTabelle({ zellen, zeilen, spalten, ecke, bezug, setBezug, inhalt, beschriftung, blasen, caption }: {
   zellen: number[][]; zeilen: string[]; spalten: string[]; ecke: ReactNode; bezug: [number, number]; setBezug: (b: [number, number]) => void;
@@ -271,16 +270,16 @@ function PaarTabelle({ zellen, zeilen, spalten, ecke, bezug, setBezug, inhalt, b
 
 const SchemaLegende = () => <Legende eintraege={[
   [<rect x={2} y={2} width={18} height={12} rx={2} className="k6-leg-bezug" />, 'Bezugszelle'],
-  [<><rect x={2} y={2} width={18} height={12} rx={2} className="k6-leg-plus" /><text x={11} y={12} textAnchor="middle" className="k6-leg-text">+</text></>, 'rechts darunter: konkordante Partner'],
-  [<><rect x={2} y={2} width={18} height={12} rx={2} className="k6-leg-minus" /><text x={11} y={12} textAnchor="middle" className="k6-leg-text">−</text></>, 'links darunter: diskordante Partner'],
-  [<rect x={2} y={2} width={18} height={12} rx={2} className="k6-leg-gleich" />, 'gleiche Zeile oder Spalte: Bindung'],
+  [<><rect x={2} y={2} width={18} height={12} rx={2} className="k6-leg-plus" /><text x={11} y={12} textAnchor="middle" className="k6-leg-text">+</text></>, 'rechts darunter: Gleichlauf-Partner (konkordant)'],
+  [<><rect x={2} y={2} width={18} height={12} rx={2} className="k6-leg-minus" /><text x={11} y={12} textAnchor="middle" className="k6-leg-text">−</text></>, 'links darunter: Gegenlauf-Partner (diskordant)'],
+  [<rect x={2} y={2} width={18} height={12} rx={2} className="k6-leg-gleich" />, 'gleiche Zeile oder Spalte: Gleichstand (Bindung)'],
 ]} />;
 
 /** Zellen der Beispieltabelle: Zeilen Schulabschluss (1 bis 3), Spalten Interesse (1 bis 4), mit den Personen darin. */
 const tabelleAus = (ps: Punkt[]) => XS.map((_, i) => YS.map((__, j) => ps.filter(p => p.x === i + 1 && p.y === j + 1)));
 const personen = (n: number) => `${n} ${n === 1 ? 'Person' : 'Personen'}`;
-/** „1 konkordantes Paar“, „5 konkordante Paare“ (ebenso diskordant). */
-const paarZahl = (n: number, art: 'konkordant' | 'diskordant') => `${whole(n)} ${art}${n === 1 ? 'es Paar' : 'e Paare'}`;
+/** „1 Gleichlauf-Paar“, „5 Gegenlauf-Paare“. */
+const paarZahl = (n: number, art: 'konkordant' | 'diskordant') => `${whole(n)} ${art === 'konkordant' ? 'Gleichlauf' : 'Gegenlauf'}-${n === 1 ? 'Paar' : 'Paare'}`;
 
 /** Wahl unter einem Bild: native Radios, nach dem Lösen gesperrt mit der eigenen Wahl (wie in Kapitel 7). */
 function Wahl({ name, frage, optionen, wahl, setWahl, fertig }: { name: string; frage: string; optionen: [string, string][]; wahl: string | null; setWahl: (k: string) => void; fertig: boolean }) {
@@ -746,12 +745,13 @@ function Abstand() {
 
 /* =============================================================================================
    Kern, Aufgabe 3: Je mehr, desto mehr? (Streudiagramm, Pearson-r)
-   Seit 29.11.2026 nach dem gebilligten Prototyp „Wie Pearson-r rechnet“ (prototyp/k06-pearson-r.html, neue Fassung nach
-   Variante A): Teil 1 Kreuz der Mittelwerte, Teil 2 Abweichungen von F in Jahren und Minuten (Pfeile nur über Regler mit − und +),
-   Teil 3 eigener Teil zu den Standardabweichungen (Bänder, Striche je halbe SD, Klammer; Regler in SD mit Umrechnung; z-Wert),
-   Teil 4 Rechteck von F als Formel mit vier Plätzen (Abweichung ÷ SD) × (Abweichung ÷ SD), danach jede Person antippen,
-   Teil 5 r = Summe ÷ (n − 1) neben der ganzen Formel, Tipp auf einen Punkt hebt das Rechteck hervor, Teil 6 was r nicht sieht.
-   Nach jeder Formel „So steht es im Lehrbuch“ (Lehrbuch). Im Bild wird nichts gezogen, außer in Teil 6 (unverändert).
+   Seit 4.12.2026 nach dem Weg der Seminarfolien „Pearson-r in sechs Schritten“ (Sitzung 6): Teil 1 Kreuz der Mittelwerte,
+   Teil 2 Abweichungen von F in Jahren und Minuten (Pfeile nur über Regler mit − und +), Teil 3 Rechteck von F = Abweichung ×
+   Abweichung (Formel zum Einsetzen; danach jede Person antippen und ihr Rechteck sehen, grün Gleichlauf, rot Gegenlauf),
+   Teil 4 alle Rechtecke und Quadrate in einer Tabelle, Rahmen = √(Quadratsumme × Quadratsumme) als Formel zum Einsetzen,
+   Teil 5 r = Summe der Rechtecke ÷ Rahmen (erreicht ÷ höchstens möglich), Teil 6 was r nicht sieht (unverändert).
+   Die frühere Fassung (bis 3.12.2026, Rechtecke aus standardisierten Abständen) steht nur noch als kurze zweite Lesart in
+   Verstehen. Im Bild wird nichts gezogen, außer in Teil 6.
    ============================================================================================= */
 
 const W0: Punkt[] = ANFASSEN_WOLKE.personen;
@@ -764,17 +764,18 @@ const imPlus = (p: Punkt, mx = MX, my = MY) => (p.x - mx) * (p.y - my) > 0;
 const PLUS = W0.filter(p => imPlus(p)).map(p => p.name);
 const R0 = pearsonR(W0.map(p => p.x), W0.map(p => p.y))!;
 const BOGEN = Array.from({ length: 21 }, (_, i) => ({ x: i / 20, y: 1 - 4 * (i / 20 - 0.5) ** 2 }));
-const PR = ANFASSEN_PEARSON, PF = W0.find(p => p.name === PR.person)!;
-const SX = PR.sd.alter, SY = PR.sd.minuten;
-/** Mit Vorzeichen: „+10“, „−0,61“, „0“. */
+const PR = ANFASSEN_PEARSON, PF = W0.find(p => p.name === PR.person)!, TAB = PR.tabelle;
+/** Mit Vorzeichen: „+10“, „−16,6“, „0“. */
 const vz = (v: number, d: number) => (Math.abs(v) < 1e-9 ? de(0, d) : `${v > 0 ? '+' : '−'}${de(Math.abs(v), d)}`);
-/** Negative Faktoren in Klammern: „(−1,39) × (−1,49)“. */
-const faktor = (v: number) => (v < 0 ? `(${de(v, 2)})` : de(v, 2));
+/** Eine Stelle nur, wenn nötig: „134“, „423,2“. */
+const st1 = (v: number) => (Number.isInteger(v) ? 0 : 1);
+/** Negative Faktoren in Klammern: „(−23) × (−18,4)“. */
+const faktor = (v: number, d: number) => (v < 0 ? `(${de(v, d)})` : de(v, d));
 /** Auf das Raster eines Reglers bringen, ohne Rundungsreste. */
 const raster = (v: number, min: number, max: number, schritt: number) =>
   klemmen(Math.round((min + Math.round((v - min) / schritt) * schritt) * 100) / 100, min, max);
 
-/* ---------- Beschriftungen ohne Überdeckung (Teil 2 bis 5) ---------- */
+/* ---------- Beschriftungen ohne Überdeckung (Teil 2 und 3) ---------- */
 type Kasten = { x0: number; y0: number; x1: number; y1: number };
 type Stelle = { x: number; y: number; anker: 'start' | 'middle' | 'end' };
 type Beschriftung = { s: Stelle; zeilen: string[]; groesse: number };
@@ -813,94 +814,37 @@ function Pfeil({ x1, y1, x2, y2, klasse }: { x1: number; y1: number; x2: number;
   </g>;
 }
 
-/** Klammer mit zwei kleinen Spitzen (Teil 3): zeigt, wo eine Standardabweichung im Bild liegt, vom Kreuz bis zum Rand des Bands. */
-function Klammer({ x1, y1, x2, y2, klasse }: { x1: number; y1: number; x2: number; y2: number; klasse: string }) {
-  const len = Math.hypot(x2 - x1, y2 - y1);
-  if (len < 12) return null;
-  const ux = (x2 - x1) / len, uy = (y2 - y1) / len, s = 7, b = 3.5;
-  const spitze = (px: number, py: number, rx: number, ry: number) =>
-    `M${px},${py} L${px - rx * s - ry * b},${py - ry * s + rx * b} L${px - rx * s + ry * b},${py - ry * s - rx * b} Z`;
-  return <g className={`k6-klammer ${klasse}`}>
-    <line x1={x1 + ux * s} y1={y1 + uy * s} x2={x2 - ux * s} y2={y2 - uy * s} />
-    <path d={`${spitze(x1, y1, -ux, -uy)} ${spitze(x2, y2, ux, uy)}`} />
-  </g>;
-}
-
 /** Pfeile vom Kreuz: `dx` in Jahren, `dy` in Minuten. Der braune Pfeil steht immer bei x = Alter von F. `kurz`: Beschriftung, wenn es eng wird. */
 type Pfeilpaar = { dx: number; dy: number; stil: 'eigen' | 'loesung' | 'versuch'; text?: [string, string]; kurz?: [string, string] };
 
 /**
- * Streudiagramm für Teil 2 bis 5 (Alter 18 bis 75, Minuten 0 bis 60): Personen als kleine Punkte mit Buchstaben daneben,
- * eine Person rot mit gestricheltem Ring (`hervor`).
- *  - `art="roh"`: Plus- und Minus-Felder, Mittelwerte am Kreuz beschriftet (Teil 2);
- *  - `art="band"`: ohne Felder, Bänder der Standardabweichung, auf dem Kreuz Striche je halbe Standardabweichung, dazu je eine
- *    Klammer „eine Standardabweichung = 16,5 Jahre“ bzw. „= 12,3 Minuten“ vom Kreuz bis zum Rand des Bands (Teil 3);
- *  - `art="sd"`: Achsen in Standardabweichungen vom Mittelwert, mit Feldern (Teil 4 und 5).
- * Beschriftungen (Mittelwerte, Striche, Klammern, Pfeile) suchen sich eine Stelle, an der sie keinen Punkt und keinen Buchstaben
- * verdecken; bei schmalen Bildern zweizeilig oder kurz.
- * `rechtecke`: je Person ihr Rechteck zum Kreuz. `flaechen="mitte"` schreibt die Fläche in die Mitte jedes Rechtecks (Teil 4);
- * mit `betont` (Teil 5) werden die übrigen Rechtecke blass, und nur das betonte trägt „Rechteck +0,82“ neben seinem Punkt.
- * `waehle`: Punkte antippen (Trefferfläche 44 px); der gleichwertige Weg sind die Knöpfe A bis H. Gezogen wird nichts:
- * Die Pfeile stellen die Regler unter dem Bild ein. Das Bild ist `aria-hidden`; die Textfassung steht im Teil.
+ * Streudiagramm für Teil 2 bis 4 (Alter 18 bis 75, Minuten 0 bis 60): Personen als kleine Punkte mit Buchstaben daneben,
+ * eine Person rot mit gestricheltem Ring (`hervor`), Plus-Felder (Gleichlauf) und Minus-Felder (Gegenlauf), Mittelwerte am Kreuz.
+ * Beschriftungen (Mittelwerte, Pfeile) suchen sich eine Stelle, an der sie keinen Punkt und keinen Buchstaben verdecken.
+ * `rechtecke`: je Person ihr Rechteck zum Kreuz (Abweichung × Abweichung), grün im Gleichlauf, rot gestrichelt im Gegenlauf;
+ * `flaechen` schreibt die Fläche in die Mitte jedes Rechtecks (Teil 3). `waehle`: Punkte antippen (Trefferfläche 44 px); der
+ * gleichwertige Weg sind die Knöpfe A bis H. Das Bild ist `aria-hidden`; die Textfassung steht im Teil.
  */
-function PearsonBild({ W, art, pfeile = [], hervor, rechtecke = [], flaechen = false, betont, waehle }: {
-  W: number; art: 'roh' | 'band' | 'sd'; pfeile?: Pfeilpaar[]; hervor?: string; rechtecke?: string[]; flaechen?: boolean;
-  betont?: string | null; waehle?: (name: string) => void;
+function PearsonBild({ W, pfeile = [], hervor, rechtecke = [], flaechen = false, waehle }: {
+  W: number; pfeile?: Pfeilpaar[]; hervor?: string; rechtecke?: string[]; flaechen?: boolean; waehle?: (name: string) => void;
 }) {
   if (W < 120) return null;
   const XA = 18, XB = 75, YA = 0, YB = 60;
   const pl = 48, pr = 14, top = 28, plotH = klemmen(W * 0.62, 240, 300), H = top + plotH + 46, inner = W - pl - pr;
   const x = (v: number) => pl + (v - XA) / (XB - XA) * inner, y = (v: number) => top + (YB - v) / (YB - YA) * plotH;
-  const cx = x(MX), cy = y(MY), xr = W - pr, yu = top + plotH, felder = art !== 'band', breit = W >= 560;
+  const cx = x(MX), cy = y(MY), xr = W - pr, yu = top + plotH;
   const rand: Kasten = { x0: pl + 2, y0: top + 2, x1: xr - 2, y1: yu - 2 };
   // Belegte Flächen: Punkte und Buchstaben aller Personen, dann nach und nach die Beschriftungen.
   const belegt: Kasten[] = W0.flatMap(p => {
     const px = x(p.x), py = y(p.y), gross = p.name === hervor, r = gross ? 10 : 7;
     return [{ x0: px - r, y0: py - r, x1: px + r, y1: py + r }, textKasten({ x: px + 9, y: py - 8, anker: 'start' }, [p.name], gross ? 15 : 13)];
   });
-  const halbe = (von: number, bis: number) => Array.from({ length: Math.round((bis - von) / 0.5) + 1 }, (_, i) => von + i * 0.5);
-  const sdText = (k: number) => (k === 0 ? '0' : vz(k, Number.isInteger(k) ? 0 : 1));
   const zeile = 14;
-
-  // Mittelwerte am Kreuz (Teil 2), wenn nötig zweizeilig.
-  const mittelX = art === 'roh' ? platziere([['Mittelwert 45 Jahre'], ['Mittelwert', '45 Jahre']], n => [
-    { x: cx + 6, y: yu - 8 - (n - 1) * zeile, anker: 'start' }, { x: cx - 6, y: yu - 8 - (n - 1) * zeile, anker: 'end' }, { x: cx + 6, y: top + 14, anker: 'start' }], belegt, rand, 12) : null;
-  const mittelY = art === 'roh' ? platziere([['Mittelwert 28,4 Minuten'], ['Mittelwert', '28,4 Minuten']], n => [
+  const mittelX = platziere([['Mittelwert 45 Jahre'], ['Mittelwert', '45 Jahre']], n => [
+    { x: cx + 6, y: yu - 8 - (n - 1) * zeile, anker: 'start' }, { x: cx - 6, y: yu - 8 - (n - 1) * zeile, anker: 'end' }, { x: cx + 6, y: top + 14, anker: 'start' }], belegt, rand, 12);
+  const mittelY = platziere([['Mittelwert 28,4 Minuten'], ['Mittelwert', '28,4 Minuten']], n => [
     { x: pl + 4, y: cy + 16, anker: 'start' }, { x: pl + 4, y: cy - 7 - (n - 1) * zeile, anker: 'start' },
-    { x: xr - 4, y: cy + 16, anker: 'end' }, { x: xr - 4, y: cy - 7 - (n - 1) * zeile, anker: 'end' }], belegt, rand, 12) : null;
-  // Striche je halbe Standardabweichung auf dem Kreuz (Teil 3), die ganzen beschriftet (links oder rechts, unter oder über dem Kreuz).
-  const stricheX = art === 'band' ? halbe(-2, 2).filter(k => k !== 0 && x(MX + k * SX) >= pl && x(MX + k * SX) <= xr) : [];
-  const stricheY = art === 'band' ? halbe(-2, 2.5).filter(k => k !== 0 && y(MY + k * SY) >= top && y(MY + k * SY) <= yu) : [];
-  const randWeit: Kasten = { x0: pl - 2, y0: top - 2, x1: xr + 2, y1: yu + 2 };
-  const textX = new Map(stricheX.filter(Number.isInteger).map(k => [k, platziere([[`${vz(k, 0)} SD`]], () => [
-    { x: x(MX + k * SX), y: cy + 22, anker: 'middle' }, { x: x(MX + k * SX), y: cy - 14, anker: 'middle' }], belegt, randWeit, 11)]));
-  const textY = new Map(stricheY.filter(Number.isInteger).map(k => [k, platziere([[`${vz(k, 0)} SD`]], () => [
-    { x: cx - 12, y: y(MY + k * SY) + 4, anker: 'end' }, { x: cx + 12, y: y(MY + k * SY) + 4, anker: 'start' }], belegt, randWeit, 11)]));
-
-  // Klammern (Teil 3): waagrecht oben vom Kreuz bis zum Rand des blauen Bands, senkrecht links vom Kreuz bis zum Rand des gelben.
-  let klammerX: { y: number; text: Beschriftung } | null = null, klammerY: { x: number; y2: number; text: Beschriftung | null } | null = null;
-  if (art === 'band') {
-    // Oben: Text eine Zeile über der Klammer, mittig über ihr (im Bild gehalten); wird es eng, kürzer („1 SD = 16,5 Jahre“, „1 SD“).
-    // Die Kurzfassungen erklärt dann die Legende (`PearsonLegende` mit `klammer`).
-    const x2 = x(MX + SX), mitte = (cx + x2) / 2, kx = de(SX, 1), ky = de(SY, 1), yk = top + 22;
-    const mittig = (z: string[]) => { const b = Math.max(...z.map(t => t.length)) * 12.5 * 0.6; return klemmen(mitte, pl + 4 + b / 2, xr - 4 - b / 2); };
-    belegt.push({ x0: cx, y0: yk - 2, x1: x2, y1: yk + 4 });
-    // Je Fassung genau eine Stelle (mittig über der Klammer); `platziere` nimmt die erste, die passt.
-    const fX = [[`eine Standardabweichung = ${kx} Jahre`], [`1 SD = ${kx} Jahre`], ['1 SD']];
-    const tX = platziere(fX, (_, z) => [{ x: mittig(z), y: yk - 7, anker: 'middle' }], belegt, rand);
-    klammerX = { y: yk, text: tX };
-    const xk = pl + 14, y2 = y(MY + SY);
-    belegt.push({ x0: xk - 4, y0: y2, x1: xk + 4, y1: cy });
-    // Links: neben der Klammer, wenn Platz ist; sonst (schmale Bilder, dort liegen B, D und „+1 SD“) „1 SD“ gedreht zwischen
-    // Achse und Klammer.
-    const lang: string[][] = [['eine Standardabweichung', `= ${ky} Minuten`], ['1 SD =', `${ky} Minuten`]];
-    const passt = (z: string[], st: Stelle) => { const k = textKasten(st, z); return k.x0 >= rand.x0 && k.x1 <= rand.x1 && k.y0 >= rand.y0 && k.y1 <= rand.y1 && !belegt.some(h => schneidet(k, h)); };
-    const stellenY = (n: number): Stelle[] => [{ x: xk + 8, y: y2 + 13, anker: 'start' }, { x: xk + 8, y: y2 - 6 - (n - 1) * zeile, anker: 'start' }];
-    const tY = lang.flatMap(z => stellenY(z.length).map(st => ({ z, st }))).find(({ z, st }) => passt(z, st));
-    if (tY) belegt.push(textKasten(tY.st, tY.z));
-    klammerY = { x: xk, y2, text: tY ? { s: tY.st, zeilen: tY.z, groesse: 12.5 } : null };
-  }
-
+    { x: xr - 4, y: cy + 16, anker: 'end' }, { x: xr - 4, y: cy - 7 - (n - 1) * zeile, anker: 'end' }], belegt, rand, 12);
   const xa = x(PF.x);
   // Die Pfeile selbst belegen ihre Linie, damit keine Beschriftung darüber liegt.
   pfeile.forEach(p => {
@@ -908,10 +852,10 @@ function PearsonBild({ W, art, pfeile = [], hervor, rechtecke = [], flaechen = f
     belegt.push({ x0: Math.min(cx, x2), y0: cy - 4, x1: Math.max(cx, x2), y1: cy + 4 }, { x0: xa - 4, y0: Math.min(cy, y2), x1: xa + 4, y1: Math.max(cy, y2) });
   });
   const pfeilTeile = pfeile.map((p, i) => {
-    const x2 = x(MX + p.dx), y2 = y(MY + p.dy), dick = art === 'band' ? ' dick' : '', stil = p.stil === 'versuch' ? ' versuch' : '';
+    const x2 = x(MX + p.dx), y2 = y(MY + p.dy), stil = p.stil === 'versuch' ? ' versuch' : '';
     let tx: Beschriftung | null = null, ty: Beschriftung | null = null;
     if (p.text) {
-      const mx = (cx + x2) / 2, unten = cy + (art === 'band' ? 38 : 19), hoehe = (f: number) => cy + (y2 - cy) * f + 4;
+      const mx = (cx + x2) / 2, unten = cy + 19, hoehe = (f: number) => cy + (y2 - cy) * f + 4;
       if (p.text[0] && Math.abs(x2 - cx) > 2) tx = platziere([[p.text[0]], ...(p.kurz ? [[p.kurz[0]]] : [])], () => [
         { x: mx, y: cy - 9, anker: 'middle' }, { x: mx, y: unten, anker: 'middle' }, { x: xa + 6, y: unten, anker: 'start' },
         { x: cx - 6, y: cy - 9, anker: 'end' }, { x: cx - 6, y: unten, anker: 'end' }], belegt, rand);
@@ -921,76 +865,41 @@ function PearsonBild({ W, art, pfeile = [], hervor, rechtecke = [], flaechen = f
     // Der eigene Versuch nach „Zeig es mir“ liegt etwas versetzt, damit er neben den richtigen Pfeilen sichtbar bleibt.
     const v = p.stil === 'versuch' ? 7 : 0;
     return <g key={i}>
-      <Pfeil x1={cx} y1={cy + v} x2={x2} y2={cy + v} klasse={`x${dick}${stil}`} />
-      <Pfeil x1={xa - v} y1={cy} x2={xa - v} y2={y2} klasse={`y${dick}${stil}`} />
+      <Pfeil x1={cx} y1={cy + v} x2={x2} y2={cy + v} klasse={`x${stil}`} />
+      <Pfeil x1={xa - v} y1={cy} x2={xa - v} y2={y2} klasse={`y${stil}`} />
       {p.stil !== 'versuch' && Math.abs(y2 - cy) >= 1 ? <circle cx={xa} cy={cy} r={3.5} className="k6-pfeil-fuss" /> : null}
       {tx ? <BText b={tx} klasse="k6-pfeil-text x" /> : null}
       {ty ? <BText b={ty} klasse="k6-pfeil-text y" /> : null}
     </g>;
   });
-  // Teil 5: die Fläche des betonten Rechtecks neben seinem Punkt.
-  const amPunkt = betont ? (() => {
-    const p = W0.find(q => q.name === betont)!, px = x(p.x), py = y(p.y), links = p.x < MX, unten = p.y < MY;
-    return platziere([[`Rechteck ${vz(PR.z[betont][2], 2)}`], [vz(PR.z[betont][2], 2)]], () => [
-      { x: px + (links ? 8 : -8), y: py + (unten ? 20 : -14), anker: links ? 'start' : 'end' },
-      { x: px + (links ? 8 : -8), y: py + (unten ? -14 : 20), anker: links ? 'start' : 'end' },
-      { x: px + (links ? -8 : 8), y: py + (unten ? 20 : -14), anker: links ? 'end' : 'start' }], belegt, rand, 13);
-  })() : null;
 
   return <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} className="af-svg" aria-hidden="true" focusable="false">
-    <text x={pl} y={14} className="af-text fett">{art === 'sd' ? (breit ? 'Minuten, in Standardabweichungen vom Mittelwert ↑' : 'Minuten, in Standardabweichungen ↑') : 'Minuten Nachrichten am Tag ↑'}</text>
-    {felder ? <g>
+    <text x={pl} y={14} className="af-text fett">Minuten Nachrichten am Tag ↑</text>
+    <g>
       <rect x={cx} y={top} width={xr - cx} height={cy - top} className="k6-feld plus" />
       <rect x={pl} y={cy} width={cx - pl} height={yu - cy} className="k6-feld plus" />
       <rect x={pl} y={top} width={cx - pl} height={cy - top} className="k6-feld minus" />
       <rect x={cx} y={cy} width={xr - cx} height={yu - cy} className="k6-feld minus" />
-    </g> : null}
-    {art === 'band' ? <g>
-      <rect x={x(MX - SX)} y={top} width={x(MX + SX) - x(MX - SX)} height={plotH} className="k6-sd-band x" />
-      <rect x={pl} y={y(MY + SY)} width={xr - pl} height={y(MY - SY) - y(MY + SY)} className="k6-sd-band y" />
-    </g> : null}
-    {art === 'sd' ? <>
-      {halbe(-1.5, 1.5).map(k => <g key={`x${k}`}><line x1={x(MX + k * SX)} x2={x(MX + k * SX)} y1={top} y2={yu} className="af-gitter" />
-        <text x={x(MX + k * SX)} y={yu + 17} textAnchor="middle" className="af-text">{sdText(k)}</text></g>)}
-      {halbe(-2, 2.5).map(k => <g key={`y${k}`}><line x1={pl} x2={xr} y1={y(MY + k * SY)} y2={y(MY + k * SY)} className="af-gitter" />
-        <text x={pl - 7} y={y(MY + k * SY) + 4} textAnchor="end" className="af-text">{sdText(k)}</text></g>)}
-    </> : <>
-      {[20, 30, 40, 50, 60, 70].map(v => <text key={v} x={x(v)} y={yu + 17} textAnchor="middle" className="af-text">{String(v)}</text>)}
-      {[0, 10, 20, 30, 40, 50, 60].map(v => <g key={v}><line x1={pl} x2={xr} y1={y(v)} y2={y(v)} className="af-gitter" /><text x={pl - 7} y={y(v) + 4} textAnchor="end" className="af-text">{String(v)}</text></g>)}
-    </>}
-    {felder ? ([[xr - 14, top + 22, '+'], [pl + 14, yu - 8, '+'], [pl + 14, top + 22, '−'], [xr - 14, yu - 8, '−']] as const).map(([tx, ty, t], i) =>
-      <text key={i} x={tx} y={ty} textAnchor="middle" className={`k6-feldzeichen ${t === '+' ? 'plus' : 'minus'}`}>{t}</text>) : null}
+    </g>
+    {[20, 30, 40, 50, 60, 70].map(v => <text key={v} x={x(v)} y={yu + 17} textAnchor="middle" className="af-text">{String(v)}</text>)}
+    {[0, 10, 20, 30, 40, 50, 60].map(v => <g key={v}><line x1={pl} x2={xr} y1={y(v)} y2={y(v)} className="af-gitter" /><text x={pl - 7} y={y(v) + 4} textAnchor="end" className="af-text">{String(v)}</text></g>)}
+    {([[xr - 14, top + 22, '+'], [pl + 14, yu - 8, '+'], [pl + 14, top + 22, '−'], [xr - 14, yu - 8, '−']] as const).map(([tx, ty, t], i) =>
+      <text key={i} x={tx} y={ty} textAnchor="middle" className={`k6-feldzeichen ${t === '+' ? 'plus' : 'minus'}`}>{t}</text>)}
     <line x1={pl} x2={xr} y1={yu} y2={yu} className="af-achsenlinie" />
     <line x1={pl} x2={pl} y1={top} y2={yu} className="af-achsenlinie" />
-    <text x={pl + inner / 2} y={yu + 38} textAnchor="middle" className="af-text fett">{art === 'sd' ? (breit ? 'Alter, in Standardabweichungen vom Mittelwert →' : 'Alter, in Standardabweichungen →') : 'Alter in Jahren →'}</text>
+    <text x={pl + inner / 2} y={yu + 38} textAnchor="middle" className="af-text fett">Alter in Jahren →</text>
     {rechtecke.map(n => {
-      const p = W0.find(q => q.name === n)!, px = x(p.x), py = y(p.y), blass = !!betont && betont !== n;
+      const p = W0.find(q => q.name === n)!, px = x(p.x), py = y(p.y);
       return <rect key={n} x={Math.min(px, cx)} y={Math.min(py, cy)} width={Math.abs(px - cx)} height={Math.abs(py - cy)}
-        className={`k6-rechteck ${PR.z[n][2] > 0 ? 'plus' : 'minus'}${blass ? ' blass' : ''}${betont === n ? ' betont' : ''}`} />;
+        className={`k6-rechteck ${TAB[n][2] > 0 ? 'plus' : 'minus'}`} />;
     })}
     <line x1={cx} x2={cx} y1={top} y2={yu} className="af-null" />
     <line x1={pl} x2={xr} y1={cy} y2={cy} className="af-null" />
-    {mittelX ? <BText b={mittelX} klasse="k6-mittel-text" /> : null}
-    {mittelY ? <BText b={mittelY} klasse="k6-mittel-text" /> : null}
-    {stricheX.map(k => { const X = x(MX + k * SX), g = Number.isInteger(k), t = textX.get(k); return <g key={`sx${k}`}>
-      <line x1={X} x2={X} y1={cy - (g ? 9 : 5)} y2={cy + (g ? 9 : 5)} className="k6-strich" />
-      {t ? <BText b={t} klasse="k6-sd-text x" /> : null}</g>; })}
-    {stricheY.map(k => { const Y = y(MY + k * SY), g = Number.isInteger(k), t = textY.get(k); return <g key={`sy${k}`}>
-      <line x1={cx - (g ? 9 : 5)} x2={cx + (g ? 9 : 5)} y1={Y} y2={Y} className="k6-strich" />
-      {t ? <BText b={t} klasse="k6-sd-text y" /> : null}</g>; })}
-    {klammerX ? <g>
-      <Klammer x1={cx + 2} y1={klammerX.y} x2={x(MX + SX) - 2} y2={klammerX.y} klasse="x" />
-      <BText b={klammerX.text} klasse="k6-klammer-text x" />
-    </g> : null}
-    {klammerY ? <g>
-      <Klammer x1={klammerY.x} y1={cy - 2} x2={klammerY.x} y2={klammerY.y2 + 2} klasse="y" />
-      {klammerY.text ? <BText b={klammerY.text} klasse="k6-klammer-text y" />
-        : <text transform={`translate(${klammerY.x - 4}, ${(cy + klammerY.y2) / 2}) rotate(-90)`} textAnchor="middle" className="k6-klammer-text y">1 SD</text>}
-    </g> : null}
+    <BText b={mittelX} klasse="k6-mittel-text" />
+    <BText b={mittelY} klasse="k6-mittel-text" />
     {pfeilTeile}
     {flaechen ? rechtecke.map(n => { const p = W0.find(q => q.name === n)!;
-      return <text key={`f${n}`} x={(x(p.x) + cx) / 2} y={(y(p.y) + cy) / 2 + 5} textAnchor="middle" className="k6-flaeche">{vz(PR.z[n][2], 2)}</text>; }) : null}
-    {amPunkt ? <BText b={amPunkt} klasse="k6-flaeche" /> : null}
+      return <text key={`f${n}`} x={(x(p.x) + cx) / 2} y={(y(p.y) + cy) / 2 + 5} textAnchor="middle" className="k6-flaeche">{vz(TAB[n][2], st1(TAB[n][2]))}</text>; }) : null}
     {W0.map(p => {
       const px = x(p.x), py = y(p.y), an = p.name === hervor;
       return <g key={p.name} className={waehle ? 'k6-tipp' : undefined} onClick={waehle ? () => waehle(p.name) : undefined}>
@@ -1074,37 +983,36 @@ function WolkeBild({ W, ps, ziehbar, setze, markiert, waehle }: {
 
 const PUNKT_LEG: [ReactNode, ReactNode] = [<><circle cx={8} cy={9} r={4} className="k6-punkt" /><text x={14} y={8} className="k6-leg-name">A</text></>, 'eine Person'];
 const HERVOR_ZEICHEN = <><circle cx={9} cy={8} r={6.5} className="k6-ring" /><circle cx={9} cy={8} r={3.5} className="k6-punkt hervor" /></>;
+const FELD_LEG: [ReactNode, ReactNode][] = [
+  [<rect x={2} y={2} width={18} height={12} className="k6-feld plus k6-leg-rand" />, 'Plus-Feld: Gleichlauf'],
+  [<rect x={2} y={2} width={18} height={12} className="k6-feld minus k6-leg-rand" />, 'Minus-Feld: Gegenlauf'],
+];
 const WolkeLegende = ({ auswahl }: { auswahl?: boolean }) => <Legende eintraege={[
   PUNKT_LEG,
   !!auswahl && [<circle cx={11} cy={8} r={6.5} className="k6-auswahl" />, 'von dir angetippt'],
   [<line x1={1} x2={21} y1={8} y2={8} className="af-null" />, 'Kreuz der Mittelwerte'],
-  [<rect x={2} y={2} width={18} height={12} className="k6-feld plus k6-leg-rand" />, 'Plus-Feld'],
-  [<rect x={2} y={2} width={18} height={12} className="k6-feld minus k6-leg-rand" />, 'Minus-Feld'],
+  ...FELD_LEG,
 ]} />;
 
-/** Legende zu Teil 2 bis 5. */
-function PearsonLegende({ art, pfeile, versuch, rechtecke, hervor, klammer }: { art: 'roh' | 'band' | 'sd'; pfeile: boolean; versuch?: boolean; rechtecke?: boolean; hervor?: string; klammer?: boolean }) {
+/** Legende zu Teil 2 bis 4. */
+function PearsonLegende({ pfeile, versuch, rechtecke, hervor }: { pfeile: boolean; versuch?: boolean; rechtecke?: boolean; hervor?: string }) {
   return <Legende eintraege={[
     PUNKT_LEG, hervor ? [HERVOR_ZEICHEN, hervor] : null,
     [<line x1={1} x2={21} y1={8} y2={8} className="af-null" />, 'Kreuz der Mittelwerte'],
-    art !== 'band' && [<rect x={2} y={2} width={18} height={12} className="k6-feld plus k6-leg-rand" />, 'Plus-Feld'],
-    art !== 'band' && [<rect x={2} y={2} width={18} height={12} className="k6-feld minus k6-leg-rand" />, 'Minus-Feld'],
-    art === 'band' && [<rect x={2} y={1} width={18} height={14} className="k6-sd-band x k6-leg-rand" />, 'Alter: Mittelwert ± 1 Standardabweichung'],
-    art === 'band' && [<rect x={2} y={1} width={18} height={14} className="k6-sd-band y k6-leg-rand" />, 'Minuten: Mittelwert ± 1 Standardabweichung'],
-    !!klammer && [<Klammer x1={1} y1={8} x2={21} y2={8} klasse="x" />, `Klammer „1 SD“: eine Standardabweichung, beim Alter ${de(SX, 1)} Jahre, bei den Minuten ${de(SY, 1)} Minuten`],
-    pfeile && [<Pfeil x1={1} y1={8} x2={21} y2={8} klasse={`x${art === 'band' ? ' dick' : ''}`} />, art === 'band' ? 'Abweichung im Alter, in Standardabweichungen' : 'Abweichung im Alter'],
-    pfeile && [<Pfeil x1={1} y1={8} x2={21} y2={8} klasse={`y${art === 'band' ? ' dick' : ''}`} />, art === 'band' ? 'Abweichung bei den Minuten, in Standardabweichungen' : 'Abweichung bei den Minuten'],
+    ...FELD_LEG,
+    pfeile && [<Pfeil x1={1} y1={8} x2={21} y2={8} klasse="x" />, 'Abweichung im Alter'],
+    pfeile && [<Pfeil x1={1} y1={8} x2={21} y2={8} klasse="y" />, 'Abweichung bei den Minuten'],
     !!versuch && [<Pfeil x1={1} y1={8} x2={21} y2={8} klasse="x versuch" />, 'dein Versuch'],
-    !!rechtecke && [<rect x={2} y={2} width={18} height={12} className="k6-rechteck plus" />, 'Rechteck zählt plus'],
-    !!rechtecke && [<rect x={2} y={2} width={18} height={12} className="k6-rechteck minus" />, 'Rechteck zählt minus (gestrichelt)'],
+    !!rechtecke && [<rect x={2} y={2} width={18} height={12} className="k6-rechteck plus" />, 'Rechteck im Gleichlauf: zählt plus'],
+    !!rechtecke && [<rect x={2} y={2} width={18} height={12} className="k6-rechteck minus" />, 'Rechteck im Gegenlauf: zählt minus (gestrichelt)'],
   ]} />;
 }
 
-/* ---------- „So steht es im Lehrbuch“ (nach jeder Formel, Teil 2 bis 5) ---------- */
+/* ---------- „So steht es im Lehrbuch“ (nach Teil 2, 3 und 5) ---------- */
 
 /**
  * Lehrbuch-Kasten: die Formel in der Schreibweise der Lehrbücher (Bild mit Textfassung in `text`), darunter die Legende, in der
- * jedes Zeichen auf etwas zeigt, das die Studierenden gerade selbst gebaut haben. `children`: etwa ein Satz oder ein `details`.
+ * jedes Zeichen auf etwas zeigt, das die Studierenden gerade selbst gebaut haben. `children`: etwa ein Satz.
  * Gedacht zum Herauslösen in den Baukasten, sobald ein zweites Kapitel ihn braucht.
  */
 function Lehrbuch({ titel = 'So steht es im Lehrbuch', text, formel, legende, children, klasse = '' }: {
@@ -1123,17 +1031,10 @@ const LbBruch = ({ oben, unten, klasse = '' }: { oben: ReactNode; unten: ReactNo
 const Gl = ({ z = '=' }: { z?: string }) => <span className="k6-lb-gleich">{z}</span>;
 const XI = <>x<sub>i</sub> − x̄</>, YI = <>y<sub>i</sub> − ȳ</>;
 const LB_ABWEICHUNG = <><span>Abweichung</span><Gl /><span className="k6-lb-blau">{XI}</span></>;
-const LB_Z = <><span>z</span><Gl /><LbBruch oben={<span className="k6-lb-blau">{XI}</span>} unten={<span className="k6-lb-gruen">s</span>} /></>;
-const LB_RECHTECK = <><span>Rechteck</span><Gl /><span className="k6-lb-blau">z<sub>x</sub></span><Gl z="·" /><span className="k6-lb-gelb">z<sub>y</sub></span><Gl />
-  <LbBruch klasse="k6-lb-blau" oben={XI} unten={<>s<sub>x</sub></>} /><Gl z="·" /><LbBruch klasse="k6-lb-gelb" oben={YI} unten={<>s<sub>y</sub></>} /></>;
+const LB_RECHTECK = <><span>Rechteck</span><Gl /><span className="k6-lb-blau">({XI})</span><span className="k6-lb-gelb">({YI})</span></>;
 const LB_GANZ = <><span>r</span><Gl />
-  <LbBruch oben={<span className="k6-lb-zeile"><span className="k6-lb-sigma k6-lb-lila">Σ</span>
-    <LbBruch oben={<span className="k6-lb-blau">{XI}</span>} unten={<span className="k6-lb-gruen">s<sub>x</sub></span>} /><Gl z="·" />
-    <LbBruch oben={<span className="k6-lb-gelb">{YI}</span>} unten={<span className="k6-lb-gruen">s<sub>y</sub></span>} /></span>}
-  unten={<span className="k6-lb-blau">n − 1</span>} /></>;
-const LB_Z_SUMME = <><span>r</span><Gl /><LbBruch oben={<><span className="k6-lb-sigma k6-lb-lila">Σ</span> <span className="k6-lb-blau">z<sub>x,i</sub></span> · <span className="k6-lb-gelb">z<sub>y,i</sub></span></>}
-  unten={<><span className="k6-lb-blau">n</span> − 1</>} /></>;
-const LB_ROH = <><span>r</span><Gl /><LbBruch oben={<><span className="k6-lb-sigma k6-lb-lila">Σ</span> (x<sub>i</sub> − x̄)(y<sub>i</sub> − ȳ)</>} unten={<>(n − 1) · s<sub>x</sub> · s<sub>y</sub></>} /></>;
+  <LbBruch oben={<span className="k6-lb-gruen"><span className="k6-lb-sigma">Σ</span> ({XI})({YI})</span>}
+    unten={<span className="k6-lb-blau">√( <span className="k6-lb-sigma">Σ</span>({XI})² × <span className="k6-lb-sigma">Σ</span>({YI})² )</span>} /></>;
 
 const SIEHT: [string, string][] = [['bogen', 'einen Bogen: Die Punkte steigen erst und fallen dann wieder'], ['richtung', 'ob die Punkte steigen oder fallen'], ['eng', 'wie eng die Punkte an einer Geraden liegen']];
 const GALERIE_R = [-0.9, -0.5, 0, 0.5, 0.9];
@@ -1175,46 +1076,67 @@ function Galerie({ ps, r }: { ps: Punkt[]; r: number | null }) {
   </ul>;
 }
 
-/* Teil 4: das Rechteck von F als Formel mit vier Plätzen, (Abweichung ÷ SD) × (Abweichung ÷ SD); Teil 5: r = Summe ÷ (n − 1). */
+/* Teil 3: Rechteck von F = Abweichung × Abweichung; Teil 4: Rahmen = √(QS × QS); Teil 5: r = Summe ÷ Rahmen. */
 const QF = PR.quellenF;
 /**
  * Kennung für „Minuten, Wert von F“: Die Zahl ist 45 wie „Alter, Mittelwert“. Damit der Tipp weiß, welche der beiden Zellen
  * eingesetzt wurde, trägt die Minuten-Zelle einen um 1/10.000 verschobenen Wert; angezeigt wird „45“. Kein Platz braucht ihn.
  */
 const MINUTEN_F = QF.minuten.wert + 1e-4;
-const RECHTECK_TEILE: FormelTeil[] = [{ bruch: [[{ platz: 'aA' }], [{ platz: 'sA' }]] }, '×', { bruch: [[{ platz: 'aM' }], [{ platz: 'sM' }]] }];
+const RECHTECK_TEILE: FormelTeil[] = [{ platz: 'aA' }, '×', { platz: 'aM' }];
 const RECHTECK_PLAETZE: Record<string, FormelPlatz> = {
-  aA: { name: 'Abweichung im Alter', zeichen: 'Abweichung', farbe: 'blau', richtig: QF.alter.abweichung, text: de(QF.alter.abweichung, 0) },
-  sA: { name: 'Standardabweichung des Alters', zeichen: 'SD', farbe: 'blau', richtig: QF.alter.sd, text: de(QF.alter.sd, 1) },
-  aM: { name: 'Abweichung bei den Minuten', zeichen: 'Abweichung', farbe: 'gelb', richtig: QF.minuten.abweichung, text: de(QF.minuten.abweichung, 1) },
-  sM: { name: 'Standardabweichung der Minuten', zeichen: 'SD', farbe: 'gelb', richtig: QF.minuten.sd, text: de(QF.minuten.sd, 1) },
+  aA: { name: 'Abweichung im Alter', zeichen: 'Abweichung Alter', farbe: 'blau', richtig: QF.alter.abweichung, text: de(QF.alter.abweichung, 0) },
+  aM: { name: 'Abweichung bei den Minuten', zeichen: 'Abweichung Minuten', farbe: 'gelb', richtig: QF.minuten.abweichung, text: de(QF.minuten.abweichung, 1) },
 };
-const R_TEILE: FormelTeil[] = [{ bruch: [[{ platz: 's' }], [{ platz: 'n' }, '−', '1']] }];
+const RAHMEN_TEILE: FormelTeil[] = [{ wurzel: [{ platz: 'qA' }, '×', { platz: 'qM' }] }];
+const RAHMEN_PLAETZE: Record<string, FormelPlatz> = {
+  qA: { name: 'Quadratsumme Alter', zeichen: 'Quadrat\u00adsumme Alter', farbe: 'blau', richtig: PR.qsAlter, text: de(PR.qsAlter, 0) },
+  qM: { name: 'Quadratsumme Minuten', zeichen: 'Quadrat\u00adsumme Minuten', farbe: 'gelb', richtig: PR.qsMinuten, text: de(PR.qsMinuten, 2) },
+};
+const R_TEILE: FormelTeil[] = [{ bruch: [[{ platz: 's' }], [{ platz: 'h' }]] }];
 const R_PLAETZE: Record<string, FormelPlatz> = {
-  s: { name: 'Summe', farbe: 'lila', richtig: PR.summe, toleranz: 0.001, text: de(PR.summe, 2), bedeutung: 'alle Rechtecke zusammen, Minus-Rechtecke abgezogen' },
-  n: { name: 'n', farbe: 'blau', richtig: PR.n, text: String(PR.n), bedeutung: 'wie viele Personen in der Wolke sind' },
+  s: { name: 'erreicht', zeichen: 'erreicht', farbe: 'gruen', richtig: PR.summe, text: de(PR.summe, 0), bedeutung: 'wie viel Gleichlauf die acht Personen haben' },
+  h: { name: 'höchstens möglich', zeichen: 'höchstens möglich', farbe: 'blau', richtig: PR.rahmen, text: de(PR.rahmen, 0), bedeutung: 'wie viel Gleichlauf mit diesen Abweichungen höchstens ginge' },
 };
-const ABWEICHUNG_ROH = [PR.abweichung.alter, Math.round(PR.abweichung.minuten * 10) / 10];
+const ABWEICHUNG_ROH = [PR.abweichung.alter, QF.minuten.abweichung];
 
-/** Teil 4: die Zahlen von F als Tabelle, jede Zelle ein Knopf (Quelle der Formel). */
+/** Teil 3: die Zahlen von F als Tabelle, jede Zelle ein Knopf (Quelle der Formel). */
 function QuellenF({ formel, fertig }: { formel: FormelZustand; fertig: boolean }) {
-  const spalten: [string, 'wert' | 'mittel' | 'abweichung' | 'sd'][] = [['Wert von F', 'wert'], ['Mittelwert', 'mittel'], ['Abweichung', 'abweichung'], ['Standardabweichung (SD)', 'sd']];
+  const spalten: [string, 'wert' | 'mittel' | 'abweichung'][] = [['Wert von F', 'wert'], ['Mittelwert', 'mittel'], ['Abweichung', 'abweichung']];
   const zeile = (name: string, q: typeof QF.alter, minuten: boolean) => <tr>
     <th scope="row">{name}</th>
-    {spalten.map(([sp, k]) => { const text = de(q[k], k === 'wert' || (k !== 'sd' && !minuten) ? 0 : 1);
+    {spalten.map(([sp, k]) => { const text = de(q[k], k === 'wert' || !minuten ? 0 : 1);
       return <td key={k}><FormelQuelle formel={formel} wert={minuten && k === 'wert' ? MINUTEN_F : q[k]} text={text} label={`${name}, ${sp}: ${text}`} fertig={fertig} /></td>; })}
   </tr>;
   return <div className="k6-tabelle-rahmen">
     <table className="k6-konf k6-quellen-f">
       <caption>Person F: Zahlen zur Auswahl</caption>
-      <thead><tr><th scope="col">Merkmal</th><th scope="col">Wert von F</th><th scope="col">Mittel&shy;wert</th><th scope="col">Abwei&shy;chung</th><th scope="col">Standard&shy;abwei&shy;chung (SD)</th></tr></thead>
+      <thead><tr><th scope="col">Merkmal</th><th scope="col">Wert von F</th><th scope="col">Mittel&shy;wert</th><th scope="col">Abwei&shy;chung</th></tr></thead>
       <tbody>{zeile('Alter', QF.alter, false)}{zeile('Minuten', QF.minuten, true)}</tbody>
     </table>
   </div>;
 }
 
+/** Teil 4: alle acht Personen mit Abweichungen, Rechteck und Quadraten; die Summen sind Knöpfe (Quellen der Formel). */
+function RahmenTabelle({ formel, fertig }: { formel: FormelZustand; fertig: boolean }) {
+  const summe = (wert: number, text: string, name: string) => <FormelQuelle formel={formel} wert={wert} text={text} label={`${name}: ${text}`} fertig={fertig} />;
+  return <div className="k6-tabelle-rahmen"><table className="daten k6-rtab">
+    <caption>Alle acht Personen: Rechtecke und Quadrate</caption>
+    <thead>
+      <tr><td /><th scope="colgroup" colSpan={2}>Abweichung</th><td /><th scope="colgroup" colSpan={2}>Quadrat</th></tr>
+      <tr><th scope="col">Person</th><th scope="col">Alter</th><th scope="col">Minuten</th><th scope="col">Rechteck</th><th scope="col">Alter</th><th scope="col">Minuten</th></tr>
+    </thead>
+    <tbody>{W0.map(p => { const [ax, am, re, qa, qm] = TAB[p.name]; return <tr key={p.name}><th scope="row">{p.name}</th>
+      <td>{vz(ax, 0)}</td><td>{vz(am, 1)}</td><td className={re > 0 ? 'k6-re-plus' : 'k6-re-minus'}>{vz(re, st1(re))}</td><td>{de(qa, 0)}</td><td>{de(qm, 2)}</td></tr>; })}</tbody>
+    <tfoot><tr><th scope="row">zusam&shy;men</th><td /><td />
+      <td>{summe(PR.summe, de(PR.summe, 0), 'Summe der Rechtecke')}</td>
+      <td>{summe(PR.qsAlter, de(PR.qsAlter, 0), 'Summe der Quadrate beim Alter')}</td>
+      <td>{summe(PR.qsMinuten, de(PR.qsMinuten, 2), 'Summe der Quadrate bei den Minuten')}</td></tr></tfoot>
+  </table></div>;
+}
+
 type Fehler = 'vorzeichen' | 'x' | 'y' | 'xy' | null;
-/** Prüft zwei Pfeile gegen die Lösung (Teil 2 und 3): nichts bewegt, richtig oder welcher Fehler. */
+/** Prüft zwei Pfeile gegen die Lösung (Teil 2): nichts bewegt, richtig oder welcher Fehler. */
 function pfeilFehler(ist: { x: number; y: number }, soll: { x: number; y: number }, tol: number): Fehler | 'leer' {
   if (!ist.x && !ist.y) return 'leer';
   const fx = Math.abs(ist.x - soll.x) > tol, fy = Math.abs(ist.y - soll.y) > tol;
@@ -1234,24 +1156,15 @@ const TIPP_ABWEICHUNG: Record<Exclude<Fehler, null>, string> = {
   y: 'Lies die Minuten von F links an der Achse oder in „Werte als Tabelle“ ab und zieh den Mittelwert ab, der am Kreuz steht.',
   xy: 'Lies das Alter von F unten an der Achse oder in „Werte als Tabelle“ ab und zieh den Mittelwert ab, der am Kreuz steht. Bei den Minuten geht es genauso.',
 };
-const TIPP_SD: Record<Exclude<Fehler, null>, string> = {
-  vorzeichen: 'F liegt rechts vom Kreuz und darüber: Beide Pfeile zeigen ins Plus.',
-  x: 'Der blaue Pfeil soll so lang sein wie in Teil 2. Neben dem Regler steht, wie viele Jahre er gerade lang ist; vergleich mit deinem Pfeil aus Teil 2. Oder zähl die Striche auf dem Kreuz bis unter F.',
-  y: 'Der braune Pfeil soll so lang sein wie in Teil 2. Neben dem Regler steht, wie viele Minuten er gerade lang ist; vergleich mit deinem Pfeil aus Teil 2. Oder zähl die Striche auf dem Kreuz bis neben F.',
-  xy: 'Beide Pfeile sollen so lang sein wie in Teil 2. Neben jedem Regler steht, wie viele Jahre oder Minuten er gerade lang ist; vergleich mit deinen Pfeilen aus Teil 2. Oder zähl die Striche auf dem Kreuz bis zu F.',
-};
 const jahreText = (v: number) => (v === 0 ? 'genau beim Mittelwert' : `${de(Math.abs(v), 0)} ${Math.abs(v) === 1 ? 'Jahr' : 'Jahre'} ${v > 0 ? 'älter' : 'jünger'} als der Mittelwert`);
 const minutenText = (v: number) => (v === 0 ? 'genau beim Mittelwert' : `${de(Math.abs(v), 1)} Minuten ${v > 0 ? 'mehr' : 'weniger'} als im Mittel`);
-/** Teil 3: Regler in Standardabweichungen, mit Umrechnung in Jahre oder Minuten. */
-const sdText = (v: number, s: number, einheit: string) => (v === 0 ? 'genau beim Mittelwert'
-  : `${de(Math.abs(v), 2)} Standardabweichungen ${v > 0 ? 'über' : 'unter'} dem Mittelwert, das sind ${de(Math.abs(v * s), 1)} ${einheit}`);
-/** Rechnung für eine Person im Bild von Teil 4 (Live-Region). */
+/** Rechnung für eine Person im Bild von Teil 3 (Live-Region). */
 const rechnungVon = (n: string) => {
-  const [a, m, r] = PR.z[n];
-  return `Person ${n}: ${faktor(a)} × ${faktor(m)} ≈ ${de(r, 2)}. ${r > 0 ? (a < 0 ? 'Minus mal minus: Das Rechteck zählt plus.' : 'Plus mal plus: Das Rechteck zählt plus.') : 'Eine Seite ist negativ: Das Rechteck zählt minus.'}`;
+  const [a, m, r] = TAB[n];
+  return `Person ${n}: ${faktor(a, 0)} × ${faktor(m, 1)} = ${de(r, st1(r))}. ${r > 0 ? (a < 0 ? 'Bei beidem unter dem Mittel: Gleichlauf, minus mal minus gibt plus.' : 'Bei beidem über dem Mittel: Gleichlauf, das Rechteck zählt plus.') : 'Einmal über, einmal unter dem Mittel: Gegenlauf, das Rechteck zählt minus.'}`;
 };
 
-/** Knöpfe A bis H (Teil 4 und 5), gleichwertig zum Antippen der Punkte im Bild. */
+/** Knöpfe A bis H (Teil 3), gleichwertig zum Antippen der Punkte im Bild. */
 const PersonenKnoepfe = ({ label, wahl, setWahl }: { label: string; wahl: string | null; setWahl: (n: string) => void }) =>
   <div className="k6-filter k6-personen-knoepfe" role="group" aria-label={label}>
     {W0.map(p => <button key={p.name} type="button" className="knopf hell" aria-pressed={wahl === p.name} onClick={() => setWahl(p.name)}>{p.name}</button>)}
@@ -1262,13 +1175,11 @@ function Wolke({ schrittR }: { schrittR: number }) {
   const [status, setStatus] = useStatus();
   const [gewaehlt, setGewaehlt] = useState<string[]>([]);
   const [ab, setAb] = useState({ x: 0, y: 0 });
-  const [sd, setSd] = useState({ x: 0, y: 0 });
   const [fehler2, setFehler2] = useState<Fehler>(null);
-  const [fehler3, setFehler3] = useState<Fehler>(null);
   const fRe = useFormel(RECHTECK_PLAETZE, RECHTECK_TEILE);
+  const fRa = useFormel(RAHMEN_PLAETZE, RAHMEN_TEILE);
   const fR = useFormel(R_PLAETZE, R_TEILE);
   const [person, setPerson] = useState(PR.person);
-  const [person5, setPerson5] = useState<string | null>(null);
   const [verschoben, setVerschoben] = useState<Punkt[]>(W0);
   const [wahl, setWahl] = useState<string | null>(null);
   const [ref, W] = useBreite();
@@ -1277,28 +1188,30 @@ function Wolke({ schrittR }: { schrittR: number }) {
   const rJ = pearsonR(ps.map(p => p.x), ps.map(p => p.y));
   const bewegt = verschoben.filter((p, i) => p.x !== W0[i].x || p.y !== W0[i].y).length;
   const toggle = (n: string) => setGewaehlt(g => (g.includes(n) ? g.filter(x => x !== n) : [...g, n].sort()));
-  const A = PR.abweichung, S = PR.inSd;
+  const A = PR.abweichung;
   const tippRe = () => {
     const f = fRe.zuletztFalsch[0], w = f ? fRe.werte[f]?.wert : undefined;
     if (!f || w === undefined) return undefined;
-    const alter = f === 'aA' || f === 'sA', oben = f === 'aA' || f === 'aM';
-    const ausAlter = [QF.alter.wert, QF.alter.mittel, QF.alter.abweichung, QF.alter.sd], ausMinuten = [MINUTEN_F, QF.minuten.mittel, QF.minuten.abweichung, QF.minuten.sd];
-    if (alter && ausMinuten.includes(w)) return 'Achte auf die Farben: Die blauen Plätze gehören zum Alter, nimm die Zeile Alter.';
-    if (!alter && ausAlter.includes(w)) return 'Achte auf die Farben: Die gelben Plätze gehören zu den Minuten, nimm die Zeile Minuten.';
-    if (oben && (w === QF.alter.wert || w === MINUTEN_F)) return 'Oben im Bruch steht die Abweichung, der Pfeil vom Kreuz bis F, nicht der Wert von F selbst.';
-    if (w === QF.alter.mittel || w === QF.minuten.mittel) return 'Der Mittelwert ist der Ort des Kreuzes. In die Formel gehören der Pfeil und der Maßstab.';
-    if (oben) return 'Oben steht der Pfeil, unten der Maßstab, das halbe Band. Tausch die beiden.';
-    return 'Unten steht der Maßstab, die Standardabweichung, das halbe Band aus Teil 3.';
+    const ausAlter = [QF.alter.wert, QF.alter.mittel, QF.alter.abweichung], ausMinuten = [MINUTEN_F, QF.minuten.mittel, QF.minuten.abweichung];
+    if (f === 'aA' && ausMinuten.includes(w)) return 'Achte auf die Farben: Der blaue Platz gehört zum Alter, nimm die Zeile Alter.';
+    if (f === 'aM' && ausAlter.includes(w)) return 'Achte auf die Farben: Der gelbe Platz gehört zu den Minuten, nimm die Zeile Minuten.';
+    if (w === QF.alter.wert || w === MINUTEN_F) return 'Die Seiten des Rechtecks reichen vom Kreuz bis F: die Pfeile aus Teil 2, nicht der Wert von F selbst.';
+    return 'Der Mittelwert ist der Ort des Kreuzes. Die Seiten des Rechtecks sind die Pfeile aus Teil 2, vom Kreuz bis F.';
+  };
+  const tippRa = () => {
+    const f = fRa.zuletztFalsch[0], w = f ? fRa.werte[f]?.wert : undefined;
+    if (!f) return undefined;
+    if (w === PR.summe) return 'Die Summe der Rechtecke ist das, was erreicht ist. Für den Rahmen nimmst du die Summen der Quadrate.';
+    return 'Achte auf die Farben: blau das Alter, gelb die Minuten. Nimm aus der Zeile „zusammen“ die Summe der passenden Quadrate.';
   };
   const tippR = () => {
     const f = fR.zuletztFalsch[0], w = f ? fR.werte[f]?.wert : undefined;
     if (!f) return undefined;
-    if (f === 's') return w === PR.summePlus ? 'Die Minus-Rechtecke zählen mit, aber abziehend: Nimm die Summe aller Rechtecke, plus und minus zusammen.'
-      : w === PR.summeMinus ? 'Das sind nur die Minus-Rechtecke. Oben steht die Summe aller Rechtecke.'
-        : 'Oben steht die Summe der Rechtecke, nicht eine Zahl von Personen.';
-    return w === PR.plusFelder ? 'n sind alle Personen in der Wolke, nicht nur die in den Plus-Feldern.' : 'Unten steht die Zahl der Personen.';
+    if (f === 's') return w === PR.gruen ? 'Die roten Rechtecke zählen mit, aber abziehend: Oben steht die Summe aller Rechtecke, grün minus rot.'
+      : 'Oben steht, wie viel Gleichlauf erreicht ist: die Summe der Rechtecke.';
+    return w === PR.qsAlter || w === PR.qsMinuten ? 'Unten steht der ganze Rahmen aus Teil 4, nicht eine einzelne Quadratsumme.' : 'Unten steht, wie viel Gleichlauf höchstens möglich wäre: der Rahmen aus Teil 4.';
   };
-  const versuch2 = status[1] === 'gezeigt' && (ab.x !== 0 || ab.y !== 0), versuch3 = status[2] === 'gezeigt' && (sd.x !== 0 || sd.y !== 0);
+  const versuch2 = status[1] === 'gezeigt' && (ab.x !== 0 || ab.y !== 0);
   const stufen: Stufe[] = [
     { titel: 'Das Kreuz der Mittelwerte',
       aufgabe: {
@@ -1312,8 +1225,8 @@ function Wolke({ schrittR }: { schrittR: number }) {
         hilfe: 'Diese Personen liegen rechts oben oder links unten vom Kreuz.',
         gezeigt: 'So sieht es richtig aus: Die Personen in den Plus-Feldern sind markiert.',
       },
-      satz: <>Rechts oben und links unten liegen die Plus-Felder, links oben und rechts unten die Minus-Felder. <Begriff id="pearson">Pearson-r</Begriff> zählt, ob die Personen in den Plus-Feldern die in den Minus-Feldern überwiegen.</>,
-      zahlen: `Hier liegen ${PLUS.length} von 8 Personen in Plus-Feldern. Aber nicht jede zählt gleich viel: Wie viel eine Person zählt, zeigen die nächsten Teile, angefangen mit Person ${PR.person}.`,
+      satz: <>Rechts oben und links unten liegen die Plus-Felder: Wer dort liegt, ist bei beiden Merkmalen auf derselben Seite vom Mittel, im <b>Gleichlauf</b>. Links oben und rechts unten, in den Minus-Feldern, herrscht <b>Gegenlauf</b>.</>,
+      zahlen: <>Hier liegen {PLUS.length} von 8 Personen in Plus-Feldern. <Begriff id="pearson">Pearson-r</Begriff> fragt, ob der Gleichlauf den Gegenlauf überwiegt. Aber nicht jede Person zählt gleich viel: Wie viel, zeigen die nächsten Teile, angefangen mit Person {PR.person}.</>,
       bild: `ein Streudiagramm, Alter von 20 bis 70 Jahren nach rechts, Minuten von 0 bis 80 nach oben. ${W0.map(p => `${p.name}: ${p.x} Jahre, ${p.y} Minuten`).join('. ')}. Dazu ein gestricheltes Kreuz durch beide Mittelwerte; Plus-Felder rechts oben und links unten, Minus-Felder links oben und rechts unten. Unter dem Bild ein Kästchen je Person zum Antippen.` },
     { titel: 'Wie weit liegt F vom Kreuz entfernt?',
       aufgabe: {
@@ -1328,45 +1241,40 @@ function Wolke({ schrittR }: { schrittR: number }) {
         gezeigt: `So sieht es richtig aus: die beschrifteten Pfeile.${versuch2 ? ' Deine Pfeile bleiben grau gestrichelt im Bild.' : ''}`,
       },
       satz: <>Die beiden Pfeile sind die <Begriff id="abweichung">Abweichungen</Begriff> von F, wie die Pfeile an der Wippe aus Sitzung 3: <b>Wert minus Mittelwert</b>.</>,
-      zahlen: 'Sie sind positiv rechts vom und über dem Kreuz, negativ links und darunter. Zusammen sind sie die Seiten eines Rechtecks vom Kreuz bis F. Aber die eine Seite misst Jahre, die andere Minuten: Liegt F beim Alter oder bei den Minuten weiter vom Durchschnitt weg? Das klärt Teil 3. Die Rechnung steht unter dem Bild.',
+      zahlen: 'Sie sind positiv rechts vom und über dem Kreuz, negativ links und darunter. Zusammen sind sie die Seiten eines Rechtecks vom Kreuz bis F. Seine Fläche rechnest du in Teil 3 aus. Die Rechnung steht unter dem Bild.',
       bild: `ein Streudiagramm, Alter von 20 bis 70 Jahren nach rechts, Minuten von 0 bis 60 nach oben, mit dem gestrichelten Kreuz der Mittelwerte; am Kreuz steht „Mittelwert 45 Jahre“ und „Mittelwert 28,4 Minuten“. Person F ist rot hervorgehoben. Vom Kreuz gehen zwei Pfeile aus: blau waagrecht für das Alter, braun senkrecht unter oder über F für die Minuten. ${fertig(1) ? 'Die Pfeile reichen jetzt bis F: 10 Jahre und 16,6 Minuten.' : 'Unter dem Bild zwei Regler für die Pfeile, je mit − und +. Die Werte aller Personen stehen in „Werte als Tabelle“.'}` },
-    { titel: 'Jahre und Minuten vergleichbar machen',
-      aufgabe: {
-        auftrag: <>Jahre und Minuten kann man nicht direkt vergleichen. Darum misst man beide Abweichungen mit einem gemeinsamen Maßstab: der <Begriff id="standardabweichung">Standardabweichung</Begriff>, dem halben Band aus Sitzung 4. Im Bild liegen jetzt die beiden Bänder. Beim Alter reicht eine Standardabweichung vom Kreuz bis zum Rand des blauen Bands, <b>{de(SX, 1)} Jahre</b>; bei den Minuten bis zum Rand des gelben Bands, <b>{de(SY, 1)} Minuten</b>. Auf dem Kreuz ist jede halbe Standardabweichung als Strich abgetragen. Stell die Pfeile wieder bis zu F ein. Diesmal zählen die Regler in Standardabweichungen; daneben steht, wie viele Jahre oder Minuten das sind.</>,
-        pruefen: () => {
-          const f = pfeilFehler(sd, { x: S.alter, y: S.minuten }, S.toleranz);
-          if (f === 'leer') return { ok: false, unvollstaendig: true, hinweis: 'Stell zuerst die Pfeile mit den Reglern ein.' };
-          setFehler3(f);
-          return f ? { ok: false, hinweis: PFEIL_MELDUNG[f] } : { ok: true };
-        },
-        hilfe: fehler3 ? TIPP_SD[fehler3] : undefined,
-        gezeigt: `So sieht es richtig aus: die beschrifteten Pfeile.${versuch3 ? ' Deine Pfeile bleiben grau gestrichelt im Bild.' : ''}`,
-      },
-      satz: <>Eine Abweichung, gemessen in Standardabweichungen, heißt <b><Begriff id="z-wert">z-Wert</Begriff></b>. Kurz gesagt: wie viele halbe Bänder jemand über oder unter dem Mittelwert liegt.</>,
-      zahlen: <>{`F liegt beim Alter ${de(S.gerundet[0], 2)} Standardabweichungen über dem Durchschnitt, bei den Minuten ${de(S.gerundet[1], 2)}. In Jahren und Minuten sah es so aus, als lägen die beiden nicht weit auseinander; gemessen am Band liegt F bei den Minuten mehr als doppelt so weit weg. So werden Merkmale mit ganz verschiedenen Einheiten vergleichbar. Die ${de(SX, 1)} und die ${de(SY, 1)} rechnest du hier nicht selbst. Es sind die Zahlen, die R in der Spalte SD von `}<code>describe()</code>{' druckt, wie in Sitzung 4. Wie R sie aus den Abweichungen ausrechnet, baust du in Sitzung 9.'}</>,
-      bild: `dasselbe Streudiagramm ohne Plus- und Minus-Felder. Blau das Band des Alters, 45 ± ${de(SX, 1)} Jahre, gelb das Band der Minuten, 28,4 ± ${de(SY, 1)} Minuten. Klammern zeigen: Eine Standardabweichung reicht vom Kreuz bis zum Rand des Bands, oben „eine Standardabweichung = ${de(SX, 1)} Jahre“, links „= ${de(SY, 1)} Minuten“. Auf dem Kreuz ein Strich je halbe Standardabweichung, an den ganzen „+1 SD“ und „−1 SD“ beschriftet. Person F ist rot hervorgehoben. ${fertig(2) ? `Die Pfeile reichen jetzt bis F: ${de(S.gerundet[0], 2)} und ${de(S.gerundet[1], 2)} Standardabweichungen.` : 'Unter dem Bild zwei Regler für die Pfeile in Standardabweichungen, je mit − und + und der Umrechnung in Jahre oder Minuten.'}` },
     { titel: 'Das Rechteck von F',
       aufgabe: {
-        auftrag: 'Die beiden z-Werte von F sind die Seiten eines Rechtecks zwischen Kreuz und F. Seine Fläche sagt, wie viel F zu r beiträgt. Setz die Formel zusammen: Tipp einen Platz an und dann die passende Zahl in der Tabelle.',
+        auftrag: 'Die beiden Pfeile von F sind die Seiten eines Rechtecks zwischen Kreuz und F. Seine Fläche ist das Gewicht, mit dem F zählt. Setz die Formel zusammen: Tipp einen Platz an und dann die passende Zahl in der Tabelle.',
         pruefen: fRe.pruefen,
         hilfe: tippRe(),
         gezeigt: 'So sieht es richtig aus. Dein Versuch steht unter der Formel, die Rechnung darunter.',
       },
-      satz: <>Liegt eine Person bei beidem über dem Mittel, sind beide Seiten positiv: plus mal plus gibt plus. Liegt sie bei beidem darunter, links unten, sind beide negativ, und <b>minus mal minus gibt auch plus</b>.</>,
-      zahlen: 'Nur in den Minus-Feldern, links oben und rechts unten, hat eine Seite ein Minus: Das Rechteck zählt minus. Darum heißen die Felder so. Personen nahe am Kreuz haben kleine Rechtecke und zählen kaum. Weiter unten kannst du jede Person antippen und ihr Rechteck sehen.',
-      bild: fertig(3)
-        ? 'die Formel mit den eingesetzten Zahlen, darunter die Rechnung und ein Streudiagramm mit Achsen in Standardabweichungen vom Mittelwert: Jede Person ist ein Punkt, die gewählte Person hat ihr Rechteck zum Kreuz, grün für plus, rot gestrichelt für minus, mit seiner Fläche. Darunter Knöpfe A bis H zum Wählen der Person und ihre Rechnung, zuletzt die Formel, wie sie im Lehrbuch steht.'
-        : 'die Formel „Rechteck von F = Abweichung im Alter geteilt durch Standardabweichung des Alters, mal Abweichung bei den Minuten geteilt durch Standardabweichung der Minuten“ mit vier Plätzen, zwei blauen für das Alter und zwei gelben für die Minuten, je oben die Abweichung und unten die Standardabweichung. Darunter eine Tabelle mit den Zahlen von F: Wert, Mittelwert, Abweichung und Standardabweichung, je für Alter und Minuten.' },
-    { titel: 'Aus acht Rechtecken wird r',
+      satz: <>Liegt eine Person bei beidem auf derselben Seite vom Mittel, ist das <b>Gleichlauf</b>: Plus mal plus und auch minus mal minus gibt plus, das Rechteck zählt plus (grün).</>,
+      zahlen: 'Liegt sie beim einen darüber und beim anderen darunter, ist das Gegenlauf: Eine Seite ist negativ, das Rechteck zählt minus (rot). Die Fläche ist das Gewicht: Wer bei beidem weit weg liegt, zählt viel; wer nahe am Kreuz liegt, kaum. Unter der Rechnung kannst du jede Person antippen und ihr Rechteck sehen.',
+      bild: fertig(2)
+        ? 'das Streudiagramm mit dem Kreuz der Mittelwerte; die gewählte Person ist rot hervorgehoben und hat ihr Rechteck zum Kreuz, grün im Gleichlauf, rot gestrichelt im Gegenlauf, mit seiner Fläche. Darunter die Formel mit den eingesetzten Zahlen, die Rechnung, Knöpfe A bis H zum Wählen der Person und ihre Rechnung, zuletzt die Formel, wie sie im Lehrbuch steht.'
+        : 'das Streudiagramm mit dem Kreuz der Mittelwerte und den beiden Pfeilen von F aus Teil 2; zwischen Kreuz und F ein Rechteck. Darunter die Formel „Rechteck von F = Abweichung im Alter mal Abweichung bei den Minuten“ mit zwei Plätzen, blau für das Alter, gelb für die Minuten, und eine Tabelle mit den Zahlen von F: Wert, Mittelwert und Abweichung, je für Alter und Minuten.' },
+    { titel: 'Ist das viel? Der Rahmen',
       aufgabe: {
-        auftrag: <>So wie bei F hat jede Person ihr Rechteck; Bild und Tabelle zeigen alle acht. Pearson-r ist ungefähr das <b>durchschnittliche Rechteck</b>: alle Rechtecke zusammengezählt, Plus-Rechtecke plus und Minus-Rechtecke minus, geteilt durch die Zahl der Personen. R nimmt dabei die Zahl der Personen minus 1; warum, steht nach dem Prüfen. Setz ein.</>,
+        auftrag: <>Alle acht Rechtecke zusammen, grün minus rot, ergeben {de(PR.summe, 0)}. Ob das viel ist, zeigt erst ein Vergleich: Wie viel Gleichlauf wäre höchstens möglich? Mit sich selbst läuft jedes Merkmal perfekt gleich, darum steht in der Tabelle auch Abweichung mal dieselbe Abweichung, ein Quadrat. Setz die Summen der Quadrate in den Rahmen ein.</>,
+        pruefen: fRa.pruefen,
+        hilfe: tippRa(),
+        gezeigt: 'So sieht es richtig aus. Dein Versuch steht unter der Formel, die Rechnung darunter.',
+      },
+      satz: <>Die Summe der Quadrate eines Merkmals heißt <Begriff id="quadratsumme">Quadratsumme</Begriff>. Die Wurzel aus Quadratsumme mal Quadratsumme ist der Rahmen: mehr Gleichlauf, als diese Abweichungen hergeben, geht nicht.</>,
+      zahlen: `Die Summe der Rechtecke kann nie größer werden als ${de(PR.rahmen, 0)}. Und die ${de(PR.summe, 0)} allein sagen wenig: In Stunden statt Minuten gerechnet wären es ${de(PR.stunden, 1)}, obwohl sich an den Personen nichts ändert. Der Rahmen schrumpft dann genauso mit. Darum vergleicht Teil 5 die beiden.`,
+      bild: `das Streudiagramm mit dem Kreuz der Mittelwerte; jede der acht Personen hat ihr Rechteck zum Kreuz, grün im Gleichlauf, rot gestrichelt im Gegenlauf. Darunter eine Tabelle mit allen acht Personen: Abweichung im Alter, Abweichung bei den Minuten, Rechteck, Quadrat beim Alter, Quadrat bei den Minuten, in der letzten Zeile die Summen: Rechtecke ${de(PR.summe, 0)}, Quadrate beim Alter ${de(PR.qsAlter, 0)}, bei den Minuten ${de(PR.qsMinuten, 2)}. Dazu die Formel „Rahmen = Wurzel aus Quadratsumme Alter mal Quadratsumme Minuten“ mit zwei Plätzen.` },
+    { titel: 'Erreicht ÷ höchstens möglich',
+      aufgabe: {
+        auftrag: 'Pearson-r vergleicht, wie viel Gleichlauf erreicht ist, mit dem, was höchstens möglich wäre. Setz beides in den Bruch ein.',
         pruefen: fR.pruefen,
         hilfe: tippR(),
         gezeigt: 'So sieht es richtig aus. Dein Versuch steht unter der Formel, die Rechnung darunter.',
       },
-      satz: <><b>Pearson-r</b> ist das durchschnittliche Rechteck, gemessen in Standardabweichungen: r ≈ {de(PR.r, 2)}.</>,
-      zahlen: `Die Plus-Rechtecke überwiegen deutlich, die Wolke steigt, liegt aber nicht ganz eng an einer Geraden. Bei +1 lägen alle Punkte auf einer steigenden Geraden, bei −1 auf einer fallenden, bei 0 wäre keine Gerade zu sehen. Eine zweite Lesart, die dir in Sitzung 9 an der Geraden wieder begegnet: Wer eine Standardabweichung älter ist als der Durchschnitt, sieht nach der Geraden, die am besten durch die Wolke passt, im Schnitt ${de(PR.r, 2)} Standardabweichungen mehr Nachrichten, gut ${de(Math.floor(PR.lesartMinuten), 0)} Minuten.`,
-      bild: `ein Streudiagramm mit Achsen in Standardabweichungen vom Mittelwert; jede der acht Personen hat ihr Rechteck zum Kreuz, grün für plus, rot gestrichelt für minus. Darunter Knöpfe A bis H, die ein Rechteck hervorheben, eine Tabelle mit den Rechtecken aller acht Personen und die Formel „r = Summe geteilt durch (n minus 1)“ mit zwei Plätzen, daneben die ganze Formel, wie sie im Lehrbuch steht, und fünf Zahlen zur Auswahl.${fertig(4) ? ' Nach der Rechnung ein Zahlenstrahl von −1 bis +1 mit r und die Formel aus dem Lehrbuch in zwei Schreibweisen.' : ''}` },
+      satz: <><b>Pearson-r</b> ist erreicht geteilt durch höchstens möglich: r ≈ {de(PR.r, 2)}.</>,
+      zahlen: 'Die acht Personen erreichen gut zwei Drittel des größtmöglichen Gleichlaufs. Bei +1 lägen alle Punkte auf einer steigenden Geraden (perfekter Gleichlauf), bei −1 auf einer fallenden (perfekter Gegenlauf), bei 0 höben sich Gleichlauf und Gegenlauf auf. Oben und unten stehen dieselben Einheiten; sie kürzen sich weg, darum hat r keine Einheit.',
+      bild: `die Formel „r = erreicht geteilt durch höchstens möglich“ mit zwei Plätzen und fünf Zahlen zur Auswahl.${fertig(4) ? ' Nach der Rechnung ein Zahlenstrahl von −1 bis +1 mit r und die ganze Formel, wie sie im Lehrbuch steht.' : ''}` },
     { titel: 'Was r nicht sieht',
       aufgabe: {
         auftrag: <>Verschieb eine einzige Person so, dass r deutlich kleiner wird: höchstens {de(ANFASSEN_WOLKE_KLEINER, 1)}. Wähl dann unter dem Bild, was r nicht sehen kann.<span className="af-hilfe"> Ziehen mit Maus oder Finger; mit der Tastatur Tab zu einer Person, dann Pfeiltasten.</span></>,
@@ -1386,32 +1294,31 @@ function Wolke({ schrittR }: { schrittR: number }) {
       bild: 'die acht Personen lassen sich verschieben; r steht unter dem Bild. Darunter drei Antworten zur Wahl.' },
   ];
   const vonVorn = () => {
-    setGewaehlt([]); setAb({ x: 0, y: 0 }); setSd({ x: 0, y: 0 }); setFehler2(null); setFehler3(null);
-    fRe.zuruecksetzen(); fR.zuruecksetzen(); setPerson(PR.person); setPerson5(null); setVerschoben(W0); setWahl(null);
+    setGewaehlt([]); setAb({ x: 0, y: 0 }); setFehler2(null);
+    fRe.zuruecksetzen(); fRa.zuruecksetzen(); fR.zuruecksetzen(); setPerson(PR.person); setVerschoben(W0); setWahl(null);
   };
   const BW = Math.min(W, 680);
   const markiert = stufe === 0 ? (status[0] === 'gezeigt' ? PLUS : gewaehlt) : undefined;
   const loesung2: Pfeilpaar = { dx: A.alter, dy: A.minuten, stil: 'loesung', text: [`${de(A.alter, 0)} Jahre`, `${de(ABWEICHUNG_ROH[1], 1)} Minuten`], kurz: [de(A.alter, 0), de(ABWEICHUNG_ROH[1], 1)] };
-  const loesung3: Pfeilpaar = { dx: S.alter * SX, dy: S.minuten * SY, stil: 'loesung', text: [`${de(S.gerundet[0], 2)} SD`, `${de(S.gerundet[1], 2)} SD`], kurz: [de(S.gerundet[0], 2), de(S.gerundet[1], 2)] };
   // Eigene Pfeile tragen ihren Wert, wie der Regler ihn anzeigt (der Wert ist die eigene Eingabe, keine Lösung).
   const eigen2: Pfeilpaar = { dx: ab.x, dy: ab.y, stil: 'eigen', text: [ab.x ? `${vz(ab.x, 0)} Jahre` : '', ab.y ? `${vz(ab.y, 1)} Minuten` : ''], kurz: [vz(ab.x, 0), vz(ab.y, 1)] };
-  const eigen3: Pfeilpaar = { dx: sd.x * SX, dy: sd.y * SY, stil: 'eigen', text: [sd.x ? `${vz(sd.x, 2)} SD` : '', sd.y ? `${vz(sd.y, 2)} SD` : ''], kurz: [vz(sd.x, 2), vz(sd.y, 2)] };
   const pfeile2: Pfeilpaar[] = !fertig(1) ? [eigen2] : versuch2 ? [{ dx: ab.x, dy: ab.y, stil: 'versuch' }, loesung2] : [loesung2];
-  const pfeile3: Pfeilpaar[] = !fertig(2) ? [eigen3] : versuch3 ? [{ dx: sd.x * SX, dy: sd.y * SY, stil: 'versuch' }, loesung3] : [loesung3];
-  const stand = JSON.stringify([stufe, gewaehlt, ab, sd, fRe.stand, fR.stand, verschoben, wahl]);
-  const QA = QF.alter, QM = QF.minuten;
+  const stand = JSON.stringify([stufe, gewaehlt, ab, fRe.stand, fRa.stand, fR.stand, verschoben, wahl]);
   return <Stufen stufen={stufen} stufe={stufe} setStufe={setStufe} status={status} setStatus={setStatus} onVonVorn={vonVorn} stand={stand}>
     <div className="af-bild" ref={ref}>
       {stufe === 0 || stufe === 5 ? <WolkeBild W={BW} ps={ps} ziehbar={stufe === 5 && !fertig(5)}
         setze={(n, x, y) => setVerschoben(alt => alt.map(p => (p.name === n ? { ...p, x, y } : p)))}
         markiert={markiert} waehle={stufe === 0 && !fertig(0) ? toggle : undefined} /> : null}
-      {stufe === 1 ? <PearsonBild W={BW} art="roh" hervor={PR.person} pfeile={pfeile2} /> : null}
-      {stufe === 2 ? <PearsonBild W={BW} art="band" hervor={PR.person} pfeile={pfeile3} /> : null}
-      {stufe === 4 ? <PearsonBild W={BW} art="sd" rechtecke={W0.map(p => p.name)} betont={person5} hervor={person5 ?? undefined} waehle={setPerson5} /> : null}
+      {stufe === 1 ? <PearsonBild W={BW} hervor={PR.person} pfeile={pfeile2} /> : null}
+      {stufe === 2 ? (fertig(2)
+        ? <PearsonBild W={BW} hervor={person} rechtecke={[person]} flaechen waehle={setPerson} />
+        : <PearsonBild W={BW} hervor={PR.person} rechtecke={[PR.person]} pfeile={[{ ...loesung2, text: undefined }]} />) : null}
+      {stufe === 3 ? <PearsonBild W={BW} rechtecke={W0.map(p => p.name)} /> : null}
     </div>
     {stufe === 0 || stufe === 5 ? <WolkeLegende auswahl={stufe === 0} /> : null}
-    {stufe === 1 || stufe === 2 ? <PearsonLegende art={stufe === 1 ? 'roh' : 'band'} pfeile versuch={stufe === 1 ? versuch2 : versuch3} hervor={`Person ${PR.person}`} klammer={stufe === 2 && BW < 560} /> : null}
-    {stufe === 4 ? <PearsonLegende art="sd" pfeile={false} rechtecke hervor={person5 ? 'die hervorgehobene Person' : undefined} /> : null}
+    {stufe === 1 ? <PearsonLegende pfeile versuch={versuch2} hervor={`Person ${PR.person}`} /> : null}
+    {stufe === 2 ? <PearsonLegende pfeile={!fertig(2)} rechtecke hervor={fertig(2) ? 'die gewählte Person' : `Person ${PR.person}`} /> : null}
+    {stufe === 3 ? <PearsonLegende pfeile={false} rechtecke /> : null}
 
     {stufe === 0 ? <fieldset className="af-wahl k6-personen" disabled={fertig(0)}>
       <legend>Welche Personen liegen bei beidem auf derselben Seite?</legend>
@@ -1427,7 +1334,7 @@ function Wolke({ schrittR }: { schrittR: number }) {
         <p className="af-unterbild">Die Rechnung</p>
         <FormelRechenweg zeilen={[
           { farbe: 'blau', rechnung: `Alter: ${PF.x} − ${de(MX, 0)} = ${de(A.alter, 0)} Jahre`, warum: `Wert von F minus Mittelwert: F ist ${de(A.alter, 0)} Jahre älter als der Durchschnitt.` },
-          { farbe: 'gelb', rechnung: `Minuten: ${PF.y} − ${de(MY, 1)} = ${de(ABWEICHUNG_ROH[1], 1)} Minuten`, warum: `F sieht ${de(ABWEICHUNG_ROH[1], 1)} Minuten mehr Nachrichten als der Durchschnitt.` },
+          { farbe: 'gelb', rechnung: `Minuten: ${PF.y} − ${de(QF.minuten.mittel, 1)} = ${de(ABWEICHUNG_ROH[1], 1)} Minuten`, warum: `F sieht ${de(ABWEICHUNG_ROH[1], 1)} Minuten mehr Nachrichten als der Durchschnitt.` },
         ]} />
         <Lehrbuch text="Abweichung gleich x i minus x quer." formel={LB_ABWEICHUNG} legende={[
           [<>x<sub>i</sub></>, `der Wert einer Person; i zählt die Personen durch, für F das Alter ${PF.x}`],
@@ -1438,102 +1345,67 @@ function Wolke({ schrittR }: { schrittR: number }) {
     </> : null}
 
     {stufe === 2 ? <>
-      <FeinRegler label="Blauer Pfeil: Alter in Standardabweichungen" farbe="x" wert={sd.x} min={S.von} max={S.bis} schritt={S.schritt} gesperrt={fertig(2)}
-        setWert={v => setSd(a => ({ ...a, x: v }))} anzeige={v => `${vz(v, 2)} SD = ${vz(v * SX, 1)} Jahre`} wertText={v => `Blauer Pfeil: ${sdText(v, SX, 'Jahre')}`} />
-      <FeinRegler label="Brauner Pfeil: Minuten in Standardabweichungen" farbe="y" wert={sd.y} min={S.von} max={S.bis} schritt={S.schritt} gesperrt={fertig(2)}
-        setWert={v => setSd(a => ({ ...a, y: v }))} anzeige={v => `${vz(v, 2)} SD = ${vz(v * SY, 1)} Minuten`} wertText={v => `Brauner Pfeil: ${sdText(v, SY, 'Minuten')}`} />
-      {fertig(2) ? <Lehrbuch text="z gleich x i minus x quer, geteilt durch s." formel={LB_Z} legende={[
-        [<span className="k6-lb-blau">{XI}</span>, `die Abweichung, dein Pfeil aus Teil 2 (${de(A.alter, 0)} Jahre)`],
-        [<span className="k6-lb-gruen">s</span>, `die Standardabweichung, das halbe Band (${de(SX, 1)} Jahre); in R die Spalte SD`],
-        ['z', `wie oft das halbe Band in den Pfeil passt (${de(S.gerundet[0], 2)})`],
-      ]} /> : null}
-    </> : null}
-
-    {stufe === 3 ? <>
       <div className="k6-formel-lang">
-        <FormelEinsetzen formel={fRe} links={`Rechteck von ${PR.person}`} bedeutungen={false} fertig={fertig(3)} gezeigt={status[3] === 'gezeigt'}
-          worte="Alter in Standardabweichungen mal Minuten in Standardabweichungen, also (Abweichung im Alter geteilt durch die Standardabweichung des Alters) mal (Abweichung bei den Minuten geteilt durch die Standardabweichung der Minuten)." />
+        <FormelEinsetzen formel={fRe} links={`Rechteck von ${PR.person}`} bedeutungen={false} fertig={fertig(2)} gezeigt={status[2] === 'gezeigt'}
+          worte="Abweichung im Alter mal Abweichung bei den Minuten." />
       </div>
-      <ul className="af-formel-bedeutung k6-bedeutung">
-        <li><span className="af-f-punkt af-f-blau" aria-hidden="true" /><span><b>Blau, das Alter:</b> oben die Abweichung, unten die Standardabweichung (SD)</span></li>
-        <li><span className="af-f-punkt af-f-gelb" aria-hidden="true" /><span><b>Gelb, die Minuten:</b> oben die Abweichung, unten die Standardabweichung (SD)</span></li>
-      </ul>
-      <QuellenF formel={fRe} fertig={fertig(3)} />
-      {fertig(3) ? <>
+      <QuellenF formel={fRe} fertig={fertig(2)} />
+      {fertig(2) ? <>
         <p className="af-unterbild">Die Rechnung</p>
         <FormelRechenweg zeilen={[
-          { farbe: 'blau', rechnung: `Alter: ${de(QA.abweichung, 0)} ÷ ${de(QA.sd, 1)} ≈ ${de(S.gerundet[0], 2)}`, warum: 'Wie oft passt eine Standardabweichung in den blauen Pfeil? Gut eine halbe: der z-Wert beim Alter, wie in Teil 3.' },
-          { farbe: 'gelb', rechnung: `Minuten: ${de(QM.abweichung, 1)} ÷ ${de(QM.sd, 1)} ≈ ${de(S.gerundet[1], 2)}`, warum: 'Bei den Minuten passt eine Standardabweichung mehr als einmal hinein: der z-Wert bei den Minuten.' },
-          { farbe: 'gruen', rechnung: `Rechteck von F = ${de(S.gerundet[0], 2)} × ${de(S.gerundet[1], 2)} ≈ ${de(PR.rechteckF, 2)}`, warum: 'Beide Seiten sind positiv, F liegt im Plus-Feld rechts oben: Das Rechteck zählt plus. Weil beide Seiten in Standardabweichungen gemessen sind, hat die Fläche keine Einheit mehr und lässt sich mit jeder anderen Person vergleichen.' },
+          { farbe: 'gruen', rechnung: `Rechteck von F = ${de(QF.alter.abweichung, 0)} × ${de(QF.minuten.abweichung, 1)} = ${de(PR.rechteckF, 0)}`, warum: 'Beide Seiten sind positiv: F liegt bei beidem über dem Mittel, rechts oben im Plus-Feld. Gleichlauf, das Rechteck zählt plus. Seine Fläche misst Jahre mal Minuten.' },
         ]} />
-        <p className="af-unterbild">Im Bild: die Achsen in Standardabweichungen, mit dem Rechteck einer Person</p>
-        <div className="af-bild"><PearsonBild W={BW} art="sd" hervor={person} rechtecke={[person]} flaechen waehle={setPerson} /></div>
-        <PearsonLegende art="sd" pfeile={false} rechtecke hervor="die gewählte Person" />
         <p className="af-unterbild"><b>Probier es aus:</b> Tipp einen Punkt im Bild oder einen Knopf an. Das Rechteck dieser Person erscheint, von ihrem Punkt bis zum Kreuz. Es ist bei jeder Person dieselbe Rechnung.</p>
         <PersonenKnoepfe label="Person wählen" wahl={person} setWahl={setPerson} />
         <p className="af-zahlen k6-live" aria-live="polite">{rechnungVon(person)}</p>
-        <Lehrbuch text="Rechteck gleich z x mal z y, gleich x i minus x quer durch s x, mal y i minus y quer durch s y." formel={LB_RECHTECK} legende={[
-          [<span className="k6-lb-blau">z<sub>x</sub></span>, `der z-Wert beim Alter (x), ${de(QA.abweichung, 0)} ÷ ${de(QA.sd, 1)} ≈ ${de(S.gerundet[0], 2)}`],
-          [<span className="k6-lb-gelb">z<sub>y</sub></span>, `der z-Wert bei den Minuten (y), ${de(QM.abweichung, 1)} ÷ ${de(QM.sd, 1)} ≈ ${de(S.gerundet[1], 2)}`],
-          [<>s<sub>x</sub>, s<sub>y</sub></>, 'die beiden Standardabweichungen; das kleine x und y sagt, zu welchem Merkmal sie gehören'],
-          ['·', 'mal'],
+        <Lehrbuch text="Rechteck gleich x i minus x quer, mal y i minus y quer." formel={LB_RECHTECK} legende={[
+          [<span className="k6-lb-blau">({XI})</span>, `die Abweichung im Alter (x), der blaue Pfeil, für F ${de(QF.alter.abweichung, 0)}`],
+          [<span className="k6-lb-gelb">({YI})</span>, `die Abweichung bei den Minuten (y), der braune Pfeil, für F ${de(QF.minuten.abweichung, 1)}`],
+          [<span className="k6-lb-normal">zwei Klammern nebeneinander</span>, 'malnehmen'],
+        ]} />
+      </> : null}
+    </> : null}
+
+    {stufe === 3 ? <>
+      <RahmenTabelle formel={fRa} fertig={fertig(3)} />
+      <p className="af-achse">{`Grün minus rot: ${de(PR.gruen, 1)} − ${de(PR.rot, 1)} = ${de(PR.summe, 0)}.`}</p>
+      <div className="k6-formel-lang">
+        <FormelEinsetzen formel={fRa} links="Rahmen" bedeutungen={false} fertig={fertig(3)} gezeigt={status[3] === 'gezeigt'}
+          worte="der Rahmen, also höchstens möglich, ist die Wurzel aus Quadratsumme Alter mal Quadratsumme Minuten." />
+      </div>
+      {fertig(3) ? <>
+        <p className="af-unterbild">Die Rechnung</p>
+        <FormelRechenweg zeilen={[
+          { farbe: 'blau', rechnung: `√(${de(PR.qsAlter, 0)} × ${de(PR.qsMinuten, 2)}) ≈ ${de(PR.rahmen, 0)}`, warum: 'Die Quadrate tragen Jahre mal Jahre und Minuten mal Minuten. Die Wurzel bringt das Produkt zurück auf Jahre mal Minuten, die Einheit der Rechtecke.' },
         ]} />
       </> : null}
     </> : null}
 
     {stufe === 4 ? <>
-      <p className="af-unterbild">Tipp einen Punkt im Bild oder einen Knopf an: Das Rechteck dieser Person wird hervorgehoben.</p>
-      <PersonenKnoepfe label="Person hervorheben" wahl={person5} setWahl={n => setPerson5(p => (p === n ? null : n))} />
-      <p className="sr-only" aria-live="polite">{person5 ? `Hervorgehoben: Person ${person5}, Rechteck ${vz(PR.z[person5][2], 2)}.` : ''}</p>
-      <div className="k6-tabelle-rahmen"><table className="daten k6-rtab">
-        <caption>Die Rechtecke der acht Personen</caption>
-        <thead><tr><th scope="col">Person</th><th scope="col">Alter in SD</th><th scope="col">Minuten in SD</th><th scope="col">Rechteck</th></tr></thead>
-        <tbody>{W0.map(p => { const [a, m, r] = PR.z[p.name]; return <tr key={p.name} className={person5 === p.name ? 'k6-gewaehlt' : undefined}><th scope="row">{p.name}</th><td>{de(a, 2)}</td><td>{de(m, 2)}</td>
-          <td className={r > 0 ? 'k6-re-plus' : 'k6-re-minus'}>{vz(r, 2)}</td></tr>; })}</tbody>
-      </table></div>
-      <div className="k6-formel-neben">
-        <FormelEinsetzen formel={fR} links="r" worte="die Summe aller Rechtecke geteilt durch die Zahl der Personen minus 1." fertig={fertig(4)} gezeigt={status[4] === 'gezeigt'} />
-        <Lehrbuch klasse="k6-lb-ganz" titel="Die ganze Formel: Darin steckt alles, was du gebaut hast"
-          text="r gleich: Summe über alle Personen von, Abweichung im Alter geteilt durch s x, mal Abweichung bei den Minuten geteilt durch s y; das Ganze geteilt durch n minus 1."
-          formel={LB_GANZ} legende={[
-            [<><span className="k6-lb-blau">{XI}</span>, <span className="k6-lb-gelb">{YI}</span></>, 'die Abweichungen einer Person vom Mittelwert, deine Pfeile aus Teil 2'],
-            [<span className="k6-lb-gruen">s<sub>x</sub>, s<sub>y</sub></span>, 'die Standardabweichungen; geteilt durch sie werden die Pfeile zu z-Werten (Teil 3)'],
-            [<span className="k6-lb-normal">der Bruch mal dem Bruch</span>, 'das Rechteck einer Person (Teil 4)'],
-            [<><span className="k6-lb-lila">Σ</span> <span className="k6-lb-normal">(„Summe“)</span></>, 'die Rechtecke aller Personen zusammengezählt. Das ist der lila Platz „Summe“ in der Formel zum Einsetzen'],
-            [<span className="k6-lb-blau">n − 1</span>, 'unten, wie der blaue Platz in der Formel zum Einsetzen'],
-          ]}>
-          <p className="k6-lb-satz">Kurz gesagt: Die Formel zum Einsetzen ist dieselbe, nur hat sie die Teile, die du schon ausgerechnet hast, zu „Summe“ zusammengefasst. Die ganze Formel schreibt die Schritte von Teil 2 bis 5 in eine Zeile.</p>
-        </Lehrbuch>
-      </div>
+      <FormelEinsetzen formel={fR} links="r" worte="erreicht geteilt durch höchstens möglich, also die Summe der Rechtecke geteilt durch den Rahmen aus Teil 4." fertig={fertig(4)} gezeigt={status[4] === 'gezeigt'} />
       <FormelQuellen formel={fR} fertig={fertig(4)} titel="Zahlen zur Auswahl" quellen={[
-        { wert: PR.summePlus, text: de(PR.summePlus, 2), beschriftung: `Summe der Plus-Rechtecke: ${de(PR.summePlus, 2)}` },
-        { wert: PR.summeMinus, text: de(PR.summeMinus, 2), beschriftung: `Summe der Minus-Rechtecke: ${de(PR.summeMinus, 2)}` },
-        { wert: PR.summe, text: de(PR.summe, 2), beschriftung: `Summe aller Rechtecke: ${de(PR.summe, 2)}` },
-        { wert: PR.plusFelder, text: String(PR.plusFelder), beschriftung: `Personen in den Plus-Feldern: ${PR.plusFelder}` },
-        { wert: PR.n, text: String(PR.n), beschriftung: `Personen: ${PR.n}` },
+        { wert: PR.summe, text: de(PR.summe, 0), beschriftung: `Summe der Rechtecke, grün minus rot: ${de(PR.summe, 0)}` },
+        { wert: PR.gruen, text: de(PR.gruen, 1), beschriftung: `nur die grünen Rechtecke: ${de(PR.gruen, 1)}` },
+        { wert: PR.rahmen, text: de(PR.rahmen, 0), beschriftung: `Rahmen aus Teil 4: ${de(PR.rahmen, 0)}` },
+        { wert: PR.qsAlter, text: de(PR.qsAlter, 0), beschriftung: `Quadratsumme Alter: ${de(PR.qsAlter, 0)}` },
+        { wert: PR.qsMinuten, text: de(PR.qsMinuten, 2), beschriftung: `Quadratsumme Minuten: ${de(PR.qsMinuten, 2)}` },
       ]} />
       {fertig(4) ? <>
         <p className="af-unterbild">Die Rechnung</p>
         <FormelRechenweg zeilen={[
-          { farbe: 'lila', rechnung: `Summe = ${de(PR.summePlus, 2)} + (${de(PR.summeMinus, 2)}) = ${de(PR.summe, 2)}`, warum: `Die Plus-Rechtecke (${de(PR.summePlus, 2)}) überwiegen die Minus-Rechtecke (${de(PR.summeMinus, 2)}) deutlich.` },
-          { farbe: 'blau', rechnung: `n − 1 = ${PR.n} − 1 = ${PR.n - 1}`, warum: `Ein Durchschnitt teilt durch die Zahl der Personen. R teilt durch n − 1, weil es auch die Standardabweichungen, durch die du in Teil 3 geteilt hast, mit n − 1 rechnet (so stehen sie in der Spalte SD). Die beiden gleichen sich aus: Rechnet man überall mit n = ${PR.n}, auch bei den Standardabweichungen, kommt genau dasselbe r heraus. Für r ist das n − 1 also nur Buchführung.` },
-          { farbe: 'lila', rechnung: `r = ${de(PR.summe, 2)} ÷ ${PR.n - 1} ≈ ${de(PR.r, 2)}`, warum: 'Das durchschnittliche Rechteck: So weit liegen die acht Personen im Schnitt gemeinsam auf der Plus-Seite der beiden Mittelwerte, gemessen in Standardabweichungen.' },
+          { farbe: 'gruen', rechnung: `r = ${de(PR.summe, 0)} ÷ ${de(PR.rahmen, 0)} ≈ ${de(PR.r, 2)}`, warum: 'Erreicht geteilt durch höchstens möglich. Positiv, weil der Gleichlauf überwiegt.' },
         ]} />
         <p className="af-unterbild">Zahlenstrahl von −1 bis +1</p>
         <div className="af-bild"><Lineal W={BW} marken={[{ wert: R0, text: `r ${de(R0, 2)}`, form: 'kreis' }]} /></div>
         <Legende eintraege={massLegende('Pearson-r', '', false, false)} />
         <p className="sr-only">{`Im Bild: ein Zahlenstrahl von −1 bis +1, ein Kreis für r bei ${de(R0, 2)}.`}</p>
-        <Lehrbuch titel="So steht es im Lehrbuch: die ganze Formel" text="r gleich Summe über alle i von z x i mal z y i, geteilt durch n minus 1." formel={LB_Z_SUMME} legende={[
-          [<><span className="k6-lb-lila">Σ</span> <span className="k6-lb-normal">(„Summe“, ein großes griechisches S)</span></>, 'über alle Personen zusammenzählen, i = 1 bis n'],
-          [<>z<sub>x,i</sub> · z<sub>y,i</sub></>, 'das Rechteck der Person i, wie in Teil 4'],
-          [<span className="k6-lb-blau">n − 1</span>, `die Zahl der Personen minus 1, hier ${PR.n - 1}`],
-        ]}>
-          <details className="k6-lb-mehr">
-            <summary>Dieselbe Formel, wie sie in manchen Lehrbüchern steht</summary>
-            <div className="k6-lb-formel" role="img" aria-label="r gleich Summe von x i minus x quer mal y i minus y quer, geteilt durch n minus 1 mal s x mal s y.">{LB_ROH}</div>
-            <p className="k6-lb-satz">Das ist dieselbe Rechnung, nur in anderer Reihenfolge: Erst werden die Abweichungen in Jahren und Minuten malgenommen und zusammengezählt, die Teilung durch die beiden Standardabweichungen kommt erst am Ende.</p>
-          </details>
-        </Lehrbuch>
+        <Lehrbuch klasse="k6-lb-ganz" titel="So steht es im Lehrbuch: die ganze Formel"
+          text="r gleich Summe von x i minus x quer mal y i minus y quer, geteilt durch die Wurzel aus der Summe von x i minus x quer zum Quadrat mal der Summe von y i minus y quer zum Quadrat."
+          formel={LB_GANZ} legende={[
+            [<span className="k6-lb-sigma">Σ</span>, '„Summe“, ein großes griechisches S: über alle Personen zusammenzählen'],
+            [<span className="k6-lb-gruen">Σ({XI})({YI})</span>, 'oben: die Summe der Rechtecke, erreicht (Teil 3 und 4)'],
+            [<span className="k6-lb-blau">Σ({XI})², Σ({YI})²</span>, 'unten: die beiden Quadratsummen; die Wurzel aus ihrem Produkt ist der Rahmen, höchstens möglich (Teil 4)'],
+          ]} />
       </> : null}
     </> : null}
 
@@ -1548,7 +1420,7 @@ function Wolke({ schrittR }: { schrittR: number }) {
       <p className="af-achse">Fünf Wolken von r = −0,9 bis 0,9, deine nach ihrem r dazwischen, am Ende ein Bogen: ein klarer Zusammenhang mit r = 0. In jeder Wolke wie bei dir: das gestrichelte Kreuz der Mittelwerte, grün die Plus-Felder, rot die Minus-Felder, und die zwei größten Rechtecke je Feldart. Bei 0,9 bleiben fast nur Plus-Rechtecke, bei −0,9 fast nur Minus-Rechtecke; bei 0 und beim Bogen gleichen sie sich aus. Was die Reihe vereinfacht: Ihre Wolken sind gleichmäßig und ohne Ausreißer; dasselbe r kann ganz verschiedene Wolken bedeuten.</p>
       <p className="sr-only">{`Im Bild: fünf kleine Punktwolken mit r = −0,9, −0,5, 0, 0,5 und 0,9, dazwischen deine Wolke mit r = ${zahl(rJ)}, am Ende ein Bogen mit r = 0. In jeder Wolke das Kreuz der Mittelwerte mit Plus- und Minus-Feldern und den größten Rechtecken: bei positivem r überwiegen die Plus-Rechtecke, bei negativem die Minus-Rechtecke, bei r = 0 und beim Bogen gleichen sie sich aus.`}</p>
     </> : null}
-    {stufe !== 4 ? <details className="af-werte">
+    {stufe !== 3 && stufe !== 4 ? <details className="af-werte">
       <summary>Werte als Tabelle</summary>
       <table className="daten">
         <caption>{stufe === 5 ? 'Die Personen, wie du sie verschoben hast' : 'Das Beispiel: acht Personen'}</caption>
@@ -1556,7 +1428,6 @@ function Wolke({ schrittR }: { schrittR: number }) {
         <tbody>{ps.map(p => <tr key={p.name}><th scope="row">{p.name}</th><td>{p.x}</td><td>{p.y}</td>{stufe === 0 && fertig(0) ? <td>{imPlus(p) ? 'Plus' : 'Minus'}</td> : null}</tr>)}</tbody>
         {stufe !== 5 ? <tfoot>
           <tr><th scope="row">Mittelwert</th><td>{de(MX, 0)}</td><td>{de(MY, 1)}</td>{stufe === 0 && fertig(0) ? <td /> : null}</tr>
-          {stufe >= 2 ? <tr><th scope="row">Standardabweichung</th><td>{de(SX, 1)}</td><td>{de(SY, 1)}</td></tr> : null}
         </tfoot> : null}
       </table>
     </details> : null}
@@ -1568,7 +1439,7 @@ function Wolke({ schrittR }: { schrittR: number }) {
    ============================================================================================= */
 
 const BEISPIEL_PAARE: [string, string][] = [['A', 'D'], ['D', 'E'], ['C', 'E']];
-const PAAR_WAHL: [string, string][] = [['konkordant', 'bei beidem höher'], ['diskordant', 'einmal höher, einmal tiefer'], ['bindung', 'gleichauf']];
+const PAAR_WAHL: [string, string][] = [['konkordant', 'bei beidem höher'], ['diskordant', 'einmal höher, einmal tiefer'], ['bindung', 'bei einem Merkmal gleich']];
 const Z0 = zaehlen(P0), M0 = gammaTau(Z0), GAMMA0 = M0.gamma!, TAU0 = M0.tau!;
 const TB = Math.sqrt((Z0.konkordant + Z0.diskordant + Z0.bindungY) * (Z0.konkordant + Z0.diskordant + Z0.bindungX));
 const VERGLEICH: [string, string][] = [['kleiner', 'Tau-b ist kleiner als Gamma.'], ['gleich', 'Beide sind gleich groß.'], ['groesser', 'Tau-b ist größer als Gamma.']];
@@ -1591,7 +1462,7 @@ function Paare({ schrittFragen }: { schrittFragen: number }) {
   const stufen: Stufe[] = [
     { titel: 'Drei Paare einordnen',
       aufgabe: {
-        auftrag: 'Sechs Personen: ihr Schulabschluss und wie sehr sie sich für Politik interessieren. Drei Paare sind verbunden. Wähl für jedes Paar unter dem Bild: Liegt dieselbe Person bei beidem höher, liegt sie beim einen höher und beim anderen tiefer, oder sind beide bei einem Merkmal gleichauf?',
+        auftrag: 'Sechs Personen: ihr Schulabschluss und wie sehr sie sich für Politik interessieren. Drei Paare sind verbunden. Wähl für jedes Paar unter dem Bild: Liegt dieselbe Person bei beidem höher, liegt sie beim einen höher und beim anderen tiefer, oder sind beide bei einem Merkmal gleich?',
         pruefen: () => {
           if (arten.some(a => !a)) return { ok: false, unvollstaendig: true, hinweis: 'Wähl zuerst für alle drei Paare.' };
           const falsch = arten.map((a, i) => (a === soll[i] ? 0 : i + 1)).filter(Boolean);
@@ -1600,25 +1471,25 @@ function Paare({ schrittFragen }: { schrittFragen: number }) {
         },
         hilfe: 'Frag bei jedem Paar: Wer hat den höheren Abschluss? Hat diese Person auch das stärkere Interesse?',
       },
-      satz: <>Ein gleichläufiges Paar heißt <Begriff id="konkordanz">konkordant</Begriff>, ein gegenläufiges diskordant.</>,
-      zahlen: <>A und D: D liegt bei beidem höher. D und E: E hat den höheren Abschluss, D das stärkere Interesse. C und E sind beim Interesse gleichauf: eine <Begriff id="bindung">Bindung</Begriff>. Bei einer Bindung lässt sich keine Richtung ablesen.</>,
+      satz: <>Liegt dieselbe Person bei beidem höher, ist das ein <b>Gleichlauf-Paar</b> (Fachbegriff: <Begriff id="konkordanz">konkordant</Begriff>), sonst ein <b>Gegenlauf-Paar</b> (diskordant).</>,
+      zahlen: <>A und D: D liegt bei beidem höher, ein Gleichlauf-Paar. D und E: E hat den höheren Abschluss, D das stärkere Interesse, ein Gegenlauf-Paar. C und E sind beim Interesse gleich: ein <b>Gleichstand</b> (Fachbegriff: <Begriff id="bindung">Bindung</Begriff>). Ein Gleichstand entscheidet nichts.</>,
       bild: `ein Gitter, Schulabschluss nach rechts (Hauptschule, Mittlere Reife, Abitur), Interesse an Politik nach oben (kaum, etwas, ziemlich, sehr). ${P0.map(p => `${p.name}: ${lage(p)}`).join('. ')}. Verbunden sind Paar 1 A und D, Paar 2 D und E, Paar 3 C und E. Nach dem Prüfen zeigt die Linienart die Art des Paars.` },
     { titel: 'Gamma',
       aufgabe: {
-        auftrag: <>Sechs Personen bilden 15 Paare: {Z0.konkordant} konkordant, {Z0.diskordant} diskordant, {bindungen(Z0)} gleichauf. <Begriff id="gamma">Gamma</Begriff> nimmt nur die Paare mit einer Richtung: Es zählt, wie stark die konkordanten überwiegen, von −1 bis +1. Zieh die Marke auf Gamma.</>,
+        auftrag: <>Sechs Personen bilden 15 Paare: {paarZahl(Z0.konkordant, 'konkordant')}, {paarZahl(Z0.diskordant, 'diskordant')}, {bindungen(Z0)} mit Gleichstand. <Begriff id="gamma">Gamma</Begriff> nimmt nur die Paare, die etwas entscheiden: Es zählt, wie stark die Gleichlauf-Paare überwiegen, von −1 bis +1. Zieh die Marke auf Gamma.</>,
         pruefen: () => {
           if (g === 0) return { ok: false, unvollstaendig: true, hinweis: 'Zieh zuerst die Marke.' };
           if (Math.abs(g - GAMMA0) <= 0.06) return { ok: true };
           return { ok: false, hinweis: `Deine Marke liegt zu ${g > GAMMA0 ? 'hoch' : 'tief'}.` };
         },
-        hilfe: 'Gamma ist ein Bruch. Oben: konkordante minus diskordante Paare. Unten: konkordante plus diskordante. Die Paare gleichauf zählen nicht.',
+        hilfe: 'Gamma ist ein Bruch. Oben: Gleichlauf-Paare minus Gegenlauf-Paare. Unten: beide zusammen. Die Paare mit Gleichstand (Bindung) zählen nicht.',
       },
-      satz: `Gamma = (${Z0.konkordant} − ${Z0.diskordant}) ÷ (${Z0.konkordant} + ${Z0.diskordant}) ≈ ${de(GAMMA0, 2)}: Unter den Paaren mit Richtung überwiegen die konkordanten stark.`,
-      zahlen: `Die ${bindungen(Z0)} Paare gleichauf, die Bindungen, lässt Gamma ganz weg. Deine Marke: ${de(g, 2)}.`,
-      bild: 'alle 15 Paare als Linien: durchgezogen konkordant, gestrichelt diskordant, gepunktet gleichauf. Darunter ein Zahlenstrahl von −1 bis +1 mit einer Marke.' },
+      satz: <>Gamma = (Gleichlauf − Gegenlauf) ÷ (Gleichlauf + Gegenlauf) = ({Z0.konkordant} − {Z0.diskordant}) ÷ ({Z0.konkordant} + {Z0.diskordant}) ≈ {de(GAMMA0, 2)}. So rechnet man Gamma immer, nicht nur im Beispiel.</>,
+      zahlen: `Die Gleichlauf-Paare überwiegen stark. Die ${bindungen(Z0)} Paare mit Gleichstand, die Bindungen, lässt Gamma ganz weg. Deine Marke: ${de(g, 2)}.`,
+      bild: 'alle 15 Paare als Linien: durchgezogen die Gleichlauf-Paare, gestrichelt die Gegenlauf-Paare, gepunktet die Paare mit Gleichstand (Bindung). Darunter ein Zahlenstrahl von −1 bis +1 mit einer Marke.' },
     { titel: 'Tau-b',
       aufgabe: {
-        auftrag: <><Begriff id="tau-b">Tau-b</Begriff> hat denselben Zähler wie Gamma, nimmt aber auch die Paare gleichauf in den Nenner. Wähl unter dem Bild: Wie groß ist Tau-b im Vergleich zu Gamma?</>,
+        auftrag: <><Begriff id="tau-b">Tau-b</Begriff> hat oben denselben Überschuss wie Gamma. Unten zählt jedes Merkmal die Paare, die sich darin unterscheiden, auch die mit Gleichstand beim anderen Merkmal. Wähl unter dem Bild: Wie groß ist Tau-b im Vergleich zu Gamma?</>,
         pruefen: () => {
           if (!vergleich) return { ok: false, unvollstaendig: true, hinweis: 'Wähl zuerst eine Antwort unter dem Bild.' };
           if (vergleich === 'kleiner') return { ok: true };
@@ -1626,8 +1497,8 @@ function Paare({ schrittFragen }: { schrittFragen: number }) {
         },
         hilfe: 'Der Zähler bleibt gleich. Wird der Nenner größer oder kleiner, wenn Paare dazukommen?',
       },
-      satz: `Tau-b = ${Z0.konkordant - Z0.diskordant} ÷ √((${Z0.konkordant} + ${Z0.diskordant} + ${Z0.bindungY}) × (${Z0.konkordant} + ${Z0.diskordant} + ${Z0.bindungX})) = ${Z0.konkordant - Z0.diskordant} ÷ ${de(TB, 0)} ≈ ${de(TAU0, 2)}.`,
-      zahlen: `In der einen Klammer stehen zusätzlich die ${Z0.bindungY} Paare gleichauf beim Interesse, in der anderen die ${Z0.bindungX} gleichauf beim Abschluss. Gibt es viele Bindungen, liegen Gamma und Tau-b weit auseinander. Nenn darum immer, welches Maß du gerechnet hast.`,
+      satz: <>Tau-b = derselbe Überschuss ÷ √(im Abschluss verschieden × im Interesse verschieden) = {Z0.konkordant - Z0.diskordant} ÷ √({Z0.konkordant + Z0.diskordant + Z0.bindungY} × {Z0.konkordant + Z0.diskordant + Z0.bindungX}) = {Z0.konkordant - Z0.diskordant} ÷ {de(TB, 0)} ≈ {de(TAU0, 2)}.</>,
+      zahlen: <>Im Abschluss verschieden sind {Z0.konkordant} + {Z0.diskordant} + {Z0.bindungY} Paare (dazu zählen die {Z0.bindungY} mit Gleichstand beim Interesse), im Interesse ebenso {Z0.konkordant} + {Z0.diskordant} + {Z0.bindungX}. Die Wurzel aus zwei Zahlen, je eine für jedes Merkmal: gebaut wie bei r. Gibt es viele Gleichstände, liegen Gamma und Tau-b weit auseinander. Nenn darum immer, welches Maß du gerechnet hast.</>,
       bild: `wie vorher; auf dem Zahlenstrahl ein Kreis für Gamma bei ${de(GAMMA0, 2)}. Darunter drei Antworten zur Wahl.` },
     { titel: 'Selbst verschieben',
       aufgabe: {
@@ -1636,12 +1507,12 @@ function Paare({ schrittFragen }: { schrittFragen: number }) {
           if (verschoben.every((p, i) => p.x === P0[i].x && p.y === P0[i].y)) return { ok: false, unvollstaendig: true, hinweis: 'Verschieb zuerst Personen.' };
           if (mJ.gamma === null) return { ok: false, hinweis: 'Gamma ist gerade nicht bestimmbar: Kein Paar hat eine Richtung.' };
           if (mJ.gamma < 0) return { ok: true };
-          return { ok: false, hinweis: `Gamma ist noch ${de(mJ.gamma, 2)}. Es müssen mehr Paare diskordant werden, also gegenläufig.` };
+          return { ok: false, hinweis: `Gamma ist noch ${de(mJ.gamma, 2)}. Es müssen mehr Gegenlauf-Paare (diskordant) entstehen.` };
         },
-        hilfe: 'Gegenläufig heißt: höherer Abschluss, aber weniger Interesse. Zieh Personen mit Abitur nach unten oder Personen mit Hauptschule nach oben.',
+        hilfe: 'Ein Gegenlauf-Paar heißt: höherer Abschluss, aber weniger Interesse. Zieh Personen mit Abitur nach unten oder Personen mit Hauptschule nach oben.',
       },
-      satz: 'Negativ heißt: Die diskordanten Paare überwiegen, je höher der Abschluss, desto weniger Interesse. Unten siehst du, wie Lehrbücher die Paare zählen.',
-      zahlen: `So zählen Lehrbücher die Paare in der Kreuztabelle: Jede Zelle bildet mit allen Zellen rechts darunter konkordante Paare, mit allen links darunter diskordante. Wähl eine Zelle als Bezug. In Schritt ${schrittFragen} liest du Gamma und Tau-b der echten Befragten.`,
+      satz: 'Negativ heißt: Die Gegenlauf-Paare überwiegen, je höher der Abschluss, desto weniger Interesse. Unten siehst du, wie Lehrbücher die Paare zählen.',
+      zahlen: `So zählen Lehrbücher die Paare in der Kreuztabelle: Jede Zelle bildet mit allen Zellen rechts darunter Gleichlauf-Paare (konkordant), mit allen links darunter Gegenlauf-Paare (diskordant). Wähl eine Zelle als Bezug. In Schritt ${schrittFragen} liest du Gamma und Tau-b der echten Befragten.`,
       bild: 'die sechs Personen lassen sich verschieben; die Zählung steht unter dem Bild. Nach dem Prüfen folgt die Kreuztabelle deiner Personen.' },
   ];
   const boegen: Bogen[] = stufe === 0
@@ -1662,7 +1533,7 @@ function Paare({ schrittFragen }: { schrittFragen: number }) {
       wahl={status[0] === 'gezeigt' ? soll[i] : arten[i]} setWahl={k => setArten(alt => alt.map((x, j) => (j === i ? k : x)))} fertig={fertig(0)} />) : null}
     {stufe === 2 ? <Wahl name="k6-tau-wahl" frage="Wie groß ist Tau-b im Vergleich zu Gamma?" optionen={VERGLEICH} wahl={status[2] === 'gezeigt' ? 'kleiner' : vergleich} setWahl={setVergleich} fertig={fertig(2)} /> : null}
     {stufe === 3 ? <>
-      <p className="af-zahlen k6-live" aria-live="polite">{`${zJ.konkordant} konkordant, ${zJ.diskordant} diskordant, ${bindungen(zJ)} gleichauf: Gamma ${zahl(mJ.gamma)}, Tau-b ${zahl(mJ.tau)}.`}</p>
+      <p className="af-zahlen k6-live" aria-live="polite">{`${paarZahl(zJ.konkordant, 'konkordant')}, ${paarZahl(zJ.diskordant, 'diskordant')}, ${bindungen(zJ)} mit Gleichstand (Bindung): Gamma ${zahl(mJ.gamma)}, Tau-b ${zahl(mJ.tau)}.`}</p>
       {!fertig(3) ? <div className="af-knoepfe"><button type="button" className="knopf hell" onClick={() => setVerschoben(P0)}>Personen zurücksetzen</button></div> : null}
     </> : null}
     {stufe >= 1 ? <>
@@ -1677,7 +1548,7 @@ function Paare({ schrittFragen }: { schrittFragen: number }) {
         beschriftung={(n, i, j) => `${XS[i]}, ${YS[j]}: ${personen(n)}${n ? ` (${tab[i][j].map(p => p.name).join(', ')})` : ''}`} />
       <SchemaLegende />
       <p className="af-zahlen k6-live" aria-live="polite">{`Bezugszelle ${XS[bezug[0]]}, ${YS[bezug[1]]}: ${personen(zelle.length)}. Rechts darunter ${personen(u.rechts)}: ${zelle.length} × ${u.rechts} = ${paarZahl(zelle.length * u.rechts, 'konkordant')}. Links darunter ${personen(u.links)}: ${zelle.length} × ${u.links} = ${paarZahl(zelle.length * u.links, 'diskordant')}.`}</p>
-      <p className="af-achse">In der Tabelle steht der Abschluss in den Zeilen und das Interesse in den Spalten: „rechts darunter“ in der Tabelle ist im Gitter „rechts oben“. Was das Schema vereinfacht: Es markiert nur Paare mit einer Richtung; Zellen in derselben Zeile oder Spalte (Bindungen) bleiben ohne Zeichen.</p>
+      <p className="af-achse">In der Tabelle steht der Abschluss in den Zeilen und das Interesse in den Spalten: „rechts darunter“ in der Tabelle ist im Gitter „rechts oben“. Was das Schema vereinfacht: Es markiert nur Paare, die etwas entscheiden; Zellen in derselben Zeile oder Spalte (Gleichstand, Bindung) bleiben ohne Zeichen.</p>
     </> : null}
     <details className="af-werte">
       <summary>Werte als Tabelle</summary>

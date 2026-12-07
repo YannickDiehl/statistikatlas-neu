@@ -35,6 +35,9 @@
    werden nur mit Reglern eingestellt; Teil 3 ist ein eigener Teil zu den Standardabweichungen (Bänder, Klammer, Regler in SD);
    Teil 4 hat vier Plätze (Abweichung ÷ SD) × (Abweichung ÷ SD); Teil 5 steht neben der ganzen Formel und erklärt n − 1 ohne
    Freiheitsgrade. Ids bleiben.
+   Folienweg (4.12.2026, Seminarfolien „Pearson-r in sechs Schritten“): a4-z Teil 3 Rechteck = Abweichung × Abweichung, Teil 4
+   Rahmen aus den Quadratsummen, Teil 5 r = erreicht ÷ höchstens möglich (keine z-Werte mehr im Kern). Gamma und Tau-b mit den
+   Wörtern der Folien: Gleichlauf-Paar (konkordant), Gegenlauf-Paar (diskordant), Gleichstand (Bindung). Ids bleiben.
    Wird nach daten.js geladen; die Engine ruft window.KAPITEL(hilfen) einmal auf. */
 'use strict';
 window.KAPITEL = ({ D, T, esc, warum, denk }) => {
@@ -237,15 +240,15 @@ const TASKS = [
     info: 'Die Lebenszufriedenheit (<code>ls01</code>) reicht von 0 (ganz unzufrieden) bis 10 (ganz zufrieden): elf Ausprägungen, die man oft wie Zahlen mit gleichen Abständen behandelt. Die Zufriedenheit mit der Demokratie (<code>ps03</code>) hat sechs; umgepolt (höher = zufriedener) behandelst du sie hier ebenso. Streng genommen sind beide ordinal (Skalenniveautafel aus Sitzung 2); Pearson-r setzt voraus, dass man sie wie ⟪metrisch⟫ behandelt. Das ist eine Annahme (Sitzung 4); bei sechs Stufen ist sie gewagter als bei elf.',
     schritte: [
       { id: 'a4-z', art: 'bild', titel: 'Zum Anfassen: Streudiagramm und Pearson-r', baustein: 'AnfassenWolke', haken: 'Alle Teile erledigt',
-        text: 'Bevor R rechnet, baust du r an acht Personen in einem ⟪Streudiagramm⟫ selbst, in sechs Teilen. Erst tippst du die Personen an, die bei beiden Merkmalen auf derselben Seite des ⟪Mittelwerts|mittelwert⟫ liegen. Dann stellst du für Person F mit Reglern die ⟪Abweichungen|abweichung⟫ von den Mittelwerten als Pfeile ein, erst in Jahren und Minuten, dann in ⟪Standardabweichungen|standardabweichung⟫. Daraus setzt du ihr Rechteck in eine Formel ein und am Ende r, neben der ganzen Formel, wie sie im Lehrbuch steht. Zum Schluss verschiebst du eine Person und findest heraus, was r nicht sieht. Jede Aufgabe prüfst du mit <b>Prüfen</b>.',
+        text: 'Bevor R rechnet, baust du r an acht Personen in einem ⟪Streudiagramm⟫ selbst, in sechs Teilen. Erst tippst du die Personen an, die bei beiden Merkmalen auf derselben Seite des ⟪Mittelwerts|mittelwert⟫ liegen. Dann stellst du für Person F die ⟪Abweichungen|abweichung⟫ von den Mittelwerten als Pfeile ein und setzt daraus ihr Rechteck in eine Formel ein. Aus allen Rechtecken und ihrem Rahmen wird r: erreicht geteilt durch höchstens möglich. Zum Schluss verschiebst du eine Person und findest heraus, was r nicht sieht. Jede Aufgabe prüfst du mit <b>Prüfen</b>.',
         mehr: [denk('Wie gehe ich vor?', { grund: 'k4-pearson',
-          kurz: '<b>Pearson-r</b> misst, wie eng Punkte an einer steigenden oder fallenden Geraden liegen, von −1 bis +1. Das Kreuz der ⟪Mittelwerte|mittelwert⟫ teilt das Bild in vier Felder. Jede Person spannt ein Rechteck zum Kreuz auf: Seine Seiten sind ihre ⟪Abweichungen|abweichung⟫ von den Mittelwerten, gemessen in ⟪Standardabweichungen|standardabweichung⟫. r zählt die Rechtecke zusammen, Plus-Rechtecke plus und Minus-Rechtecke minus, und teilt durch die Zahl der Personen minus 1. Das Beispiel verrät nichts über die echten Befragten.',
+          kurz: '<b>Pearson-r</b> misst, wie eng Punkte an einer steigenden oder fallenden Geraden liegen, von −1 bis +1. Das Kreuz der ⟪Mittelwerte|mittelwert⟫ teilt das Bild in vier Felder. Jede Person spannt ein Rechteck zum Kreuz auf: Abweichung mal Abweichung. r vergleicht die Summe der Rechtecke mit dem, was höchstens möglich wäre. Das Beispiel verrät nichts über die echten Befragten.',
           denken: [
             'Teil 1: Geh beim Kreuz Person für Person durch: Liegt sie bei beidem rechts und oben, bei beidem links und unten, oder gemischt?',
             'Teil 2: Eine Abweichung ist Wert minus Mittelwert. Wo liegt F auf den Achsen, und wo steht das Kreuz? Die Regler stellen die Pfeile ein, mit − und + in kleinen Schritten.',
-            'Teil 3: Wie oft passt eine Standardabweichung in die Abweichung? Die Klammer zeigt, wie lang eine ist; auf dem Kreuz ist ein langer Strich eine ganze, ein kurzer eine halbe. Neben dem Regler steht die Umrechnung.',
-            'Teil 4: Was gehört oben in jeden Bruch, was unten? Blau ist das Alter, gelb sind die Minuten.',
-            'Teil 5: Zählen nur die Plus-Rechtecke, oder alle? Und wer gehört zu n? Die ganze Formel daneben zeigt, wo jede Zahl herkommt.',
+            'Teil 3: Welche Zahlen sind die Seiten des Rechtecks: der Wert von F, der Mittelwert oder der Abstand dazwischen? Blau ist das Alter, gelb sind die Minuten.',
+            'Teil 4: Welche Spalten der Tabelle zeigen Abweichung mal dieselbe Abweichung? Ihre Summen stehen in der letzten Zeile.',
+            'Teil 5: Was ist erreicht, was höchstens möglich? Zählen die roten Rechtecke mit?',
             'Teil 6: Zieh eine Person weit nach draußen, in ein Minus-Feld: Was macht das mit r?',
           ],
           verwechslung: '„Je steiler die Gerade, desto größer r.“ r sagt, wie eng die Punkte an einer Geraden liegen, nicht wie steil sie ist.' })] },
@@ -318,25 +321,25 @@ const TASKS = [
       { id: 'a3-z', art: 'bild', titel: 'Zum Anfassen: Paare zählen, Gamma und Tau-b', baustein: 'AnfassenPaare', haken: 'Alle Teile erledigt',
         text: 'Bevor R rechnet, zählst du die Paare an einem Beispiel mit sechs Personen selbst: erst drei Paare einordnen, dann Gamma einzeichnen, Tau-b damit vergleichen und zum Schluss Personen so verschieben, dass Gamma negativ wird. Danach siehst du die ⟪Kreuztabelle⟫, mit der Lehrbücher die Paare zählen. Jede Aufgabe prüfst du mit <b>Prüfen</b>.',
         mehr: [denk('Wie gehe ich vor?', { grund: 'k3-paare',
-          kurz: 'Gamma und Tau-b vergleichen Paare von Befragten: <b>⟪konkordant|konkordanz⟫</b> (gleichläufig), diskordant (gegenläufig) oder gleichauf, eine <b>⟪Bindung⟫</b>. Aus diesen Zahlen entstehen beide Maße. Das Beispiel verrät nichts über die echten Befragten.',
+          kurz: 'Gamma und Tau-b vergleichen Paare von Befragten: Gleichlauf-Paar (<b>⟪konkordant|konkordanz⟫</b>), Gegenlauf-Paar (diskordant) oder Gleichstand (<b>⟪Bindung⟫</b>). Aus diesen Zahlen entstehen beide Maße. Das Beispiel verrät nichts über die echten Befragten.',
           denken: [
             'Geh bei jedem Paar gleich vor: Wer hat den höheren Abschluss? Hat diese Person auch das stärkere Interesse?',
             'Achte beim Gamma darauf, welche Paare im Bruch vorkommen und welche nicht.',
-            'Zum Verschieben: Gegenläufig heißt höherer Abschluss, aber weniger Interesse.',
+            'Zum Verschieben: Ein Gegenlauf-Paar heißt höherer Abschluss, aber weniger Interesse.',
           ],
-          verwechslung: 'Eine Bindung zeigt keine Richtung: Bei einem Gleichstand lässt sich nicht sagen, wer höher liegt.' })] },
+          verwechslung: 'Ein Gleichstand (eine Bindung) zeigt keine Richtung: Es lässt sich nicht sagen, wer höher liegt.' })] },
       { id: 'a3-2', art: 'code', titel: 'Gamma und Tau-b für die echten Befragten', wk: ['a3b'], bekannt: 'goodman_gamma() und kendall_tau() aus Aufgabe 3',
         text: 'Rechne ⟪Gamma⟫ und ⟪Tau-b⟫, gewichtet. Die Vorlage polt oben noch einmal um wie in Schritt 2; ihr Kommentar zählt „Erst festlegen“ nicht mit und sagt darum „Schritt 1“. In der Ausgabe kommt zuerst Gamma hinter <code>[1]</code>, darunter der Block „Kendall\'s Tau“ mit <code>tau = …</code>. Die rote Meldung „2 cells (6.7%) …“ ist ein Hinweis, kein Fehler. Das Bild zeigt die Codes beider Variablen als Pfeile; damit übersetzt du das Vorzeichen in Worte.',
         baustein: 'Vorzeichen',
         mehr: [denk('Was vergleichen Gamma und Tau-b?', { grund: 'k3-formel',
-          kurz: 'Gamma und Tau-b vergleichen Paare von Befragten wie in Schritt 4. Beide reichen von −1 bis +1. Der <b>Betrag</b> sagt, wie stark ein Zusammenhang ist; das <b>Vorzeichen</b> sagt, in welche Richtung.',
+          kurz: 'Gamma und Tau-b vergleichen Paare von Befragten wie in Schritt 4: Gamma = (Gleichlauf − Gegenlauf) ÷ (Gleichlauf + Gegenlauf), Tau-b teilt denselben Überschuss durch eine Wurzel, gebaut wie r. Beide reichen von −1 bis +1. Der <b>Betrag</b> sagt, wie stark ein Zusammenhang ist; das <b>Vorzeichen</b> sagt, in welche Richtung.',
           denken: [
             'Lies die Vorlage: <code>goodman_gamma()</code> rechnet Gamma, <code>kendall_tau()</code> Tau-b, beide mit denselben zwei Variablen und gewichtet.',
             'In der Ausgabe kommt zuerst Gamma als einzelne Zahl hinter <code>[1]</code>, darunter der Block „Kendall\'s Tau“ mit der Zeile <code>tau = …</code>.',
             'Schau ins Bild: Gehen bei diesem Vorzeichen beide Pfeile zusammen nach oben, oder geht der eine hoch und der andere runter?',
             'Übersetz in Worte: Was heißt ein höherer Code bei <code>ep01</code>, was bei <code>zufriedenheit</code>? Sag es als „Je …, desto …“.',
           ],
-          bild: 'GammaTau', bildtext: 'Am Beispiel von fünf Befragten: 6 konkordante und 2 diskordante Paare, dazu je ein Paar gleichauf bei der Schicht und bei der Gesundheit.',
+          bild: 'GammaTau', bildtext: 'Am Beispiel von fünf Befragten: 6 Gleichlauf-Paare (konkordant) und 2 Gegenlauf-Paare (diskordant), dazu je ein Gleichstand (Bindung) bei der Schicht und bei der Gesundheit.',
           verwechslung: '„Negativ heißt schwach.“ Nein: −0,42 ist ein stärkerer Zusammenhang als +0,30. Für die Stärke zählt der Betrag.' }),
           warum('Die Ausgabe lesen', 'R schreibt Kommazahlen mit Punkt: <code>-0.241</code> heißt −0,241. Den ⟪p-Wert⟫ und die Sterne für ⟪Signifikanz|signifikanzniveau⟫ liest du wie in Sitzung 5.', 'r2')] },
       { id: 'a3-4', art: 'fragen', titel: 'Ergebnis festhalten', fragen: fragen(D.QUESTIONS.a3.slice(1).map(q => q.id), 'a3'),

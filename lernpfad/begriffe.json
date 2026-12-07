@@ -1184,7 +1184,7 @@
       "diskordanten"
     ],
     "fach": "Ein Personenpaar ist konkordant, wenn die Reihenfolge der beiden Personen bei beiden Variablen übereinstimmt, und diskordant, wenn sie sich widerspricht.",
-    "kurz": "Vergleiche zwei Personen: Liegt dieselbe bei beiden Fragen vorn, ist das Paar konkordant. Liegt sie einmal vorn und einmal hinten, ist es diskordant.",
+    "kurz": "Vergleiche zwei Personen: Liegt dieselbe bei beiden Fragen vorn, ist das Paar konkordant, ein Gleichlauf-Paar. Liegt sie einmal vorn und einmal hinten, ist es diskordant, ein Gegenlauf-Paar.",
     "bild": [
       "gleichläufig",
       "gegenläufig"
@@ -1215,7 +1215,7 @@
       "γ"
     ],
     "fach": "Gamma vergleicht Personenpaare und misst, wie weit konkordante Paare gegenüber diskordanten überwiegen; es liegt zwischen −1 und +1.",
-    "kurz": "Gamma sagt dir, ob bei zwei Fragen gleichläufige oder gegenläufige Paare überwiegen. Das Vorzeichen zeigt die Richtung, der Betrag die Stärke.",
+    "kurz": "Gamma sagt dir, ob bei zwei Fragen die Gleichlauf-Paare oder die Gegenlauf-Paare überwiegen. Das Vorzeichen zeigt die Richtung, der Betrag die Stärke.",
     "karte": "k3-formel",
     "kapitel": 6
   },
@@ -1256,7 +1256,7 @@
       "Korrelationen",
       "Korrelationskoeffizient"
     ],
-    "fach": "Die Pearson-Korrelation r beschreibt Richtung und Stärke des linearen Zusammenhangs zweier Variablen und liegt zwischen −1 und +1.",
+    "fach": "Die Pearson-Korrelation r beschreibt Richtung und Stärke des linearen Zusammenhangs zweier Variablen und liegt zwischen −1 und +1. Sie teilt die Summe der Produkte der Abweichungen durch die Wurzel aus dem Produkt der beiden Quadratsummen.",
     "kurz": "Pearson-r sagt dir, wie eng die Punkte an einer Geraden liegen und ob diese steigt oder fällt. Bei 0 ist keine steigende oder fallende Gerade erkennbar.",
     "karte": "k4-pearson",
     "kapitel": 6
@@ -1269,8 +1269,19 @@
       "z-Wertes",
       "z-Werten"
     ],
-    "fach": "Der z-Wert eines Werts ist seine Abweichung vom Mittelwert geteilt durch die Standardabweichung: z = (x − Mittelwert) ÷ s. Er hat keine Einheit mehr; Pearson-r ist die Summe der Produkte der z-Werte geteilt durch n − 1.",
+    "fach": "Der z-Wert eines Werts ist seine Abweichung vom Mittelwert geteilt durch die Standardabweichung: z = (x − Mittelwert) ÷ s. Er hat keine Einheit mehr.",
     "kurz": "Der z-Wert sagt dir, wie viele Standardabweichungen jemand über oder unter dem Mittelwert liegt. So lassen sich Merkmale mit ganz verschiedenen Einheiten vergleichen.",
+    "karte": "k4-pearson",
+    "kapitel": 6
+  },
+  "quadratsumme": {
+    "name": "Quadratsumme",
+    "alias": [
+      "Quadratsummen",
+      "Summe der Quadrate"
+    ],
+    "fach": "Die Quadratsumme eines Merkmals ist die Summe der quadrierten Abweichungen vom Mittelwert, Σ(x − x̄)².",
+    "kurz": "Jede Abweichung wird mit sich selbst malgenommen, das gibt ein Quadrat. Die Quadratsumme zählt alle Quadrate eines Merkmals zusammen.",
     "karte": "k4-pearson",
     "kapitel": 6
   },
