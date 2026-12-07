@@ -20,7 +20,7 @@ export const EAST = { n: 1679, percent: 32 };
 /** Eine Zeile der Ausgabe von find_var(): Position im Datensatz, Name, Variablenlabel. */
 export type Hit = { col: number; name: string; label: string };
 
-/** Grundlage 2b, Suchwort-Labor: Suchwort, Ausgabe genau wie in R (mariposa 0.7.4, Breite 80), was man daraus lernt. */
+/** Grundlage 2b, Suchwort-Labor: Suchwort, Ausgabe genau wie in R (mariposa 0.7.5, Breite 80), was man daraus lernt. */
 export type LabWord = { word: string; hits: Hit[]; output: string; lesson: string };
 export const LAB: LabWord[] = [
   { word: 'bücher', hits: [], output: 'No variables found matching "bücher".', lesson: 'Kein Treffer, obwohl es die Frage gibt: Die Labels schreiben ü als UE.' },

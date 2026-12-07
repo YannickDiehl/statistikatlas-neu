@@ -1,5 +1,5 @@
 // Reine Rechnungen und gemeinsame Bausteine des Bereichs B3 „Lage und Verteilung“ (ohne React, damit Tests und
-// Inhalte sie direkt nutzen): Ordnung, Quantile wie mariposa 0.7.4 (Type 6), Häufigkeiten, Schiefe und Kurtosis
+// Inhalte sie direkt nutzen): Ordnung, Quantile wie mariposa 0.7.5 (Type 6), Häufigkeiten, Schiefe und Kurtosis
 // wie w_skew() und w_kurtosis(), Spalten der Auswertungen. Referenzwerte in R: b03-lage.test.ts.
 import type { SampleCtx, TokenNote } from '../../types';
 import { ref, titleFor } from '../../../domain/learning';

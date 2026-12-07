@@ -1,3 +1,11 @@
+## 7. Dezember 2026 – mariposa 0.7.5
+
+- **Anlass:** mariposa 0.7.5 (Commit `abfd68e`). Der Lernpfad lädt mariposa ohne feste Version von r-universe; sobald dort 0.7.5 für webR gebaut ist, rechnen alle damit.
+- **Vergleich 0.7.4 gegen 0.7.5:** alle 300 vollständigen Codebeispiele bei 80 Zeichen Breite. Zahlen ändern sich nur in Kapitel 6 (Tau-b); in den Kapiteln 5 und 7 bis 11 ändert sich nur der Umbruch. Einzelheiten zu Kapitel 6: Nachtrag in `sitzung06.md`.
+- **Angepasst:** Vorlagen, Fragen und Texte in Kapitel 6; nachgebaute R-Ausgaben in Kapitel 7, 9, 10 und 11; freie Karte mit neu erfassten Ausgaben (`docs/ABDECKUNG-MARIPOSA.md`).
+- **Prüfung:** 1.628 Tests mit ZA8831 v1.3.0, 1.627 bestanden, 0 fehlgeschlagen, 1 übersprungen; Build erfolgreich; alle elf `sitzungNN-zahlen.R` bestanden; Barrierefreiheit in Kapitel 6, 7, 9, 10 und 11 ohne Verstöße.
+- **R im Browser:** alle Vorlagen der elf Kapitel mit webR und einem selbst gebauten 0.7.5 ausgeführt. Fehler nur bei den fünf absichtlich fehlerhaften Vorlagen in Kapitel 1.
+
 ## 23. November 2026 – Lernpfad als Kapitel (alle Sitzungen, Vorschau)
 
 - Stand: Alle elf Sitzungen liegen als Kapitel in `src/chapter/s01` bis `s11` vor (Branch `lernpfad-kapitel`, nur lokal, nichts gepusht). Alle Einträge stehen auf `live: false`, die Kapitel sind nur mit `?vorschau=kapitel` sichtbar; für alle sichtbar bleiben die bisherigen Aufgaben. Dabei: die Datei bleibt in IndexedDB gespeichert, Code-Werkstatt mit webR 0.6.1 und mariposa 0.7.4, gemeinsame Bausteine in `src/chapter/blocks/` und `workshop/`. Regeln: `docs/AUFGABEN-LEITFADEN.md`.

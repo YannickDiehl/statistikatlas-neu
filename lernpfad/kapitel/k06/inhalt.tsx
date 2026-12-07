@@ -196,7 +196,7 @@ export function Verstehen2() {
         <li><code>p</code> mit Sternen: der <Begriff id="p-wert">p-Wert</Begriff> aus Sitzung 5. Sehr kleine Werte schreibt R als „kleiner als 0.001“.</li>
         <li><code>V = …</code> und in Klammern die Einordnung von mariposa (small, medium, large).</li>
         <li><code>N</code>: die gewichtete Zahl der Befragten in der Tabelle.</li>
-        <li><code>cramers_v()</code> im letzten Block ist ein zweiter Weg zu V: R druckt nur die Zahl, hinter <code>[1]</code> und mit mehr Nachkommastellen. Gerundet steht dort dasselbe V wie in der Zeile von <code>chi_square()</code>.</li>
+        <li><code>cramers_v()</code> im letzten Block ist ein zweiter Weg zu V: Hinter <code>V =</code> steht dasselbe V wie in der Zeile von <code>chi_square()</code>, nur ohne Chi-Quadrat.</li>
       </ul>
       <Frage>Was sagt p, was sagt V?</Frage>
       <p>p sagt, wie oft ein mindestens so großer Abstand in einer Welt ohne Zusammenhang vorkäme. V sagt, wie stark der Zusammenhang ist. Bei fast 2.800 Befragten wird auch ein schwacher Zusammenhang <Begriff id="signifikanzniveau">signifikant</Begriff>; darum gehört V immer dazu.</p>
@@ -272,7 +272,7 @@ export function Verstehen4() {
         <li>Die Ausgabe von <code>pearson_cor()</code> ist eine Zeile: <code>r = …</code>, dahinter p mit Sternen und N, die gewichtete Zahl der Befragten.</li>
       </ul>
       <Frage>Und die drei Blöcke darunter?</Frage>
-      <p>Wer die Abstände zwischen den Antworten nicht als gleich behandeln will, nimmt ein Maß, das nur ihre Reihenfolge nutzt. Die Vorlage rechnet zum Schluss drei davon für dieselben Variablen: <code>spearman_rho()</code> (ohne Gewicht), <code>kendall_tau()</code> für Tau-b und <code>goodman_gamma()</code> für Gamma. Wie r zeigen sie mit dem Vorzeichen die Richtung und mit dem Betrag die Stärke. Wie sie rechnen, zeigen <a href="#a3">Übung 1</a> und <a href="#u2">Übung 2</a>.</p>
+      <p>Wer die Abstände zwischen den Antworten nicht als gleich behandeln will, nimmt ein Maß, das nur ihre Reihenfolge nutzt. Die Vorlage rechnet zum Schluss drei davon für dieselben Variablen: <code>spearman_rho()</code> für Spearman-ρ und <code>kendall_tau()</code> für Tau-b, beide ohne Gewicht, und <code>goodman_gamma()</code> für Gamma, gewichtet. Wie r zeigen sie mit dem Vorzeichen die Richtung und mit dem Betrag die Stärke. Wie sie rechnen, zeigen <a href="#a3">Übung 1</a> und <a href="#u2">Übung 2</a>.</p>
       <InShort>Ein Bericht über r nennt Richtung und Stärke in Worten, den Wert, „gewichtet“ und N. Und er behauptet keine Ursache: Dass ein Zusammenhang keine Ursache ist, kennst du aus Sitzung 5. Wie man prüft, ob etwas Drittes dahintersteckt, zeigt <a href="#u2">Übung 2</a>.</InShort>
       <Mixup>„r = 0,3 heißt: 30 % der Zufriedenheit kommen von der Lebenszufriedenheit.“ r ist kein Prozentanteil.</Mixup>
     </Card>
@@ -324,12 +324,14 @@ export function Verstehen3() {
       <InShort><b><Begriff id="gamma">Gamma</Begriff></b> (Fachbegriff: Goodman-Kruskal-Gamma) und <b><Begriff id="tau-b">Tau-b</Begriff></b> (Kendall-Tau-b) reichen von −1 bis +1. Gamma lässt Gleichstände (Bindungen) weg, Tau-b zählt sie im Nenner mit. Darum ist Tau-b dem Betrag nach nie größer als Gamma, meist deutlich kleiner.</InShort>
       <MoreDetail summary="Echte Zahlen und warum Bindungen so wichtig sind">
         <p>Bei Variablen mit wenigen Ausprägungen haben sehr viele Paare einen Gleichstand, eine Bindung: Von Tausenden Befragten mit „Mittelschicht“ liegt jedes Paar bei der Schicht gleich auf. Gamma übergeht all diese Paare und fällt deshalb groß aus.</p>
-        <p>Im ALLBUS (gewichtet) hängen Schicht und Gesundheit so zusammen: Gamma 0,36, Tau-b 0,24, wenn die Gesundheit so gepolt ist, dass ein höherer Code „besser“ heißt (warum das fürs Vorzeichen wichtig ist, zeigt <a href="#k3-richtung">die Karte zur Richtung</a>). Unter denen, die sich der Unterschicht zurechnen, beurteilen 22,9 % ihre Gesundheit als gut oder sehr gut, in der Arbeiterschicht 45,3 %, in der Mittelschicht 58,9 %, in der oberen Mittelschicht 76,8 %, in der Oberschicht 72,6 % (gewichtet nur 62). Spearman-ρ passt ebenfalls zu geordneten Stufen; es kommt in Übung 2.</p>
+        <p>Im ALLBUS hängen Schicht und Gesundheit so zusammen: Gamma 0,36 (gewichtet), Tau-b 0,24 (ohne Gewicht), wenn die Gesundheit so gepolt ist, dass ein höherer Code „besser“ heißt (warum das fürs Vorzeichen wichtig ist, zeigt <a href="#k3-richtung">die Karte zur Richtung</a>). Unter denen, die sich der Unterschicht zurechnen, beurteilen 22,9 % ihre Gesundheit als gut oder sehr gut, in der Arbeiterschicht 45,3 %, in der Mittelschicht 58,9 %, in der oberen Mittelschicht 76,8 %, in der Oberschicht 72,6 % (alle Anteile gewichtet; Oberschicht nur 62 Befragte). Spearman-ρ passt ebenfalls zu geordneten Stufen; es kommt in Übung 2.</p>
         <LayerStack />
       </MoreDetail>
       <Frage>Was steht in der Vorlage von Schritt 5, und wie liest du die Ausgabe?</Frage>
       <Code k="a3b" />
-      <p>Oben polt die Vorlage noch einmal um wie in Schritt 2. Dann rechnet <code>goodman_gamma()</code> Gamma und <code>kendall_tau()</code> Tau-b, beide mit denselben zwei Variablen und gewichtet. Die Ausgabe hat zwei Teile: Zuerst kommt Gamma als einzelne Zahl hinter <code>[1]</code>, darunter der Block „Kendall's Tau“ mit der Zeile <code>tau = …</code>. Bei Gamma meldet R in Rot „2 cells (6.7%) has expected count &lt; 5 …“: ein Hinweis zum χ²-Test, kein Fehler. Wie die Tau-Ausgabe aufgebaut ist, zeigt <a href="#r2">„Ein Zusammenhangsmaß in R“</a>.</p>
+      <p>Oben polt die Vorlage noch einmal um wie in Schritt 2. Dann rechnet <code>goodman_gamma()</code> Gamma und <code>kendall_tau()</code> Tau-b, beide mit denselben zwei Variablen. Die Ausgabe hat zwei Blöcke: zuerst „Goodman-Kruskal Gamma“ mit <code>gamma = …</code>, darunter „Kendall's Tau“ mit <code>tau = …</code>. Wie so ein Block aufgebaut ist, zeigt <a href="#r2">„Ein Zusammenhangsmaß in R“</a>.</p>
+      <Frage>Warum hat nur Gamma ein Gewicht?</Frage>
+      <p><code>kendall_tau()</code> rundet jedes Gewicht auf eine ganze Zahl, wie SPSS. Im ALLBUS liegen die Gewichte zwischen 0,50 und 1,25; gerundet ist jedes 1, und alle zählen gleich viel. Mit <code>weights = wghtpew</code> käme dieselbe Zahl heraus, dazu die Meldung „The weights have no effect“. Im Bericht schreibst du darum: Gamma gewichtet, Tau-b ohne Gewicht.</p>
       <MoreDetail summary="Gamma braucht eine sinnvolle Reihenfolge">
         <p>Bei nominalen Merkmalen ist jede Reihenfolge willkürlich, und Gamma hängt davon ab. Beispiel Konfession und Gesundheit (gewichtet): In der Reihenfolge evangelisch, katholisch, andere, keine ist Gamma 0,04; in der Reihenfolge keine, evangelisch, katholisch, andere 0,01; in der Reihenfolge katholisch, keine, andere, evangelisch −0,03. Cramér-V bleibt in allen drei Fällen 0,045. Darum gilt: Gamma und Tau-b nur, wenn beide Merkmale eine Reihenfolge haben.</p>
       </MoreDetail>
@@ -385,7 +387,7 @@ export function VerstehenU2() {
       <p>ρ, weil einzelne Fälle mit Zehntausenden Minuten r verzerren. Ränge stört es nicht, wie weit ein <Begriff id="ausreisser">Ausreißer</Begriff> draußen liegt. Ohne Ausreißer liegt auch r bei 0,25.</p>
       <InShort><b><Begriff id="spearman">Spearman-ρ</Begriff></b> (gesprochen „rho“) ersetzt jede Antwort durch ihren Rang und rechnet dann wie Pearson-r. Kurz gesagt: Es zählt nur, wer vor wem liegt, nicht wie weit. Darum verträgt ρ Ausreißer und passt auch zu geordneten Kategorien.</InShort>
       <MoreDetail summary="ρ und das Gewicht">
-        <p>In R rechnet <code>spearman_rho()</code> immer ohne Gewicht; mit <code>weights = wghtpew</code> kommt derselbe Wert heraus (hier 0,238). Für Aussagen über Deutschland ist das eine kleine Einschränkung, die du im Bericht nennst.</p>
+        <p><code>spearman_rho()</code> rundet jedes Gewicht auf eine ganze Zahl, wie SPSS. Im ALLBUS ist jedes Gewicht gerundet 1. Mit <code>weights = wghtpew</code> kommt darum derselbe Wert heraus (hier 0,238), und R meldet „The weights have no effect“. Für Aussagen über Deutschland ist das eine kleine Einschränkung, die du im Bericht nennst.</p>
       </MoreDetail>
       <Mixup>„ρ ist immer besser als r.“ Nein: Ohne Ausreißer und bei einem linearen Verlauf nutzt r mehr Information, weil es die Abstände mitzählt.</Mixup>
     </Card>
@@ -430,7 +432,7 @@ export function VerstehenU3() {
     </Card>
 
     <Card id="k5-vergleich" title="Dieselben Daten, verschiedene Maße" badge={<Bezug href="#a3-5">zu Schritt 1</Bezug>} tag={{ kind: 'interpret', label: 'Deuten' }}>
-        <p className="lead">Für dieselben zwei Variablen liefern verschiedene Maße verschiedene Zahlen. Schicht und Gesundheit (gewichtet, Gesundheit so gepolt, dass höher „besser“ heißt): Gamma 0,36, Tau-b 0,24. Konfession und Region (gewichtet): Phi 0,33 für „keine Konfession ja/nein“, Cramér-V 0,34 für vier Konfessionsgruppen.</p>
+        <p className="lead">Für dieselben zwei Variablen liefern verschiedene Maße verschiedene Zahlen. Schicht und Gesundheit (Gesundheit so gepolt, dass höher „besser“ heißt): Gamma 0,36 (gewichtet), Tau-b 0,24 (ohne Gewicht). Konfession und Region (gewichtet): Phi 0,33 für „keine Konfession ja/nein“, Cramér-V 0,34 für vier Konfessionsgruppen.</p>
         <Frage>Warum kommen verschiedene Zahlen heraus?</Frage>
         <p>Weil die Maße Verschiedenes messen: Gamma übergeht die Bindungen, Tau-b zählt sie mit, V und Phi schauen auf den Abstand von „kein Zusammenhang“, r auf einen linearen Zusammenhang, ρ auf Ränge. In Teil 2 von Schritt 1 siehst du, nach deinen Ergebnissen aus Übung 1, fünf Maße für Zufriedenheit und Wirtschaftslage nebeneinander.</p>
         <InShort>Für dieselben Daten liefern die Maße verschiedene Zahlen, weil sie Verschiedenes messen. Vergleiche Zusammenhänge darum nur mit demselben Maß; V hat zudem kein Vorzeichen.</InShort>
@@ -596,12 +598,12 @@ export function Ueberblick() {
             <tr><th scope="row">Cramér-V</th><td>nominal (oder mehr)</td><td>0 bis 1</td><td>nein</td><td>ja</td><td>Hängt auch von der Tabellengröße und den Gruppengrößen ab; Richtung aus den Prozenten lesen.</td></tr>
             <tr><th scope="row">Phi</th><td>zwei mal zwei Kategorien</td><td>0 bis 1; <code>phi()</code> in R zeigt ein Vorzeichen, −1 bis +1</td><td>nur über die Codes: welche Gruppen zusammen vorkommen</td><td>ja</td><td>Das Vorzeichen dreht sich, wenn man die Codes einer Variable tauscht; Stärke am Betrag lesen, die Gruppen an den Prozenten.</td></tr>
             <tr><th scope="row">Gamma</th><td>ordinal</td><td>−1 bis +1</td><td>ja</td><td>ja</td><td>Lässt Bindungen weg und fällt deshalb größer aus; nur mit sinnvoller Reihenfolge.</td></tr>
-            <tr><th scope="row">Tau-b</th><td>ordinal</td><td>−1 bis +1</td><td>ja</td><td>ja</td><td>Zählt Bindungen mit; gut zum Einordnen der Stärke.</td></tr>
-            <tr><th scope="row">Spearman-ρ</th><td>ordinal oder metrisch</td><td>−1 bis +1</td><td>ja</td><td>nein, rechnet immer ohne Gewicht</td><td>Robust gegen Ausreißer.</td></tr>
+            <tr><th scope="row">Tau-b</th><td>ordinal</td><td>−1 bis +1</td><td>ja</td><td>mit dem ALLBUS-Gewicht wirkungslos: Es wird auf 1 gerundet</td><td>Zählt Bindungen mit; gut zum Einordnen der Stärke.</td></tr>
+            <tr><th scope="row">Spearman-ρ</th><td>ordinal oder metrisch</td><td>−1 bis +1</td><td>ja</td><td>wie Tau-b</td><td>Robust gegen Ausreißer.</td></tr>
             <tr><th scope="row">Pearson-r</th><td>metrisch</td><td>−1 bis +1</td><td>ja</td><td>ja</td><td>Nur lineare Zusammenhänge; Ausreißer verzerren.</td></tr>
           </tbody>
         </table>
-        <p className="box-notiz">Für alle gilt: Für Aussagen über Deutschland gewichtet rechnen und „gewichtet“ dazuschreiben; n nennen; ein Zusammenhang ist keine Ursache.</p>
+        <p className="box-notiz">Für alle gilt: Für Aussagen über Deutschland gewichtet rechnen, wo das Maß es zulässt, und dazuschreiben, ob gewichtet ist; n nennen; ein Zusammenhang ist keine Ursache.</p>
       </Card>
 
     </HeadingLevel.Provider>

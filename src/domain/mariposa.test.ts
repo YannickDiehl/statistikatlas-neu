@@ -80,8 +80,8 @@ test('the R panel leads with Kurz gesagt, offers the .sav and shows no developer
   const html=renderToStaticMarkup(createElement(MariposaPanel,{onSelect:noop,onHover:noop,rows,selection:defaultSelection,entry:entryById[id],reference:ref(id)}));
   assert.doesNotMatch(html,/Geprüft an mariposa|kein mariposa-Ergebnis|Namespace|Quellstand|Implementierung|0\.7\.2|read\.csv2|stopifnot/,id);
   // Nur sichtbarer Text: SVG-Pfade der Symbole enthalten Zahlenfolgen wie 1.1.9.
-  for(const version of html.replace(/<[^>]*>/g,' ').match(/\b\d+\.\d+\.\d+\b/g)||[])assert.equal(version,'0.7.4',id);
-  assert.match(html,/mariposa 0\.7\.4/,id);assert.match(html,/Lehrdatensatz als SPSS-Datei \(\.sav\)/,id);assert.match(html,/auch als CSV/,id);assert.match(html,/library\(tidyverse\)\nlibrary\(mariposa\)\n\natlas &lt;- read_spss/,id);
+  for(const version of html.replace(/<[^>]*>/g,' ').match(/\b\d+\.\d+\.\d+\b/g)||[])assert.equal(version,'0.7.5',id);
+  assert.match(html,/mariposa 0\.7\.5/,id);assert.match(html,/Lehrdatensatz als SPSS-Datei \(\.sav\)/,id);assert.match(html,/auch als CSV/,id);assert.match(html,/library\(tidyverse\)\nlibrary\(mariposa\)\n\natlas &lt;- read_spss/,id);
   if(id!=='data_import')assert.match(html,/<strong>Kurz gesagt:<\/strong>/,id);
  }
 });

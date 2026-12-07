@@ -25,7 +25,7 @@ import { styleProblems } from '../../style';
 import { fine, fineSigned } from './chi-gemeinsam';
 
 /*
- * Referenzwerte des Bereichs B12, in R nachgerechnet (R 4.x, mariposa 0.7.4 aus dem Quellstand) auf dem Lehrdatensatz,
+ * Referenzwerte des Bereichs B12, in R nachgerechnet (R 4.x, mariposa 0.7.5 aus dem Quellstand) auf dem Lehrdatensatz,
  * gelesen wie im R-Code der Studierenden (die .sav aus dem Atlas oder writeSav(createSurvey())):
  *
  *   pkgload::load_all("~/Documents/SoftwareProjekte/RPakete/mariposa", export_all = FALSE, quiet = TRUE)

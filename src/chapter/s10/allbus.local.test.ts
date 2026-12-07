@@ -1,5 +1,5 @@
 // Läuft nur mit der eigenen GESIS-Datei: ALLBUS_SAV=/pfad/ZA8831_v1-3-0.sav node --import tsx --test src/chapter/s10/*.test.ts
-// Prüft jede feste Zahl von Sitzung 10 gegen ZA8831 v1.3.0, gewichtet mit wghtpew, so wie mariposa 0.7.4 rechnet
+// Prüft jede feste Zahl von Sitzung 10 gegen ZA8831 v1.3.0, gewichtet mit wghtpew, so wie mariposa 0.7.5 rechnet
 // (Frequenzgewichte wie SPSS WEIGHT BY, listwise; Nachbau in src/tasks/kit/ols.ts, dort gegen mariposa getestet).
 // `rec(x, rules = "rev")` polt die gültigen Codes um: bei 1 bis k wird x zu k + 1 − x.
 // Nicht aus der Datei prüfbar sind die konstruierten Beispiele: die Würfel in Karte 3b (set.seed(107) in R, die Zahlen

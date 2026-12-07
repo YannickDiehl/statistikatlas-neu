@@ -1,6 +1,6 @@
 // Sitzung 10 „Regression vertiefen“: Zahlen, Vorlagen und Fragen aus docs/entwicklung/spezifikationen/2026-11-23-lernpfad-kapitel/sitzung10.md, nur Daten.
 // Alle Zahlen: ALLBUS 2023, ZA8831 v1.3.0, gewichtet mit wghtpew, nur Aggregate. Geprüft in allbus.local.test.ts
-// (und im Plan mit sitzung10-zahlen.R gegen mariposa 0.7.4). Punkte und Steine mit Einzelwerten sind konstruierte Beispiele.
+// (und im Plan mit sitzung10-zahlen.R gegen mariposa 0.7.5). Punkte und Steine mit Einzelwerten sind konstruierte Beispiele.
 import type { Question } from '../answers';
 import { parseMarks } from '../workshop/editor';
 
@@ -19,14 +19,15 @@ const number = (id: string, label: string, target: number, tolerance: number, ri
 
 /* ---------- Ausgabe von r_modell (Bild R2) ---------- */
 
-/** The output of template `r_modell` as R prints it (mariposa 0.7.4), without the final „Signif. codes“ line. */
+/** The output of template `r_modell` as R prints it at 80 columns (mariposa 0.7.5), without the final „Signif. codes“ line. */
 export const OUTPUT_LINES = `Weighted Linear Regression Results
 ----------------------------------
 - Formula: ls01 ~ age + gesund
 - Method: ENTER (all predictors)
 - N: 5128
 - Weights: wghtpew
-- Note: labelled predictors age, gesund entered with their numeric codes, as SPSS REGRESSION does.
+- Note: labelled predictors age, gesund entered with their numeric codes, as
+  SPSS REGRESSION does.
   Use to_label() first to enter them as dummy-coded categories.
 
   Descriptive Statistics
@@ -56,13 +57,13 @@ export const OUTPUT_LINES = `Weighted Linear Regression Results
   ------------------------------------------------------------------
 
   Coefficients
-  -------------------------------------------------------------------------------------
-  Term             B  Std. Error   Beta       t   Sig.  95% CI Lower  95% CI Upper
-  -------------------------------------------------------------------------------------
-  (Intercept)  3.095       0.135         22.854  <.001         2.830         3.361  ***
-  age          0.024       0.001  0.225  16.931  <.001         0.021         0.026  ***
-  gesund       0.861       0.025  0.454  34.124  <.001         0.811         0.910  ***
-  -------------------------------------------------------------------------------------
+  -----------------------------------------------------------------------------
+  Term            B Std. Error  Beta      t  Sig. 95% CI Lower 95% CI Upper
+  -----------------------------------------------------------------------------
+  (Intercept) 3.095      0.135       22.854 <.001        2.830        3.361 ***
+  age         0.024      0.001 0.225 16.931 <.001        0.021        0.026 ***
+  gesund      0.861      0.025 0.454 34.124 <.001        0.811        0.910 ***
+  -----------------------------------------------------------------------------
 
   Collinearity Statistics
   ------------------------
@@ -76,12 +77,12 @@ export const OUTPUT_LINES = `Weighted Linear Regression Results
 export type OutputBlock = 'kopf' | 'beschreibung' | 'modell' | 'anova' | 'koeffizienten' | 'kollinearitaet';
 /** First line (0-based) of each block in OUTPUT_LINES; a block runs to the next one. */
 export const OUTPUT_BLOCKS: { block: OutputBlock; from: number; to: number; name: string }[] = [
-  { block: 'kopf', from: 0, to: 9, name: 'Kopf' },
-  { block: 'beschreibung', from: 9, to: 18, name: 'Descriptive Statistics' },
-  { block: 'modell', from: 18, to: 26, name: 'Model Summary' },
-  { block: 'anova', from: 26, to: 35, name: 'ANOVA' },
-  { block: 'koeffizienten', from: 35, to: 44, name: 'Coefficients' },
-  { block: 'kollinearitaet', from: 44, to: 52, name: 'Collinearity Statistics' },
+  { block: 'kopf', from: 0, to: 10, name: 'Kopf' },
+  { block: 'beschreibung', from: 10, to: 19, name: 'Descriptive Statistics' },
+  { block: 'modell', from: 19, to: 27, name: 'Model Summary' },
+  { block: 'anova', from: 27, to: 36, name: 'ANOVA' },
+  { block: 'koeffizienten', from: 36, to: 45, name: 'Coefficients' },
+  { block: 'kollinearitaet', from: 45, to: 53, name: 'Collinearity Statistics' },
 ];
 /** The four blocks with a switch and their explanation (Karte R2). */
 export const OUTPUT_EXPLAIN: { block: OutputBlock; label: string; text: string }[] = [

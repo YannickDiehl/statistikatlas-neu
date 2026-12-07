@@ -1,5 +1,5 @@
 // Werkzeug „Missing-Codes aufbereiten“: P001 bis P005 mit dem Haushaltseinkommen; zum Üben stehen bei P001 der Code
-// −9 (keine Angabe) und bei P004 der Code −8 (weiß nicht). set_na() aus mariposa 0.7.4 markiert sie als fehlend.
+// −9 (keine Angabe) und bei P004 der Code −8 (weiß nicht). set_na() aus mariposa 0.7.5 markiert sie als fehlend.
 // In R nachgerechnet, siehe ./b02-datenwerkzeuge.test.ts. ALLBUS-Zahlen nur als Aggregat (./daten.ts).
 import type { ConceptTabs, SampleCtx, TableTool } from '../../types';
 import { close, count, num } from '../../format';

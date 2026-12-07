@@ -85,8 +85,9 @@ export const PERSONS: { name: string; layer: number; health: number }[] = [
 ];
 export type PairKind = 'konkordant' | 'diskordant' | 'Bindung Schicht' | 'Bindung Gesundheit';
 
-/** Schicht (id02) und Gesundheit (hs01), gewichtet; „umgedreht“ heißt höher = besser. */
-export const HS_ID = { gamma: 0.357, tau: 0.241, nTau: 5151 };
+/** Schicht (id02) und Gesundheit (hs01), Gamma gewichtet, Tau-b ohne Gewicht (mariposa 0.7.5); „umgedreht“ heißt höher = besser.
+ *  `nGamma`: gedrucktes N von goodman_gamma(), Summe der gerundeten gewichteten Zellen. */
+export const HS_ID = { gamma: 0.357, tau: 0.241, nGamma: 5153 };
 /** Gesundheit je Schicht in %, gewichtet, von schlecht bis sehr gut; n gewichtet. */
 export const LAYER_STACK: { label: string; pct: number[]; n: number }[] = [
   { label: 'Unterschicht', pct: [17.6, 34.6, 24.9, 14.1, 8.8], n: 205 },
@@ -99,8 +100,9 @@ export const HEALTH_LEVELS = ['schlecht', 'weniger gut', 'zufriedenstellend', 'g
 /** Gamma Konfession × Gesundheit in drei Reihenfolgen; V bleibt. */
 export const KONF_ORDER = { gammas: [0.04, 0.01, -0.03], v: 0.045 };
 
-/** Aufgabe 3: zufriedenheit (umgepolt) × ep01. */
-export const A3 = { gamma: -0.5444, tau: -0.387, gammaUnweighted: -0.553, tauUnweighted: -0.393, n: 3593, tauEp03: -0.249 };
+/** Aufgabe 3: zufriedenheit (umgepolt) × ep01. Tau-b ohne Gewicht: kendall_tau() rundet seit mariposa 0.7.5 jedes Gewicht auf eine ganze
+ *  Zahl (wie SPSS), und alle ALLBUS-Gewichte (0,50 bis 1,25) runden auf 1. Bis 0.7.4 druckte R mit Gewicht −0,387 (`tauBis074`). */
+export const A3 = { gamma: -0.5444, tau: -0.393, gammaUnweighted: -0.553, tauBis074: -0.387, n: 3593, tauEp03: -0.249 };
 /** Zufriedene (1 bis 3) je Einschätzung der Wirtschaftslage, gewichtet. */
 export const EP01_SATISFIED = [
   { label: 'sehr gut', pct: 95.7 }, { label: 'gut', pct: 90.1 }, { label: 'teils/teils', pct: 76.9 },
@@ -149,7 +151,7 @@ export const INTERNET = {
 /** Aufgabe 4: zufriedenheit (umgepolt) × ls01. */
 export const A4 = { r: 0.265, rho: 0.268, rUnweighted: 0.26, west: 0.267, east: 0.239, pa01: -0.193, pa01West: -0.191, pa01East: -0.283 };
 
-/** Überblick Ü3: fünf Maße für zufriedenheit × ep01, gewichtet (ρ ohne Gewicht). */
+/** Überblick Ü3: fünf Maße für zufriedenheit × ep01, gewichtet (Tau-b und ρ ohne Gewicht). */
 export const FIVE: { label: string; value: number }[] = [
   { label: 'Cramér-V', value: 0.28 },
   { label: 'Tau-b', value: -0.39 },
@@ -202,7 +204,7 @@ export const EP01_ZUF = {
   zeilen: ['sehr gut', 'gut', 'teils/teils', 'schlecht', 'sehr schlecht'],
   spalten: ['sehr unzufrieden', 'ziemlich unzufrieden', 'etwas unzufrieden', 'etwas zufrieden', 'ziemlich zufrieden', 'sehr zufrieden'],
   konkordant: 10.9, diskordant: 36.8, bindung: 52.3,
-  /** Tau-b aus dieser Tabelle (ohne Gewicht je Paar); R gewichtet jedes Paar mit √(wᵢ·wⱼ) und druckt A3.tau = −0,387. */
+  /** Tau-b aus dieser gewichteten Tabelle; R rechnet Tau-b hier ohne Gewicht und druckt A3.tau = −0,393. */
   tauTabelle: -0.382,
 };
 
@@ -224,7 +226,7 @@ allbus %>%
   frequency(eastwest, weights = wghtpew)` },
   lesen_mass: { title: 'Ein Zusammenhangsmaß', code: `# Ein Zusammenhangsmaß: zwei Variablen und das Gewicht in einer Klammer
 allbus %>%
-  kendall_tau(hs01, id02, weights = wghtpew)` },
+  goodman_gamma(hs01, id02, weights = wghtpew)` },
   a1a: { title: 'Zufriedenheit ungewichtet und gewichtet', code: `# Zufriedenheit mit der Demokratie: erst ungewichtet, dann gewichtet
 allbus %>%
   frequency(ps03)
@@ -281,7 +283,7 @@ allbus <- allbus %>%
 # Kontrolle: Welches Wort steht jetzt bei Code 6?
 allbus %>%
   frequency(zufriedenheit)` },
-  a3b: { title: 'Gamma und Tau-b, gewichtet', code: `# Zufriedenheit umpolen: kennst du aus Schritt 1
+  a3b: { title: 'Gamma (gewichtet) und Tau-b', code: `# Zufriedenheit umpolen: kennst du aus Schritt 1
 allbus <- allbus %>%
   mutate(
     zufriedenheit = rec(ps03, rules = "rev")
@@ -291,9 +293,9 @@ allbus <- allbus %>%
 allbus %>%
   goodman_gamma(zufriedenheit, ep01, weights = wghtpew)
 
-# Tau-b für dieselben Variablen, gewichtet
+# Tau-b für dieselben Variablen (rechnet hier ohne Gewicht)
 allbus %>%
-  kendall_tau(zufriedenheit, ep01, weights = wghtpew)` },
+  kendall_tau(zufriedenheit, ep01)` },
   frei_a3: { tryOut: true, title: 'Deine Probier-Werkstatt', code: `# Eine Idee: die eigene wirtschaftliche Lage (ep03) statt der Lage in Deutschland
 allbus <- allbus %>%
   mutate(
@@ -301,7 +303,7 @@ allbus <- allbus %>%
   )
 
 allbus %>%
-  kendall_tau(zufriedenheit, ep03, weights = wghtpew)
+  kendall_tau(zufriedenheit, ep03)
 ` },
   a4a: { title: 'Umpolen und Streudiagramm', code: `# Zufriedenheit umpolen (kennst du aus Aufgabe 3), dann die Punktwolke
 allbus <- allbus %>%
@@ -323,7 +325,7 @@ allbus <- allbus %>%
 allbus %>%
   pearson_cor(zufriedenheit, ls01, weights = wghtpew)
 
-# Spearman rho zum Vergleich (rechnet ohne Gewicht)
+# Spearman rho zum Vergleich (rechnet hier ohne Gewicht)
 allbus %>%
   spearman_rho(zufriedenheit, ls01)` },
   a4c: { title: 'Pearson-r in einem Landesteil', code: `# Pearson r in einem Landesteil (1 = West, 2 = Ost), gewichtet
@@ -391,7 +393,7 @@ export const QUESTIONS: Record<'a1' | 'a2' | 'a3' | 'a4', Question[]> = {
       'Stimmt: 22,8 %. Zwischen Grünen und AfD liegen 70 ⟪Prozentpunkte⟫.', 'Lies in Schritt 2 die Zeile AFD, darunter „row %“, Spalte zufrieden.',
       { tolerance: 0.1, short: 'AfD', help: 'Zeile AFD, Spalte zufrieden.' }),
     number('a2-v', 'Wie groß ist Cramér-V (gewichtet)?', 0.4783,
-      'Stimmt: V = 0,478.', 'Führe Schritt 3 aus und lies die Zahl hinter `[1]`. Hast du `weights = wghtpew` drin? Ohne Gewicht kommt 0,484 heraus.',
+      'Stimmt: V = 0,478.', 'Führe Schritt 3 aus und lies die Zahl hinter `V =`. Hast du `weights = wghtpew` drin? Ohne Gewicht kommt 0,484 heraus.',
       { tolerance: 0.005, short: 'Cramér-V', help: 'Drei Nachkommastellen, zum Beispiel 0,123.' }),
     choice('a2-staerke', 'Wie stark ist der Zusammenhang nach der Faustregel?', STRENGTH, 'mittel',
       'Ja: 0,48 liegt zwischen 0,3 und 0,5, also mittel, knapp unter stark.', 'Leg V auf das Lineal der ⟪Faustregel nach Cohen⟫ aus Grundlage 2c: Mittel beginnt bei 0,3, stark bei 0,5.',
@@ -414,10 +416,10 @@ export const QUESTIONS: Record<'a1' | 'a2' | 'a3' | 'a4', Question[]> = {
         r: 'Pearson-r braucht gleiche Abstände. Ist der Schritt von „sehr gut“ zu „gut“ bei `ep01` sicher genauso groß wie der von „schlecht“ zu „sehr schlecht“?',
       } }),
     number('a3-gamma', 'Wie groß ist Gamma (gewichtet)?', -0.5444,
-      'Stimmt: Gamma = −0,544.', 'Führe Schritt 3 aus und lies die erste Zahl der Ausgabe, hinter `[1]`. Achte auf das Minus. Bei 0,544 ohne Minus: Hast du `ps03` umgepolt und `zufriedenheit` verwendet? Bei −0,553: Da fehlt `weights = wghtpew`.',
+      'Stimmt: Gamma = −0,544.', 'Führe Schritt 3 aus und lies die Zahl hinter `gamma =`. Achte auf das Minus. Bei 0,544 ohne Minus: Hast du `ps03` umgepolt und `zufriedenheit` verwendet? Bei −0,553: Da fehlt `weights = wghtpew`.',
       { tolerance: 0.005, short: 'Gamma', help: 'Mit Vorzeichen und drei Nachkommastellen, zum Beispiel −0,123.' }),
-    number('a3-tau', 'Wie groß ist Tau-b (gewichtet)?', -0.387,
-      'Stimmt: Tau-b = −0,387.', 'Lies in Schritt 3 im Block „Kendall\'s Tau“ die Zahl hinter `tau =`. Bei −0,393 fehlt das Gewicht.',
+    number('a3-tau', 'Wie groß ist Tau-b?', -0.393,
+      'Stimmt: Tau-b = −0,393.', 'Lies in Schritt 3 im Block „Kendall\'s Tau“ die Zahl hinter `tau =`. Bei −0,387: So rechnete mariposa bis Version 0.7.4 mit Gewicht. Hol die Vorlage neu und führe sie noch einmal aus.',
       { tolerance: 0.005, short: 'Tau-b', help: 'Mit Vorzeichen, aus der Zeile `tau = …`.' }),
     choice('a3-richtung', 'Welcher Satz beschreibt die Richtung?', [
       ['a', 'Wer die Wirtschaftslage schlechter einschätzt, ist eher unzufriedener mit der Demokratie.'],
@@ -428,15 +430,15 @@ export const QUESTIONS: Record<'a1' | 'a2' | 'a3' | 'a4', Question[]> = {
     'Schau aufs Bild in Schritt 3: Negativ heißt, der eine Pfeil geht hoch, der andere runter. Bei `ep01` heißt höher „schlechter“, bei `zufriedenheit` „zufriedener“.',
     { short: 'Richtung' }),
     choice('a3-staerke', 'Wie stark ist der Zusammenhang nach der Faustregel (mit Tau-b eingeordnet)?', STRENGTH, 'mittel',
-      'Ja: Der Betrag von Tau-b ist 0,387, also mittel.', 'Für die Stärke zählt der Betrag, ohne Vorzeichen: 0,387 liegt zwischen 0,3 und 0,5.',
+      'Ja: Der Betrag von Tau-b ist 0,393, also mittel.', 'Für die Stärke zählt der Betrag, ohne Vorzeichen: 0,393 liegt zwischen 0,3 und 0,5.',
       { short: 'Stärke' }),
     choice('a3-warum', 'Warum ist Gamma dem Betrag nach größer als Tau-b?', [
       ['a', 'Gamma lässt die vielen Paare mit Gleichstand (Bindung) weg, Tau-b zählt sie mit.'],
-      ['b', 'Gamma rechnet mit Gewicht, Tau-b ohne.'],
+      ['b', 'Gamma zählt nur die Gleichlauf-Paare, Tau-b auch die Gegenlauf-Paare.'],
       ['c', 'Gamma misst einen anderen Zusammenhang als Tau-b.'],
     ], 'a',
     'Genau: Bei fünf und sechs ⟪Ausprägungen|auspraegung⟫ haben sehr viele Paare bei einem Merkmal einen Gleichstand, eine ⟪Bindung⟫. Gamma übergeht diese Gleichstände, darum fällt es größer aus.',
-    'Schau in Grundlage 3b: Was steht bei Gamma im Nenner, was bei Tau-b? Beide hast du hier gewichtet gerechnet.',
+    'Schau in Grundlage 3b: Was steht bei Gamma im Nenner, was bei Tau-b? Am Gewicht liegt es nicht: Auch ohne Gewicht fällt Gamma größer aus.',
     { short: 'Gamma größer' }),
   ],
   a4: [
@@ -544,13 +546,13 @@ export const HINTS: Record<'a1' | 'a2' | 'a3' | 'a4', [string, string, string]> 
   ],
   a2: [
     'Lies die Antworten der Wahlabsicht: Lassen sie sich in eine sinnvolle Reihenfolge bringen? Davon hängt ab, welches Maß passt. Wo die Unterschiede zwischen den Parteien liegen, steht in der Kreuztabelle.',
-    'Die Prozente für die Grünen und die AfD stehen in Schritt 2, jeweils in der Zeile „row %“ unter dem Parteinamen, in der Spalte zufrieden. V steht in Schritt 3 hinter `[1]`.',
+    'Die Prozente für die Grünen und die AfD stehen in Schritt 2, jeweils in der Zeile „row %“ unter dem Parteinamen, in der Spalte zufrieden. V steht in Schritt 3 hinter `V =`.',
     'Die Wahlabsicht ist nominal, also Cramér-V. Mindestens etwas zufrieden sind (gewichtet): Grüne 92,9 %, SPD 87,2 %, FDP 80,7 %, CDU-CSU 79,5 %, Linke 61,6 %, andere Partei 51,6 %, würde nicht wählen 50,7 %, AfD 22,8 %; alle zusammen 74,8 % (mehr als die 73,6 % aus Aufgabe 1, weil hier nur Befragte mit gültiger Wahlabsicht zählen). Cramér-V = 0,478, nach der Faustregel ein mittlerer Zusammenhang, knapp unter stark. V hat keine Richtung; dass die Zufriedenheit bei Grünen- und SPD-Wählenden hoch und bei AfD-Wählenden niedrig ist, liest du an den Zeilenprozenten ab.',
   ],
   a3: [
     'Für das Maß fragst du bei beiden Variablen nach Reihenfolge und Abständen; das niedrigere Skalenniveau entscheidet. Für die Richtung brauchst du die Codes beider Variablen: Was heißt bei `zufriedenheit` ein höherer Code, was bei `ep01`? Für die Stärke zählt nur der Betrag.',
-    'Die Wörter zu den Codes beider Variablen stehen in der Einleitung und in der Kontrolle von Schritt 1. Beide Zahlen findest du in der Ausgabe von Schritt 3: die erste hinter `[1]`, die zweite in der Zeile `tau = …`.',
-    'Beide Merkmale sind ordinal (Reihenfolge, aber keine sicher gleichen Abstände), also Gamma und Tau-b. Gamma = −0,544, Tau-b = −0,387 (gewichtet; ohne Gewicht −0,553 und −0,393). Negativ: Wer die Wirtschaftslage schlechter einschätzt, ist eher unzufriedener mit der Demokratie. Nach Tau-b ein mittlerer Zusammenhang. Gamma ist größer, weil es die vielen Paare mit ⟪Bindung⟫ (gleichauf bei einem Merkmal) weglässt. Zum Ansehen (gewichtet): Mindestens etwas zufrieden sind 95,7 % derer, die die Lage „sehr gut“ finden, 90,1 % bei „gut“, 76,9 % bei „teils/teils“, 45,6 % bei „schlecht“ und 14,0 % bei „sehr schlecht“.',
+    'Die Wörter zu den Codes beider Variablen stehen in der Einleitung und in der Kontrolle von Schritt 1. Beide Zahlen findest du in der Ausgabe von Schritt 3: die erste hinter `gamma =`, die zweite hinter `tau =`.',
+    'Beide Merkmale sind ordinal (Reihenfolge, aber keine sicher gleichen Abstände), also Gamma und Tau-b. Gamma = −0,544 (gewichtet; ohne Gewicht −0,553), Tau-b = −0,393 (ohne Gewicht). Negativ: Wer die Wirtschaftslage schlechter einschätzt, ist eher unzufriedener mit der Demokratie. Nach Tau-b ein mittlerer Zusammenhang. Gamma ist größer, weil es die vielen Paare mit ⟪Bindung⟫ (gleichauf bei einem Merkmal) weglässt. Zum Ansehen (gewichtet): Mindestens etwas zufrieden sind 95,7 % derer, die die Lage „sehr gut“ finden, 90,1 % bei „gut“, 76,9 % bei „teils/teils“, 45,6 % bei „schlecht“ und 14,0 % bei „sehr schlecht“.',
   ],
   a4: [
     'r und ρ stehen hinter `r =` und `rho =`. Für die Drittvariable rechnest du dasselbe Maß in jeder ihrer Kategorien und vergleichst mit dem Gesamtwert.',
@@ -613,7 +615,7 @@ export const ALT = {
   lineal: 'Faustregel nach Cohen für die Stärke: unter 0,1 kein oder sehr schwacher Zusammenhang, ab 0,1 schwach, ab 0,3 mittel, ab 0,5 stark. Konfession und Region: Phi 0,33, also mittel.',
   vorzeichen: 'Zwei senkrechte Pfeile. Links zufriedenheit: unten 1 sehr unzufrieden, oben 6 sehr zufrieden. Rechts ep01: unten 1 sehr gut, oben 5 sehr schlecht. Positiv: beide Pfeile gehen zusammen nach oben, also: je schlechter die Lage eingeschätzt wird, desto zufriedener. Negativ: wenn der eine nach oben geht, geht der andere nach unten, also: je schlechter die Lage eingeschätzt wird, desto unzufriedener.',
   ausreisser: 'Zahlenstrahl von −1 bis +1. r, alle Fälle: 0,003. ρ, alle Fälle: 0,24. r, bis 180 Minuten: 0,25. ρ, bis 180 Minuten: 0,27. Mit Ausreißern zeigt r fast nichts, ρ einen schwachen Zusammenhang. Ohne die Ausreißer sind beide ähnlich.',
-  fuenf: 'Zahlenstrahl von −1 bis +1 mit fünf Maßen für Zufriedenheit (umgepolt) und Wirtschaftslage, gewichtet: Cramér-V 0,28; Tau-b −0,39; Spearman-ρ −0,45; Pearson-r −0,46; Gamma −0,54. Für dieselben Daten liefern die Maße verschiedene Zahlen, weil sie Verschiedenes messen.',
+  fuenf: 'Zahlenstrahl von −1 bis +1 mit fünf Maßen für Zufriedenheit (umgepolt) und Wirtschaftslage, gewichtet (Tau-b und Spearman-ρ ohne Gewicht): Cramér-V 0,28; Tau-b −0,39; Spearman-ρ −0,45; Pearson-r −0,46; Gamma −0,54. Für dieselben Daten liefern die Maße verschiedene Zahlen, weil sie Verschiedenes messen.',
   punktwolke: 'Streudiagramm, x-Achse Lebenszufriedenheit 0 bis 10, y-Achse Zufriedenheit mit der Demokratie 1 bis 6. Die meisten Punkte liegen rechts oben (Lebenszufriedenheit 7 bis 9, Demokratie 4 bis 5). Links stehen wenige Punkte, sie streuen über alle Werte. Die Wolke steigt nach rechts nur leicht an.',
 };
 
@@ -666,7 +668,7 @@ export const FRAGEN_KURSPLAN: Record<'a2' | 'u2', Question[]> = {
     'Denk daran, was ρ anders macht als r: Es ersetzt jede Antwort durch ihren Rang. Wann lägen die beiden weit auseinander?',
     { short: 'r und ρ', wrongByOption: {
       b: 'Wie stark ein Zusammenhang ist, sagt der Betrag, gelegt auf die Faustregel nach Cohen. Dass r und ρ fast gleich sind, sagt etwas anderes: Was macht ρ anders als r?',
-      c: '`spearman_rho()` rechnet immer ohne Gewicht, `pearson_cor()` hier mit. Dass beide fast gleich sind, liegt nicht am Gewicht.',
+      c: 'Die Vorlage rechnet ρ ohne Gewicht und r mit Gewicht. Dass beide fast gleich sind, liegt nicht am Gewicht.',
     } }),
   ],
 };
@@ -705,13 +707,13 @@ allbus %>%
   pearson_cor(zufriedenheit, ls01, weights = wghtpew)
 
 # Zum Vergleich drei Maße, die nur die Reihenfolge der Antworten nutzen
-# Spearman rho (rechnet ohne Gewicht)
+# Spearman rho (rechnet hier ohne Gewicht)
 allbus %>%
   spearman_rho(zufriedenheit, ls01)
 
-# Tau-b, gewichtet
+# Tau-b (rechnet hier ohne Gewicht)
 allbus %>%
-  kendall_tau(zufriedenheit, ls01, weights = wghtpew)
+  kendall_tau(zufriedenheit, ls01)
 
 # Gamma, gewichtet
 allbus %>%

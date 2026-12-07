@@ -1,7 +1,7 @@
 // Läuft nur mit der eigenen GESIS-Datei: ALLBUS_SAV=/pfad/ZA8831_v1-3-0.sav node --import tsx --test src/chapter/s06/*.test.ts
-// Prüft jede feste Zahl von Sitzung 6 gegen ZA8831 v1.3.0. Gewichtet rechnet src/tasks/kit/stats.ts wie mariposa 0.7.4:
+// Prüft jede feste Zahl von Sitzung 6 gegen ZA8831 v1.3.0. Gewichtet rechnet src/tasks/kit/stats.ts wie mariposa 0.7.5:
 // Häufigkeiten mit Summen der Gewichte; crosstab(), χ²-Maße und Gamma auf ganzzahlig gerundeten gewichteten Zellen;
-// Tau-b mit √(wᵢ·wⱼ) je Paar; Pearson-r gewichtet; Spearman-ρ immer ungewichtet. Einzige Ausnahme: mariposa::phi() gibt bei
+// Pearson-r gewichtet; Tau-b und Spearman-ρ ohne Gewicht, weil R jedes ALLBUS-Gewicht auf 1 rundet. Einzige Ausnahme: mariposa::phi() gibt bei
 // 2 × 2 ein Vorzeichen aus, kit/stats nicht; das Vorzeichen rechnet signedPhi() unten aus denselben gerundeten Zellen.
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -146,9 +146,10 @@ test('foundation 3: layer and health, Gamma and Tau-b, health by layer, order of
   const health = rec(hs, v => 6 - v);
   assert.equal(r(gamma(health, id, wt), 3), HS_ID.gamma);
   assert.equal(r(gamma(hs, id, wt), 3), -HS_ID.gamma);
-  assert.equal(r(tauB(health, id, wt), 3), HS_ID.tau);
-  assert.equal(r(tauB(hs, id, wt), 3), -HS_ID.tau);
-  assert.equal(Math.round(crosstab(hs, id, wt).n), HS_ID.nTau);
+  assert.equal(r(tauB(health, id), 3), HS_ID.tau);
+  assert.equal(r(tauB(hs, id), 3), -HS_ID.tau);
+  // gedrucktes N von goodman_gamma(): Summe der gerundeten gewichteten Zellen
+  assert.equal(table(hs, id, wt).n, HS_ID.nGamma);
   const t = table(id, health, wt);
   LAYER_STACK.forEach((row, k) => {
     assert.deepEqual([1, 2, 3, 4, 5].map(c => r(rowPct(t, k + 1, c), 1)), row.pct, row.label);
@@ -163,12 +164,14 @@ test('foundation 3: layer and health, Gamma and Tau-b, health by layer, order of
 test('task 3: Gamma and Tau-b for satisfaction (reversed) and economy, weighted and unweighted', { skip }, () => {
   const zh = zufriedenheit(), ep = col('ep01'), wt = w();
   assert.equal(r(gamma(zh, ep, wt), 4), A3.gamma);
-  assert.equal(r(tauB(zh, ep, wt), 3), A3.tau);
+  assert.equal(r(tauB(zh, ep), 3), A3.tau);
+  // Darum ohne Gewicht: kendall_tau() und spearman_rho() runden jedes Gewicht (mariposa 0.7.5), im ALLBUS überall auf 1.
+  assert.ok(wt.every(v => Math.round(v) === 1));
+  assert.equal(r(tauB(zh, ep, wt), 3), A3.tauBis074);
   assert.equal(r(gamma(zh, ep), 3), A3.gammaUnweighted);
-  assert.equal(r(tauB(zh, ep), 3), A3.tauUnweighted);
   assert.equal(r(gamma(col('ps03'), ep, wt), 4), -A3.gamma);
   assert.equal(Math.round(crosstab(zh, ep, wt).n), A3.n);
-  assert.equal(r(tauB(zh, col('ep03'), wt), 3), A3.tauEp03);
+  assert.equal(r(tauB(zh, col('ep03')), 3), A3.tauEp03);
   const t = table(ep, zufrieden(), wt);
   assert.deepEqual([1, 2, 3, 4, 5].map(c => r(rowPct(t, c, 1), 1)), EP01_SATISFIED.map(s => s.pct));
   // Zum Anfassen, letzte Stufe: die gerundete gewichtete Tabelle ep01 × zufriedenheit, auf der Gamma rechnet
@@ -177,7 +180,7 @@ test('task 3: Gamma and Tau-b for satisfaction (reversed) and economy, weighted 
   assert.deepEqual(tz.cols, [1, 2, 3, 4, 5, 6]);
   assert.deepEqual(tz.cells, EP01_ZUF.zellen);
   // Ü3: dieselben Daten, fünf Maße
-  const five = { 'Cramér-V': cramersV(zh, ep, wt), 'Tau-b': tauB(zh, ep, wt), 'Spearman-ρ': spearman(zh, ep), 'Pearson-r': pearson(zh, ep, wt), Gamma: gamma(zh, ep, wt) };
+  const five = { 'Cramér-V': cramersV(zh, ep, wt), 'Tau-b': tauB(zh, ep), 'Spearman-ρ': spearman(zh, ep), 'Pearson-r': pearson(zh, ep, wt), Gamma: gamma(zh, ep, wt) };
   for (const m of FIVE) assert.equal(r(five[m.label as keyof typeof five], 2), m.value, m.label);
 });
 

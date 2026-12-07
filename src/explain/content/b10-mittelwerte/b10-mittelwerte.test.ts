@@ -1,5 +1,5 @@
 // Bereich B10 „Mittelwerte vergleichen“: jede Zahl in Texten, Beispielen und Kontrollfragen, in R nachgerechnet
-// (R 4.x, mariposa 0.7.4 aus dem Quellstand) und hier festgehalten; dazu aus den Daten des Atlas nachgerechnet,
+// (R 4.x, mariposa 0.7.5 aus dem Quellstand) und hier festgehalten; dazu aus den Daten des Atlas nachgerechnet,
 // damit eine Änderung des Lehrdatensatzes auffällt. ALLBUS nur als Aggregat; die Datei liest nur der Test mit
 // ALLBUS_SAV (sonst übersprungen).
 //

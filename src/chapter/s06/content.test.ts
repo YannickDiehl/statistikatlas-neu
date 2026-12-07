@@ -79,7 +79,7 @@ test('questions carry the targets and tolerances of the plan', () => {
   const t = (qs: typeof QUESTIONS.a1) => qs.map(q => [q.id, q.target, q.kind === 'number' ? q.tolerance : undefined]);
   assert.deepEqual(t(QUESTIONS.a1), [['a1-ungewichtet', 70.73, 0.1], ['a1-gewichtet', 73.58, 0.1], ['a1-ost', 58.5, 0.1], ['a1-west', 76.6, 0.1], ['a1-warum', 'a', undefined]]);
   assert.deepEqual(t(QUESTIONS.a2), [['a2-niveau', 'nominal', undefined], ['a2-gruene', 92.9, 0.1], ['a2-afd', 22.8, 0.1], ['a2-v', 0.4783, 0.005], ['a2-staerke', 'mittel', undefined], ['a2-richtung', 'a', undefined]]);
-  assert.deepEqual(t(QUESTIONS.a3), [['a3-mass', 'gamma', undefined], ['a3-gamma', -0.5444, 0.005], ['a3-tau', -0.387, 0.005], ['a3-richtung', 'a', undefined], ['a3-staerke', 'mittel', undefined], ['a3-warum', 'a', undefined]]);
+  assert.deepEqual(t(QUESTIONS.a3), [['a3-mass', 'gamma', undefined], ['a3-gamma', -0.5444, 0.005], ['a3-tau', -0.393, 0.005], ['a3-richtung', 'a', undefined], ['a3-staerke', 'mittel', undefined], ['a3-warum', 'a', undefined]]);
   assert.deepEqual(t(QUESTIONS.a4), [['a4-r', 0.265, 0.0005], ['a4-rho', 0.268, 0.0005], ['a4-staerke', 'schwach', undefined], ['a4-west', 0.267, 0.0005], ['a4-ost', 0.239, 0.0005], ['a4-dritt', 'a', undefined], ['a4-satz', 'b', undefined]]);
   assert.deepEqual(REQUIRED, [...QUESTIONS.a1, ...QUESTIONS.a2, ...QUESTIONS.a3]);
   const all = [...Object.values(QUESTIONS).flat(), ...Object.values(THINK)];
@@ -104,8 +104,8 @@ test('answers: German, R and minus notations; unweighted and neighbouring values
   for (const v of ['-0.5444373', '−0,544', '–0,54']) assert.equal(judge(q('a3-gamma'), v), 'right', v);
   assert.equal(judge(q('a3-gamma'), '0,544'), 'wrong');
   assert.equal(judge(q('a3-gamma'), '-0,553'), 'wrong');
-  assert.equal(judge(q('a3-tau'), '-0.387'), 'right');
-  assert.equal(judge(q('a3-tau'), '-0.393'), 'wrong');
+  assert.equal(judge(q('a3-tau'), '-0.393'), 'right');
+  assert.equal(judge(q('a3-tau'), '-0.387'), 'wrong');
   // A4: r, ρ, West, Ost and r unweighted are told apart (tolerance 0,0005)
   const values = [0.265, 0.268, 0.267, 0.239, 0.26];
   for (const id of ['a4-r', 'a4-rho', 'a4-west', 'a4-ost']) {
@@ -289,7 +289,7 @@ test('Kursplan: Lernpfad-Vorlagen laufen für sich, bestehen die Stilprüfung un
   // Funktionen im Kern (27.11.2026): zweiter Weg zu V, das echte Streudiagramm, drei Maße für geordnete Kategorien zum Vergleich.
   assert.match(TEMPLATES_KURSPLAN.a2d.code, /chi_square\(pv01, zufrieden, weights = wghtpew\)[\s\S]*cramers_v\(pv01, zufrieden, weights = wghtpew\)/);
   assert.match(TEMPLATES_KURSPLAN.a4d.code, /drop_na\(ls01, zufriedenheit\) %>%\n  ggplot\(aes\(x = ls01, y = zufriedenheit\)\) \+\n  geom_jitter\(alpha = 0\.2\)[\s\S]*pearson_cor/);
-  assert.match(TEMPLATES_KURSPLAN.a4d.code, /pearson_cor\(zufriedenheit, ls01, weights = wghtpew\)[\s\S]*spearman_rho\(zufriedenheit, ls01\)[\s\S]*kendall_tau\(zufriedenheit, ls01, weights = wghtpew\)[\s\S]*goodman_gamma\(zufriedenheit, ls01, weights = wghtpew\)/);
+  assert.match(TEMPLATES_KURSPLAN.a4d.code, /pearson_cor\(zufriedenheit, ls01, weights = wghtpew\)[\s\S]*spearman_rho\(zufriedenheit, ls01\)[\s\S]*kendall_tau\(zufriedenheit, ls01\)[\s\S]*goodman_gamma\(zufriedenheit, ls01, weights = wghtpew\)/);
 });
 
 test('Kursplan: Kern mit 6 Fragen, alle Ids vorhanden; a2-sig deutet p richtig', () => {

@@ -1,4 +1,4 @@
-// Vorlage „Werkzeug“ am Beispiel Rekodieren mit mariposa::rec() 0.7.4. Ton nach dem gebilligten Beispiel der Streuung (src/explain/content/streuung.ts).
+// Vorlage „Werkzeug“ am Beispiel Rekodieren mit mariposa::rec() 0.7.5. Ton nach dem gebilligten Beispiel der Streuung (src/explain/content/streuung.ts).
 import { apply, trace, type Code, type Outcome, type Program, type Rule } from '../rules';
 import { num, count, pct, fixed } from '../format';
 

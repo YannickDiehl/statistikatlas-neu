@@ -21,7 +21,7 @@ import { CATALOG_OUTPUT } from '../../catalogOutput';
 import { GESETZ_N, daneben, gesetz, lawLargeNumbers, lawLargeNumbersTabs, wieOft } from './law-large-numbers';
 
 /*
- * Referenzwerte des Bereichs B8, in R nachgerechnet (R 4.x, mariposa 0.7.4 aus dem Quellstand).
+ * Referenzwerte des Bereichs B8, in R nachgerechnet (R 4.x, mariposa 0.7.5 aus dem Quellstand).
  *
  * Lehrdatensatz, gelesen wie im R-Code der Studierenden (die .sav aus dem Atlas oder writeSav(createSurvey())):
  *   pkgload::load_all("~/Documents/SoftwareProjekte/RPakete/mariposa", export_all = FALSE, quiet = TRUE)
@@ -337,7 +337,9 @@ test('B8 confidence: Konfidenzintervalle für das Vertrauen in den Bundestag und
   const s = confidenceTabs.sample!;
   if (s.kind === 'analysis') assert.match(s.result(ctx()).kurz, /zwischen 7,30 und 8,20 Stunden/);
   const out = CATALOG_OUTPUT['oneway_anova:0'].output;
-  assert.match(out, /Ohne Schulabschluss +42 +5\.883 +3\.072 +0\.474 +4\.926 +6\.841/, 'erfasste Ausgabe wie in R');
+  // Ab mariposa 0.7.5 steht die breite Tabelle bei 80 Zeichen in zwei Blöcken: Kennwerte, darunter die Grenzen.
+  assert.match(out, /Std\. Error\n *-+\n *Ohne Schulabschluss +42 +5\.883 +3\.072 +0\.474\n/, 'erfasste Ausgabe wie in R');
+  assert.match(out, /95% CI Lower +95% CI Upper\n *-+\n *Ohne Schulabschluss +4\.926 +6\.841\n/, 'Grenzen im zweiten Block');
   assert.ok(close(5.883333333 - 2.01954097 * 0.4740160867, 4.926038426, 1e-8), 'untere Grenze aus t(41)');
 });
 

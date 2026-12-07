@@ -1,5 +1,5 @@
 {
-  "platform": "aarch64-apple-darwin20 long.double: FALSE",
+  "platform": "aarch64-apple-darwin23 long.double: FALSE",
   "edits": [
     {
       "id": "P001",

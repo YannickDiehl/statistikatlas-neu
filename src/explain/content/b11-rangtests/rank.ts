@@ -1,5 +1,5 @@
 // Rangrechnungen des Bereichs B11 „Rangtests und Paarvergleiche“, ohne React: Mann–Whitney-U, Kruskal–Wallis,
-// Wilcoxon (verbunden), Friedman, Dunn, paarweiser Wilcoxon, Holm und Scheffé, gerechnet wie mariposa 0.7.4
+// Wilcoxon (verbunden), Friedman, Dunn, paarweiser Wilcoxon, Holm und Scheffé, gerechnet wie mariposa 0.7.5
 // (ungewichtet; Normal- bzw. χ²-Näherung mit Bindungskorrektur, z wie in SPSS aus der kleineren Summe).
 // Die Referenzwerte aus R stehen in b11-rangtests.test.ts.
 import type { SurveyRow } from '../../../domain/survey';

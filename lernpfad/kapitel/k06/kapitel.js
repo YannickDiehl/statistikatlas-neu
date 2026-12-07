@@ -76,7 +76,7 @@ const NEU = {
     ],
     right: 'Genau. Der ALLBUS befragt den Osten absichtlich stärker, eine ⟪disproportionale Stichprobe⟫. Ohne ⟪Gewicht|gewichte⟫ stammt darum knapp ein Drittel der Antworten aus dem Osten, mit Gewicht nur ein Sechstel. Weil im Osten weniger Menschen zufrieden sind (wie viele, zeigt Übung 4), steigt der Anteil für ganz Deutschland.',
     hint: 'Denk an Teil 2 von Schritt 1: Zählt ein Landesteil weniger, rückt der Anteil für ganz Deutschland von ihm weg. Mit Gewicht zählt der Osten weniger. Das Gewicht ändert keine Antwort und keine Personenzahl.' },
-  'a2-v': { hint: 'Lies in der Ausgabe von Schritt 2 die Zahl hinter `V =` oder, genauer, die hinter `[1]`. Hast du `weights = wghtpew` drin? Ohne Gewicht kommt 0,484 heraus.' },
+  'a2-v': { hint: 'Lies in der Ausgabe von Schritt 2 die Zahl hinter `V =`. Hast du `weights = wghtpew` drin? Ohne Gewicht kommt 0,484 heraus.' },
   'a2-staerke': {
     // Endprüfung (27.11.2026, fallstricke 14): ohne die Antwort von a2-v, die im selben Block steht.
     right: 'Ja: V liegt zwischen 0,3 und 0,5, also mittel, knapp unter stark. R schreibt dafür „medium“.',
@@ -88,7 +88,7 @@ const NEU = {
     hint: 'Für die Stärke zählt der Betrag von Tau-b, ohne Vorzeichen. Leg ihn auf die Faustregel: ab 0,1 schwach, ab 0,3 mittel, ab 0,5 stark.' },
   'a4-west': { hint: 'Führe Schritt 3 mit `eastwest == 1` aus. Der Wert für alle aus Schritt 2 ist hier nicht gefragt.' },
   'a4-dritt': { right: 'Genau: Im Westen und im Osten ist r etwa so groß wie insgesamt. Der Zusammenhang hält in beiden Landesteilen; die ⟪Drittvariable⟫ erklärt ihn nicht.' },
-  'a3-warum': { hint: 'Denk an Teil 3 in Schritt 4: Was steht bei Gamma im Nenner, was bei Tau-b? Beide hast du hier gewichtet gerechnet.' },
+  'a3-warum': { hint: 'Denk an Teil 3 in Schritt 4: Was steht bei Gamma im Nenner, was bei Tau-b? Am Gewicht liegt es nicht: Auch ohne Gewicht fällt Gamma größer aus.' },
   'a2-niveau': { right: 'Genau: Parteien haben keine Reihenfolge, die Wahlabsicht ist ⟪nominal⟫. Darum passt ⟪Cramér-V⟫, wie in Aufgabe 2.' },
 };
 // FRAGEN_KURSPLAN.u2 ersetzt a4-rho (Übung 2) durch eine Deutungsfrage mit derselben Id (Gegenlesung Nr. 5); sie steht darum zuletzt.
@@ -113,7 +113,7 @@ D.HINTS = {
   ],
   a2: [
     'V ordnest du mit der Faustregel nach Cohen ein. Für p denk an das Zählen der Zufallsstichproben in Sitzung 5.',
-    'In der Ausgabe von Schritt 2 steht `chi2(7) = …`, das ist Chi-Quadrat; dahinter `p`, dann `V` mit der Einordnung von mariposa in Klammern und zuletzt `N`. Darunter steht V noch einmal allein hinter `[1]`, aus `cramers_v()`.',
+    'In der Ausgabe von Schritt 2 steht `chi2(7) = …`, das ist Chi-Quadrat; dahinter `p`, dann `V` mit der Einordnung von mariposa in Klammern und zuletzt `N`. Darunter steht dasselbe V noch einmal, aus `cramers_v()`.',
     'Chi-Quadrat = 634,9 bei 7 Freiheitsgraden, p < 0,001, Cramér-V = 0,478 (gewichtet; ohne Gewicht 0,484). Nach der Faustregel ein mittlerer Zusammenhang, knapp unter stark. p < 0,001 heißt: In einer Welt ohne Zusammenhang wäre ein so großer Abstand von den erwarteten Häufigkeiten sehr selten. Wie stark der Zusammenhang ist, sagt V, nicht p.',
   ],
   a4: [
@@ -209,7 +209,7 @@ const TASKS = [
           ],
           verwechslung: '„V = 0,3 heißt: 30 % hängen zusammen.“ V ist kein Prozentwert, sondern eine Zahl auf einer Skala von 0 bis 1.' })] },
       { id: 'a2-3', art: 'code', titel: 'Chi-Quadrat, p und V für die echten Befragten', wk: ['a2d'], neu: true, bekannt: 'chi_square() und rec() aus Sitzung 5',
-        text: 'Den Chi-Quadrat-Test kennst du aus Sitzung 5; jetzt liest du auch die Zahlen in seiner Zeile. Die Vorlage bildet die zwei Gruppen der Zufriedenheit mit <code>mutate()</code> und <code>rec()</code> und rechnet dann <code>chi_square()</code> für Wahlabsicht und Zufriedenheit, ⟪gewichtet|gewichte⟫. Hol sie ins Journal und führe sie aus. R antwortet zuerst mit einer Zeile: <code>chi2(7) = …</code> ist Chi-Quadrat, dann folgen <code>p</code>, <code>V</code> und <code>N</code>. Der letzte Block geht einen zweiten Weg zu V: <code>cramers_v()</code> rechnet nur Cramér-V und druckt es hinter <code>[1]</code> mit mehr Nachkommastellen. Gerundet ist es dasselbe V wie in der Zeile darüber.',
+        text: 'Den Chi-Quadrat-Test kennst du aus Sitzung 5; jetzt liest du auch die Zahlen in seiner Zeile. Die Vorlage bildet die zwei Gruppen der Zufriedenheit mit <code>mutate()</code> und <code>rec()</code> und rechnet dann <code>chi_square()</code> für Wahlabsicht und Zufriedenheit, ⟪gewichtet|gewichte⟫. Hol sie ins Journal und führe sie aus. R antwortet zuerst mit einer Zeile: <code>chi2(7) = …</code> ist Chi-Quadrat, dann folgen <code>p</code>, <code>V</code> und <code>N</code>. Der letzte Block geht einen zweiten Weg zu V: <code>cramers_v()</code> rechnet nur Cramér-V. Hinter <code>V =</code> steht dasselbe V wie in der Zeile von <code>chi_square()</code>.',
         mehr: [denk('Wie lese ich die Zeile?', { grund: 'k2-ausgabe',
           kurz: 'Die Zeile hat vier Teile: Chi-Quadrat mit den Freiheitsgraden in Klammern, den ⟪p-Wert⟫ mit Sternen, ⟪Cramér-V|cramers-v⟫ mit der Einordnung von mariposa in Klammern und die gewichtete ⟪Fallzahl⟫ N.',
           denken: [
@@ -254,7 +254,7 @@ const TASKS = [
           verwechslung: '„Je steiler die Gerade, desto größer r.“ r sagt, wie eng die Punkte an einer Geraden liegen, nicht wie steil sie ist.' })] },
       { id: 'a4-2', art: 'code', titel: 'Streudiagramm und Pearson-r für die echten Befragten', wk: ['a4d'], neu: true, bekannt: 'mutate() mit rec() aus Sitzung 5, ggplot() aus Sitzung 4',
         text: 'Die Vorlage polt oben die Zufriedenheit mit der Demokratie um: <code>rec(ps03, rules = "rev")</code> dreht die Codes (aus 1 wird 6, aus 6 wird 1), danach heißt ein höherer Code „zufriedener“. Dann zeichnet <code>ggplot()</code> das ⟪Streudiagramm⟫ aller Befragten ohne Gewicht: <code>drop_na()</code> lässt weg, wem eine Angabe fehlt, <code>aes()</code> legt die Lebenszufriedenheit nach rechts und die Zufriedenheit nach oben, <code>geom_jitter()</code> streut die Punkte leicht. Danach rechnet <code>pearson_cor()</code> r, gewichtet. Hol die Vorlage ins Journal, führe sie aus, schau ins Bild und lies die Zahl hinter <code>r =</code>.'
-          + '<br>Streng genommen sind beide Variablen ⟪ordinal⟫ (siehe Einleitung). Am Ende rechnet die Vorlage darum zum Vergleich drei Maße für geordnete Kategorien: <code>spearman_rho()</code> (hinter <code>rho =</code>), <code>kendall_tau()</code> (Tau-b, hinter <code>tau =</code>) und <code>goodman_gamma()</code> (Gamma, hinter <code>[1]</code>). Wie r zeigen sie mit dem Vorzeichen die Richtung und mit dem Betrag die Stärke, nutzen aber nur die Reihenfolge der Antworten, nicht ihre Abstände. Wie sie rechnen, zeigen Übung 1 und 2; für die Frage in Schritt 3 zählt r. Die rote Warnung zu ‚expected count &lt; 5‘ und Chi-Quadrat betrifft Gamma hier nicht; sie ist ein Hinweis, kein Fehler.',
+          + '<br>Streng genommen sind beide Variablen ⟪ordinal⟫ (siehe Einleitung). Am Ende rechnet die Vorlage darum zum Vergleich drei Maße für geordnete Kategorien: <code>spearman_rho()</code> (hinter <code>rho =</code>), <code>kendall_tau()</code> (Tau-b, hinter <code>tau =</code>) und <code>goodman_gamma()</code> (Gamma, hinter <code>gamma =</code>). Wie r zeigen sie mit dem Vorzeichen die Richtung und mit dem Betrag die Stärke, nutzen aber nur die Reihenfolge der Antworten, nicht ihre Abstände. Wie sie rechnen, zeigen Übung 1 und 2; für die Frage in Schritt 3 zählt r.',
         mehr: [denk('Wie lese ich die Ausgabe?', { grund: 'k4-ausgabe',
           kurz: 'R zeichnet zuerst das Bild und antwortet dann als Erstes mit einer Zeile: <code>r = …</code> ist ⟪Pearson-r|pearson⟫, dahinter stehen der ⟪p-Wert⟫ mit Sternen und N, die gewichtete ⟪Fallzahl⟫.',
           denken: [
@@ -329,35 +329,35 @@ const TASKS = [
           ],
           verwechslung: 'Ein Gleichstand (eine Bindung) zeigt keine Richtung: Es lässt sich nicht sagen, wer höher liegt.' })] },
       { id: 'a3-2', art: 'code', titel: 'Gamma und Tau-b für die echten Befragten', wk: ['a3b'], bekannt: 'goodman_gamma() und kendall_tau() aus Aufgabe 3',
-        text: 'Rechne ⟪Gamma⟫ und ⟪Tau-b⟫, gewichtet. Die Vorlage polt oben noch einmal um wie in Schritt 2; ihr Kommentar zählt „Erst festlegen“ nicht mit und sagt darum „Schritt 1“. In der Ausgabe kommt zuerst Gamma hinter <code>[1]</code>, darunter der Block „Kendall\'s Tau“ mit <code>tau = …</code>. Die rote Meldung „2 cells (6.7%) …“ ist ein Hinweis, kein Fehler. Das Bild zeigt die Codes beider Variablen als Pfeile; damit übersetzt du das Vorzeichen in Worte.',
+        text: 'Rechne ⟪Gamma⟫ (gewichtet) und ⟪Tau-b⟫ (hier ohne Gewicht). Die Vorlage polt oben noch einmal um wie in Schritt 2; ihr Kommentar zählt „Erst festlegen“ nicht mit und sagt darum „Schritt 1“. In der Ausgabe kommt zuerst der Block „Goodman-Kruskal Gamma“ mit <code>gamma = …</code>, darunter der Block „Kendall\'s Tau“ mit <code>tau = …</code>. Das Bild zeigt die Codes beider Variablen als Pfeile; damit übersetzt du das Vorzeichen in Worte.',
         baustein: 'Vorzeichen',
         mehr: [denk('Was vergleichen Gamma und Tau-b?', { grund: 'k3-formel',
           kurz: 'Gamma und Tau-b vergleichen Paare von Befragten wie in Schritt 4: Gamma = (Gleichlauf − Gegenlauf) ÷ (Gleichlauf + Gegenlauf), Tau-b teilt denselben Überschuss durch eine Wurzel, gebaut wie r. Beide reichen von −1 bis +1. Der <b>Betrag</b> sagt, wie stark ein Zusammenhang ist; das <b>Vorzeichen</b> sagt, in welche Richtung.',
           denken: [
-            'Lies die Vorlage: <code>goodman_gamma()</code> rechnet Gamma, <code>kendall_tau()</code> Tau-b, beide mit denselben zwei Variablen und gewichtet.',
-            'In der Ausgabe kommt zuerst Gamma als einzelne Zahl hinter <code>[1]</code>, darunter der Block „Kendall\'s Tau“ mit der Zeile <code>tau = …</code>.',
+            'Lies die Vorlage: <code>goodman_gamma()</code> rechnet Gamma, <code>kendall_tau()</code> Tau-b, beide mit denselben zwei Variablen. Nur Gamma bekommt das Gewicht; warum, steht in „Verstehen“.',
+            'In der Ausgabe steht Gamma hinter <code>gamma =</code>, darunter im Block „Kendall\'s Tau“ Tau-b hinter <code>tau =</code>. Das Wort in Klammern hinter Gamma ordnet Gamma ein, nicht Tau-b.',
             'Schau ins Bild: Gehen bei diesem Vorzeichen beide Pfeile zusammen nach oben, oder geht der eine hoch und der andere runter?',
             'Übersetz in Worte: Was heißt ein höherer Code bei <code>ep01</code>, was bei <code>zufriedenheit</code>? Sag es als „Je …, desto …“.',
           ],
           bild: 'GammaTau', bildtext: 'Am Beispiel von fünf Befragten: 6 Gleichlauf-Paare (konkordant) und 2 Gegenlauf-Paare (diskordant), dazu je ein Gleichstand (Bindung) bei der Schicht und bei der Gesundheit.',
           verwechslung: '„Negativ heißt schwach.“ Nein: −0,42 ist ein stärkerer Zusammenhang als +0,30. Für die Stärke zählt der Betrag.' }),
-          warum('Die Ausgabe lesen', 'R schreibt Kommazahlen mit Punkt: <code>-0.241</code> heißt −0,241. Den ⟪p-Wert⟫ und die Sterne für ⟪Signifikanz|signifikanzniveau⟫ liest du wie in Sitzung 5.', 'r2')] },
+          warum('Die Ausgabe lesen', 'R schreibt Kommazahlen mit Punkt: <code>-0.357</code> heißt −0,357. Den ⟪p-Wert⟫ und die Sterne für ⟪Signifikanz|signifikanzniveau⟫ liest du wie in Sitzung 5.', 'r2')] },
       { id: 'a3-4', art: 'fragen', titel: 'Ergebnis festhalten', fragen: fragen(D.QUESTIONS.a3.slice(1).map(q => q.id), 'a3'),
         text: 'Sag in einem Satz, was das Vorzeichen bedeutet, und ordne die Stärke mit Tau-b ein. Sind hier und in Schritt 3 alle Fragen richtig, öffnet sich in <a href="#u3">Übung 3</a> der zweite Teil.',
         mehr: [denk('Wo lese ich das ab?', { grund: 'k3-richtung',
           kurz: 'Die Fragen gehen nach zwei Zahlen, nach der Richtung, nach der Stärke und danach, warum Gamma dem Betrag nach größer ist. Die Zahlen stehen in der Ausgabe von Schritt 5.',
           denken: [
-            '<b>Gamma:</b> die erste Zahl der Ausgabe, hinter <code>[1]</code>, mit Vorzeichen und drei Nachkommastellen.',
+            '<b>Gamma:</b> im Block „Goodman-Kruskal Gamma“ die Zahl hinter <code>gamma =</code>, mit Vorzeichen.',
             '<b>Tau-b:</b> im Block „Kendall\'s Tau“ die Zahl hinter <code>tau =</code>.',
             '<b>Richtung und Stärke:</b> Das Vorzeichen übersetzt du mit dem Bild aus Schritt 5 in Worte, die Stärke liest du am Betrag von Tau-b ab.',
             '<b>Warum Gamma größer:</b> Vergleich, was Gamma und Tau-b im Nenner zählen.',
           ],
           bild: 'Richtung', bildtext: 'Ein Beispiel außerhalb der Aufgabe: Schicht und Gesundheit. Schalte die Kodierung der Gesundheit um. Der Zusammenhang bleibt, nur das Vorzeichen dreht sich.',
-          verwechslung: 'Ohne <code>weights = wghtpew</code> kommen leicht andere Zahlen heraus. Prüf, ob das Gewicht in der Klammer steht.' })] },
+          verwechslung: 'Ohne <code>weights = wghtpew</code> kommt bei Gamma eine leicht andere Zahl heraus. Prüf, ob das Gewicht in der Klammer von <code>goodman_gamma()</code> steht.' })] },
     ],
     plenum: 'Für dieselben Daten gibt es zwei Zahlen, Gamma und Tau-b. Welche schreibt ihr in einen Bericht, und was muss dazu?',
     probier: { idee: 'Hängt die Zufriedenheit genauso stark mit der eigenen wirtschaftlichen Lage zusammen (ep03)?', code: T.frei_a3.code },
-    ohneGrafik: 'Das Bild in Schritt 5 und das Element „Zum Anfassen“ in Schritt 4 haben eine Textfassung. Die beiden Zahlen stehen in der Ausgabe von Schritt 5: die erste hinter <code>[1]</code>, die zweite in der Zeile <code>tau = …</code>.' },
+    ohneGrafik: 'Das Bild in Schritt 5 und das Element „Zum Anfassen“ in Schritt 4 haben eine Textfassung. Die beiden Zahlen stehen in der Ausgabe von Schritt 5 hinter <code>gamma =</code> und <code>tau =</code>.' },
 
   { id: 'u2', n: 5, uebung: true, titel: 'Spearman und die Drittvariable', grund: 'gu2',
     frage: 'Wie sieht der Zusammenhang aus Aufgabe 3 im Streudiagramm aus, was sagt Spearman-ρ dazu, und gilt er in West und Ost gleichermaßen?',
@@ -387,7 +387,7 @@ const TASKS = [
       { id: 'u2-1', art: 'code', titel: 'Pearson-r und Spearman-ρ', wk: ['a4b'], bekannt: 'pearson_cor() und spearman_rho() aus Aufgabe 3',
         text: '⟪Spearman-ρ|spearman⟫ macht dasselbe wie Pearson-r, nur mit Rängen statt mit den Werten selbst. In Aufgabe 3 stand ρ schon in der Vorlage, nach r; hier legst du r und ρ nebeneinander und fragst, was ihr Abstand verrät. Die Vorlage rechnet r gewichtet und ρ ohne Gewicht. Lies die Zahlen hinter <code>r =</code> und <code>rho =</code>.',
         mehr: [denk('Was misst ρ?', { grund: 'ku2-rho',
-          kurz: '<b>Spearman-ρ</b> ersetzt jede Antwort durch ihren Rang und rechnet dann wie Pearson-r. Darum stört es ρ nicht, wie weit ein ⟪Ausreißer⟫ draußen liegt. <code>spearman_rho()</code> rechnet immer ohne Gewicht.',
+          kurz: '<b>Spearman-ρ</b> ersetzt jede Antwort durch ihren Rang und rechnet dann wie Pearson-r. Darum stört es ρ nicht, wie weit ein ⟪Ausreißer⟫ draußen liegt. <code>spearman_rho()</code> rechnet hier ohne Gewicht.',
           denken: [
             'Such in der Ausgabe die Zahlen hinter <code>r =</code> und <code>rho =</code>.',
             'Vergleich beide: Liegen sie nah beieinander oder weit auseinander? Was sagt das über Ausreißer?',

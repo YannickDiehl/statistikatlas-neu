@@ -1,7 +1,7 @@
 /**
  * Allgemeine Codelegende für die R-Aufrufe des Atlas (Spezifikation Lehrdatensatz und R, Abschnitt 5.5):
  * Zu jedem antippbaren Zeichen Fachbegriff, Aussprache (wo nötig), „Kurz gesagt“ und ein typischer Fehler.
- * Die Fehlermeldungen sind die Meldungen von R (deutsch) und mariposa 0.7.4, in R nachgeprüft.
+ * Die Fehlermeldungen sind die Meldungen von R (deutsch) und mariposa 0.7.5, in R nachgeprüft.
  * Schlüssel ist das Zeichen, wie es im Code steht (Funktionen ohne Klammern).
  */
 
@@ -44,7 +44,7 @@ export const RTOKENS: Record<string, TokenNote> = {
   mariposa: {
     sym: 'mariposa', term: 'Paket mariposa',
     kurz: 'Das Statistikpaket des Kurses: describe(), frequency(), t_test() und viele mehr, mit Ausgaben im Stil von SPSS.',
-    fehler: 'Ist mariposa nicht installiert, meldet R: es gibt kein Paket namens ‘mariposa’. Ältere Versionen kennen nicht alle Regeln und Argumente; der Atlas rechnet mit mariposa 0.7.4.',
+    fehler: 'Ist mariposa nicht installiert, meldet R: es gibt kein Paket namens ‘mariposa’. Ältere Versionen kennen nicht alle Regeln und Argumente; der Atlas rechnet mit mariposa 0.7.5.',
   },
   '"Statistikatlas-200-Befragte.sav"': {
     sym: '"Statistikatlas-200-Befragte.sav"', term: 'Dateiname',

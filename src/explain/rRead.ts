@@ -36,7 +36,7 @@ export function liveFits(live: LiveCall, x: string, y = ''): boolean {
   return true;
 }
 
-/** Die Ausgabe des Leitaufrufs für die aktuellen Daten, Zeichen für Zeichen wie mariposa 0.7.4. */
+/** Die Ausgabe des Leitaufrufs für die aktuellen Daten, Zeichen für Zeichen wie mariposa 0.7.5. */
 export function liveOutput(live: LiveCall, rows: readonly SurveyRow[], x: string, y = ''): string {
   const xs = sampleColumn(rows, x), c = columnById[x];
   const labels = Object.fromEntries((c?.categories ?? []).map(k => [k.value, k.label]));

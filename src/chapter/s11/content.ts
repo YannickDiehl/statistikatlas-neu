@@ -19,7 +19,7 @@ export const AGE_GROUPS: { label: string; mid: number; n: number; share: number 
 /** Die Gerade (lineare Regression lm30 ~ age, gewichtet): Konstante, B mit mehr Stellen, B wie gedruckt, R². */
 export const LINE = { intercept: 1.151, slope: -0.00474, slopePrinted: -0.005, r2: 0.084 };
 
-/** Das logistische Modell lm30 ~ age, gewichtet, wie mariposa 0.7.4 es druckt. */
+/** Das logistische Modell lm30 ~ age, gewichtet, wie mariposa 0.7.5 es druckt. */
 export const SMARTPHONE = {
   intercept: 6.774, b: -0.076, bExact: -0.0758, expB: 0.927, ciLower: 0.919, ciUpper: 0.935, se: 0.004, wald: 328.394,
   interceptSe: 0.276, interceptWald: 604.222, interceptExpB: 874.684,

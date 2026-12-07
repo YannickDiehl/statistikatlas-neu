@@ -227,7 +227,7 @@ export function Verstehen2() {
       <Frage>Was zeigt die Tabelle, von oben nach unten?</Frage>
       <ul className="v-liste">
         <li><b>Weighted Group Statistics:</b> je Gruppe N, Mittelwert (Mean), Standardabweichung (Std. Deviation) und Standardfehler des Mittelwerts.</li>
-        <li><b>Weighted Independent Samples Test:</b> zwei Zeilen mit t, df, p, dem Unterschied der Mittelwerte (Mean Diff.), seinem Standardfehler (SE Diff.) und dem 95-%-Konfidenzintervall (95% CI Lower bis Upper). Du liest die Zeile „Equal variances not assumed“, den <Begriff id="welch-test">Welch-Test</Begriff>. Warum, erklärt <a href="#k2c">Verstehen zu Übung 2</a>.</li>
+        <li><b>Weighted Independent Samples Test:</b> zwei Zeilen mit t, df, p, dem Unterschied der Mittelwerte (Mean Diff.), seinem Standardfehler (SE Diff.) und dem 95-%-Konfidenzintervall (95% CI Lower bis Upper). Ist die Tabelle breiter als das Fenster, setzt R sie in einem zweiten Block fort und wiederholt die Zeilennamen. Im Journal stehen dort SE Diff. und das Intervall. Du liest die Zeile „Equal variances not assumed“, den <Begriff id="welch-test">Welch-Test</Begriff>. Warum, erklärt <a href="#k2c">Verstehen zu Übung 2</a>.</li>
         <li><b>Effect Sizes:</b> Cohen&apos;s d, Hedges&apos; g, Glass&apos; Delta und die Einordnung (Magnitude). Für die Aufgaben brauchst du nur Hedges&apos; g.</li>
       </ul>
       <p>Wie du so eine Ausgabe Zeile für Zeile liest, zeigt die Karte <a href="#r2">„Ein t-Test in R“</a> unter Werkzeug: R lesen, mit Marken am Rand und den Arbeitsstunden als Beispiel.</p>

@@ -22,7 +22,7 @@ import { stepTargets } from '../components/explain/ExplainTabs';
 /**
  * Reiter aller Begriffe (Pilot, Muster und Bereiche): Texte im Ton des Sprachleitfadens, Vorhersagen, die sich auf dem
  * Lehrdatensatz ausprobieren lassen, R-Ausgaben, in denen jede Zuordnung ihre Zahl findet, und Ziele, die es gibt.
- * Referenzwerte der Pilotreiter in R (mariposa 0.7.4, atlas <- read_spss("Statistikatlas-200-Befragte.sav")):
+ * Referenzwerte der Pilotreiter in R (mariposa 0.7.5, atlas <- read_spss("Statistikatlas-200-Befragte.sav")):
  *   atlas %>% describe(lernzeit, show = c("mean", "sd", "var"))    # Mean 7.752, SD 3.238, Variance 10.482
  *   atlas %>% pearson_cor(lernzeit, wissenstest)                     # r = 0.539
  *   atlas %>% summarise(kovarianz = cov(lernzeit, wissenstest))      # 5.44
@@ -215,7 +215,7 @@ test('Mit 200 Befragten: analysis results resolve for the data and after every p
   if (p.kind === 'analysis') {
     const r = p.result({ rows, columns: { x: ['lernzeit'], group: ['weiterbildung'] } });
     assert.match(r.kurz, /in den letzten sieben Tagen im Schnitt 7,71 Stunden gelernt, die ohne 7,78 Stunden.*Gäbe es keinen Unterschied.*p ≈ 0,88/);
-    // Richtung wie R (mariposa 0.7.4): ohne minus mit Weiterbildung, t(175.8) = 0.156.
+    // Richtung wie R (mariposa 0.7.5): ohne minus mit Weiterbildung, t(175.8) = 0.156.
     assert.match(r.fachlich, /ohne minus mit Weiterbildung 0,07 h, t ≈ 0,16 bei 175,8 Freiheitsgraden, p ≈ 0,88/);
     assert.match(p.result({ rows: applyOp(rows, 'lernzeit', 'double'), columns: { x: ['lernzeit'], group: ['weiterbildung'] } }).kurz, /p ≈ 0,88/, 'verdoppelt: p bleibt');
   }
@@ -345,7 +345,7 @@ test('tokenize: functions, arguments, columns and atlas are tappable, strings on
 });
 
 /*
- * R (mariposa 0.7.4, atlas <- read_spss("Statistikatlas-200-Befragte.sav"); x = lernzeit, y = wissenstest):
+ * R (mariposa 0.7.5, atlas <- read_spss("Statistikatlas-200-Befragte.sav"); x = lernzeit, y = wissenstest):
  *   sum(x < mean(x)); sum(x > mean(x))                     # 103, 97
  *   p <- (x - mean(x)) * (y - mean(y)); sum(p)             # 1082.313
  *   sum(p > 0); sum(p < 0)                                 # 119, 81
@@ -461,7 +461,7 @@ function predictionFails(id: string, tabs: ConceptTabs, s: SampleTab, t: ThinkSa
 }
 
 /*
- * R (mariposa 0.7.4) für einzelne Fälle der Prüfung unten, x = lernzeit, w = wissenstest:
+ * R (mariposa 0.7.5) für einzelne Fälle der Prüfung unten, x = lernzeit, w = wissenstest:
  *   sapply(1:200, function(k) { xx <- x; xx[k] <- 40; cor(xx, w) - cor(x, w) })   # −0.255 (0 Aufgaben) bis −0.004 (17 Aufgaben): r wird immer schwächer
  *   cor(replace(x, 3, 40), w)                                                      # 0.494 statt 0.539 (P003): „deutlich“ (mindestens 0,05) stimmt nicht für alle
  *   sapply(1:200, function(k) { xx <- x; xx[k] <- 40; mean(xx) - mean(x) })        # +0.108 bis +0.200: „ein wenig“
@@ -600,7 +600,7 @@ test('In R: every concept with mariposa calls in the catalog keeps them in its t
 test('In R: umpolen with rules = "rev" keeps and mirrors the value labels exactly as R prints them', () => {
   // R: atlas %>% mutate(x_umgepolt = rec(x, rules = "rev")) %>% frequency(x_umgepolt), siehe fixtures/r-output/zusatz--frequency-rev*.txt
   assert.equal(liveOutput({ fn: 'rec_frequency' }, rows, 'lernplanung5'), fixture('zusatz--frequency-rev'));
-  for (const v of ['lernzuversicht7', 'statistikinteresse10', 'finanzlage'])
-    assert.equal(liveOutput({ fn: 'rec_frequency' }, rows, v), fixture(`zusatz--frequency-rev-${v}`).replace(/x_umgepolt/g, `${v}_umgepolt`), v);
+  for (const v of ['lernzuversicht7', 'statistikinteresse10', 'finanzlage', 'weiterbildung'])
+    assert.equal(liveOutput({ fn: 'rec_frequency' }, rows, v), fixture(`zusatz--frequency-rev-${v}`), v);
   assert.equal(liveCode({ fn: 'rec_frequency' }, 'lernplanung5'), 'atlas %>%\n  mutate(lernplanung5_umgepolt = rec(lernplanung5, rules = "rev")) %>%\n  frequency(lernplanung5_umgepolt)');
 });

@@ -1,5 +1,5 @@
 // Begriffskarte „Codebuch & Variablensuche“: ALLBUS 2023 (nur Aggregate und Metadaten) als Beispiel, dazu
-// codebook() und find_var() aus mariposa 0.7.4 auf dem Lehrdatensatz. In R nachgerechnet, siehe
+// codebook() und find_var() aus mariposa 0.7.5 auf dem Lehrdatensatz. In R nachgerechnet, siehe
 // ./b02-datenwerkzeuge.test.ts.
 import type { ConceptCard, ConceptTabs, SampleCtx } from '../../types';
 import { count, num } from '../../format';

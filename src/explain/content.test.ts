@@ -204,7 +204,7 @@ function checkCard(card: ConceptCard) {
 function rStyle(label: string, code: string) {
   assert.ok(code.startsWith('library(tidyverse)\nlibrary(mariposa)\n\natlas <- read_spss("Statistikatlas-200-Befragte.sav")\n'), `${label}: Startblock fehlt`);
   assert.match(code, /atlas %>%/, `${label}: Pipe fehlt`);
-  for (const bad of ['d$', 'd <- ', 'factor(', 'read.csv2', 'ifelse(', '0.7.2', '0.7.3']) assert.ok(!code.includes(bad), `${label}: „${bad}“ im R-Code`);
+  for (const bad of ['d$', 'd <- ', 'factor(', 'read.csv2', 'ifelse(', '0.7.2', '0.7.3', '0.7.4']) assert.ok(!code.includes(bad), `${label}: „${bad}“ im R-Code`);
   if (code.includes('rec(')) assert.match(code, /mutate\(/, `${label}: rec() gehört in mutate()`);
 }
 

@@ -22,7 +22,7 @@ import { qf } from './rank';
 import { kruskalWallisTabs, kruskalWallisWorkshop as kwW, kwMeanRank, kwSample, KW_EVEN, KW_START, KW_TIES } from './kruskal-wallis';
 
 /*
- * Referenzwerte des Bereichs B11, in R nachgerechnet (R 4.x, mariposa 0.7.4 aus dem Quellstand) auf dem Lehrdatensatz,
+ * Referenzwerte des Bereichs B11, in R nachgerechnet (R 4.x, mariposa 0.7.5 aus dem Quellstand) auf dem Lehrdatensatz,
  * gelesen wie im R-Code der Studierenden (die .sav aus dem Atlas, Knopf „SPSS-Datei (.sav)“, oder writeSav(createSurvey())):
  *
  *   pkgload::load_all("~/Documents/SoftwareProjekte/RPakete/mariposa", export_all = FALSE, quiet = TRUE)
@@ -428,7 +428,7 @@ test('B11 Tukey und Scheffé: Lehrdatensatz wie in R', () => {
  *   0.006019911 * 1:10                                                      # … 5: 0.030100, 8: 0.048159, 9: 0.054179, 10: 0.060199
  *   atlas %>% mutate(finanzlage = 6 - finanzlage) %>% kruskal_wallis(…) %>% dunn_test(p_adjust = "holm")   # z gespiegelt, kleinstes p (adj) 0.060199
  *   atlas %>% mutate(schulabschluss = 4 - schulabschluss) %>% kruskal_wallis(…) %>% dunn_test(…)       # kleinstes p (adj) 0.060199
- *   dunn_test.kruskal_wallis(x, p_adjust = "bonferroni", …)                 # Voreinstellung im Quellstand 0.7.4
+ *   dunn_test.kruskal_wallis(x, p_adjust = "bonferroni", …)                 # Voreinstellung im Quellstand 0.7.5
  *   … %>% dunn_test(p_adjust = "Holm")                                      # Fehler: `p_adjust` must be one of "bonferroni", "holm", … ✖ Got "Holm".
  */
 test('B11 Dunn-Vergleiche: Lehrdatensatz wie in R', () => {
@@ -465,7 +465,7 @@ test('B11 Dunn-Vergleiche: Lehrdatensatz wie in R', () => {
  *   atlas %>% wilcoxon_test(wissenstest, wissenstest_t3)                    # 145 besser, 31 schlechter, 24 gleich
  *   atlas %>% mutate(wissenstest = wissenstest + 1) %>% wilcoxon_test(wissenstest, wissenstest_t3)       # 101 besser
  *   atlas %>% mutate(wissenstest_t2 = wissenstest_t2 - 1) %>% wilcoxon_test(wissenstest_t2, wissenstest_t3) # 135 besser
- *   pairwise_wilcoxon.friedman_test(x, p_adjust = "bonferroni", …)          # Voreinstellung im Quellstand 0.7.4
+ *   pairwise_wilcoxon.friedman_test(x, p_adjust = "bonferroni", …)          # Voreinstellung im Quellstand 0.7.5
  *   atlas %>% pairwise_wilcoxon()                                           # Fehler: not available for objects of class <tbl_df/tbl/data.frame>
  */
 test('B11 Paarweiser Wilcoxon: Lehrdatensatz wie in R', () => {

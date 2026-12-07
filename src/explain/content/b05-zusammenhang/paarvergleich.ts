@@ -320,7 +320,7 @@ export const paarvergleich: Workshop<Pairs, PairCount> = {
         paragraphs: c => [
           `Hier ist (C − D) / (C + D) = ${int(c.s.cd)} / ${c.s.cpd}. Umgerechnet heißt das: Unter den Paaren mit klarer Richtung ist der Anteil gleich gerichteter Paare (1 + γ) / 2.`,
           'Bei geordneten Kategorien mit wenigen Stufen gibt es sehr viele Gleichstände. Dann kann Gamma groß wirken, obwohl nur wenige Paare eine Richtung haben.',
-          'goodman_gamma() aus mariposa gibt nur die Zahl aus. Hat eine Spalte nur eine Kategorie, meldet es NA und warnt, dass der Chi-Quadrat-Test nicht gerechnet wurde. Weil es intern χ² rechnet, warnt R außerdem oft vor kleinen erwarteten Zellzahlen, so auch bei Finanzlage und Schulabschluss; Gamma selbst betrifft das nicht.',
+          'goodman_gamma() aus mariposa meldet Gamma mit p-Wert und N. Der p-Wert gehört zu Gamma selbst, nicht zum Chi-Quadrat-Test. Hat eine Spalte nur eine Kategorie, meldet es „not computed“ und warnt, dass der Chi-Quadrat-Test nicht gerechnet wurde.',
           GENAU_URSACHE,
         ],
       },
@@ -438,8 +438,7 @@ paarvergleich.bridge = bridgePaarvergleich;
 const PV = 'finanzlage,schulabschluss';
 const UMPOLEN_Y = { label: 'Schulabschluss umpolen (4 minus Code)', op: 'reverse', column: 'y' } as const;
 const UMPOLEN_X = { label: 'Finanzlage umpolen (6 minus Code)', op: 'reverse', column: 'x' } as const;
-const GAMMA_FN = { sym: 'goodman_gamma()', term: T('goodman_gamma'), kurz: 'Berechnet Goodman–Kruskal-Gamma für zwei geordnete Spalten. R gibt nur die Zahl aus, ohne p-Wert.', fehler: 'Mit nur einer Spalte meldet mariposa: Exactly two variables must be specified for `chi_square()`.' };
-const ONE: { match: string; atlas: string; explain: string } = { match: '[1]', atlas: 'Nummer der ersten Zahl', explain: '[1] gehört nicht zum Ergebnis. R nummeriert damit nur die erste Zahl einer Ausgabe.' };
+const GAMMA_FN = { sym: 'goodman_gamma()', term: T('goodman_gamma'), kurz: 'Berechnet Goodman–Kruskal-Gamma für zwei geordnete Spalten, dazu den p-Wert und die Zahl der Befragten N.', fehler: 'Mit nur einer Spalte meldet mariposa: Exactly two variables must be specified for `chi_square()`.' };
 
 export const concordanceTabs: ConceptTabs = {
   sample: {
@@ -495,12 +494,14 @@ export const gammaTabs: ConceptTabs = {
     entry: 'goodman_gamma', variant: 0,
     tokens: { goodman_gamma: GAMMA_FN },
     outputMap: [
-      { match: '0.1349763', atlas: 'γ', step: 4, explain: 'Das ist Gamma für Finanzlage und Schulabschluss: (C − D) / (C + D) mit allen 200 Befragten. Dieselbe Zahl siehst du im Teil mit den 200 Befragten, wenn du Finanzielle Lage und Schulabschluss wählst.' },
-      ONE,
+      { match: 'gamma', atlas: 'γ', step: 4, explain: 'Das ist Gamma für Finanzlage und Schulabschluss: (C − D) / (C + D) mit allen 200 Befragten. Dieselbe Zahl siehst du im Teil mit den 200 Befragten, wenn du Finanzielle Lage und Schulabschluss wählst.' },
+      { match: 'small', atlas: 'Einordnung nach Faustregel', explain: 'R ordnet den Betrag von Gamma auf Englisch ein. small heißt klein, hier ab 0,1 und unter 0,3.' },
+      { match: 'p', atlas: 'p-Wert', explain: 'Gäbe es unter allen Menschen keinen Zusammenhang der Reihenfolgen, käme ein so großes Gamma in etwa 6 von 100 Stichproben vor.' },
+      { match: 'N', atlas: 'n', explain: 'N zählt die Befragten mit gültigen Werten in beiden Spalten.' },
     ],
     check: {
-      question: 'Welche Zahl in der Ausgabe ist Gamma? Tippe sie an.', correct: '0.1349763',
-      wrong: { '[1]': 'Fast! [1] ist nur die Nummer der ersten Zahl in der Ausgabe. Gamma steht dahinter.' },
+      question: 'Welche Zahl in der Ausgabe ist Gamma? Tippe sie an.', correct: 'gamma',
+      wrong: { p: 'Fast! Das ist der p-Wert. Er sagt, wie überraschend Gamma wäre, wenn es keinen Zusammenhang gäbe. Gamma steht hinter gamma =.', N: 'Fast! Das ist die Zahl der Befragten. Gamma steht hinter gamma =.' },
     },
   },
   next: {

@@ -1,5 +1,5 @@
 # Sitzung 2 „Vom Fragebogen zum Datensatz“: alle Zahlen des Kapitels und alle Vorlagen
-# ALLBUS 2023, ZA8831 v1.3.0, mariposa 0.7.4, ungewichtet (es werden Zellen und Codes gezählt).
+# ALLBUS 2023, ZA8831 v1.3.0, mariposa 0.7.5, ungewichtet (es werden Zellen und Codes gezählt).
 # Aufruf: Rscript sitzung02-zahlen.R   (Pfad zur Datei über die Umgebungsvariable ALLBUS_SAV änderbar)
 # Jede Zahl, die im Kapitel steht, wird hier berechnet und mit stopifnot() gegen den Zielwert geprüft.
 # Vorlagen (Abschnitte „VORLAGE …“) stehen wörtlich wie im Kapitel; markierte Stellen mit ihrem Beispielwert.
@@ -22,7 +22,7 @@ library(mariposa)
 
 allbus <- read_spss(datei)
 
-stopifnot(as.character(packageVersion("mariposa")) == "0.7.4")
+stopifnot(as.character(packageVersion("mariposa")) == "0.7.5")
 
 # Hilfsfunktionen nur zum Nachrechnen (kein Teil des Kapitels):
 # code_of() liefert den gespeicherten Code, auch für fehlende Werte (tagged NA -> -9, -11, -42 ...)

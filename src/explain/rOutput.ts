@@ -1,5 +1,5 @@
 /**
- * „So antwortet R“: Druckausgaben der Leitaufrufe im Format von mariposa 0.7.4, im Browser aus den
+ * „So antwortet R“: Druckausgaben der Leitaufrufe im Format von mariposa 0.7.5, im Browser aus den
  * aktuellen Daten erzeugt (Spezifikation Lehrdatensatz und R, Abschnitt 6). Nachgebaut sind
  * print.describe(), print.pearson_cor(), der Tibble-Druck von dplyr::summarise() (pillar) und
  * print.frequency() bei einer Konsolenbreite von 80 Zeichen, ohne Farben.
@@ -118,6 +118,32 @@ function skewness(x: number[]) {
   return m3 / m2 ** 1.5 * Math.sqrt(n * (n - 1)) / (n - 2);
 }
 
+/**
+ * mariposa .wrap_line(): Textzeilen, die breiter als die Konsole sind, brechen an Leerzeichen um und rücken zwei
+ * Zeichen weiter ein. Vergleiche („p < 0.001 ***“, „N = 200“) und kurze Klammern bleiben zusammen.
+ */
+export function wrapLine(line: string): string[] {
+  if (width(line) <= WIDTH) return [line];
+  const indent = /^\s*/.exec(line)![0], pieces: string[] = [];
+  let glue = false, open = false;
+  for (const word of line.trim().split(/ +/)) {
+    const last = pieces.length - 1;
+    if (open && width(pieces[last]) + width(word) < 40) { pieces[last] += ` ${word}`; open = !/[\])]/.test(word); continue; }
+    open = /[[(][^\])]*$/.test(word);
+    const operator = ['=', '<', '>', '<=', '>='].includes(word);
+    if (pieces.length && (glue || operator || /^\*+,?$/.test(word))) pieces[last] += ` ${word}`;
+    else pieces.push(word);
+    glue = operator || (pieces.length === 1 && (word === '-' || word === '--'));
+  }
+  const lines: string[] = [];
+  let current = indent + pieces[0];
+  for (const piece of pieces.slice(1)) {
+    if (width(current) + 1 + width(piece) <= WIDTH) current += ` ${piece}`;
+    else { lines.push(current); current = `${indent}  ${piece}`; }
+  }
+  return [...lines, current];
+}
+
 /** print_header(): Leerzeile, Titel, Strichlinie in Titelbreite. */
 const header = (title: string) => ['', title, '-'.repeat(width(title))];
 
@@ -194,7 +220,7 @@ export function pearsonOutput(x: number[], y: number[], xName: string, yName: st
     const p = Math.abs(r) === 1 ? 0 : 2 * pt(-Math.abs(r * Math.sqrt(df / (1 - r * r))), df);
     text = `r = ${cFixed(r, 3)}, ${pStars(p)}`;
   }
-  return [`Pearson Correlation: ${xName} x ${yName}`, `  ${text}, N = ${n}`, 'Use summary() for detailed output.'].join('\n');
+  return [...wrapLine(`Pearson Correlation: ${xName} x ${yName}`), ...wrapLine(`  ${text}, N = ${n}`), 'Use summary() for detailed output.'].join('\n');
 }
 
 // ---------- summarise() als Tibble 1 × 1 (pillar) ----------
@@ -327,7 +353,7 @@ export function frequencyOutput(values: (number | null)[], labels: Record<number
     });
     prev = r.kind;
   }
-  lines.push(rule, '');
+  lines.push(rule);
   const title = label && label !== name ? `${name} (${label})` : name;
-  return [...header('Frequency Analysis Results'), '', title, `# ${parts.join(' ')}`, '', ...lines].join('\n');
+  return [...header('Frequency Analysis Results'), '', ...wrapLine(title), `# ${parts.join(' ')}`, '', ...lines].join('\n');
 }

@@ -1,5 +1,5 @@
 // Kapitel 2: ein Codebuch als Tabelle, aufgebaut wie die Ausgabe von codebook() im Lernjournal und im Viewer von RStudio
-// (28.11.2026; mariposa 0.7.4): Titel „Codebook: …“, darunter die Zeile „… observations | … variables …“, dann je Variable eine Zeile
+// (28.11.2026; mariposa 0.7.4, mit 0.7.5 unverändert): Titel „Codebook: …“, darunter die Zeile „… observations | … variables …“, dann je Variable eine Zeile
 // mit den Spalten ID, Name, Type, Label, Values, Value Labels und Freq. Die gültigen Codes stehen untereinander, darunter nach einem
 // Trennstrich kursiv die fehlenden Werte. Genutzt im Teil zum Anfassen (Codebuch des Beispiels, ohne Freq.) und in Verstehen (pa02a).
 // Barrierefrei: echte Tabelle mit Beschriftung und scope-Köpfen; vor den fehlenden Werten sagt ein unsichtbarer Text „fehlende Werte“.

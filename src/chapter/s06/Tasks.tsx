@@ -101,7 +101,7 @@ export function Task2() {
         <Workshop k="a2b" live /></li>
       <li>Fass die ganze Tabelle in einer Zahl zusammen: Cramér-V, gewichtet. <Badge>neu heute: cramers_v()</Badge> Jede Werkstatt beginnt mit dem frisch geladenen <code>allbus</code>; darum bildet die Vorlage <code>zufrieden</code> noch einmal genauso wie in Schritt 2.
         <Workshop k="a2c" live />
-        <p className="hilfe-zeile">R gibt nur eine Zahl aus, zum Beispiel <code>[1] 0.1234567</code>. Lies sie mit drei Nachkommastellen.</p></li>
+        <p className="hilfe-zeile">V steht hinter <code>V =</code>, mit drei Nachkommastellen.</p></li>
     </Steps>
     <Questions id="a2-fragen" questions={QUESTIONS.a2} predictionId={PREDICTIONS.a2.id} />
     <Resolution k="a2" />
@@ -129,7 +129,7 @@ export function Task3() {
       <li>Damit du die Richtung des Zusammenhangs später in Worte fassen kannst, soll ein höherer Code bei der Zufriedenheit „zufriedener“ heißen; bei <code>ps03</code> heißt er bisher „unzufriedener“. Pole die Zufriedenheit darum um und prüfe es. <Known session={5} what={'rules = "rev"'} /> In der Kontrolle muss bei Code 6 jetzt SEHR ZUFRIEDEN stehen.
         <Workshop k="a3a" live /></li>
       <li>Welches Maß passt zu <code>ep01</code> und <code>zufriedenheit</code>? Beantworte zuerst die Frage zum Maß unten. Frag bei beiden Variablen nach Reihenfolge und Abständen; das niedrigere Skalenniveau entscheidet.</li>
-      <li>Gamma und Tau-b vergleichen Paare von Befragten: Liegt eine Person bei beiden Merkmalen höher als die andere, ist das ein Gleichlauf-Paar (konkordant), liegt sie beim einen höher und beim anderen tiefer, ein Gegenlauf-Paar (diskordant). Rechne Gamma und Tau-b, gewichtet. <Badge>neu heute: goodman_gamma() und kendall_tau()</Badge> Jede Werkstatt beginnt mit dem frisch geladenen <code>allbus</code>; darum polt die Vorlage oben noch einmal um wie in Schritt 1. Die Ausgabe hat zwei Teile: Zuerst kommt Gamma als einzelne Zahl hinter <code>[1]</code>, darunter der Block „Kendall's Tau“ mit der Zeile <code>tau = …</code>. Bei Gamma meldet R in Rot „2 cells (6.7%) has expected count &lt; 5 …“: ein Hinweis, kein Fehler.
+      <li>Gamma und Tau-b vergleichen Paare von Befragten: Liegt eine Person bei beiden Merkmalen höher als die andere, ist das ein Gleichlauf-Paar (konkordant), liegt sie beim einen höher und beim anderen tiefer, ein Gegenlauf-Paar (diskordant). Rechne Gamma (gewichtet) und Tau-b (hier ohne Gewicht). <Badge>neu heute: goodman_gamma() und kendall_tau()</Badge> Jede Werkstatt beginnt mit dem frisch geladenen <code>allbus</code>; darum polt die Vorlage oben noch einmal um wie in Schritt 1. Die Ausgabe hat zwei Blöcke: zuerst „Goodman-Kruskal Gamma“ mit <code>gamma = …</code>, darunter „Kendall's Tau“ mit <code>tau = …</code>.
         <Workshop k="a3b" live />
         <SignSchema /></li>
       <li><b>Deuten:</b> Sag in einem Satz, was das Vorzeichen bedeutet, und ordne die Stärke mit Tau-b ein (Fragen unten).</li>
@@ -138,7 +138,7 @@ export function Task3() {
     <Resolution k="a3" />
     <Plenum><p style={{ margin: '4px 0 0' }}>Für dieselben Daten gibt es −0,54 (Gamma) und −0,39 (Tau-b). Welche Zahl schreibt ihr in einen Bericht, und was muss dazu?</p></Plenum>
     <Hints steps={hints('a3')} />
-    <NoGraphic>Ja; das Bild in Schritt 3 ist auch als Text da. Gamma steht hinter <code>[1]</code>, Tau-b in der Zeile <code>tau = …</code> der Ausgabe von Schritt 3.</NoGraphic>
+    <NoGraphic>Ja; das Bild in Schritt 3 ist auch als Text da. Gamma steht hinter <code>gamma =</code>, Tau-b hinter <code>tau =</code> in der Ausgabe von Schritt 3.</NoGraphic>
     <TryOut idea={<>Hängt die Zufriedenheit genauso stark mit der eigenen wirtschaftlichen Lage zusammen (<code>ep03</code>, gleiche Codes wie <code>ep01</code>)?</>}
       workshop={<Workshop k="frei_a3" live />} />
     <ErrorHelp />

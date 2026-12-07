@@ -26,7 +26,7 @@ import { surveyColumns } from '../../../domain/survey';
 import { styleProblems } from '../../style';
 
 /*
- * Referenzwerte des Bereichs B1 „Messen und Skalen“, in R nachgerechnet (R 4.x, mariposa 0.7.4 aus dem Quellstand)
+ * Referenzwerte des Bereichs B1 „Messen und Skalen“, in R nachgerechnet (R 4.x, mariposa 0.7.5 aus dem Quellstand)
  * auf dem Lehrdatensatz, gelesen wie im R-Code der Studierenden (writeSav(createSurvey()) bzw. Knopf „SPSS-Datei (.sav)“):
  *
  *   pkgload::load_all("~/Documents/SoftwareProjekte/RPakete/mariposa", export_all = FALSE, quiet = TRUE)

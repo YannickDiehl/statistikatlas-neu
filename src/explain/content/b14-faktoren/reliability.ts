@@ -64,7 +64,7 @@ const VARS = (c: C) => c.s.itemVar.map(v => num(v));
 const SUB = ['₁', '₂', '₃'];
 
 /**
- * Wie gut die Fragen zusammenpassen, als Wort, mit den Grenzen von mariposa 0.7.4 (Excellent ab 0.90, Good ab 0.80,
+ * Wie gut die Fragen zusammenpassen, als Wort, mit den Grenzen von mariposa 0.7.5 (Excellent ab 0.90, Good ab 0.80,
  * Acceptable ab 0.70, Questionable ab 0.60, sonst Poor) auf dem ungerundeten Wert: 0.898 ist „gut“ wie R „Good“.
  */
 export function fit(alpha: number): string {
@@ -300,7 +300,7 @@ export const alphaWerkstatt: Workshop<Antworten, AlphaStats> = {
 // Reiter ----------------------------------------------------------------------------------------------------------
 
 /**
- * Alpha der Fragen zur Methoden-Zuversicht in den aktuellen Daten, gerechnet wie mariposa::reliability() 0.7.4: Fragen
+ * Alpha der Fragen zur Methoden-Zuversicht in den aktuellen Daten, gerechnet wie mariposa::reliability() 0.7.5: Fragen
  * ohne Streuung lässt R weg (Warnung „item with zero variance is removed from the scale“, wie SPSS), gerechnet wird mit
  * den übrigen; mit weniger als zwei Fragen gibt es kein Alpha.
  */
@@ -311,7 +311,7 @@ export function alphaAll(c: SampleCtx) {
 }
 
 const ZAHLWORT = ['null', 'eine', 'zwei', 'drei', 'vier', 'fünf'];
-/** Die Beschriftung, die mariposa 0.7.4 hinter Alpha druckt (.alpha_interpretation). */
+/** Die Beschriftung, die mariposa 0.7.5 hinter Alpha druckt (.alpha_interpretation). */
 export function rLabel(alpha: number): string {
   return alpha < 0 ? 'negative; check item coding' : alpha >= 0.9 ? 'Excellent' : alpha >= 0.8 ? 'Good' : alpha >= 0.7 ? 'Acceptable' : alpha >= 0.6 ? 'Questionable' : 'Poor';
 }

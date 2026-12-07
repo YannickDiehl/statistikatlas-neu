@@ -1,5 +1,5 @@
 // Rechenhilfen des Bereichs B12 (Kategoriale Tests, Design): exakte Binomial- und Fisher-Wahrscheinlichkeiten wie in R,
-// McNemar wie mariposa 0.7.4, der Münzwurf für die Zufallszuteilung und Zahlen aus dem Lehrdatensatz.
+// McNemar wie mariposa 0.7.5, der Münzwurf für die Zufallszuteilung und Zahlen aus dem Lehrdatensatz.
 // Alle Referenzwerte stehen mit ihren R-Befehlen in b12-kategorial-design.test.ts.
 import type { SurveyRow } from '../../../domain/survey';
 import { lgamma, pchisq } from '../../../tasks/kit/dist';
@@ -23,7 +23,7 @@ export function pbinom(k: number, n: number, p: number): number {
 }
 
 /**
- * Exakter Binomialtest gegen p₀ = 0,5, zweiseitig wie mariposa 0.7.4 (und binom.test bei 0,5):
+ * Exakter Binomialtest gegen p₀ = 0,5, zweiseitig wie mariposa 0.7.5 (und binom.test bei 0,5):
  * p = 2 · min(P(K ≤ k), P(K ≥ k)), höchstens 1.
  */
 export function binomTestHalf(k: number, n: number): number {
@@ -58,10 +58,10 @@ export function fisher2x2(t: number[][]): number {
   return fisherFromCell(a, a + c, b + d, a + b);
 }
 
-/** Odds Ratio wie mariposa 0.7.4: (a · d) / (b · c), null bei b · c = 0. */
+/** Odds Ratio wie mariposa 0.7.5: (a · d) / (b · c), null bei b · c = 0. */
 export const oddsRatio = (t: number[][]) => t[0][1] * t[1][0] === 0 ? null : (t[0][0] * t[1][1]) / (t[0][1] * t[1][0]);
 
-/** McNemar wie mariposa 0.7.4: mit Korrektur (|b − c| − 1)² / (b + c), ohne (b − c)² / (b + c); null ohne Wechsel. */
+/** McNemar wie mariposa 0.7.5: mit Korrektur (|b − c| − 1)² / (b + c), ohne (b − c)² / (b + c); null ohne Wechsel. */
 export function mcnemar(b: number, c: number, correct = true): { chi2: number; p: number } | null {
   if (b + c <= 0) return null;
   const chi2 = (correct ? (Math.abs(b - c) - 1) ** 2 : (b - c) ** 2) / (b + c);

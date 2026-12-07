@@ -2,7 +2,8 @@
 Frequency Analysis Results
 --------------------------
 
-x_umgepolt (Ich beschäftige mich gerne mit statistischen Fragen. (recoded))
+statistikinteresse10_umgepolt (Ich beschäftige mich gerne mit statistischen
+  Fragen. (recoded))
 # total N=200 valid N=200 mean=5.42 sd=2.26 skewness=0.20
 
 +-------+---------------------------+-----+--------+---------+--------+
@@ -21,4 +22,3 @@ x_umgepolt (Ich beschäftige mich gerne mit statistischen Fragen. (recoded))
 +-------+---------------------------+-----+--------+---------+--------+
 | Total                             | 200 | 100.00 |  100.00 |        |
 +-------+---------------------------+-----+--------+---------+--------+
-

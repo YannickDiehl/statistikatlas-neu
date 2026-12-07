@@ -8,7 +8,7 @@ import { LERNZEIT_NACH_WEITERBILDUNG as L, pFor, pWert } from './p-wert';
 import { ABSCHLUESSE, dummy } from './dummy';
 
 /*
- * Referenzwerte der Muster, in R nachgerechnet (R 4.x, mariposa 0.7.4 aus dem Quellstand) auf dem Lehrdatensatz,
+ * Referenzwerte der Muster, in R nachgerechnet (R 4.x, mariposa 0.7.5 aus dem Quellstand) auf dem Lehrdatensatz,
  * gelesen wie im R-Code der Studierenden (die .sav aus dem Atlas, Knopf „SPSS-Datei (.sav)“, oder writeSav(createSurvey())):
  *
  *   pkgload::load_all("~/Documents/SoftwareProjekte/RPakete/mariposa", export_all = FALSE, quiet = TRUE)

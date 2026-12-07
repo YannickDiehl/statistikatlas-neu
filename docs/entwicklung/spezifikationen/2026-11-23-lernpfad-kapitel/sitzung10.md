@@ -180,7 +180,8 @@ Weighted Linear Regression Results
 - Method: ENTER (all predictors)
 - N: 5128
 - Weights: wghtpew
-- Note: labelled predictors age, gesund entered with their numeric codes, as SPSS REGRESSION does.
+- Note: labelled predictors age, gesund entered with their numeric codes, as
+  SPSS REGRESSION does.
   Use to_label() first to enter them as dummy-coded categories.
 
   Descriptive Statistics
@@ -210,13 +211,13 @@ Weighted Linear Regression Results
   ------------------------------------------------------------------
 
   Coefficients
-  -------------------------------------------------------------------------------------
-  Term             B  Std. Error   Beta       t   Sig.  95% CI Lower  95% CI Upper
-  -------------------------------------------------------------------------------------
-  (Intercept)  3.095       0.135         22.854  <.001         2.830         3.361  ***
-  age          0.024       0.001  0.225  16.931  <.001         0.021         0.026  ***
-  gesund       0.861       0.025  0.454  34.124  <.001         0.811         0.910  ***
-  -------------------------------------------------------------------------------------
+  -----------------------------------------------------------------------------
+  Term            B Std. Error  Beta      t  Sig. 95% CI Lower 95% CI Upper
+  -----------------------------------------------------------------------------
+  (Intercept) 3.095      0.135       22.854 <.001        2.830        3.361 ***
+  age         0.024      0.001 0.225 16.931 <.001        0.021        0.026 ***
+  gesund      0.861      0.025 0.454 34.124 <.001        0.811        0.910 ***
+  -----------------------------------------------------------------------------
 
   Collinearity Statistics
   ------------------------

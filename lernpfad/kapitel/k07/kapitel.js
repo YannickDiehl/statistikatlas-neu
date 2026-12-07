@@ -210,14 +210,14 @@ const TASKS = [
           warum('Was heißen t, p und g?', '<b>t</b> kennst du aus Schritt 1: wie oft der Standardfehler, das lila Stück, in deinen Unterschied passt. <b>p</b> kennst du aus Sitzung 5: wie oft ein mindestens so großer Unterschied vorkäme, wenn es in der ⟪Grundgesamtheit⟫ keinen gäbe, die ⟪Nullhypothese⟫ also stimmt. <b>g</b> (Hedges\' g) sagt, wie groß der Unterschied ist, gemessen in Standardabweichungen.', 'k1b'),
         ] },
       { id: 'a2-2', art: 'code', titel: 'Unterschied, Intervall und Effektstärke', wk: ['a2_tabelle', 'a2_anova_lp'],
-        text: 'Vorlage 2 hängt <code>summary()</code> an und zeigt die ganze Tabelle. Hol sie mit <b>→ Journal</b> ins Lernjournal und führe sie dort aus. Lies zuerst die Gruppen: dieselben Mittelwerte wie in Aufgabe 1. Dann die Zeile „Equal variances not assumed“. Dort ist Mean Diff. dein Unterschied, der orange Balken aus Schritt 1, und SE Diff. sein ⟪Standardfehler⟫, das lila Stück. Mit rund 1.700 statt 100 Befragten je Gruppe ist es viel kürzer. Daneben stehen t, p und das ⟪Konfidenzintervall⟫. Zuletzt die Effektstärke.'
+        text: 'Vorlage 2 hängt <code>summary()</code> an und zeigt die ganze Tabelle. Hol sie mit <b>→ Journal</b> ins Lernjournal und führe sie dort aus. Lies zuerst die Gruppen: dieselben Mittelwerte wie in Aufgabe 1. Dann die Zeile „Equal variances not assumed“. Dort ist Mean Diff. dein Unterschied, der orange Balken aus Schritt 1, und SE Diff. sein ⟪Standardfehler⟫, das lila Stück. Mit rund 1.700 statt 100 Befragten je Gruppe ist es viel kürzer. Dazu kommen t, p und das ⟪Konfidenzintervall⟫. Ist die Tabelle für das Journal zu breit, setzt R sie darunter in einem zweiten Block mit denselben Zeilennamen fort. Zuletzt die Effektstärke.'
           + '<br>Vorlage 3 rechnet denselben Vergleich als ⟪Varianzanalyse|anova⟫ mit <code>oneway_anova()</code> und vergleicht danach mit <code>tukey_test()</code> Paar für Paar. Beides ist für mehr als zwei Gruppen gedacht (mehr dazu in Übung 3). Führ sie aus. Bei zwei Gruppen kommt sie zum selben Schluss wie der t-Test.',
         mehr: [
           denk('Wie lese ich die Tabelle?', { grund: 'k1-tabelle',
             kurz: 'Mit <code>summary()</code> zeigt R statt einer Zeile die ganze Tabelle in drei Teilen: die Gruppen, den Test und die Effektstärke. Du liest sie in dieser Reihenfolge und beim Test nur die Zeile „Equal variances not assumed“. Das ist der <b>⟪Welch-Test⟫</b>, eine Form des t-Tests. „Variances“ sind ⟪Varianzen|varianz⟫, das Quadrat der Standardabweichung. Kurz gesagt: auch ein Maß dafür, wie stark die Antworten streuen.',
             denken: [
               '<b>Weighted Group Statistics:</b> Welche Gruppe steht oben, welche unten? Lies je Gruppe N und Mean und vergleich mit Aufgabe 1.',
-              '<b>Weighted Independent Samples Test:</b> Such die Zeile „Equal variances not assumed“. Dort stehen t, p, der Unterschied der Mittelwerte (Mean Diff.) und das 95-%-Konfidenzintervall (95% CI Lower bis Upper).',
+              '<b>Weighted Independent Samples Test:</b> Such die Zeile „Equal variances not assumed“. Im Journal steht sie zweimal: oben mit t, p und dem Unterschied der Mittelwerte (Mean Diff.), im Block darunter mit SE Diff. und dem 95-%-Konfidenzintervall (95% CI Lower bis Upper).',
               '<b>Effect Sizes:</b> Von den drei Maßen brauchst du nur Hedges\' g.',
               'Vergleich t, p und g mit deiner Kurzfassung aus Schritt 2: Die Kurzfassung zeigt genau die Welch-Zeile.',
               '<b>Vorlage 3:</b> In der Zeile <code>F(1, …) = …</code> stehen F und p, darunter zählt Tukey die verglichenen Paare. Nimm t aus Schritt 2 mal sich selbst und vergleich mit F.',
@@ -374,7 +374,7 @@ const TASKS = [
           kurz: 'Die ANOVA sagt nur, ob sich irgendwelche Wohnorte unterscheiden. Der <b>⟪Tukey-Test⟫</b> vergleicht danach alle Paare und rechnet ein, dass es mehrere Vergleiche sind: Seine ⟪p-Werte⟫ sind für die Zahl der Vergleiche korrigiert.',
           denken: [
             'Lies die Kette: <code>tukey_test()</code> arbeitet mit dem Ergebnis der ANOVA weiter, <code>summary()</code> steht am Ende.',
-            'Jede Zeile ist ein Paar: erste minus zweite Gruppe. Lies je Zeile Mean Diff., Std. Error, p-value und das ⟪Konfidenzintervall⟫ (Lower CI bis Upper CI).',
+            'Jede Zeile ist ein Paar: erste minus zweite Gruppe. Lies je Paar Mean Difference, Std. Error, p-value und das ⟪Konfidenzintervall⟫ (Lower CI bis Upper CI). Im Journal stehen p-value und Intervall in einem zweiten Block darunter.',
             'Frag dich je Zeile: Liegt p unter 0,05? Enthält das Intervall die 0? Beides muss zusammenpassen.',
           ],
           bild: 'MeansCI', bildtext: 'Das Beispiel Alter nach Erhebungsweg: die Mittelwerte der drei Erhebungswege mit ihren 95-%-Intervallen (gewichtet; die Achse beginnt bei 40). Das sind Intervalle der Mittelwerte, nicht der Unterschiede in der Tukey-Tabelle.',

@@ -1,5 +1,5 @@
 // Lernkarten zu den Zeichen im R-Code von efa() (Codelegende im Reiter „In R“). Die Fehlermeldungen sind die echten
-// Meldungen von mariposa 0.7.4 (in R nachgeprüft, siehe b14-faktoren.test.ts).
+// Meldungen von mariposa 0.7.5 (in R nachgeprüft, siehe b14-faktoren.test.ts).
 import type { TokenNote } from '../../types';
 
 export const EXTRACTION: TokenNote = {

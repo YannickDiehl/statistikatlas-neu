@@ -8,7 +8,7 @@ import { dummy, ABSCHLUESSE } from './dummy';
 
 /**
  * Lernzeit nach Weiterbildung (Welch-t-Test wie mariposa::t_test) für die aktuellen Daten. Die Richtung ist die von
- * mariposa 0.7.4: Gruppe 0 minus Gruppe 1, also ohne minus mit Weiterbildung (`d`, `t`), wie in „In R“.
+ * mariposa 0.7.5: Gruppe 0 minus Gruppe 1, also ohne minus mit Weiterbildung (`d`, `t`), wie in „In R“.
  */
 export function lernzeitNachWeiterbildung(c: SampleCtx) {
   const x = c.columns.x?.[0] ?? 'lernzeit', g = c.columns.group?.[0] ?? 'weiterbildung';

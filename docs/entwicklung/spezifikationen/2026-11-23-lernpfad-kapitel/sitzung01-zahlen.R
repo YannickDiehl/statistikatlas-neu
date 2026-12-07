@@ -1,5 +1,5 @@
 # Sitzung 1 „Einstieg“: alle Zahlen des Kapitels und jede Vorlage einmal ausgeführt.
-# ALLBUS 2023 (ZA8831 v1.3.0), ungewichtet, nur Aggregate. mariposa 0.7.4, tidyverse 2.0.0.
+# ALLBUS 2023 (ZA8831 v1.3.0), ungewichtet, nur Aggregate. mariposa 0.7.5, tidyverse 2.0.0.
 # Aufruf: Rscript sitzung01-zahlen.R            (Pfad zur Datei unten oder über ALLBUS_SAV)
 # Jede Zahl, die im Kapitel steht, wird hier mit stopifnot() gegen die Datei geprüft.
 

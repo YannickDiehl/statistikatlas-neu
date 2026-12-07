@@ -1,6 +1,6 @@
 // Werkstatt „Chi-Quadrat (Anpassung)“ (chisq_gof): Sind die fünf Schulabschlüsse unter den 200 Befragten so häufig,
 // wie eine vorher festgelegte Verteilung sagt? Ton nach der Streuung (src/explain/content/streuung.ts).
-// Zahlen in R nachgerechnet: b12-kategorial-design.test.ts (chisq.test, mariposa::chisq_gof 0.7.4).
+// Zahlen in R nachgerechnet: b12-kategorial-design.test.ts (chisq.test, mariposa::chisq_gof 0.7.5).
 import type { ConceptTabs, Ctx, FNode, SampleCtx, Workshop } from '../../types';
 import { num, signed, paren, close, unit } from '../../format';
 import { columnById } from '../../../domain/survey';
@@ -269,7 +269,7 @@ export const anpassung: Workshop<GofData, GofStats> = {
 const KURZNAME = ['ohne Schulabschluss', 'Hauptschulabschluss', 'mittlerer Abschluss', 'Fachhochschulreife', 'Abitur'];
 
 /**
- * Anpassungstest auf Gleichverteilung wie mariposa::chisq_gof 0.7.4: nur Kategorien, die in den Daten vorkommen,
+ * Anpassungstest auf Gleichverteilung wie mariposa::chisq_gof 0.7.5: nur Kategorien, die in den Daten vorkommen,
  * jede mit n / k erwartet. null bei weniger als zwei beobachteten Kategorien (mariposa rechnet dann nicht).
  */
 export function gofSample(c: SampleCtx) {

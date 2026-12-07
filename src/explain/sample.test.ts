@@ -7,7 +7,7 @@ import { num } from './format';
 
 /**
  * Reine Rechnung für den Reiter „Mit 200 Befragten“ (Spezifikation Lehrdatensatz, Abschnitte 5.3 und 5.4).
- * Referenzwerte der Lernzeit aus R (mariposa 0.7.4 auf Statistikatlas-200-Befragte.sav):
+ * Referenzwerte der Lernzeit aus R (mariposa 0.7.5 auf Statistikatlas-200-Befragte.sav):
  *   atlas <- read_spss("Statistikatlas-200-Befragte.sav")
  *   sum(atlas$lernzeit)                              # 1550.3
  *   mean(atlas$lernzeit)                             # 7.7515

@@ -40,7 +40,8 @@ export function ROutput({ id, label, lines, legend, after }: { id: string; label
 
 const testCells = (row: TestRow) => [padL(r(row.t), 8), padL(r(row.df, Number.isInteger(row.df) ? 0 : 3), 10), padL(row.p, 7), padL(r(row.diff), 12), padL(r(row.se), 10), padL(r(row.lo), 14), padL(r(row.hi), 14)];
 
-/** Lines of `t_test(…) %>% summary()`, shortened to what the legend needs. */
+/** Lines of `t_test(…) %>% summary()` at 80 columns (mariposa 0.7.5: the wide test table continues in a second block that repeats
+ *  the row names, stars next to p), shortened to what the legend needs. */
 export function tTestLines(out: TTestOut, group: string, variable: string): OutLine[] {
   const [a, b] = out.groups;
   const w = Math.max(group.length, a.label.length, b.label.length) + 2;
@@ -53,13 +54,17 @@ export function tTestLines(out: TTestOut, group: string, variable: string): OutL
     { ...groupRow(a), mark: 2 },
     groupRow(b),
     { segs: ['Weighted Independent Samples Test:'], cls: 'head' },
-    { segs: [`  ${padR('', 27)}`, padL('t', 8), padL('df', 10), padL('p', 7), padL('Mean Diff.', 12), padL('SE Diff.', 10), padL('95% CI Lower', 14), padL('95% CI Upper', 14)] },
-    ...(s ? [{ segs: [`  ${padR('Equal variances assumed', 27)}`, ...s, '  ***'], cls: 'dim' as const }] : []),
+    { segs: [`  ${padR('', 27)}`, padL('t', 8), padL('df', 10), padL('p', 7), '     ', padL('Mean Diff.', 12)] },
+    ...(s ? [{ segs: [`  ${padR('Equal variances assumed', 27)}`, ...s.slice(0, 3), '  ***', s[3]], cls: 'dim' as const }] : []),
     {
-      segs: [`  ${padR('Equal variances not assumed', 27)}`, { t: wl[0], k: 'box', mark: 4 }, wl[1], { t: wl[2], k: 'box', mark: 5 },
-        { t: wl[3], k: 'box', mark: 6 }, wl[4], { t: wl[5] + wl[6], k: 'box' }, '  ***'],
-      cls: 'result', mark: 3,
+      // Marke 3 steht an der Stelle der zwei Leerzeichen am Zeilenanfang; am Ende der Zeile wäre sie abgeschnitten.
+      segs: [{ t: '', mark: 3 }, padR('Equal variances not assumed', 27), { t: wl[0], k: 'box', mark: 4 }, wl[1], { t: wl[2] + '  ***', k: 'box', mark: 5 }, { t: wl[3], k: 'box', mark: 6 }],
+      cls: 'result',
     },
+    { segs: [' '] },
+    { segs: [`  ${padR('', 27)}`, padL('SE Diff.', 10), padL('95% CI Lower', 14), padL('95% CI Upper', 14)] },
+    ...(s ? [{ segs: [`  ${padR('Equal variances assumed', 27)}`, ...s.slice(4)], cls: 'dim' as const }] : []),
+    { segs: [`  ${padR('Equal variances not assumed', 27)}`, wl[4], { t: wl[5] + wl[6], k: 'box' }], cls: 'result' },
     { segs: ['Effect Sizes:'], cls: 'head' },
     { segs: ['  Variable', "  Cohen's d", "  Hedges' g", "  Glass' Delta", '  Magnitude'] },
     { segs: [`  ${padR(variable, 8)}`, padL(r(out.effect.d), 11), { t: padL(r(out.effect.g), 11), k: 'box' }, padL(r(out.effect.glass), 14), { t: padL(out.effect.magnitude, 11), k: 'box' }], mark: 7 },
@@ -73,10 +78,10 @@ export function ReadTTest() {
     legend={[
       <><b>Groups compared:</b> Reihenfolge der Gruppen. R rechnet immer erste minus zweite Gruppe, hier Mann minus Frau.</>,
       <><b>N und Mean:</b> Männer 1.530, im Mittel 41,6 Stunden; Frauen 1.427, im Mittel 33,6 Stunden. N ist hier die gewichtete Zahl.</>,
-      <><b>Die Zeile „Equal variances not assumed“</b> (Welch-Test) liest du. Warum, steht in <a href="#k2c">Grundlage 2c</a>. Die Kurzfassung ohne <code>summary()</code> zeigt genau diese Zeile.</>,
+      <><b>Die Zeile „Equal variances not assumed“</b> (Welch-Test) liest du. Warum, steht in <a href="#k2c">Grundlage 2c</a>. Die Tabelle ist breit. Darum setzt R sie in einem zweiten Block fort, und die Zeile kommt dort noch einmal. Die Kurzfassung ohne <code>summary()</code> zeigt genau diese Zeile.</>,
       <><b>t:</b> 22,988. Je weiter weg von 0, desto deutlicher hebt sich der Unterschied vom Zufall ab (<a href="#k1b">Grundlage 1b</a>).</>,
-      <><b>p:</b> „&lt;.001“ heißt kleiner als 0,001 (<a href="#k1c">Grundlage 1c</a>). Die Sterne rechts sagen dasselbe: *** heißt p &lt; 0,001.</>,
-      <><b>Mean Diff. und 95-%-Konfidenzintervall:</b> Männer arbeiten im Mittel 7,99 Stunden mehr; plausibel sind 7,31 bis 8,67 Stunden.</>,
+      <><b>p:</b> „&lt;.001“ heißt kleiner als 0,001 (<a href="#k1c">Grundlage 1c</a>). Die Sterne daneben sagen dasselbe: *** heißt p &lt; 0,001.</>,
+      <><b>Mean Diff. und, im zweiten Block, das 95-%-Konfidenzintervall:</b> Männer arbeiten im Mittel 7,99 Stunden mehr; plausibel sind 7,31 bis 8,67 Stunden.</>,
       <><b>Hedges&apos; g:</b> 0,85, „large“: ein großer Unterschied (<a href="#k1d">Grundlage 1d</a>).</>,
     ]} />;
 }
@@ -117,8 +122,8 @@ export function ReadAnova() {
 
 export function ReadTukey({ after }: { after?: ReactNode }) {
   const lines: OutLine[] = [
-    { segs: [{ t: '  (I) - (J)  ', k: 'box', mark: 1 }, padL('Mean Difference (I-J)', 23), padL('Std. Error', 12), { t: padL('p-value', 9), k: 'result', mark: 2 }, { t: padL('Lower CI', 10) + padL('Upper CI', 10), k: 'box', mark: 3 }] },
-    ...AGE_MODE_TUKEY.map((t): OutLine => ({ segs: [`  ${padR(t.pair, 11)}`, padL(r(t.diff), 23), padL(r(t.se), 12), { t: padL(t.p, 9), k: 'result' }, padL(r(t.lo), 10) + padL(r(t.hi), 10), '  ***'] })),
+    { segs: [{ t: '  (I) - (J)  ', k: 'box', mark: 1 }, padL('Mean Difference (I-J)', 22), padL('Std. Error', 11), { t: padL('p-value', 8), k: 'result', mark: 2 }, { t: padL('Lower CI', 9) + padL('Upper CI', 9), k: 'box', mark: 3 }] },
+    ...AGE_MODE_TUKEY.map((t): OutLine => ({ segs: [`  ${padR(t.pair, 11)}`, padL(r(t.diff), 22), padL(r(t.se), 11), { t: padL(t.p, 8), k: 'result' }, padL(r(t.lo), 9) + padL(r(t.hi), 9), ' ***'] })),
   ];
   return <ROutput id="bild-3c2" label="Nachgebaute R-Ausgabe des Tukey-Tests: Alter nach Erhebungsweg" lines={lines}
     legend={[<>Spalte „(I) - (J)“: erste minus zweite Gruppe.</>, <>p-value: korrigiert für drei Vergleiche.</>, <>Lower CI und Upper CI: Enthält das Intervall die 0? Hier nie.</>]}

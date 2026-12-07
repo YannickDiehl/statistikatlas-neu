@@ -1,6 +1,6 @@
 // Tabellen-Werkzeug „Rechnen innerhalb einer Person“ (Begriff `row_operations`): fünf Befragte aus dem Lehrdatensatz,
 // ihre fünf Antworten zur Methoden-Zuversicht, zusammengefasst mit row_means(), row_sums() oder row_count() aus
-// mariposa 0.7.4. Vorbild src/explain/content/muster/dummy.ts. In R nachgerechnet, siehe b04-umformen.test.ts.
+// mariposa 0.7.5. Vorbild src/explain/content/muster/dummy.ts. In R nachgerechnet, siehe b04-umformen.test.ts.
 import type { ConceptTabs, SampleCtx, TableTool } from '../../types';
 import { num, close } from '../../format';
 import { ref, titleFor } from '../../../domain/learning';

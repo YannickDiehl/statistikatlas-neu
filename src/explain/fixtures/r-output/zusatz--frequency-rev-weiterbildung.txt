@@ -1,0 +1,16 @@
+
+Frequency Analysis Results
+--------------------------
+
+weiterbildung_umgepolt (Haben Sie in den letzten zwölf Monaten an einer
+  Weiterbildung teilgenommen? (recoded))
+# total N=200 valid N=200 mean=0.59 sd=0.49 skewness=-0.37
+
++-------+-------+-----+--------+---------+--------+
+| Value | Label |   N |  Raw % | Valid % | Cum. % |
++-------+-------+-----+--------+---------+--------+
+|     0 | Ja    |  82 |  41.00 |   41.00 |  41.00 |
+|     1 | Nein  | 118 |  59.00 |   59.00 | 100.00 |
++-------+-------+-----+--------+---------+--------+
+| Total         | 200 | 100.00 |  100.00 |        |
++-------+-------+-----+--------+---------+--------+

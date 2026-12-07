@@ -1,6 +1,6 @@
 // Werkzeug „Daten & Ergebnisse weitergeben“: P001 bis P005 mit erwerbstaetig (Wertelabels) und einkommen (bei P001
 // zum Üben −9, mit set_na() markiert), geschrieben mit write_spss(), write_stata(), write_xpt(version = 8) oder
-// write_xlsx() aus mariposa 0.7.4 und wieder eingelesen. In R nachgerechnet, siehe ./b02-datenwerkzeuge.test.ts.
+// write_xlsx() aus mariposa 0.7.5 und wieder eingelesen. In R nachgerechnet, siehe ./b02-datenwerkzeuge.test.ts.
 import type { ConceptTabs, TableTool } from '../../types';
 import { FUENF, JA_NEIN } from './daten';
 

@@ -52,7 +52,7 @@ test('no workshop in the foundations; the only <pre> is the output in 2c', () =>
   for (const [name, C] of ALL) assert.doesNotMatch(render(C), /class="workshop"/, name);
   const g2 = render(Foundation2);
   assert.equal((g2.match(/<pre/g) ?? []).length, 1);
-  assert.equal(OUTPUT_LINES.length, 18);
+  assert.equal(OUTPUT_LINES.length, 25);
   for (const [name, C] of ALL.filter(([n]) => n !== 'Foundation2')) assert.doesNotMatch(render(C), /<pre/, name);
 });
 

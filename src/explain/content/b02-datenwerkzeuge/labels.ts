@@ -1,5 +1,5 @@
 // Werkzeug „Variablen- & Wertelabels“: P001 bis P005 mit erwerbstaetig, erst ohne Labels (wie aus einer CSV-Datei),
-// dann mit var_label() und val_labels() aus mariposa 0.7.4. In R nachgerechnet, siehe ./b02-datenwerkzeuge.test.ts.
+// dann mit var_label() und val_labels() aus mariposa 0.7.5. In R nachgerechnet, siehe ./b02-datenwerkzeuge.test.ts.
 import type { ConceptTabs, SampleCtx, TableTool } from '../../types';
 import { close, num, pct } from '../../format';
 import { FRAGE_ERWERBSTAETIG, FUENF, spalte } from './daten';

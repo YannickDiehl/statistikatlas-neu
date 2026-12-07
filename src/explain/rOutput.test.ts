@@ -1,10 +1,10 @@
-// Druckformat von mariposa 0.7.4, zeichengenau gegen die mit R erfassten Referenzausgaben
+// Druckformat von mariposa 0.7.5, zeichengenau gegen die mit R erfassten Referenzausgaben
 // (scripts/capture-r-output.R → src/explain/fixtures/r-output). Ändert eine künftige mariposa-Version
 // ihr Format, schlägt dieser Test nach erneutem Erfassen fehl; das ist gewollt.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { describeOutput, pearsonOutput, covOutput, frequencyOutput, cFixed, rMean, rCov } from './rOutput';
+import { describeOutput, pearsonOutput, covOutput, frequencyOutput, cFixed, rMean, rCov, wrapLine } from './rOutput';
 import { CATALOG_OUTPUT } from './catalogOutput';
 import { createSurvey, columnById, type SurveyRow } from '../domain/survey';
 import { savVariableLabel } from '../domain/savWriter';
@@ -23,7 +23,7 @@ const labelsOf = (id: string) => Object.fromEntries((columnById[id].categories |
 const frequency = (rows: SurveyRow[], id: string) => frequencyOutput(column(rows, id), labelsOf(id), id, savVariableLabel(columnById[id]));
 
 for (const [state, rows] of Object.entries(states)) {
-  test(`lead calls print like mariposa 0.7.4: ${state}`, () => {
+  test(`lead calls print like mariposa 0.7.5: ${state}`, () => {
     const lernzeit = { lernzeit: column(rows, 'lernzeit') };
     assert.equal(describeOutput(lernzeit, ['lernzeit'], ['mean']), fixture(`${state}--describe-mean`));
     assert.equal(describeOutput(lernzeit, ['lernzeit'], ['mean', 'var']), fixture(`${state}--describe-mean-var`));
@@ -40,7 +40,7 @@ test('the sd of the base data reads 3.238 and the pilot numbers stay as in the s
   assert.match(fixture('ausgang--pearson'), /r = 0\.539, p < 0\.001 \*\*\*, N = 200/);
 });
 
-test('extra cases: two variables, split wide tables, p-value stars, wrapped labels, no value labels', () => {
+test('extra cases: two variables, split wide tables, p-value stars, wrapped labels and titles, no value labels', () => {
   const rows = base, data = Object.fromEntries(['lernzeit', 'einkommen', 'statistikinteresse10'].map(id => [id, column(rows, id)]));
   assert.equal(describeOutput(data, ['lernzeit', 'einkommen'], ['mean', 'sd', 'var', 'se']), fixture('zusatz--describe-zwei-variablen'));
   assert.equal(describeOutput(data, ['einkommen', 'statistikinteresse10'], ['mean', 'sd', 'var', 'se', 'min', 'max', 'range']), fixture('zusatz--describe-breit'));
@@ -50,6 +50,7 @@ test('extra cases: two variables, split wide tables, p-value stars, wrapped labe
   assert.equal(frequency(rows, 'schulabschluss'), fixture('zusatz--frequency-schulabschluss'));
   assert.equal(frequency(rows, 'geschlecht'), fixture('zusatz--frequency-geschlecht'));
   assert.equal(frequency(rows, 'wissenstest'), fixture('zusatz--frequency-wissenstest'));
+  assert.equal(frequency(rows, 'weiterbildung'), fixture('zusatz--frequency-langer-titel'));
 });
 
 const withLernplanung = (rows: SurveyRow[], change: (id: string, v: number) => number | null) =>
@@ -91,6 +92,15 @@ test('formatC rounds the exact binary value, ties to even, like C printf', () =>
   assert.equal(cFixed(-0.0004, 3), '-0.000');
   assert.equal(cFixed(100, 2), '100.00');
   assert.equal(cFixed(7.7515, 3), '7.752');
+});
+
+test('long text lines wrap like mariposa .wrap_line(): comparisons and short brackets stay together', () => {
+  // Zeilen aus dem Katalog, in R erfasst; hier wieder zusammengesetzt und neu umbrochen.
+  for (const [key, first] of [['normality_test:0', 1], ['chi_square:1', 1], ['partial_cor:0', 1], ['ancova:1', 0]] as const) {
+    const lines = CATALOG_OUTPUT[key].output.split('\n').slice(first, first + 2);
+    assert.deepEqual(wrapLine(`${lines[0]} ${lines[1].trim()}`), lines, key);
+  }
+  assert.deepEqual(wrapLine('kurz'), ['kurz']);
 });
 
 test('pearson without variance or with too few cases prints the mariposa note', () => {

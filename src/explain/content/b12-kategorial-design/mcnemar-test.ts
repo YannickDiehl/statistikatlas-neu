@@ -1,5 +1,5 @@
 // Formel als Satz „McNemar“: Kurszuversicht derselben 200 Befragten vorher und nachher (Lehrdatensatz, kurs_vor und kurs_nach),
-// wie mariposa::mcnemar_test(kurs_vor, kurs_nach, correct = TRUE) 0.7.4. R-Referenzwerte: b12-kategorial-design.test.ts.
+// wie mariposa::mcnemar_test(kurs_vor, kurs_nach, correct = TRUE) 0.7.5. R-Referenzwerte: b12-kategorial-design.test.ts.
 import type { ConceptTabs, SampleCtx, SentenceTemplate } from '../../types';
 import { num, paren, close, count } from '../../format';
 import { binomTestHalf, fourfold, mcnemar, often, pText, wer } from './rechnen';

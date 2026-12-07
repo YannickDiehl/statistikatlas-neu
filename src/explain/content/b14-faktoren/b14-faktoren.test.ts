@@ -20,7 +20,7 @@ import { VERTRAUEN } from './allbus';
 import { corMatrix } from './rechnen';
 
 /*
- * Referenzwerte des Bereichs B14, in R nachgerechnet (R 4.x, mariposa 0.7.4 aus dem Quellstand) auf dem Lehrdatensatz,
+ * Referenzwerte des Bereichs B14, in R nachgerechnet (R 4.x, mariposa 0.7.5 aus dem Quellstand) auf dem Lehrdatensatz,
  * gelesen wie im R-Code der Studierenden (writeSav(createSurvey()) als Statistikatlas-200-Befragte.sav):
  *
  *   pkgload::load_all("~/Documents/SoftwareProjekte/RPakete/mariposa", export_all = FALSE, quiet = TRUE)
@@ -166,7 +166,7 @@ test('B14 Cronbachs Alpha mit 200 Befragten wie in R', () => {
   assert.match(r2.fachlich, /^k = 4 Fragen, Σsⱼ² = 7,98, sₓ² = 23,3: α = 4\/3 · \(1 − 7,98 \/ 23,3\) ≈ 0,88\. Frage 2 streut nicht: R lässt sie weg/);
   assert.match(r2.fachlich, /gerechnet ist mit den übrigen vier\. R meldet 0\.877 \(Good\)\. Aus den Korrelationen gerechnet \(standardisiert\) ergibt sich 0,88\./);
   assert.match(s.result(ctx(applyOp(rev, 'methoden2', 'constant', 4))).kurz, /^Alpha ist negativ \(−0,04\): Die übrigen vier Fragen/);
-  // Negatives α: R meldet keine Stufe; Poor gilt nur von 0 bis unter 0,6 (.alpha_interpretation in mariposa 0.7.4).
+  // Negatives α: R meldet keine Stufe; Poor gilt nur von 0 bis unter 0,6 (.alpha_interpretation in mariposa 0.7.5).
   assert.match(s.result(ctx(applyOp(rev, 'methoden2', 'constant', 4))).fachlich, /R meldet −0\.042 \(negative; check item coding\)\..* von 0 bis unter 0,6 mit Poor\./);
   assert.match(r.fachlich, /Σsⱼ² = 10,16, sₓ² = 36,09: α = 5\/4 · \(1 − 10,16 \/ 36,09\) ≈ 0,90\. .* 0,90\./);
   assert.equal(r.zusatz, 'Die Summenwerte streuen 3,55-mal so stark wie die fünf Fragen einzeln zusammen.');

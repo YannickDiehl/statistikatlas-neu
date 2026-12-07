@@ -1,12 +1,12 @@
 import { foundationEntries } from './foundations/catalog';
-// Audited against the local mariposa 0.7.4 source and NAMESPACE (scripts/verify-mariposa.R), 2026-10-01.
+// Audited against the mariposa 0.7.5 source and NAMESPACE (scripts/verify-mariposa.R), 2026-12-07.
 // Code templates use the pipe style of the start block (src/domain/mariposa.ts): atlas %>% fn(…).
 // Formula tokens link to the same permanent concepts as the map edges.
 export type RoleKind='quantitative'|'ordered'|'category'|'twoGroups'|'binary'|'continuous'|'items'|'repeated'|'pairedBinary'|'multiple'|'predictor'|'factors'|'interaction'|'likert';
 export type ColumnRole={key:string;label:string;kind:RoleKind;default:string[];many:boolean};
 export type MethodVariant={label:string;fn:string;code:string;roles?:ColumnRole[];formula?:string;note?:string;external?:boolean};
 export type AtlasEntry={id:string;title:string;region:string;intro:string;formula:string;requires:{id:string;reason:string}[];notes:string[];output:string;variants:MethodVariant[];roles:ColumnRole[];existing:boolean;lab?:string;inputExclusions?:string[];sources?:{title:string;url:string}[]};
-export const mariposaVersion='0.7.4';
+export const mariposaVersion='0.7.5';
 export const mariposaExports:string[]=["ancova", "binomial_test", "center", "chi_square", "chisq_gof", "codebook", "copy_labels", "cramers_v", "crosstab", "describe", "drop_labels", "dunn_test", "efa", "factorial_anova", "find_var", "fisher_test", "fre", "frequency", "friedman_test", "goodman_gamma", "kendall_tau", "kruskal_wallis", "levene_test", "linear_regression", "logistic_regression", "mann_whitney", "marginal_effects", "mcnemar_test", "multiple_response", "na_frequencies", "normality_test", "oneway_anova", "pairwise_wilcoxon", "partial_cor", "pearson_cor", "phi", "pomps", "read_por", "read_sas", "read_spss", "read_stata", "read_xlsx", "read_xpt", "rec", "reliability", "row_count", "row_means", "row_sums", "scheffe_test", "set_na", "spearman_rho", "std", "strip_tags", "t_test", "to_character", "to_dummy", "to_label", "to_labelled", "to_numeric", "tukey_test", "unlabel", "untag_na", "val_labels", "var_label", "w_iqr", "w_kurtosis", "w_mean", "w_median", "w_modus", "w_quantile", "w_range", "w_sd", "w_se", "w_skew", "w_var", "wilcoxon_test", "write_spss", "write_stata", "write_xlsx", "write_xpt"];
 export const mariposaEntries:AtlasEntry[]=[
  {
@@ -203,7 +203,7 @@ export const mariposaEntries:AtlasEntry[]=[
   "notes": [
    "Bei w_var gilt der Häufigkeitsgewichtsnenner Σw − 1, bei w_se die Wurzel aus Σw.",
    "Die R-Beispiele beginnen mit Einheitsgewichten. Damit kann die Schnittstelle ohne erfundene Repräsentativitätsgewichte erkundet werden.",
-   "Spearman nutzt Gewichte nur zum Ausschluss ungültiger Fälle; Kendall verwendet Paargewichte √(wᵢwⱼ). Gewichtete Tests nicht pauschal gleichsetzen."
+   "Rangkorrelationen, nichtparametrische Tests und der Chi-Quadrat-Anpassungstest runden jedes Gewicht wie SPSS auf eine ganze Zahl. Runden alle Gewichte auf 1, wie wghtpew im ALLBUS 2023, ändern sie dort nichts. Gewichtete Tests nicht pauschal gleichsetzen."
   ],
   "output": "Gewichte skalieren kann Standardfehler und Tests ändern; eine Normalisierung ist keine folgenlose Formatierung.",
   "variants": [],
@@ -717,7 +717,7 @@ export const mariposaEntries:AtlasEntry[]=[
   "requires": [],
   "notes": [
    "Gleichstände erhalten mittlere Ränge. mariposa nutzt einen approximativen t-Test mit n − 2 Freiheitsgraden.",
-   "Gewichte filtern nur Fälle mit fehlenden oder nichtpositiven Gewichten; danach rechnet das Paket ungewichtet."
+   "Gewichte rundet mariposa wie SPSS auf ganze Zahlen und zählt jeden Fall so oft. Rundet ein Gewicht auf 0, fällt der Fall weg."
   ],
   "output": "Ein monotoner Zusammenhang kann auch gekrümmt sein.",
   "variants": [
@@ -1345,7 +1345,7 @@ export const mariposaEntries:AtlasEntry[]=[
    }
   ],
   "notes": [
-   "Das Paket berichtet min(U₁,U₂). Ungewichtet: Normalapproximation mit Bindungskorrektur, ohne Kontinuitätskorrektur.",
+   "Das Paket berichtet min(U₁,U₂). Normalapproximation mit Bindungskorrektur, ohne Kontinuitätskorrektur. Gewichte werden auf ganze Zahlen gerundet.",
    "Die Mediandeutung benötigt zusätzliche Annahmen über die Form der Gruppenverteilungen.",
    "Die Beispiele verwenden mu=0."
   ],
@@ -2120,7 +2120,7 @@ export const mariposaEntries:AtlasEntry[]=[
   "notes": [
    "Bei ausschließlich gebundenen Paaren ist der Nenner null. Viele Bindungen können Gamma gegenüber Tau-b vergrößern."
   ],
-  "output": "Gerichteter ordinaler Zusammenhang zwischen −1 und +1. Eine Warnung des intern zusätzlich berechneten χ²-Tests kann kleine erwartete Zellzahlen betreffen.",
+  "output": "Gerichteter ordinaler Zusammenhang zwischen −1 und +1, mit p-Wert und Fallzahl.",
   "variants": [
    {
     "label": "Geordnete Kategorien",
@@ -2164,7 +2164,7 @@ export const mariposaEntries:AtlasEntry[]=[
   ],
   "notes": [
    "N₀=n(n−1)/2. Tₓ beziehungsweise Tᵧ zählen alle in X beziehungsweise Y gebundenen Personenpaare, einschließlich beidseitiger Bindungen.",
-   "Gewichtet verwendet mariposa √(wᵢwⱼ) als Paargewicht. Die Beispiele bleiben ungewichtet."
+   "Gewichte rundet mariposa wie SPSS auf ganze Zahlen und zählt jeden Fall so oft. Die Beispiele bleiben ungewichtet."
   ],
   "output": "Tau-b und approximativer p-Wert; die Testapproximation hängt von Umfang und Bindungen ab.",
   "variants": [

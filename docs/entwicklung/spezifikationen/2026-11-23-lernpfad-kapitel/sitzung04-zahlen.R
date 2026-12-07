@@ -1,6 +1,6 @@
 # Sitzung 4 „Daten sehen“: alle Zahlen des Lernpfad-Kapitels und jede Codevorlage einmal ausgeführt.
 # Daten: ALLBUS 2023, ZA8831 v1.3.0, ungewichtet, nur Aggregate.
-# Pakete: tidyverse, mariposa 0.7.4.
+# Pakete: tidyverse, mariposa 0.7.5.
 # Aufruf:  Rscript sitzung04-zahlen.R
 #   oder:  ALLBUS_SAV=/pfad/ZA8831_v1-3-0.sav Rscript sitzung04-zahlen.R
 # Bricht mit Fehler ab, sobald eine Zahl nicht zu src/chapter/s04/content.ts (und sitzung04.md) passt.
@@ -18,7 +18,7 @@ suppressMessages({
   library(tidyverse)
   library(mariposa)
 })
-stopifnot(as.character(packageVersion("mariposa")) == "0.7.4")
+stopifnot(as.character(packageVersion("mariposa")) == "0.7.5")
 
 pfad <- Sys.getenv(
   "ALLBUS_SAV",

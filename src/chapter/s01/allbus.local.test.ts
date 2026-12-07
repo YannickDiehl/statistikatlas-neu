@@ -1,6 +1,6 @@
 // Läuft nur mit der eigenen GESIS-Datei: ALLBUS_SAV=/pfad/ZA8831_v1-3-0.sav node --import tsx --test src/chapter/s01/*.test.ts
 // Prüft jede feste Zahl und jeden Suchtreffer von Sitzung 1 gegen ZA8831 v1.3.0 (ungewichtet).
-// find_var() wird nachgebaut wie in mariposa 0.7.4: Suchwort klein, Name oder Variablenlabel klein enthält es (fixed).
+// find_var() wird nachgebaut wie in mariposa 0.7.5: Suchwort klein, Name oder Variablenlabel klein enthält es (fixed).
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';

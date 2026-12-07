@@ -1,8 +1,8 @@
 # mariposa im Statistikatlas
 
-Stand: 1. Oktober 2026, Referenzversion **mariposa 0.7.4** (lokaler Paketquellstand). Erste Fassung: 10. September 2026 mit 0.7.2.
+Stand: 7. Dezember 2026, Referenzversion **mariposa 0.7.5** (lokaler Paketquellstand). Erste Fassung: 10. September 2026 mit 0.7.2, zweite am 1. Oktober 2026 mit 0.7.4.
 
-Alle **80 öffentlichen Exporte** sind genau einem fachlichen Kartenknoten zugeordnet. 0.7.4 exportiert zusätzlich den Pipe-Operator `%>%` (Re-Export aus dplyr) und die Ersetzungsform `var_label<-`; beide zählen nicht als eigene Funktionen (`scripts/mariposa-public-api.json`). Der Atlas enthält **159 Bausteine** und **486 kanonische Verbindungen** in zwölf räumlichen Bereichen. Ein Alias oder Dateiformat benötigt keine eigene isolierte Verfahrenskarte. Varianten ergänzen die Formel- und Aufrufauswahl innerhalb einer Karte.
+Alle **80 öffentlichen Exporte** sind genau einem fachlichen Kartenknoten zugeordnet. Seit 0.7.4 exportiert das Paket zusätzlich den Pipe-Operator `%>%` (Re-Export aus dplyr) und die Ersetzungsform `var_label<-`; beide zählen nicht als eigene Funktionen (`scripts/mariposa-public-api.json`). Der Atlas enthält **159 Bausteine** und **486 kanonische Verbindungen** in zwölf räumlichen Bereichen. Ein Alias oder Dateiformat benötigt keine eigene isolierte Verfahrenskarte. Varianten ergänzen die Formel- und Aufrufauswahl innerhalb einer Karte.
 
 55 neue Grundlagen und 143 direkte Einordnungsverbindungen ergänzen die Verfahren. Der aktuelle Gesamtprüfstand umfasst 71 Tests. Details: [ABDECKUNG-GRUNDLAGEN.md](ABDECKUNG-GRUNDLAGEN.md). Die 80 Exporte und ihre 110 Aufrufvarianten bleiben unverändert.
 
@@ -93,19 +93,27 @@ Alle **80 öffentlichen Exporte** sind genau einem fachlichen Kartenknoten zugeo
 
 ## Prüfung
 
-Stand 1. Oktober 2026, mariposa-Quellstand 0.7.4, R 4.5.3, der Paketquellbaum mit pkgload geladen (ohne Installation; installiert ist 0.7.3).
+Stand 7. Dezember 2026, mariposa-Quellstand 0.7.5, R 4.6.2, der Paketquellbaum mit pkgload geladen (ohne Installation; installiert ist 0.7.4).
 
-Alle 110 Aufrufvarianten beginnen mit dem Startblock `library(dplyr)`, `library(mariposa)`, `atlas <- read_spss("Statistikatlas-200-Befragte.sav")` und laufen auf der SPSS-Datei, die der Atlas selbst schreibt (`src/domain/savWriter.ts`): 108 ausgeführt ohne Fehler, zwei Importbeispiele (POR und native SAS-Datei) nur geparst, weil mariposa diese Formate nicht schreiben kann. Fünf Zusatzwege, die die Voreinstellungen nicht erreichen, liefen ebenfalls fehlerfrei: Pearson auf mittleren Rängen (von Spearman aus) sowie lineare und logistische Regression und marginale Effekte mit kategorialen Prädiktoren. Warnungen: nur Cramér-V und Gamma (kleine erwartete Zellhäufigkeiten im intern berechneten χ²-Test).
+Alle 110 Aufrufvarianten beginnen mit dem Startblock `library(tidyverse)`, `library(mariposa)`, `atlas <- read_spss("Statistikatlas-200-Befragte.sav")` und laufen auf der SPSS-Datei, die der Atlas selbst schreibt (`src/domain/savWriter.ts`): 108 ausgeführt ohne Fehler, zwei Importbeispiele (POR und native SAS-Datei) nur geparst, weil mariposa diese Formate nicht schreiben kann. Fünf Zusatzwege, die die Voreinstellungen nicht erreichen, liefen ebenfalls fehlerfrei: Pearson auf mittleren Rängen (von Spearman aus) sowie lineare und logistische Regression und marginale Effekte mit kategorialen Prädiktoren. Dazu kommen fünf `summary()`-Aufrufe der `efa()`; zusammen sind es 120 Aufrufe. Warnung: nur noch bei Cramér-V (kleine erwartete Zellhäufigkeiten im intern berechneten χ²-Test).
 
 `scripts/verify-sav.R` liest die SPSS-Datei mit `read_spss()` und `haven::read_sav()`: alle 200 × 29 Werte stimmen mit der CSV überein, Variablenlabels (Fragetexte) und Wertelabels (Antwortkategorien) sind vollständig.
 
 SAV, DTA, XPT und XLSX werden in den Importbeispielen geschrieben und wieder eingelesen. Das Dateilabel der SPSS-Datei hat höchstens 40 Zeichen, weil `write_xpt()` es als Label des Datensatzes übernimmt und haven längere ablehnt.
 
-Cramér-V und Gamma rufen intern auch den χ²-Test auf. In den synthetischen Beispieltabellen entstehen erwartete Warnungen wegen kleiner erwarteter Zellhäufigkeiten. Diese betreffen die asymptotische Testnäherung, nicht die deskriptive Berechnung der Zusammenhangsmaße.
+Cramér-V ruft intern den χ²-Test auf und druckt seit 0.7.5 dessen p-Wert. In der Beispieltabelle Schulabschluss × Geschlecht warnt es wegen kleiner erwarteter Zellhäufigkeiten. Das betrifft den p-Wert (asymptotische Testnäherung), nicht die Berechnung von V. `goodman_gamma()` unterdrückt diese Warnung seit 0.7.5, weil sie Gamma und seinen eigenen asymptotischen Test nicht betrifft.
 
-Die Ausgaben aller 110 Aufrufe auf den Ausgangsdaten erfasst `scripts/capture-r-output.R` in `src/explain/fixtures/r-output/catalog.json` (geladen über `src/explain/catalogOutput.ts`); für die Leitaufrufe (`describe()`, `pearson_cor()`, `summarise(cov())`, `frequency()`) erzeugt `src/explain/rOutput.ts` die Ausgabe im Browser aus den aktuellen Daten, zeichengenau gegen die Referenzausgaben geprüft: drei Datenstände, Zusatzfälle (ungerade Summe, fehlende Werte, breite Tabellen, p-Sterne) und die Kennwertzeile von `frequency(lernplanung5)` für alle 348 Einzeländerungen um ±1.
+**Vergleich mit 0.7.4** (beide Versionen unter R 4.6.2). Die mit 0.7.4 erneut erfassten Ausgaben sind mit dem alten Stand identisch; alle Unterschiede stammen also aus dem Paket. Von den 115 Katalogausgaben haben sich 31 geändert, keine in einem Zahlenwert:
 
-**Plattform der Referenzausgaben.** `mean()` rechnet in R in zwei Durchgängen (Summe / n, dann Korrektur um Σ(x − Mittel) / n), in `long double`, wo es das gibt. Bei 200 ganzzahligen Antworten mit ungerader Summe liegt der Mittelwert genau auf x.xx5, und die zweite Nachkommastelle in `frequency()` hängt von dieser Rechnung ab (Beispiel: Summe 653, R druckt `mean=3.26`, die einfache Summe / n ergäbe 3.27). Die Referenz ist R 4.5.3 auf Apple Silicon (aarch64, ohne `long double`); `rOutput.ts` rechnet genauso. Auf x86_64 summiert R in 80 Bit und kann an solchen Grenzen auf der anderen Seite landen; Studierende mit Intel- oder Windows-Rechnern sehen dann vereinzelt eine um 0,01 abweichende Kennwertzeile.
+- `phi()`, `cramers_v()` und `goodman_gamma()` drucken Variablen, Wert mit Einordnung, p-Wert und N statt einer Zahl hinter `[1]`. Die Reiter „In R“ dieser drei Begriffe sind daran angepasst.
+- Ausgaben über 80 Zeichen brechen um: lange Titel und Ergebniszeilen mit Einzug, breite Tabellen mit engeren Spalten oder in zwei Blöcken. In `oneway_anova()` und `linear_regression()` mit Interaktion stehen die Konfidenzgrenzen jetzt im zweiten Block.
+- Doppelte Leerzeilen sind weg, auch die Leerzeile am Ende von `frequency()`.
+
+Die R-Zeilen in den Testkommentaren unter `src/explain` (250 Anweisungen mit mariposa-Funktionen) liefen mit beiden Versionen: gleiche Werte und gleiche Fehlermeldungen; nur die Warnung bei Gamma entfällt.
+
+Die Ausgaben aller 110 Aufrufe auf den Ausgangsdaten erfasst `scripts/capture-r-output.R` in `src/explain/fixtures/r-output/catalog.json` (geladen über `src/explain/catalogOutput.ts`); für die Leitaufrufe (`describe()`, `pearson_cor()`, `summarise(cov())`, `frequency()`) erzeugt `src/explain/rOutput.ts` die Ausgabe im Browser aus den aktuellen Daten, zeichengenau gegen die Referenzausgaben geprüft: drei Datenstände, Zusatzfälle (ungerade Summe, fehlende Werte, breite Tabellen, umbrochene Titel, umgepolte Skalen, p-Sterne) und die Kennwertzeile von `frequency(lernplanung5)` für alle 348 Einzeländerungen um ±1.
+
+**Plattform der Referenzausgaben.** `mean()` rechnet in R in zwei Durchgängen (Summe / n, dann Korrektur um Σ(x − Mittel) / n), in `long double`, wo es das gibt. Bei 200 ganzzahligen Antworten mit ungerader Summe liegt der Mittelwert genau auf x.xx5, und die zweite Nachkommastelle in `frequency()` hängt von dieser Rechnung ab (Beispiel: Summe 653, R druckt `mean=3.26`, die einfache Summe / n ergäbe 3.27). Die Referenz ist R 4.6.2 auf Apple Silicon (aarch64, ohne `long double`); `rOutput.ts` rechnet genauso. Auf x86_64 summiert R in 80 Bit und kann an solchen Grenzen auf der anderen Seite landen; Studierende mit Intel- oder Windows-Rechnern sehen dann vereinzelt eine um 0,01 abweichende Kennwertzeile.
 
 ## Codestil der Aufrufe
 
@@ -118,8 +126,9 @@ Die Ausgaben aller 110 Aufrufe auf den Ausgangsdaten erfasst `scripts/capture-r-
 ## Hinweise für Lehrende (nicht im Studierenden-UI)
 
 - Die Karten nennen keine Paketinterna mehr („Geprüft an mariposa …“, Namespace, Quellstand). Der Atlas rechnet die Basiskennwerte selbst; komplexe Verfahren laufen in R, ihre Ausgabe für die Ausgangsdaten stammt aus `catalog.json`.
-- Kendalls Tau gewichtet: Der Kernel verwendet √(wᵢwⱼ) als Paargewicht; die Paketdokumentation beschrieb das (Stand 0.7.2) nicht durchgängig so.
-- Mann-Whitney mit `mu ≠ 0`: In 0.7.2 passten berichtete unverschobene U/Z und der verschobene p-Wert nicht durchgängig zusammen. In 0.7.4 stimmen U und p mit `wilcox.test(…, mu = 1, exact = FALSE, correct = FALSE)` überein (U = 4062, p = 0,054 für Lernzeit nach Weiterbildung). Die Beispiele verwenden `mu = 0`.
+- Gewichte in Rangverfahren: Seit 0.7.5 runden `spearman_rho()`, `kendall_tau()`, `chisq_gof()` und die nichtparametrischen Tests jedes Fallgewicht wie SPSS auf eine ganze Zahl und zählen den Fall so oft. Nachgerechnet: Die gewichteten Ergebnisse sind dieselben wie ungewichtete mit entsprechend oft wiederholten Zeilen. Rundet ein Gewicht auf 0, fällt der Fall mit einer Warnung weg. Bis 0.7.4 nutzte Spearman Gewichte nur zur Fallauswahl und Kendall √(wᵢwⱼ) als Paargewicht.
+- Im ALLBUS 2023 (ZA8831, v1.3.0) liegt `wghtpew` zwischen 0,50 und 1,25 und rundet für alle 5.246 Befragten auf 1. Diese Verfahren rechnen damit ungewichtet, warnen und schreiben „[Unweighted: all weights round to 1]“ in den Titel. Andere Verfahren runden die Fallgewichte nicht: `pearson_cor()` und die Mittelwertverfahren rechnen mit den genauen Gewichten, `chi_square()`, `phi()`, `cramers_v()`, `goodman_gamma()` und `fisher_test()` runden wie SPSS erst die gewichteten Zellzahlen.
+- Mann-Whitney mit `mu ≠ 0`: In 0.7.2 passten berichtete unverschobene U/Z und der verschobene p-Wert nicht durchgängig zusammen. Seit 0.7.4 (mit 0.7.5 nachgeprüft) stimmen U und p mit `wilcox.test(…, mu = 1, exact = FALSE, correct = FALSE)` überein (U = 4062, p = 0,054 für Lernzeit nach Weiterbildung). Die Beispiele verwenden `mu = 0`.
 - `codebook()` in der Pipe meldet „Codebook: .“, weil der Datensatzname aus dem Aufruf gelesen wird; mit `codebook(atlas)` steht dort „atlas“.
 - `write_xpt()` übernimmt das Label des Datensatzes (`attr(data, "label")`) und bricht bei mehr als 40 Zeichen ab (haven). Eine `.sav`-Datei mit langem Dateilabel lässt sich daher nicht ohne Weiteres als XPT schreiben.
 
@@ -140,5 +149,5 @@ Der Generator vergleicht den tatsächlichen NAMESPACE mit dem katalogisierten ö
 - Formelvarianten, Gewichte und Fallauswahl folgen dem geprüften Quellcode. Abweichungen zur Dokumentation stehen oben unter „Hinweise für Lehrende“, nicht in den Karten.
 - Numerische Originalcodes bleiben erhalten; die Wertelabels der `.sav`-Datei tragen die Kategorien. Kategoriale Regressionsprädiktoren mit mehr als zwei Stufen werden mit `rec(…, as_factor = TRUE)` zu ungeordneten Faktoren in Codebuchreihenfolge (Treatment-Kontraste, erste Stufe als Referenz); Typ-III-ANOVA/ANCOVA bestimmen ihre Kontraste selbst.
 - Die fünf Methodenitems sind ein gemeinsamer synthetischer Lehrblock, keine validierte Skala. Die bisherigen Einzelitems mit 5, 7 und 10 Stufen bleiben eigenständig.
-- 140 registrierte S3-Methoden werden bei den zugehörigen Ergebnisobjekten erläutert; optional kommen sechs broom-Methoden hinzu. Sie werden nicht als zusätzliche öffentliche Exporte gezählt.
+- Die im NAMESPACE registrierten S3-Methoden (222 in 0.7.5) gehören zu den Ergebnisobjekten; optional kommen broom-Methoden hinzu. Sie werden nicht als zusätzliche öffentliche Exporte gezählt.
 - Paketdatensätze survey_data und longitudinal_data(_wide) sind vom Atlasdatensatz mit 200 Personen getrennt.

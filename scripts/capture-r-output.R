@@ -1,4 +1,4 @@
-# Erfasst die Druckausgaben von mariposa 0.7.4 für den Atlas (Spezifikation Lehrdatensatz und R, Abschnitt 6):
+# Erfasst die Druckausgaben von mariposa 0.7.5 für den Atlas (Spezifikation Lehrdatensatz und R, Abschnitt 6):
 #   (a) Referenzausgaben der Leitaufrufe für die Ausgangsdaten, „alle + 1“ und „P002 = 40“ (lernzeit),
 #       dazu Zusatzfälle für Tabellenbreiten, p-Werte, ungerade Summen, fehlende Werte, jede Änderung von
 #       lernplanung5 um ±1 und den Tibble-Druck; src/explain/rOutput.test.ts
@@ -15,7 +15,7 @@ check_dir <- normalizePath(args[2])
 dir.create(args[3], recursive = TRUE, showWarnings = FALSE)
 out_dir <- normalizePath(args[3])
 pkgload::load_all(source_dir, export_all = FALSE, helpers = FALSE, compile = FALSE, quiet = TRUE)
-stopifnot(as.character(utils::packageVersion("mariposa")) == "0.7.4")
+stopifnot(as.character(utils::packageVersion("mariposa")) == "0.7.5")
 suppressPackageStartupMessages(library(tidyverse))
 sav <- file.path(check_dir, "Statistikatlas-200-Befragte.sav")
 atlas <- read_spss(sav)
@@ -66,6 +66,14 @@ save_text("zusatz--frequency-ungerade-summe", printed(odd %>% frequency(lernplan
 save_text("zusatz--describe-ungerade-summe", printed(odd %>% describe(lernplanung5, show = c("mean", "sd", "var", "se"))))
 # Fehlende Werte: „Total valid“, „System“, „Total“ (im Atlas können Zellen nicht leer werden; der Pfad ist trotzdem geprüft)
 save_text("zusatz--frequency-fehlend", printed(atlas %>% mutate(lernplanung5 = replace(lernplanung5, id %in% c("P001", "P002"), NA)) %>% frequency(lernplanung5)))
+# Umpolen mit rules = "rev" und frequency(): Codes und Wertelabels gespiegelt, „(recoded)“ am Variablenlabel. Der lange
+# Fragetext von weiterbildung prüft den Umbruch der Titelzeile (ab 0.7.5), mit und ohne Umpolen.
+reversed <- c("lernplanung5", "lernzuversicht7", "statistikinteresse10", "finanzlage", "weiterbildung")
+for (v in reversed) {
+  d <- atlas %>% mutate("{v}_umgepolt" := rec(.data[[v]], rules = "rev"))
+  save_text(paste0("zusatz--frequency-rev", if (v != "lernplanung5") paste0("-", v)), printed(d %>% frequency(all_of(paste0(v, "_umgepolt")))))
+}
+save_text("zusatz--frequency-langer-titel", printed(atlas %>% frequency(weiterbildung)))
 # Jede einzelne Änderung von lernplanung5 um ±1 innerhalb 1 bis 5: die Kennwertzeile von frequency()
 x <- as.numeric(atlas$lernplanung5)
 edits <- list()
@@ -115,4 +123,4 @@ setwd(old)
 stopifnot(sum(!endsWith(names(catalog), ":summary")) == 110L)
 jsonlite::write_json(catalog, file.path(out_dir, "catalog.json"), auto_unbox = TRUE, pretty = TRUE)
 cat(sprintf("%d Referenzausgaben, %d Zusatzfälle, %d Einzeländerungen, %d Tibble-Fälle, %d Katalogausgaben in %s\n",
-            length(data) * length(lead), length(extra) + 3L, length(edits), length(tibbles), length(catalog), out_dir))
+            length(data) * length(lead), length(extra) + 4L + length(reversed), length(edits), length(tibbles), length(catalog), out_dir))

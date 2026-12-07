@@ -11,7 +11,7 @@ const CODES: Code[] = [
 const SCALE = { min: 1, max: 5 };
 const table = (rule: string) => Object.fromEntries(recode(parseRules(rule, SCALE), CODES, v => num(v)).rows.map(r => [`${r.code} ${r.label}`.trim(), r.f]));
 
-test('reference cases checked with mariposa 0.7.4 on ZA8831', () => {
+test('reference cases checked with mariposa 0.7.5 on ZA8831', () => {
   assert.deepEqual(table('rev'), { '1 überhaupt nicht': 190, '2 wenig': 663, '3 mittel': 2303, '4 stark': 1542, '5 sehr stark': 527, 'NA fehlend, bleibt': 21 });
   assert.deepEqual(table('rev(1, 5)'), table('rev'));
   assert.deepEqual(table('1:2=1 [stark]; 3:5=0 [nicht stark]'), { '0 nicht stark': 3156, '1 stark': 2069, 'NA fehlend, bleibt': 21 });
@@ -30,7 +30,7 @@ test('mean, binary share, unmatched codes and captured missings', () => {
   const cap = recode(parseRules('1:2=1 [stark]; else=0 [nicht stark]', SCALE), CODES, v => num(v));
   assert.equal(cap.captured?.code.k, 'M'); assert.equal(cap.captured?.to.v, 0); assert.equal(cap.captured?.to.label, 'nicht stark');
   assert.deepEqual(cap.targets, ['v1', 'v1', 'v0', 'v0', 'v0', 'v0']);
-  // NA=9 ist eine bewusste Entscheidung (mariposa 0.7.4: 21 × 9, ohne Warnung) und keine versehentliche Erfassung.
+  // NA=9 ist eine bewusste Entscheidung (mariposa 0.7.5: 21 × 9, ohne Warnung) und keine versehentliche Erfassung.
   const na = recode(parseRules('NA=9; 1:5=copy', SCALE), CODES, v => num(v));
   assert.equal(na.captured, null); assert.equal(na.rows.find(r => r.code === '9')?.f, 21);
   // rev(1, 4): Code 5 liegt außerhalb, wird trotzdem umgedreht (1 + 4 − 5 = 0), mariposa warnt.

@@ -1,9 +1,9 @@
 // Läuft nur mit der eigenen GESIS-Datei: ALLBUS_SAV=/pfad/ZA8831_v1-3-0.sav node --import tsx --test src/chapter/s11/*.test.ts
-// Prüft jede feste Zahl von Sitzung 11 gegen ZA8831 v1.3.0, gewichtet mit wghtpew wie mariposa 0.7.4:
+// Prüft jede feste Zahl von Sitzung 11 gegen ZA8831 v1.3.0, gewichtet mit wghtpew wie mariposa 0.7.5:
 // Häufigkeiten und Kreuztabellen als gerundete Summen der Gewichte, Modelle mit src/tasks/kit/logit.ts (glm.fit wie R)
 // und src/tasks/kit/ols.ts. Nur der Hosmer-Lemeshow-Test (Sig. .378 und .039) hat in TypeScript kein Gegenstück; er
 // steht als geprüfte Zeile der mariposa-Ausgabe in sitzung11-zahlen.R und wird hier nicht nachgerechnet.
-// Zwei Eigenheiten von mariposa 0.7.4, die hier nachgebildet sind:
+// Zwei Eigenheiten von mariposa 0.7.5, die hier nachgebildet sind:
 // - crosstab() rundet die gewichteten Zellen zuerst; Summen und Zeilenprozente rechnet es aus den gerundeten Zellen
 //   (Zeile „stimme gar nicht zu“: 39 + 62 = 101, 61,4 %; ungerundet wären es 101,5 und 61,37 %).
 // - Wald und Konfidenzgrenzen weichen bei kit/logit.ts in der dritten Nachkommastelle ab (Wald 604,191 statt 604,222,

@@ -1,5 +1,5 @@
 // Begriffskarte „Exakter Test nach Fisher“: Weiterbildung und Erwerbstätigkeit im Lehrdatensatz (Vierfeldertafel 40 78 / 23 59),
-// wie mariposa::fisher_test(row = weiterbildung, col = erwerbstaetig) 0.7.4. R-Referenzwerte: b12-kategorial-design.test.ts.
+// wie mariposa::fisher_test(row = weiterbildung, col = erwerbstaetig) 0.7.5. R-Referenzwerte: b12-kategorial-design.test.ts.
 import type { ConceptCard, ConceptTabs, SampleCtx } from '../../types';
 import { num, pct } from '../../format';
 import { ref, titleFor } from '../../../domain/learning';

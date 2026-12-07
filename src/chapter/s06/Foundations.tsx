@@ -124,7 +124,7 @@ export function Foundation3() {
       <InShort><b>Gamma</b> (Fachbegriff: Goodman-Kruskal-Gamma) und <b>Tau-b</b> (Kendall-Tau-b) reichen von −1 bis +1. Gamma lässt Paare mit Gleichstand weg, Tau-b zählt sie im Nenner mit. Darum ist Tau-b dem Betrag nach nie größer als Gamma, meist deutlich kleiner.</InShort>
       <MoreDetail summary="Echte Zahlen und warum Gleichstände so wichtig sind">
         <p>Bei Variablen mit wenigen Ausprägungen haben sehr viele Paare eine Bindung (einen Gleichstand): Von Tausenden Befragten mit „Mittelschicht“ liegt jedes Paar bei der Schicht gleich auf. Gamma übergeht all diese Paare und fällt deshalb groß aus.</p>
-        <p>Im ALLBUS (gewichtet) hängen Schicht und Gesundheit so zusammen: Gamma 0,36, Tau-b 0,24, wenn die Gesundheit so gepolt ist, dass ein höherer Code „besser“ heißt (warum das fürs Vorzeichen wichtig ist, zeigt 3c). Unter denen, die sich der Unterschicht zurechnen, beurteilen 22,9 % ihre Gesundheit als gut oder sehr gut, in der Arbeiterschicht 45,3 %, in der Mittelschicht 58,9 %, in der oberen Mittelschicht 76,8 %, in der Oberschicht 72,6 % (nur 62 Befragte, gewichtet). Spearman-ρ passt ebenfalls zu geordneten Stufen; es kommt in Thema 4.</p>
+        <p>Im ALLBUS hängen Schicht und Gesundheit so zusammen: Gamma 0,36 (gewichtet), Tau-b 0,24 (ohne Gewicht), wenn die Gesundheit so gepolt ist, dass ein höherer Code „besser“ heißt (warum das fürs Vorzeichen wichtig ist, zeigt 3c). Unter denen, die sich der Unterschicht zurechnen, beurteilen 22,9 % ihre Gesundheit als gut oder sehr gut, in der Arbeiterschicht 45,3 %, in der Mittelschicht 58,9 %, in der oberen Mittelschicht 76,8 %, in der Oberschicht 72,6 % (nur 62 Befragte, gewichtet). Spearman-ρ passt ebenfalls zu geordneten Stufen; es kommt in Thema 4.</p>
         <LayerStack />
       </MoreDetail>
       <MapLink concept="goodman_gamma">Gamma</MapLink>
@@ -167,7 +167,7 @@ export function Foundation4() {
       <InShort>Pearson-r braucht metrische Variablen (oder viele Ausprägungen mit etwa gleichen Abständen), einen linearen Zusammenhang und keine extremen Ausreißer. Sonst nimmst du Spearman-ρ.</InShort>
       <MoreDetail summary="Was r nicht sieht">
         <p>r misst nur lineare Zusammenhänge. Steigt etwas erst an und fällt dann wieder (nichtlinear, im Bild ein Bogen), kann r nahe 0 liegen, obwohl ein deutlicher Zusammenhang besteht. Darum: erst das Streudiagramm ansehen, dann rechnen. Für die Stärke gilt dieselbe Faustregel wie in Grundlage 2c.</p>
-        <p>In R rechnet <code>spearman_rho()</code> immer ohne Gewicht; mit <code>weights = wghtpew</code> kommt derselbe Wert heraus (hier 0,238). Für Aussagen über Deutschland ist das eine kleine Einschränkung, die du im Bericht nennst.</p>
+        <p><code>spearman_rho()</code> rundet jedes Gewicht auf eine ganze Zahl, wie SPSS. Im ALLBUS ist jedes Gewicht gerundet 1. Mit <code>weights = wghtpew</code> kommt darum derselbe Wert heraus (hier 0,238), und R meldet „The weights have no effect“. Für Aussagen über Deutschland ist das eine kleine Einschränkung, die du im Bericht nennst.</p>
       </MoreDetail>
       <MapLink concept="pearson">Pearson-Korrelation</MapLink>
       <MapLink concept="spearman">Spearman-Korrelation</MapLink>
@@ -208,8 +208,8 @@ export function Overview() {
           <tr><th scope="row">Cramér-V</th><td>nominal (oder mehr)</td><td>0 bis 1</td><td>nein</td><td>ja</td><td>Hängt auch von der Tabellengröße und den Gruppengrößen ab; Richtung aus den Prozenten lesen.</td></tr>
           <tr><th scope="row">Phi</th><td>zwei mal zwei Kategorien</td><td>0 bis 1; <code>phi()</code> in R zeigt ein Vorzeichen, −1 bis +1</td><td>nur über die Codes: welche Gruppen zusammen vorkommen</td><td>ja</td><td>Das Vorzeichen dreht sich, wenn man die Codes einer Variable tauscht; Stärke am Betrag lesen, die Gruppen an den Prozenten.</td></tr>
           <tr><th scope="row">Gamma</th><td>ordinal</td><td>−1 bis +1</td><td>ja</td><td>ja</td><td>Lässt Gleichstände weg und fällt deshalb größer aus; nur mit sinnvoller Reihenfolge.</td></tr>
-          <tr><th scope="row">Tau-b</th><td>ordinal</td><td>−1 bis +1</td><td>ja</td><td>ja</td><td>Zählt Gleichstände mit; gut zum Einordnen der Stärke.</td></tr>
-          <tr><th scope="row">Spearman-ρ</th><td>ordinal oder metrisch</td><td>−1 bis +1</td><td>ja</td><td>nein, rechnet immer ohne Gewicht</td><td>Robust gegen Ausreißer.</td></tr>
+          <tr><th scope="row">Tau-b</th><td>ordinal</td><td>−1 bis +1</td><td>ja</td><td>mit dem ALLBUS-Gewicht wirkungslos: Es wird auf 1 gerundet</td><td>Zählt Gleichstände mit; gut zum Einordnen der Stärke.</td></tr>
+          <tr><th scope="row">Spearman-ρ</th><td>ordinal oder metrisch</td><td>−1 bis +1</td><td>ja</td><td>wie Tau-b</td><td>Robust gegen Ausreißer.</td></tr>
           <tr><th scope="row">Pearson-r</th><td>metrisch</td><td>−1 bis +1</td><td>ja</td><td>ja</td><td>Nur geradlinige Zusammenhänge; Ausreißer verzerren.</td></tr>
         </tbody>
       </table>

@@ -27,7 +27,7 @@ const TAKE_AWAY = [
   <>Der <b>Betrag</b> zeigt die Stärke (Faustregel: ab 0,1 schwach, ab 0,3 mittel, ab 0,5 stark), das <b>Vorzeichen</b> die Richtung; was „höher“ heißt, steht im Codebuch.</>,
   <><b>Pearson-r</b> misst lineare Zusammenhänge metrischer Variablen und ist empfindlich für Ausreißer; <b>Spearman-ρ</b> nutzt Ränge.</>,
   <>Ein Zusammenhang ist keine Ursache: Eine <b>Drittvariable</b> kann beide Merkmale beeinflussen. Prüfen kannst du das innerhalb ihrer Kategorien.</>,
-  <>In R: Datensatz vorn (<code>allbus %&gt;%</code>), dann das Maß mit zwei Variablen und dem Gewicht: <code>kendall_tau(&lt;x&gt;, &lt;y&gt;, weights = wghtpew)</code>.</>,
+  <>In R: Datensatz vorn (<code>allbus %&gt;%</code>), dann das Maß mit zwei Variablen und dem Gewicht: <code>cramers_v(&lt;x&gt;, &lt;y&gt;, weights = wghtpew)</code>.</>,
 ];
 
 /** The whole session 6 chapter. Expects a `ChapterStateProvider` (sessionId 6) around it; LearningPath keeps the h2 title. */

@@ -1,5 +1,5 @@
 // Läuft nur mit der eigenen GESIS-Datei: ALLBUS_SAV=/pfad/ZA8831_v1-3-0.sav node --import tsx --test src/chapter/s07/*.test.ts
-// Prüft jede feste Zahl von Sitzung 7 gegen ZA8831 v1.3.0, gewichtet mit wghtpew wie mariposa 0.7.4
+// Prüft jede feste Zahl von Sitzung 7 gegen ZA8831 v1.3.0, gewichtet mit wghtpew wie mariposa 0.7.5
 // (Rechenwege aus src/tasks/kit/means.ts, die mariposas t_test(), oneway_anova(), tukey_test() und pearson_cor() nachbauen).
 // Nicht hier geprüft: die Stichproben-Maschine (SAMPLES, STACKS, MACHINE_FACTS). Sie hängt am Zufallsgenerator von R
 // (set.seed(2026), sample() mit prob = wghtpew); das in TypeScript nachzubauen wäre ein eigener R-Generator. Diese Zahlen
@@ -46,7 +46,7 @@ const fmtP = (p: number) => (p < 0.001 ? '<.001' : p.toFixed(3).replace(/^0(?=\.
 
 type T = NonNullable<ReturnType<typeof tTest>>;
 const flipRow = (r: T['welch']): T['welch'] => ({ ...r, t: -r.t, ci: [-r.ci[1], -r.ci[0]] });
-/** mariposa 0.7.4 vergleicht in der Reihenfolge der Codes (0 vor 1, 1 vor 2: „ohne Abitur vs. mit Abitur“ auch bei den unter 30-Jährigen).
+/** mariposa 0.7.5 vergleicht in der Reihenfolge der Codes (0 vor 1, 1 vor 2: „ohne Abitur vs. mit Abitur“ auch bei den unter 30-Jährigen).
  *  tTest() aus dem Kit nimmt die Gruppe zuerst, die in den Daten zuerst vorkommt; dann drehen wir hier um. */
 function ordered(t: T | null): T | null {
   if (!t || t.levels[0] < t.levels[1]) return t;

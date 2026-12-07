@@ -1,5 +1,5 @@
 // Tabellen-Werkzeug „Kreuztabelle“: fünf Befragte aus dem Lehrdatensatz (Erwerbstätigkeit und Weiterbildung) werden
-// gekreuzt, die Wahl legt die Prozentbasis fest wie crosstab(…, percentages = …) in mariposa 0.7.4. Reiter mit den
+// gekreuzt, die Wahl legt die Prozentbasis fest wie crosstab(…, percentages = …) in mariposa 0.7.5. Reiter mit den
 // 200 Befragten (Schulabschluss und Weiterbildung). In R nachgerechnet, siehe ./b05-zusammenhang.test.ts.
 import type { ConceptTabs, SampleCtx, TableTool } from '../../types';
 import { close, num } from '../../format';

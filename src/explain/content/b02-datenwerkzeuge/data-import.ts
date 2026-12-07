@@ -1,5 +1,5 @@
 // Begriffskarte „Daten nach R einlesen“: der ALLBUS 2023 als SPSS-Datei (nur Aggregate), read_spss() und die übrigen
-// Lesefunktionen aus mariposa 0.7.4. In R nachgerechnet, siehe ./b02-datenwerkzeuge.test.ts.
+// Lesefunktionen aus mariposa 0.7.5. In R nachgerechnet, siehe ./b02-datenwerkzeuge.test.ts.
 import type { ConceptCard, ConceptTabs } from '../../types';
 import { count, num } from '../../format';
 import { ALLBUS } from './daten';

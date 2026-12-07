@@ -16,9 +16,10 @@ import { bogenR, geradeData, LERNZEIT_GRUPPEN, linearKarte } from './linear';
 import { korrelationsmatrix, matrixData, METHODEN_R } from './correlation-matrix';
 import { CATALOG_OUTPUT } from '../../catalogOutput';
 import { locate } from '../../rRead';
+import { pchisq } from '../../../tasks/kit/dist';
 
 /*
- * Referenzwerte des Bereichs B5 „Zusammenhang“, in R nachgerechnet (R 4.x, mariposa 0.7.4 aus dem Quellstand) auf dem
+ * Referenzwerte des Bereichs B5 „Zusammenhang“, in R nachgerechnet (R 4.x, mariposa 0.7.5 aus dem Quellstand) auf dem
  * Lehrdatensatz, gelesen wie im R-Code der Studierenden (writeSav(createSurvey()) als .sav):
  *
  *   pkgload::load_all("~/Documents/SoftwareProjekte/RPakete/mariposa", export_all = FALSE, quiet = TRUE)
@@ -103,12 +104,12 @@ test('B5 Spearman: Werkstatt, Brücke und R-Ausgabe wie in R', () => {
  *   bindungen:  x <- c(1, 2, 2, 4, 5); y <- c(1, 3, 2, 3, 5)   # C = 8, D = 0, Tx = 1, Ty = 1, gamma 1, tau 0.888889
  *   gegen:      x <- c(1, 2, 3, 4, 5); y <- c(5, 3, 4, 2, 1)   # C = 1, D = 9, gamma -0.8, tau -0.8
  *   cor(x, y, method = "kendall")                             # 0.6; 0.888889; -0.8 (Tau-b)
- *   data.frame(x, y) %>% goodman_gamma(x, y)                  # 0.6; 1; -0.8
+ *   data.frame(x, y) %>% goodman_gamma(x, y) %>% as.numeric()   # 0.6; 1; -0.8
  *   data.frame(x, y) %>% kendall_tau(x, y)                    # tau = 0.600; 0.889; -0.800
  *   cor(c(1, 2, 3, 4, 5), 6 - c(2, 1, 3, 5, 4), method = "kendall")   # -0.6 (Nachrichten umgedreht: C und D tauschen)
  * Brücke, x = finanzlage, y = schulabschluss:
  *   cdt(finanzlage, schulabschluss)                           # C 6954, D 5300, Tx 4679, Ty 3907, N0 19900
- *   atlas %>% goodman_gamma(finanzlage, schulabschluss)       # 0.1349763
+ *   atlas %>% goodman_gamma(finanzlage, schulabschluss)       # gamma = 0.135, p = 0.059, N = 200; as.numeric(): 0.1349763
  *   atlas %>% kendall_tau(finanzlage, schulabschluss, use = "listwise")   # tau = 0.106, p = 0.065, N = 200
  *   cor(finanzlage, schulabschluss, method = "kendall")       # 0.1060105
  *   cdt(finanzlage, 4 - schulabschluss); cdt(6 - finanzlage, schulabschluss)   # C 5300, D 6954: Vorzeichen gedreht
@@ -217,15 +218,15 @@ test('B5 erwartete Zellhäufigkeit: Abitur und Weiterbildung wie in R', () => {
 /*
  * Phi (x = weiterbildung, y = erwerbstaetig):
  *   table(weiterbildung, erwerbstaetig)        # 0: 40 78; 1: 23 59 → a = 59, b = 23, c = 78, d = 40
- *   atlas %>% phi(weiterbildung, erwerbstaetig)   # 0.06193526
+ *   atlas %>% phi(weiterbildung, erwerbstaetig)   # phi = 0.062, p = 0.381, N = 200; as.numeric(): 0.06193526
  *   cor(weiterbildung, erwerbstaetig)          # 0.06193526 (Pearson-r der 0/1-Spalten)
  *   chisq.test(table(weiterbildung, erwerbstaetig), correct = FALSE)$statistic   # 0.7671952
  *   59 / 137; 23 / 63                          # 0.4306569; 0.3650794
  *   (30 * 30 - 10 * 10) / sqrt(40^4)           # 0.5 (Kontrollfrage)
- * mariposa 0.7.4 meldet φ bei zwei mal zwei Feldern mit Vorzeichen (NEWS 0.7.4, chi_square.R):
+ * mariposa 0.7.5 meldet φ bei zwei mal zwei Feldern mit Vorzeichen (NEWS 0.7.4, chi_square.R):
  *   a2 <- atlas %>% mutate(wb_um = rec(weiterbildung, rules = "0=1; 1=0"), erw_um = rec(erwerbstaetig, rules = "0=1; 1=0"))
- *   a2 %>% phi(wb_um, erwerbstaetig); a2 %>% phi(weiterbildung, erw_um); a2 %>% phi(wb_um, erw_um)   # -0.06193526; -0.06193526; 0.06193526
- *   atlas %>% phi(schulabschluss, geschlecht)  # 0.2238118 (größere Tabelle: √(χ²/n) ohne Vorzeichen)
+ *   a2 %>% phi(wb_um, erwerbstaetig); a2 %>% phi(weiterbildung, erw_um); a2 %>% phi(wb_um, erw_um)   # as.numeric(): -0.06193526; -0.06193526; 0.06193526
+ *   atlas %>% phi(schulabschluss, geschlecht)  # as.numeric(): 0.2238118 (größere Tabelle: √(χ²/n) ohne Vorzeichen)
  */
 test('B5 Phi: Vierfeldertafel und die 200 wie in R', () => {
   const s = phiSatz.compute(phiSatz.initial);
@@ -234,20 +235,21 @@ test('B5 Phi: Vierfeldertafel und die 200 wie in R', () => {
   assert.equal(phiSatz.interpret(s).kurz, 'Unter den Erwerbstätigen haben 43,1 % eine Weiterbildung gemacht, unter den anderen 36,5 %. φ ≈ 0,06: Die beiden Merkmale hängen kaum zusammen.');
   assert.match(phiSatz.check.diagnose(0.25), /zum Quadrat/); assert.match(phiSatz.check.diagnose(-0.5), /Andersherum/);
   const swapped = phiSatz.compute(phiSatz.quick[1].apply(phiSatz.initial));
-  assert.ok(near(swapped.phi, -0.06193526), 'Ja und Nein getauscht: φ mit Minus wie mariposa 0.7.4');
+  assert.ok(near(swapped.phi, -0.06193526), 'Ja und Nein getauscht: φ mit Minus wie mariposa 0.7.5');
   const ctx = { rows, columns: { x: ['weiterbildung'], y: ['erwerbstaetig'] } }, p = phiData(ctx);
   assert.ok(near(p.phi, 0.06193526) && near(p.abs, 0.06193526) && near(p.chi2, 0.7671952), 'φ und Betrag aus den Daten');
   const wb = phiData({ ...ctx, rows: applyOp(rows, 'weiterbildung', 'reverse') }), erw = phiData({ ...ctx, rows: applyOp(rows, 'erwerbstaetig', 'reverse') });
   const both = phiData({ ...ctx, rows: applyOp(applyOp(rows, 'weiterbildung', 'reverse'), 'erwerbstaetig', 'reverse') });
-  assert.ok(near(wb.phi, -0.06193526) && near(erw.phi, -0.06193526) && near(both.phi, 0.06193526) && near(wb.abs, 0.06193526), 'umgepolt wie phi() in mariposa 0.7.4');
+  assert.ok(near(wb.phi, -0.06193526) && near(erw.phi, -0.06193526) && near(both.phi, 0.06193526) && near(wb.abs, 0.06193526), 'umgepolt wie phi() in mariposa 0.7.5');
   assert.ok(near(phiData({ rows, columns: { x: ['schulabschluss'], y: ['geschlecht'] } }).phi, 0.2238118), 'größere Tabelle ohne Vorzeichen');
-  assert.equal(locate(CATALOG_OUTPUT['phi:0'].output, '0.06193526')?.text, '0.06193526');
+  assert.deepEqual(['phi', 'negligible', 'p', 'N'].map(m => locate(CATALOG_OUTPUT['phi:0'].output, m)?.text), ['0.062', 'negligible', '0.381', '200']);
+  assert.ok(near(pchisq(p.chi2, 1, false), 0.3810861), 'p aus χ², etwa 38 von 100');
 });
 
 /*
  * Cramér-V (x = schulabschluss, y = geschlecht):
  *   tb <- table(schulabschluss, geschlecht); chisq.test(tb, correct = FALSE)$statistic   # 10.01834 (Warnung: kleine erwartete Zahlen)
- *   atlas %>% cramers_v(schulabschluss, geschlecht)   # 0.1292178 = sqrt(10.01834 / (200 * 3))
+ *   atlas %>% cramers_v(schulabschluss, geschlecht)   # V = 0.129, p = 0.614, N = 200; as.numeric(): 0.1292178 = sqrt(10.01834 / (200 * 3))
  *   sqrt(10.02 / 600); sqrt(40.08 / 2400)      # 0.1292285 (gerundetes χ²), bei n und χ² mal 4 gleich
  *   sqrt(18 / 200); sqrt(18 / 100); sqrt(18 / 300)   # 0.3 (Kontrollfrage); 0.424 ohne k; 0.245 mit k = 3
  *   table(geschlecht)                          # 0: 95, 1: 103, 2 (Divers): 1, 3 (Kein Eintrag): 1
@@ -263,7 +265,7 @@ test('B5 Cramér-V: Formel als Satz und die 200 wie in R', () => {
   assert.match(cramerSatz.check.diagnose(0.09), /Wurzel/); assert.match(cramerSatz.check.diagnose(0.4243), /k vergessen/); assert.match(cramerSatz.check.diagnose(0.245), /nicht 3/);
   const v = vData({ rows, columns: { x: ['schulabschluss'], y: ['geschlecht'] } });
   assert.ok(near(v.V, 0.1292178) && near(v.chi2, 10.01834, 1e-5) && v.r === 5 && v.k === 4, 'V, χ², 5 × 4 wie in R');
-  assert.equal(locate(CATALOG_OUTPUT['cramers_v:0'].output, '0.1292178')?.text, '0.1292178');
+  assert.deepEqual(['V', 'small', 'p', 'N'].map(m => locate(CATALOG_OUTPUT['cramers_v:0'].output, m)?.text), ['0.129', 'small', '0.614', '200']);
   assert.deepEqual([2, 3].map(code => rows.filter(r => r.values.geschlecht === code).length), [1, 1], 'Divers und Kein Eintrag je eine Person');
   assert.ok(near(v.p, 0.6143516) && near(v.chance, 0.1414214) && v.df === 12, 'p und V ohne Zusammenhang');
   assert.equal(cramerSatz.interpret(s).kurz, 'V ≈ 0,13. So viel käme bei 5 mal 4 Feldern und 200 Befragten auch ganz ohne Zusammenhang leicht zustande: Im Mittel läge V dann bei etwa 0,14.');
@@ -343,12 +345,14 @@ test('B5 Korrelationsmatrix: Methoden-Zuversicht wie in R', () => {
 });
 
 /*
- * Integration (deferred minors aus B5): mariposa 0.7.4 phi() gibt nur die Zahl zurück (.extract_chi_effect_size),
- * ohne p-Wert; bei 2 × 2 mit Vorzeichen: phi(atlas, weiterbildung, erwerbstaetig) = 0.06193526.
+ * Integration (deferred minors aus B5): phi(), cramers_v() und goodman_gamma() drucken ab mariposa 0.7.5 Wert, Einordnung,
+ * p-Wert und N (vorher nur die Zahl); as.numeric(phi(atlas, weiterbildung, erwerbstaetig)) = 0.06193526, bei 2 × 2 mit Vorzeichen.
+ * goodman_gamma(atlas, finanzlage, schulabschluss): gamma = 0.135 (small), p = 0.059, N = 200, ohne Warnung zu erwarteten Zahlen.
  */
-test('B5 Wortlaut: φ-Codekarte mit Verb und ohne p-Wert, Zufallsniveau von V mit Fallzahl, Spearman-Nenner', () => {
+test('B5 Wortlaut: φ-Codekarte mit Verb und p-Wert, Zufallsniveau von V mit Fallzahl, Spearman-Nenner', () => {
   const phiTok = tabsFor('phi')!.r!.tokens!.phi;
-  assert.equal(phiTok.kurz, 'Berechnet φ für zwei Spalten; R gibt nur die Zahl aus, ohne p-Wert. Bei zwei mal zwei Feldern trägt φ ein Vorzeichen wie Pearson-r der 0/1-Spalten, bei größeren Tabellen ist es √(χ² / n) ohne Vorzeichen.');
+  assert.equal(phiTok.kurz, 'Berechnet φ für zwei Spalten, dazu den p-Wert und die Zahl der Befragten N. Bei zwei mal zwei Feldern trägt φ ein Vorzeichen wie Pearson-r der 0/1-Spalten, bei größeren Tabellen ist es √(χ² / n) ohne Vorzeichen.');
+  assert.deepEqual(['gamma', 'small', 'p', 'N'].map(m => locate(CATALOG_OUTPUT['goodman_gamma:0'].output, m)?.text), ['0.135', 'small', '0.059', '200']);
   assert.ok(cramerSatz.genau.paragraphs.some(p => p.endsWith('Vergleiche V deshalb immer mit dem, was Tabellengröße und Fallzahl schon durch Zufall liefern.')), 'Zufallsniveau nennt n');
   assert.ok(rangkorrelation.steps.some(s => typeof s.was === 'string' && s.was.includes('der beiden Quadratsummen (die quadrierten Rangabstände, zusammengezählt).')), 'Spearman-Nenner');
 });

@@ -2,7 +2,8 @@
 Frequency Analysis Results
 --------------------------
 
-x_umgepolt (Wie gut kommt Ihr Haushalt mit seinem Einkommen aus? (recoded))
+finanzlage_umgepolt (Wie gut kommt Ihr Haushalt mit seinem Einkommen aus?
+  (recoded))
 # total N=200 valid N=200 mean=2.98 sd=1.13 skewness=-0.02
 
 +-------+---------------+-----+--------+---------+--------+
@@ -16,4 +17,3 @@ x_umgepolt (Wie gut kommt Ihr Haushalt mit seinem Einkommen aus? (recoded))
 +-------+---------------+-----+--------+---------+--------+
 | Total                 | 200 | 100.00 |  100.00 |        |
 +-------+---------------+-----+--------+---------+--------+
-

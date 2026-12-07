@@ -1,4 +1,4 @@
-# Führt alle Katalogaufrufe gegen den mariposa-Quellstand 0.7.4 auf der SPSS-Datei des Atlas aus.
+# Führt alle Katalogaufrufe gegen den mariposa-Quellstand 0.7.5 auf der SPSS-Datei des Atlas aus.
 #   node --import tsx scripts/generate-mariposa-check.ts <prüfverzeichnis> <mariposa-quellbaum>
 #   Rscript --vanilla scripts/verify-mariposa.R <mariposa-quellbaum> <prüfverzeichnis>
 # Jeder Aufruf beginnt mit dem Startblock (library(tidyverse), library(mariposa), read_spss()).
@@ -8,10 +8,10 @@ stopifnot(length(args) == 2L)
 source_dir <- normalizePath(args[1])
 setwd(normalizePath(args[2]))
 pkgload::load_all(source_dir, export_all = FALSE, helpers = FALSE, compile = FALSE, quiet = TRUE)
-stopifnot(as.character(utils::packageVersion("mariposa")) == "0.7.4")
+stopifnot(as.character(utils::packageVersion("mariposa")) == "0.7.5")
 # Der Startblock muss allein laufen; library(mariposa) behält den geladenen Quellstand.
 source("start.R")
-stopifnot(as.character(utils::packageVersion("mariposa")) == "0.7.4", nrow(atlas) == 200L, ncol(atlas) == 29L)
+stopifnot(as.character(utils::packageVersion("mariposa")) == "0.7.5", nrow(atlas) == 200L, ncol(atlas) == 29L)
 examples <- jsonlite::fromJSON("examples.json", simplifyVector = FALSE)
 results <- list()
 for (ex in examples) {

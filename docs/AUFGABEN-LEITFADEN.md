@@ -50,7 +50,7 @@ Keine Rollenszenarien, keine „Werkzeugkasten“-Seite, keine Partnervariante: 
 
 ## R-Code
 
-- Immer `library(tidyverse)` und danach `library(mariposa)` (mariposa als Zweites, damit `read_spss()` usw. aus mariposa kommen); mariposa 0.7.4. Einlesen: `read_spss("ZA8831_v1-3-0.sav")` bzw. mit Dateiwahl.
+- Immer `library(tidyverse)` und danach `library(mariposa)` (mariposa als Zweites, damit `read_spss()` usw. aus mariposa kommen); mariposa 0.7.5. Einlesen: `read_spss("ZA8831_v1-3-0.sav")` bzw. mit Dateiwahl.
 - Pipe immer `%>%`, nie `|>`. Der Datensatz steht vorn, jede Funktion in eigener, eingerückter Zeile; auch bei nur einem Schritt:
   ```r
   allbus %>%

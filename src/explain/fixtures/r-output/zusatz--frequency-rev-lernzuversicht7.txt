@@ -2,7 +2,8 @@
 Frequency Analysis Results
 --------------------------
 
-x_umgepolt (Ich traue mir zu, schwierige Lerninhalte zu verstehen. (recoded))
+lernzuversicht7_umgepolt (Ich traue mir zu, schwierige Lerninhalte zu verstehen.
+  (recoded))
 # total N=200 valid N=200 mean=4.01 sd=1.53 skewness=-0.03
 
 +-------+---------------------------+-----+--------+---------+--------+
@@ -18,4 +19,3 @@ x_umgepolt (Ich traue mir zu, schwierige Lerninhalte zu verstehen. (recoded))
 +-------+---------------------------+-----+--------+---------+--------+
 | Total                             | 200 | 100.00 |  100.00 |        |
 +-------+---------------------------+-----+--------+---------+--------+
-

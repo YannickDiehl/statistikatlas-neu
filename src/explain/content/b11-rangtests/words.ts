@@ -1,4 +1,4 @@
-// Gemeinsame Formulierungen des Bereichs B11: p-Werte mit Bedingung, Faustregeln der Effektgrößen (wie mariposa 0.7.4).
+// Gemeinsame Formulierungen des Bereichs B11: p-Werte mit Bedingung, Faustregeln der Effektgrößen (wie mariposa 0.7.5).
 import { num } from '../../format';
 
 /** p mit zwei gültigen Ziffern, sehr kleine Werte als „p < 0,001“. */

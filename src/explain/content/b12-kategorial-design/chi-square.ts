@@ -255,7 +255,7 @@ export const unabhaengigkeit: Workshop<FourData, FourStats> = {
 };
 
 /**
- * Kreuztabelle zweier Spalten wie mariposa::chi_square 0.7.4: nur beobachtete Kategorien, ohne Korrektur.
+ * Kreuztabelle zweier Spalten wie mariposa::chi_square 0.7.5: nur beobachtete Kategorien, ohne Korrektur.
  * null, wenn eine Spalte nur eine Kategorie hat (mariposa rechnet dann nicht).
  */
 export function crossChi(c: SampleCtx) {

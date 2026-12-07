@@ -1,5 +1,5 @@
 // Begriffskarte „Binomialtest“: Anteil mit Weiterbildung im Lehrdatensatz (82 von 200) gegen 50 %, exakt wie
-// mariposa::binomial_test(weiterbildung, p = .5) 0.7.4. R-Befehle und Referenzwerte: b12-kategorial-design.test.ts.
+// mariposa::binomial_test(weiterbildung, p = .5) 0.7.5. R-Befehle und Referenzwerte: b12-kategorial-design.test.ts.
 import type { ConceptCard, ConceptTabs, SampleCtx } from '../../types';
 import { num, pct } from '../../format';
 import { binomTestHalf, often, pText } from './rechnen';
@@ -107,7 +107,7 @@ export const binomialTest: ConceptCard = {
     kurz: 'Der Binomialtest ist exakt und braucht keine Näherung. mariposa prüft bei p = .5 zweiseitig, bei anderen Werten einseitig.',
     paragraphs: [
       'Exakt heißt: Die Wahrscheinlichkeiten kommen direkt aus der Binomialverteilung mit n = 200 und p₀ = 0,5. Bei großem n liefert die Normalverteilung fast dieselbe Zahl, der Binomialtest braucht diese Näherung aber nicht.',
-      'mariposa 0.7.4 rechnet wie SPSS: bei p = .5 zweiseitig, bei jedem anderen Wert einseitig, in die Richtung der Daten. Der gemeldete Anteil gehört zur Antwort der ersten Person mit gültigem Wert, hier Ja.',
+      'mariposa 0.7.5 rechnet wie SPSS: bei p = .5 zweiseitig, bei jedem anderen Wert einseitig, in die Richtung der Daten. Der gemeldete Anteil gehört zur Antwort der ersten Person mit gültigem Wert, hier Ja.',
       `Das 95-%-Konfidenzintervall nach Clopper-Pearson reicht von ${num(W.ciLo)} bis ${num(W.ciHi)}. Bei wiederholten Zufallsstichproben enthielten etwa 95 % solcher Intervalle den wahren Anteil; 0,5 liegt nicht in diesem.`,
       'Der Test nimmt unabhängige Befragte an, die alle dieselbe Wahrscheinlichkeit für Ja haben.',
     ],

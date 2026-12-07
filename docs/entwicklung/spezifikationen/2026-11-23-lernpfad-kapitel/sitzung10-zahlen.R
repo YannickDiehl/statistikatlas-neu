@@ -1,7 +1,7 @@
 # Sitzung 10 „Regression vertiefen“: alle Zahlen des Kapitels und jede Codevorlage einmal ausgeführt.
 # Daten: ALLBUS 2023, ZA8831 v1.3.0, gewichtet mit wghtpew (wie ab Sitzung 6), nur Aggregate.
 # Konstruierte Beispiele (Einfluss: zwölf Punkte; korrigiertes R²: 30 Befragte mit Würfeln) werden hier nachgerechnet.
-# Pakete: tidyverse, mariposa 0.7.4.
+# Pakete: tidyverse, mariposa 0.7.5.
 # Aufruf:  Rscript sitzung10-zahlen.R
 #   oder:  ALLBUS_SAV=/pfad/ZA8831_v1-3-0.sav Rscript sitzung10-zahlen.R
 # Bricht mit Fehler ab, sobald eine Zahl nicht zum Plan (sitzung10.md) passt.
@@ -15,7 +15,9 @@ suppressMessages({
   library(tidyverse)
   library(mariposa)
 })
-stopifnot(as.character(packageVersion("mariposa")) == "0.7.4")
+stopifnot(as.character(packageVersion("mariposa")) == "0.7.5")
+# mariposa 0.7.5 bricht Ausgaben auf die Konsolenbreite um (im Lernpfad 80 Zeichen). Hier zählen nur die Zahlen, darum breit.
+options(width = 200)
 
 pfad <- Sys.getenv(
   "ALLBUS_SAV",
@@ -145,11 +147,11 @@ zeile(txt, "gesund", "0.861", "0.025", "0.454", "34.124", "<.001", "0.811", "0.9
 zeile(txt, "age", "0.893", "1.120")
 zeile(txt, "gesund", "0.893", "1.120")
 zeile(txt, "VIF > 10 (Tolerance < 0.1) indicates problematic collinearity.")
-# Die Notiz im Kopf, wörtlich wie im Bild R2
-notiz <- grep("Note:", txt, value = TRUE)
-cat("  Notiz:", notiz, "\n")
-im_plan(trimws(notiz))
-im_plan(trimws(grep("Use to_label", txt, value = TRUE)))
+# Bild R2 zeigt die Ausgabe bei 80 Zeichen, wie im Lernpfad: jede Zeile steht wörtlich im Plan
+alt <- options(width = 80)
+txt80 <- capture.output(print(summary(linear_regression(.za %>% mutate(gesund = rec(hs01, rules = "rev")), ls01 ~ age + gesund, weights = wghtpew))))
+options(alt)
+for (z in setdiff(trimws(txt80, "right"), "")) if (!grepl("^Signif", z)) im_plan(z)
 # Reihenfolge der Prädiktoren egal
 txt2 <- capture.output(print(summary(linear_regression(.za %>% mutate(gesund = rec(hs01, rules = "rev")),
   ls01 ~ gesund + age, weights = wghtpew))))

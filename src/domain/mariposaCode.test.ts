@@ -26,11 +26,11 @@ test('every catalog call starts with the start block and uses the pipe without b
     assert.doesNotMatch(code, /(^|[^_a-z])factor\(/, label);
     assert.doesNotMatch(code, /read\.csv2/, label);
     assert.doesNotMatch(code, /ifelse\(/, label);
-    for (const version of [...code.matchAll(/\b\d+\.\d+\.\d+\b/g)].map(m => m[0])) assert.equal(version, '0.7.4', label);
+    for (const version of [...code.matchAll(/\b\d+\.\d+\.\d+\b/g)].map(m => m[0])) assert.equal(version, '0.7.5', label);
     assert.doesNotMatch(code, /UNKNOWN_|\{[a-z_]+\}/, label);
     const script = scriptFor(entry, settings);
     assert.doesNotMatch(script, /stopifnot/, label);
-    for (const version of [...script.matchAll(/\b\d+\.\d+\.\d+\b/g)].map(m => m[0])) assert.equal(version, '0.7.4', label);
+    for (const version of [...script.matchAll(/\b\d+\.\d+\.\d+\b/g)].map(m => m[0])) assert.equal(version, '0.7.5', label);
     assert.ok(script.includes(startBlock()), label);
     assert.ok(script.includes(code.slice(startBlock().length).trim()), label);
   }

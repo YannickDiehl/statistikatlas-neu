@@ -1,6 +1,6 @@
 # Sitzung 11 „Logistische Regression“: alle Zahlen des Kapitels und jede Codevorlage einmal ausgeführt.
 # Daten: ALLBUS 2023, ZA8831 v1.3.0, gewichtet mit wghtpew (wie ab Sitzung 6), nur Aggregate.
-# Pakete: tidyverse, mariposa 0.7.4.
+# Pakete: tidyverse, mariposa 0.7.5.
 # Aufruf:  Rscript sitzung11-zahlen.R
 #   oder:  ALLBUS_SAV=/pfad/ZA8831_v1-3-0.sav Rscript sitzung11-zahlen.R
 # Bricht mit Fehler ab, sobald eine Zahl nicht zum Plan (sitzung11.md) passt.
@@ -13,7 +13,9 @@ suppressMessages({
   library(tidyverse)
   library(mariposa)
 })
-stopifnot(as.character(packageVersion("mariposa")) == "0.7.4")
+stopifnot(as.character(packageVersion("mariposa")) == "0.7.5")
+# mariposa 0.7.5 bricht Ausgaben auf die Konsolenbreite um (im Lernpfad 80 Zeichen). Hier zählen nur die Zahlen, darum breit.
+options(width = 200)
 
 pfad <- Sys.getenv(
   "ALLBUS_SAV",

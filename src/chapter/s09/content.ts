@@ -53,7 +53,8 @@ export const SUMMARY_LINES = [
   '- Method: ENTER (all predictors)',
   '- N: 5133',
   '- Weights: wghtpew',
-  '- Note: labelled predictor lage entered with its numeric codes, as SPSS REGRESSION does.',
+  '- Note: labelled predictor lage entered with its numeric codes, as SPSS',
+  '  REGRESSION does.',
   '  Use to_label() first to enter it as dummy-coded categories.',
   '',
   '  Descriptive Statistics',
@@ -68,9 +69,9 @@ export const SUMMARY_LINES = [
   '  Std. Error of the Estimate   1.720',
   '',
   '  Coefficients',
-  '  Term             B  Std. Error   Beta       t   Sig.  95% CI Lower  95% CI Upper',
-  '  (Intercept)  3.570       0.109         32.839  <.001         3.357         3.783  ***',
-  '  lage         1.073       0.030  0.450  36.115  <.001         1.015         1.131  ***',
+  '  Term            B Std. Error  Beta      t  Sig. 95% CI Lower 95% CI Upper',
+  '  (Intercept) 3.570      0.109       32.839 <.001        3.357        3.783 ***',
+  '  lage        1.073      0.030 0.450 36.115 <.001        1.015        1.131 ***',
 ];
 /** Die zugeklappten Abschnitte der Ausgabe („… weitere Abschnitte“). */
 export const SUMMARY_MORE_LINES = [
@@ -91,17 +92,17 @@ export const SUMMARY_MORE_LINES = [
 export type OutputPick = { id: string; label: string; cells: { line: number; text: string }[]; text: string };
 /** Bild B0: sechs Umschalter über der Ausgabe; `cells` sind die markierten Stellen (Zeile in SUMMARY_LINES, Text). */
 export const OUTPUT_PICKS: OutputPick[] = [
-  { id: 'konstante', label: 'Konstante', cells: [{ line: 21, text: '3.570' }],
+  { id: 'konstante', label: 'Konstante', cells: [{ line: 22, text: '3.570' }],
     text: 'Die **Konstante** (auch Achsenabschnitt) steht in der Zeile `(Intercept)`, Spalte B: 3,570. Das ist die Höhe der Geraden bei lage = 0. Mehr in Grundlage 1.' },
-  { id: 'steigung', label: 'Steigung', cells: [{ line: 22, text: '1.073' }],
+  { id: 'steigung', label: 'Steigung', cells: [{ line: 23, text: '1.073' }],
     text: 'Die **Steigung** (Regressionskoeffizient B) steht in der Zeile der UV, Spalte B: 1,073. So viel steigt die Vorhersage pro Stufe. Mehr in Grundlage 1.' },
-  { id: 'beta', label: 'Beta', cells: [{ line: 22, text: '0.450' }],
+  { id: 'beta', label: 'Beta', cells: [{ line: 23, text: '0.450' }],
     text: '**Beta** ist die Steigung in Standardabweichungen gemessen (standardisierter Koeffizient). Mit nur einer UV ist Beta gleich der Pearson-Korrelation r aus Sitzung 6; R oben in Model Summary ist dieselbe Zahl ohne Vorzeichen. Für Vorhersagen brauchst du B, nicht Beta.' },
-  { id: 'r2', label: 'R²', cells: [{ line: 15, text: '0.203' }],
+  { id: 'r2', label: 'R²', cells: [{ line: 16, text: '0.203' }],
     text: '**R Square** ist R²: 0,203. Die Gerade erklärt gut 20 % der Streuung der Lebenszufriedenheit. Mehr in Grundlage 2.' },
-  { id: 'fehler', label: 'Standardfehler der Schätzung', cells: [{ line: 17, text: '1.720' }],
+  { id: 'fehler', label: 'Standardfehler der Schätzung', cells: [{ line: 18, text: '1.720' }],
     text: '**Std. Error of the Estimate** ist der Standardfehler der Schätzung. Er sagt, wie weit die Vorhersage typischerweise danebenliegt: 1,72 Punkte. Mehr in Grundlage 2.' },
-  { id: 'n', label: 'N', cells: [{ line: 3, text: '5133' }, { line: 10, text: '5133' }, { line: 11, text: '5133' }],
+  { id: 'n', label: 'N', cells: [{ line: 3, text: '5133' }, { line: 11, text: '5133' }, { line: 12, text: '5133' }],
     text: '**N** sind alle, die bei beiden Variablen eine gültige Antwort haben: 5.133. Wer bei einer fehlt, fällt weg.' },
 ];
 

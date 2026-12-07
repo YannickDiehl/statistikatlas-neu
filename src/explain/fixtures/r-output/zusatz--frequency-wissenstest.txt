@@ -28,4 +28,3 @@ wissenstest (Wie viele Aufgaben haben Sie in diesem Test richtig gelöst?)
 +-------+-----+--------+---------+--------+
 | Total | 200 | 100.00 |  100.00 |        |
 +-------+-----+--------+---------+--------+
-

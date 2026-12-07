@@ -1,7 +1,7 @@
 // Läuft nur mit der eigenen GESIS-Datei: ALLBUS_SAV=/pfad/ZA8831_v1-3-0.sav node --import tsx --test src/chapter/s05/*.test.ts
 // Prüft jede feste Zahl von Sitzung 5 gegen ZA8831 v1.3.0. rec() ist hier nachgebaut wie in mariposa: fehlende Codes sind leer (NA),
 // else=NA lässt alles andere leer, else=0 macht auch fehlende Werte zu 0. Prozent wie crosstab() mit einer Nachkommastelle;
-// gewichtet rundet crosstab() die Zellen vorher auf ganze Zahlen (roundTable, geprüft gegen mariposa 0.7.4).
+// gewichtet rundet crosstab() die Zellen vorher auf ganze Zahlen (roundTable, geprüft gegen mariposa 0.7.5).
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';

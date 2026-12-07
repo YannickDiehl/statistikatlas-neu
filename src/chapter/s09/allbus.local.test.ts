@@ -1,5 +1,5 @@
 // Läuft nur mit der eigenen GESIS-Datei: ALLBUS_SAV=/pfad/ZA8831_v1-3-0.sav node --import tsx --test src/chapter/s09/*.test.ts
-// Prüft jede feste ALLBUS-Zahl von Sitzung 9 gegen ZA8831 v1.3.0, gewichtet mit wghtpew, so gerechnet wie mariposa 0.7.4:
+// Prüft jede feste ALLBUS-Zahl von Sitzung 9 gegen ZA8831 v1.3.0, gewichtet mit wghtpew, so gerechnet wie mariposa 0.7.5:
 // linear_regression() mit Frequenzgewichten (src/tasks/kit/ols.ts), describe() je Gruppe mit Nenner Σw − 1 und N = round(Σw),
 // levene_test() als gewichtete ANOVA auf |x − Gruppenmittel|, crosstab() mit gerundeten gewichteten Zellen.
 // rec(x, rules = "rev") polt die gültigen Codes um: ps03 (1 bis 6) → 7 − x, ep03 (1 bis 5) → 6 − x. Fehlende Codes sind NaN.

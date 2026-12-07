@@ -1,6 +1,6 @@
 // Rechnungen des Bereichs B10 „Mittelwerte vergleichen“ für die Reiter „Mit 200 Befragten“ und die Texte: Welch-t-Test,
 // gepaarte Differenzen, einfaktorielle und zweifaktorielle ANOVA (Typ III), ANCOVA, Brown–Forsythe und Lilliefors.
-// Alles wie mariposa 0.7.4; die Referenzwerte aus R stehen in ./b10-mittelwerte.test.ts.
+// Alles wie mariposa 0.7.5; die Referenzwerte aus R stehen in ./b10-mittelwerte.test.ts.
 import type { SampleCtx } from '../../types';
 import { num } from '../../format';
 import { describeGroups, onewayAnova, tTest } from '../../../tasks/kit/means';
@@ -50,7 +50,7 @@ const values = (c: SampleCtx, column: string) => c.rows.map(r => r.values[column
 // ---------- Welch-t-Test (Lernzeit nach Weiterbildung) ----------
 
 /**
- * Welch-t-Test wie mariposa::t_test(x, group = g), in der Richtung von mariposa 0.7.4: Gruppe 0 minus Gruppe 1,
+ * Welch-t-Test wie mariposa::t_test(x, group = g), in der Richtung von mariposa 0.7.5: Gruppe 0 minus Gruppe 1,
  * bei der Weiterbildung also ohne minus mit. null, wenn eine Gruppe nicht streut.
  */
 export function welchFor(c: SampleCtx) {
@@ -191,7 +191,7 @@ export function leveneFor(c: SampleCtx, center: 'median' | 'mean' = 'median') {
 
 /**
  * KS-Abstand zur Normalverteilung mit geschätztem Mittelwert und geschätzter Standardabweichung und der
- * Lilliefors-Korrektur nach Dallal–Wilkinson, wie mariposa 0.7.4 (.lilliefors_test). null bei weniger als vier Werten
+ * Lilliefors-Korrektur nach Dallal–Wilkinson, wie mariposa 0.7.5 (.lilliefors_test). null bei weniger als vier Werten
  * oder ohne Streuung.
  */
 export function lilliefors(xs: number[]): { D: number; p: number } | null {

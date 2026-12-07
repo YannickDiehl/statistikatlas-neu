@@ -19,7 +19,7 @@ import { surveyColumns } from '../../../domain/survey';
 import { savVariableLabel } from '../../../domain/savWriter';
 
 /*
- * Referenzwerte des Bereichs B2, in R nachgerechnet (R 4.x, mariposa 0.7.4 aus dem Quellstand) auf dem Lehrdatensatz,
+ * Referenzwerte des Bereichs B2, in R nachgerechnet (R 4.x, mariposa 0.7.5 aus dem Quellstand) auf dem Lehrdatensatz,
  * gelesen wie im R-Code der Studierenden (writeSav(createSurvey()) als Statistikatlas-200-Befragte.sav):
  *
  *   pkgload::load_all("~/Documents/SoftwareProjekte/RPakete/mariposa", export_all = FALSE, quiet = TRUE)

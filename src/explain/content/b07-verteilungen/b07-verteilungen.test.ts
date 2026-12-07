@@ -9,7 +9,7 @@ import { tTest } from '../../../tasks/kit/means';
 import { ALTER_WITHIN1, EINKOMMEN_SKEW, SCHLAF, inside, normalverteilung, normalTabs, schlafFit } from './normal';
 
 /*
- * Referenzwerte des Bereichs B7, in R nachgerechnet (R 4.x, mariposa 0.7.4 aus dem Quellstand) auf dem Lehrdatensatz,
+ * Referenzwerte des Bereichs B7, in R nachgerechnet (R 4.x, mariposa 0.7.5 aus dem Quellstand) auf dem Lehrdatensatz,
  * gelesen wie im R-Code der Studierenden (die .sav aus dem Atlas, Knopf „SPSS-Datei (.sav)“, oder writeSav(createSurvey())):
  *
  *   pkgload::load_all("~/Documents/SoftwareProjekte/RPakete/mariposa", export_all = FALSE, quiet = TRUE)
@@ -144,7 +144,7 @@ test('B7 t-Verteilung: t-Test der Schlafdauer gegen 7 Stunden und Grenzen wie in
  *   chisq.test(table(4 - sa, wb), correct = FALSE)$statistic                          # 3.082033 (umgepolt gleich)
  *   pchisq(12.3, 4, lower.tail = FALSE)                                               # 0.01526 (unter den äußeren 5 %)
  *   atlas %>% chi_square(schulabschluss, weiterbildung, correct = FALSE)   # chi2(4) = 3.082, p = 0.544, V = 0.124 (small), N = 200
- *   atlas %>% cramers_v(schulabschluss, weiterbildung); sqrt(3.082033 / 200)        # 0.1241377 0.1241377
+ *   atlas %>% cramers_v(schulabschluss, weiterbildung) %>% as.numeric(); sqrt(3.082033 / 200)   # 0.1241377 0.1241377
  *   optimize(function(v) dchisq(v, 4), c(0, 30), maximum = TRUE)$maximum             # 2 (Gipfel); bei 10: 8
  *   atlas %>% chi_square(schulabschluss)    # Fehler: Exactly two variables must be specified for `chi_square()`.
  */

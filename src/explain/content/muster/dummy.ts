@@ -1,4 +1,4 @@
-// Muster des Tabellen-Werkzeugs: Dummyvariablen mit mariposa::rec() 0.7.4. Fünf Befragte aus dem Lehrdatensatz,
+// Muster des Tabellen-Werkzeugs: Dummyvariablen mit mariposa::rec() 0.7.5. Fünf Befragte aus dem Lehrdatensatz,
 // je eine mit jedem Schulabschluss. In R nachgerechnet, siehe src/explain/content/muster/muster.test.ts.
 import type { TableTool } from '../../types';
 

@@ -1,5 +1,5 @@
 /**
- * Die Regelsprache von mariposa::rec() (Referenzversion 0.7.4), soweit die
+ * Die Regelsprache von mariposa::rec() (Referenzversion 0.7.5), soweit die
  * Rekodier-Werkstatt sie zeigt. Die erste passende Regel gewinnt; gültige Codes
  * ohne Regel werden NA; fehlende Werte bleiben fehlend, außer NA= oder else= erfasst sie.
  */

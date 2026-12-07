@@ -152,15 +152,17 @@ export const cramersTabs: ConceptTabs = {
   r: {
     entry: 'cramers_v', variant: 0,
     tokens: {
-      cramers_v: { sym: 'cramers_v()', term: T('cramers_v'), kurz: 'Berechnet Cramér-V für zwei Spalten mit Kategorien. R gibt nur die Zahl aus, ohne p-Wert.', fehler: 'Mit nur einer Spalte meldet mariposa: Exactly two variables must be specified for `chi_square()`.' },
+      cramers_v: { sym: 'cramers_v()', term: T('cramers_v'), kurz: 'Berechnet Cramér-V für zwei Spalten mit Kategorien, dazu den p-Wert und die Zahl der Befragten N.', fehler: 'Mit nur einer Spalte meldet mariposa: Exactly two variables must be specified for `chi_square()`.' },
     },
     outputMap: [
-      { match: '0.1292178', atlas: 'V', explain: 'Das ist Cramér-V für Schulabschluss und Geschlechtseintrag: √(χ² / (n · k)) mit k = 3.' },
-      { match: '[1]', atlas: 'Nummer der ersten Zahl', explain: '[1] gehört nicht zum Ergebnis. R nummeriert damit nur die erste Zahl einer Ausgabe.' },
+      { match: 'V', atlas: 'V', explain: 'Das ist Cramér-V für Schulabschluss und Geschlechtseintrag: √(χ² / (n · k)) mit k = 3.' },
+      { match: 'small', atlas: 'Einordnung nach Faustregel', explain: 'small heißt klein, hier ab 0,1. Die Faustregel achtet nicht auf die Tabellengröße: So ein V käme bei 5 mal 4 Feldern auch ohne Zusammenhang leicht zustande.' },
+      { match: 'p', atlas: 'p-Wert', explain: 'Der p-Wert kommt aus dem χ²-Test. Gäbe es keinen Zusammenhang, käme ein so großes V in etwa 61 von 100 Stichproben vor.' },
+      { match: 'N', atlas: 'n', explain: 'N zählt die Befragten mit gültigen Werten in beiden Spalten.' },
     ],
     check: {
-      question: 'Welche Zahl in der Ausgabe ist Cramér-V? Tippe sie an.', correct: '0.1292178',
-      wrong: { '[1]': 'Fast! [1] ist nur die Nummer der ersten Zahl in der Ausgabe. V steht dahinter.' },
+      question: 'Welche Zahl in der Ausgabe ist Cramér-V? Tippe sie an.', correct: 'V',
+      wrong: { p: 'Fast! Das ist der p-Wert. Er sagt, wie überraschend V wäre, wenn es keinen Zusammenhang gäbe. Cramér-V steht hinter V =.', N: 'Fast! Das ist die Zahl der Befragten. Cramér-V steht hinter V =.' },
     },
   },
   next: {

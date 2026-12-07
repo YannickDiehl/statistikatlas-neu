@@ -13,7 +13,7 @@ Die frühere Fassung (Atlas mit einer Aufgabe je Sitzung) ist ein eigenes Projek
 
 ## Lokal starten
 
-Voraussetzungen: Node 22 und pnpm; für die R-Prüfungen mariposa 0.7.4 und ggplot2.
+Voraussetzungen: Node 22 und pnpm; für die R-Prüfungen mariposa 0.7.5 und ggplot2.
 
 ```bash
 pnpm install

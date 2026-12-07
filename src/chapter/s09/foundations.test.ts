@@ -208,7 +208,7 @@ test('output picker (B0): every marked cell exists in its line; the R lesen card
   assert.deepEqual(pick('steigung'), ['lage']);
   assert.deepEqual(pick('beta'), ['lage']);
   assert.deepEqual(pick('r2'), ['R']);
-  assert.match(SUMMARY_LINES[15], /^ {2}R Square/);
+  assert.match(SUMMARY_LINES[16], /^ {2}R Square/);
   assert.deepEqual(pick('fehler'), ['Std.']);
   assert.deepEqual(pick('n'), ['-', 'ls01', 'lage']);
   const html = renderToStaticMarkup(h(ChapterStateProvider, { sessionId: 9, initial: { predictions: {}, answers: {} } }, h(ReadR)));

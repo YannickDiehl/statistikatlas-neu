@@ -139,9 +139,9 @@ test('solvable without the graphics: a text route for every task and every numer
     'a1-west': /filter\(eastwest == ⟦2⟧\)/.test(code('a1b')) && /tausche beide markierten Stellen gegen 1/.test(visible('a1')),
     'a2-gruene': /crosstab\(pv01, zufrieden, percentages = "row", weights = wghtpew\)/.test(code('a2b')) && /row %/.test(visible('a2')),
     'a2-afd': /crosstab\(pv01, zufrieden/.test(code('a2b')),
-    'a2-v': /cramers_v\(pv01, zufrieden, weights = wghtpew\)/.test(code('a2c')) && /\[1\]/.test(visible('a2')),
-    'a3-gamma': /goodman_gamma\(zufriedenheit, ep01, weights = wghtpew\)/.test(code('a3b')) && /\[1\]/.test(visible('a3')),
-    'a3-tau': /kendall_tau\(zufriedenheit, ep01, weights = wghtpew\)/.test(code('a3b')) && /tau = …/.test(visible('a3')),
+    'a2-v': /cramers_v\(pv01, zufrieden, weights = wghtpew\)/.test(code('a2c')) && /V =/.test(visible('a2')),
+    'a3-gamma': /goodman_gamma\(zufriedenheit, ep01, weights = wghtpew\)/.test(code('a3b')) && /gamma = …/.test(visible('a3')),
+    'a3-tau': /kendall_tau\(zufriedenheit, ep01\)/.test(code('a3b')) && /tau = …/.test(visible('a3')),
     'a4-r': /pearson_cor\(zufriedenheit, ls01, weights = wghtpew\)/.test(code('a4b')),
     'a4-rho': /spearman_rho\(zufriedenheit, ls01\)/.test(code('a4b')),
     'a4-west': /filter\(eastwest == ⟦1⟧\)/.test(code('a4c')),
@@ -191,7 +191,7 @@ test('read R: badges, reading line, output picture, function table', () => {
   const r2 = elementById(html, 'r2');
   assert.match(r2, /role="img" aria-label="Ausgabe in drei Zeilen/);
   assert.equal([...elementById(r2, 'r2').matchAll(/<tr>/g)].length, 1 + 6);
-  assert.match(textOf(r2), /Genauer erklärt: p-Wert, Sternchen und Warnungen/);
+  assert.match(textOf(r2), /Genauer erklärt: p-Wert, Sternchen, Warnungen und ältere Fassungen/);
 });
 
 test('take-away: the self-test with five questions and the script download', () => {

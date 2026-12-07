@@ -1,5 +1,5 @@
 // Formel als Satz „Phi“ für eine Tabelle mit zwei Zeilen und zwei Spalten: (a · d − b · c) durch die Wurzel aus dem
-// Produkt der Randsummen, mit Vorzeichen wie phi() in mariposa 0.7.4 (NEWS 0.7.4: „Phi of a 2x2 table … carries the
+// Produkt der Randsummen, mit Vorzeichen wie phi() in mariposa 0.7.5 (NEWS 0.7.4: „Phi of a 2x2 table … carries the
 // sign of the association“). Beispiel aus dem Lehrdatensatz (Weiterbildung und Erwerbstätigkeit), Reiter mit allen 200.
 // In R nachgerechnet, siehe ./b05-zusammenhang.test.ts.
 import type { ConceptTabs, SampleCtx, SentenceTemplate } from '../../types';
@@ -100,7 +100,7 @@ export const phiSatz: SentenceTemplate<PhiValues, PhiStats> = {
     kurz: 'φ ist die Pearson-Korrelation zweier 0/1-Spalten; sein Vorzeichen hängt an der Kodierung. Bei zwei Zeilen und zwei Spalten ist der Betrag von φ so groß wie Cramér-V.',
     paragraphs: [
       'Mit dem unkorrigierten χ² gilt |φ| = √(χ² / n); im Lehrdatensatz ist χ² ≈ 0,77 und φ ≈ 0,06.',
-      'phi() aus mariposa 0.7.4 meldet bei zwei mal zwei Feldern φ mit Vorzeichen, genau wie Pearson-r der 0/1-Spalten. Bei größeren Tabellen meldet es √(χ² / n) ohne Vorzeichen; das kann dann über 1 liegen, und du nimmst besser Cramér-V.',
+      'phi() aus mariposa 0.7.5 meldet bei zwei mal zwei Feldern φ mit Vorzeichen, genau wie Pearson-r der 0/1-Spalten. Bei größeren Tabellen meldet es √(χ² / n) ohne Vorzeichen; das kann dann über 1 liegen, und du nimmst besser Cramér-V.',
       'Welche Antwort den Code 1 trägt, ist eine Festlegung. Polst du eine Frage um, dreht sich nur das Vorzeichen; polst du beide um, bleibt es gleich.',
       'Ein Zusammenhang beweist keine Ursache: Erwerbstätige und andere unterscheiden sich auch in Alter und Arbeitszeit.',
     ],
@@ -112,7 +112,7 @@ export const phiSatz: SentenceTemplate<PhiValues, PhiStats> = {
 
 const X = 'weiterbildung', Y = 'erwerbstaetig';
 /**
- * φ wie mariposa::phi() 0.7.4: bei zwei mal zwei Feldern mit Vorzeichen (= Pearson-r der beiden Spalten), sonst
+ * φ wie mariposa::phi() 0.7.5: bei zwei mal zwei Feldern mit Vorzeichen (= Pearson-r der beiden Spalten), sonst
  * √(χ² / n) ohne Vorzeichen. Dazu der Betrag und die Anteile mit Weiterbildung je Gruppe.
  */
 export function phiData(c: SampleCtx) {
@@ -135,7 +135,7 @@ export const phiTabs: ConceptTabs = {
       return {
         kurz: `${p.erw === null || p.ohne === null ? '' : `Unter den Erwerbstätigen haben ${pct(p.erw)} eine Weiterbildung gemacht, unter den anderen ${pct(p.ohne)}. `}φ ≈ ${num(p.phi)}: ${phiWords(p.phi)}`,
         fachlich: `φ ≈ ${num(p.phi)}, sein Betrag ist √(χ² / n) = √(${num(p.chi2)} / ${p.n}). ${signWords(p.phi)}`,
-        zusatz: 'phi() aus mariposa 0.7.4 meldet bei zwei mal zwei Feldern φ mit Vorzeichen, genau wie Pearson-r der 0/1-Spalten.',
+        zusatz: 'phi() aus mariposa 0.7.5 meldet bei zwei mal zwei Feldern φ mit Vorzeichen, genau wie Pearson-r der 0/1-Spalten.',
       };
     },
     voraussetzung: 'Beide Spalten haben genau zwei Kategorien, kodiert mit 0 und 1. Die Stufen ab 0,1 schwach, ab 0,3 mittel und ab 0,5 stark sind nur eine Faustregel für den Betrag.',
@@ -166,15 +166,17 @@ export const phiTabs: ConceptTabs = {
   r: {
     entry: 'phi', variant: 0,
     tokens: {
-      phi: { sym: 'phi()', term: T('phi'), kurz: 'Berechnet φ für zwei Spalten; R gibt nur die Zahl aus, ohne p-Wert. Bei zwei mal zwei Feldern trägt φ ein Vorzeichen wie Pearson-r der 0/1-Spalten, bei größeren Tabellen ist es √(χ² / n) ohne Vorzeichen.', fehler: 'Mit nur einer Spalte meldet mariposa: Exactly two variables must be specified for `chi_square()`.' },
+      phi: { sym: 'phi()', term: T('phi'), kurz: 'Berechnet φ für zwei Spalten, dazu den p-Wert und die Zahl der Befragten N. Bei zwei mal zwei Feldern trägt φ ein Vorzeichen wie Pearson-r der 0/1-Spalten, bei größeren Tabellen ist es √(χ² / n) ohne Vorzeichen.', fehler: 'Mit nur einer Spalte meldet mariposa: Exactly two variables must be specified for `chi_square()`.' },
     },
     outputMap: [
-      { match: '0.06193526', atlas: 'φ', explain: 'Das ist φ für Weiterbildung und Erwerbstätigkeit, mit Vorzeichen, weil die Tabelle zwei mal zwei Felder hat. Das Plus heißt: Ja geht eher mit Ja einher.' },
-      { match: '[1]', atlas: 'Nummer der ersten Zahl', explain: '[1] gehört nicht zum Ergebnis. R nummeriert damit nur die erste Zahl einer Ausgabe.' },
+      { match: 'phi', atlas: 'φ', explain: 'Das ist φ für Weiterbildung und Erwerbstätigkeit, mit Vorzeichen, weil die Tabelle zwei mal zwei Felder hat. Das Plus heißt: Ja geht eher mit Ja einher.' },
+      { match: 'negligible', atlas: 'Einordnung nach Faustregel', explain: 'R ordnet den Betrag von φ auf Englisch ein. negligible heißt vernachlässigbar, hier unter 0,1.' },
+      { match: 'p', atlas: 'p-Wert', explain: 'Der p-Wert kommt aus dem χ²-Test. Gäbe es keinen Zusammenhang, käme ein φ mit mindestens diesem Betrag in etwa 38 von 100 Stichproben vor.' },
+      { match: 'N', atlas: 'n', explain: 'N zählt die Befragten mit gültigen Werten in beiden Spalten.' },
     ],
     check: {
-      question: 'Welche Zahl in der Ausgabe ist φ? Tippe sie an.', correct: '0.06193526',
-      wrong: { '[1]': 'Fast! [1] ist nur die Nummer der ersten Zahl in der Ausgabe. φ steht dahinter.' },
+      question: 'Welche Zahl in der Ausgabe ist φ? Tippe sie an.', correct: 'phi',
+      wrong: { p: 'Fast! Das ist der p-Wert. Er sagt, wie überraschend φ wäre, wenn es keinen Zusammenhang gäbe. φ steht hinter phi =.', N: 'Fast! Das ist die Zahl der Befragten. φ steht hinter phi =.' },
     },
   },
   next: {

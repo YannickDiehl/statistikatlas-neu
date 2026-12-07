@@ -1,5 +1,5 @@
 // Werkzeug „Datentypen umwandeln“: P001 bis P005 mit erwerbstaetig als gelabelte Zahl (wie read_spss() sie liefert),
-// umgewandelt mit to_numeric(), to_label(), to_character() aus mariposa 0.7.4 und, als Falle, as.numeric() auf den
+// umgewandelt mit to_numeric(), to_label(), to_character() aus mariposa 0.7.5 und, als Falle, as.numeric() auf den
 // Faktor. In R nachgerechnet, siehe ./b02-datenwerkzeuge.test.ts.
 import type { ConceptTabs, SampleCtx, TableTool } from '../../types';
 import { close, num, pct } from '../../format';

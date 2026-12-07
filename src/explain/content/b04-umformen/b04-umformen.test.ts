@@ -17,7 +17,7 @@ import { ITEMS, itemMeans, tabsRowOperations, zeilen } from './zeilen';
 import { METHODEN, itemRest, skalenwert, tabsItemScore } from './skalenwert';
 
 /*
- * Referenzwerte des Bereichs B4 „Umformen“, in R nachgerechnet (R 4.x, mariposa 0.7.4 aus dem Quellstand) auf dem
+ * Referenzwerte des Bereichs B4 „Umformen“, in R nachgerechnet (R 4.x, mariposa 0.7.5 aus dem Quellstand) auf dem
  * Lehrdatensatz, gelesen wie im R-Code der Studierenden (die .sav aus dem Atlas, Knopf „SPSS-Datei (.sav)“, oder
  * writeSav(createSurvey())):
  *

@@ -2,7 +2,7 @@
 # Daten: ALLBUS 2023, ZA8831 v1.3.0. Nur Aggregate.
 # Gewichtung wie in der bisherigen Aufgabe s07: Cronbachs α und Personenzahlen ungewichtet,
 # Aussagen über die Bevölkerung (Mittelwerte, Anteile) gewichtet mit wghtpew.
-# Pakete: tidyverse, mariposa 0.7.4.
+# Pakete: tidyverse, mariposa 0.7.5.
 # Aufruf:  Rscript sitzung08-zahlen.R
 #   oder:  ALLBUS_SAV=/pfad/ZA8831_v1-3-0.sav Rscript sitzung08-zahlen.R
 # Bricht mit Fehler ab, sobald eine Zahl nicht zum Plan (sitzung08.md) passt.
@@ -17,7 +17,7 @@ suppressMessages({
   library(tidyverse)
   library(mariposa)
 })
-stopifnot(as.character(packageVersion("mariposa")) == "0.7.4")
+stopifnot(as.character(packageVersion("mariposa")) == "0.7.5")
 
 pfad <- Sys.getenv(
   "ALLBUS_SAV",

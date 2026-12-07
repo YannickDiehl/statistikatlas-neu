@@ -19,7 +19,7 @@ import { multikollinearitaet, multikollinearitaetTabs, vifFor, vifOf } from './m
 import { baseTable, trainTest, ueberanpassung, ueberanpassungTabs } from './overfitting';
 
 /*
- * Referenzwerte des Bereichs B13 „Regression“, in R nachgerechnet (R 4.x, mariposa 0.7.4 aus dem Quellstand) auf dem
+ * Referenzwerte des Bereichs B13 „Regression“, in R nachgerechnet (R 4.x, mariposa 0.7.5 aus dem Quellstand) auf dem
  * Lehrdatensatz, gelesen wie im R-Code der Studierenden (writeSav(createSurvey()) als .sav):
  *
  *   pkgload::load_all("~/Documents/SoftwareProjekte/RPakete/mariposa", export_all = FALSE, quiet = TRUE)

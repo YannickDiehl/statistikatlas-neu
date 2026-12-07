@@ -1,5 +1,5 @@
 // Sitzung 7 „Mittelwerte vergleichen“: Zahlen, Vorlagen und Fragen aus docs/entwicklung/spezifikationen/2026-11-23-lernpfad-kapitel/sitzung07.md, nur Daten.
-// Alle Zahlen: ALLBUS 2023, ZA8831 v1.3.0, gewichtet mit wghtpew wie mariposa 0.7.4, nur Aggregate.
+// Alle Zahlen: ALLBUS 2023, ZA8831 v1.3.0, gewichtet mit wghtpew wie mariposa 0.7.5, nur Aggregate.
 // Geprüft in allbus.local.test.ts (echte Datei) und content.test.ts (konstruierte Beispiele, Rechenwege); Quelle: sitzung07-zahlen.R.
 import type { Question } from '../answers';
 import { parseMarks } from '../workshop/editor';

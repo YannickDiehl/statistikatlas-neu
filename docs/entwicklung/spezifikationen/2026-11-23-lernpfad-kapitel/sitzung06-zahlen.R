@@ -1,7 +1,7 @@
 # Sitzung 6 „Gewichtung und Zusammenhang“: alle Zahlen des Kapitels und jede Codevorlage einmal ausgeführt.
 # Daten: ALLBUS 2023, ZA8831 v1.3.0, gewichtet mit wghtpew (Vergleichszahlen ungewichtet), nur Aggregate.
 # Konstruierte Beispiele (100 Befragte, fünf Personen, acht Personen) sind eigene Zahlen, keine ALLBUS-Fälle.
-# Pakete: tidyverse, mariposa 0.7.4.
+# Pakete: tidyverse, mariposa 0.7.5 (Tau-b und ρ runden Gewichte auf ganze Zahlen; V, Phi und Gamma mit vollständiger Ausgabe).
 # Aufruf:  Rscript sitzung06-zahlen.R
 #   oder:  ALLBUS_SAV=/pfad/ZA8831_v1-3-0.sav Rscript sitzung06-zahlen.R
 # Bricht mit Fehler ab, sobald eine Zahl nicht zum Plan (sitzung06.md) passt.
@@ -13,7 +13,7 @@ suppressMessages({
   library(tidyverse)
   library(mariposa)
 })
-stopifnot(as.character(packageVersion("mariposa")) == "0.7.4")
+stopifnot(as.character(packageVersion("mariposa")) == "0.7.5")
 
 pfad <- Sys.getenv(
   "ALLBUS_SAV",
@@ -32,6 +32,7 @@ ordner <- if (length(skript_datei)) dirname(normalizePath(skript_datei)) else ge
 # Hilfsfunktionen
 # ---------------------------------------------------------------------------------------------
 ok <- function(name, ist, soll, tol = 0) {
+  ist <- as.numeric(ist)
   if (is.na(ist) || abs(ist - soll) > tol + 1e-9) stop(sprintf("%s: ist %s, soll %s", name, ist, soll))
   cat(sprintf("  ok  %-66s %s\n", name, format(soll, decimal.mark = ",")))
 }
@@ -45,7 +46,12 @@ zeile <- function(text, label) {
   zahlen <- suppressWarnings(as.numeric(teile))
   zahlen[!is.na(zahlen)]
 }
-druck <- function(expr) capture.output(suppressWarnings(print(expr)))
+# Breite 160: crosstab() teilt seit mariposa 0.7.5 Tabellen mit vielen Spalten auf 80 Zeichen in zwei Blöcke; hier zählen nur die Zahlen.
+druck <- function(expr) {
+  alt <- options(width = 160)
+  on.exit(options(alt))
+  capture.output(suppressWarnings(print(expr)))
+}
 
 # Gedruckte crosstab()-Ausgabe: Zeilenprozente der Zeile mit diesem Label (Zahlen ohne %)
 ct_row <- function(text, label) {
@@ -63,10 +69,10 @@ ct_n <- function(text, label) {
   zahlen[!is.na(zahlen)]
 }
 
-# Gedruckte Koeffizienten der kurzen Ausgaben (kendall_tau, spearman_rho, pearson_cor)
+# Gedruckte Koeffizienten der kurzen Ausgaben (V, phi, gamma mit Einordnung in Klammern; tau, rho, r)
 koeff <- function(text, name) {
   z <- text[grepl(paste0("^\\s*", name, " = "), text)][1]
-  as.numeric(sub(paste0("^\\s*", name, " = (-?[0-9.]+),.*$"), "\\1", z))
+  as.numeric(sub(paste0("^\\s*", name, " = (-?[0-9.]+)( \\([a-z]+\\))?,.*$"), "\\1", z))
 }
 n_aus <- function(text) as.numeric(sub("^.*N = ([0-9]+).*$", "\\1", text[grepl("N = ", text)][1]))
 
@@ -89,7 +95,7 @@ allbus %>%
 
 V$lesen_mass <- '# Ein Zusammenhangsmaß: zwei Variablen und das Gewicht in einer Klammer
 allbus %>%
-  kendall_tau(hs01, id02, weights = wghtpew)'
+  goodman_gamma(hs01, id02, weights = wghtpew)'
 
 V$a1a <- '# Zufriedenheit mit der Demokratie: erst ungewichtet, dann gewichtet
 allbus %>%
@@ -162,9 +168,9 @@ allbus <- allbus %>%
 allbus %>%
   goodman_gamma(zufriedenheit, ep01, weights = wghtpew)
 
-# Tau-b für dieselben Variablen, gewichtet
+# Tau-b für dieselben Variablen (rechnet hier ohne Gewicht)
 allbus %>%
-  kendall_tau(zufriedenheit, ep01, weights = wghtpew)'
+  kendall_tau(zufriedenheit, ep01)'
 
 V$frei_a3 <- '# Eine Idee: die eigene wirtschaftliche Lage (ep03) statt der Lage in Deutschland
 allbus <- allbus %>%
@@ -173,7 +179,7 @@ allbus <- allbus %>%
   )
 
 allbus %>%
-  kendall_tau(zufriedenheit, ep03, weights = wghtpew)'
+  kendall_tau(zufriedenheit, ep03)'
 
 V$a4a <- '# Zufriedenheit umpolen (kennst du aus Aufgabe 3), dann die Punktwolke
 allbus <- allbus %>%
@@ -196,7 +202,7 @@ allbus <- allbus %>%
 allbus %>%
   pearson_cor(zufriedenheit, ls01, weights = wghtpew)
 
-# Spearman rho zum Vergleich (rechnet ohne Gewicht)
+# Spearman rho zum Vergleich (rechnet hier ohne Gewicht)
 allbus %>%
   spearman_rho(zufriedenheit, ls01)'
 
@@ -250,13 +256,13 @@ allbus %>%
   pearson_cor(zufriedenheit, ls01, weights = wghtpew)
 
 # Zum Vergleich drei Maße, die nur die Reihenfolge der Antworten nutzen
-# Spearman rho (rechnet ohne Gewicht)
+# Spearman rho (rechnet hier ohne Gewicht)
 allbus %>%
   spearman_rho(zufriedenheit, ls01)
 
-# Tau-b, gewichtet
+# Tau-b (rechnet hier ohne Gewicht)
 allbus %>%
-  kendall_tau(zufriedenheit, ls01, weights = wghtpew)
+  kendall_tau(zufriedenheit, ls01)
 
 # Gamma, gewichtet
 allbus %>%
@@ -294,9 +300,17 @@ ok("eastwest gewichtet: West Valid %", zeile(gew, "ALTE BUNDESLAENDER")[4], 83.1
 ok("eastwest gewichtet: Ost Valid %", zeile(gew, "NEUE BUNDESLAENDER")[4], 16.84)
 
 out <- lauf(V$lesen_mass)
-ok("Vorweg: kendall_tau(hs01, id02) gewichtet, gedruckt", koeff(out, "tau"), -0.241)
-ok("Vorweg: N in der Ausgabe", n_aus(out), 5151)
-stopifnot(any(grepl("[Weighted]", out, fixed = TRUE)))
+ok("Vorweg: goodman_gamma(hs01, id02) gewichtet, gedruckt", koeff(out, "gamma"), -0.357)
+ok("Vorweg: N in der Ausgabe", n_aus(out), 5153)
+stopifnot(any(grepl("Goodman-Kruskal Gamma: hs01 x id02 [Weighted]", out, fixed = TRUE)), any(grepl("(medium)", out, fixed = TRUE)))
+# Warum Tau-b und ρ kein Gewicht bekommen: jedes ALLBUS-Gewicht rundet auf 1
+stopifnot(all(round(as.numeric(allbus$wghtpew)) == 1))
+ok("Gewichte: kleinstes", round(min(as.numeric(allbus$wghtpew)), 2), 0.50)
+ok("Gewichte: größtes", round(max(as.numeric(allbus$wghtpew)), 2), 1.25)
+for (f in list(kendall_tau, spearman_rho)) {
+  meldung <- tryCatch({ f(allbus, hs01, id02, weights = wghtpew); "" }, warning = conditionMessage)
+  stopifnot(grepl("The weights have no effect", meldung, fixed = TRUE))
+}
 
 # =============================================================================================
 abschnitt("Grundlage 1: Gewichtung (eastwest, wghtpew, rd01 konfessionslos)")
@@ -508,7 +522,7 @@ for (p in names(gruppen_n)) ok(paste("A2 Gruppengröße (gewichtet) bei", p), ct
 ok("A2 N (valid, gewichtet)", as.numeric(sub("^.*N \\(valid\\): ([0-9]+).*$", "\\1", out[grepl("N (valid)", out, fixed = TRUE)][1])), 2775)
 out <- lauf(V$a2c)
 ok("A2 Cramér-V gewichtet (a2-v, Ziel 0,478 ±0,005)", round(allbus %>% cramers_v(pv01, zufrieden, weights = wghtpew), 4), 0.4783)
-stopifnot(any(grepl("0.4783119", out, fixed = TRUE)))
+ok("A2 Cramér-V gewichtet, gedruckt", koeff(out, "V"), 0.478)
 ok("A2 Cramér-V ungewichtet", round(allbus %>% cramers_v(pv01, zufrieden), 3), 0.484)
 ok("A2 V mit sechs Stufen statt zwei (Entscheidung)", round(suppressWarnings(allbus %>% cramers_v(pv01, ps03, weights = wghtpew)), 3), 0.248)
 ok("A2 V vertauschte Reihenfolge der Variablen", round(allbus %>% cramers_v(zufrieden, pv01, weights = wghtpew), 4), 0.4783)
@@ -551,14 +565,14 @@ g_w <- suppressWarnings(allbus %>% goodman_gamma(gesundheit, id02, weights = wgh
 ok("Gamma Gesundheit (umgepolt) x Schicht, gewichtet", round(g_w, 2), 0.36)
 ok("Gamma Gesundheit (umgepolt) x Schicht, gewichtet, 3 Stellen", round(g_w, 3), 0.357)
 ok("Gamma Gesundheit (Original hs01) x Schicht, gewichtet", round(suppressWarnings(allbus %>% goodman_gamma(hs01, id02, weights = wghtpew)), 3), -0.357)
-ok("Tau-b Gesundheit (umgepolt) x Schicht, gewichtet", koeff(druck(allbus %>% kendall_tau(gesundheit, id02, weights = wghtpew)), "tau"), 0.241)
-ok("Tau-b Gesundheit (Original) x Schicht, gewichtet", koeff(druck(allbus %>% kendall_tau(hs01, id02, weights = wghtpew)), "tau"), -0.241)
+ok("Tau-b Gesundheit (umgepolt) x Schicht, ohne Gewicht", koeff(druck(allbus %>% kendall_tau(gesundheit, id02)), "tau"), 0.241)
+ok("Tau-b Gesundheit (Original) x Schicht, ohne Gewicht", koeff(druck(allbus %>% kendall_tau(hs01, id02)), "tau"), -0.241)
 ok("Spearman Gesundheit (umgepolt) x Schicht", koeff(druck(allbus %>% spearman_rho(gesundheit, id02)), "rho"), 0.275)
 gs <- druck(allbus %>% crosstab(id02, gesundheit, percentages = "row", weights = wghtpew))
 schichten <- list(
   "UNTERSCHICHT" = c(17.6, 34.6, 24.9, 14.1, 8.8),
-  "ARBEITERSCHI" = c(5.6, 17.0, 32.2, 34.2, 11.1),
-  "MITTELSCHICH" = c(2.3, 9.9, 28.9, 42.7, 16.2),
+  "ARBEITERSCHICHT" = c(5.6, 17.0, 32.2, 34.2, 11.1),
+  "MITTELSCHICHT" = c(2.3, 9.9, 28.9, 42.7, 16.2),
   "OBERE" = c(1.4, 3.7, 18.1, 46.8, 30.0),
   "OBERSCHICHT" = c(0.0, 3.2, 24.2, 33.9, 38.7)
 )
@@ -574,8 +588,8 @@ ok("gut oder sehr gut: obere Mittelschicht", round(46.8 + 30.0, 1), 76.8)
 ok("gut oder sehr gut: Oberschicht", round(33.9 + 38.7, 1), 72.6)
 ok("Gruppengröße Unterschicht (gewichtet)", ct_n(gs, "UNTERSCHICHT")[6], 205)
 ok("Gruppengröße Oberschicht (gewichtet)", ct_n(gs, "OBERSCHICHT")[6], 62)
-ok("Gruppengröße Mittelschicht (gewichtet)", ct_n(gs, "MITTELSCHICH")[6], 2862)
-ok("Gruppengröße Arbeiterschicht (gewichtet)", ct_n(gs, "ARBEITERSCHI")[6], 1153)
+ok("Gruppengröße Mittelschicht (gewichtet)", ct_n(gs, "MITTELSCHICHT")[6], 2862)
+ok("Gruppengröße Arbeiterschicht (gewichtet)", ct_n(gs, "ARBEITERSCHICHT")[6], 1153)
 ok("Gruppengröße obere Mittelschicht (gewichtet)", ct_n(gs, "OBERE")[6], 871)
 # Reihenfolge der Kategorien: Konfession x Gesundheit
 allbus <- allbus %>%
@@ -603,18 +617,18 @@ out <- lauf(V$a3b)
 cat(sprintf("  (Laufzeit goodman_gamma + kendall_tau mit Labels: %.2f s)\n", as.numeric(Sys.time() - t0, units = "secs")))
 g3 <- suppressWarnings(allbus %>% goodman_gamma(zufriedenheit, ep01, weights = wghtpew))
 ok("A3 Gamma gewichtet (a3-gamma)", round(g3, 3), -0.544)
-stopifnot(any(grepl("-0.5444373", out, fixed = TRUE)))
-ok("A3 Tau-b gewichtet, gedruckt (a3-tau)", koeff(out, "tau"), -0.387)
-ok("A3 N in der Tau-Ausgabe", n_aus(out[grepl("tau =", out) | grepl("N = ", out)]), 3593)
+ok("A3 Gamma gewichtet, gedruckt", koeff(out, "gamma"), -0.544)
+ok("A3 Tau-b ohne Gewicht, gedruckt (a3-tau)", koeff(out, "tau"), -0.393)
+ok("A3 N in der Tau-Ausgabe", n_aus(out[grepl("tau =", out)]), 3592)
 w3 <- capture.output(invisible(withCallingHandlers(allbus %>% goodman_gamma(zufriedenheit, ep01, weights = wghtpew),
   warning = function(w) { cat(conditionMessage(w), "\n"); invokeRestart("muffleWarning") })))
-stopifnot(any(grepl("2 cells (6.7%) has expected count < 5", w3, fixed = TRUE)))
-cat("  ok  A3 Warnung „2 cells (6.7%) has expected count < 5“ erscheint bei goodman_gamma()\n")
+stopifnot(length(w3) == 0L)
+cat("  ok  A3 goodman_gamma() meldet keine Warnung zu kleinen erwarteten Häufigkeiten mehr\n")
 ok("A3 Gamma ungewichtet", round(suppressWarnings(allbus %>% goodman_gamma(zufriedenheit, ep01)), 3), -0.553)
-ok("A3 Tau-b ungewichtet", koeff(druck(allbus %>% kendall_tau(zufriedenheit, ep01)), "tau"), -0.393)
+ok("A3 Tau-b mit weights = wghtpew: dieselbe Zahl", koeff(druck(suppressWarnings(allbus %>% kendall_tau(zufriedenheit, ep01, weights = wghtpew))), "tau"), -0.393)
 ok("A3 Gamma mit ps03 im Original (ohne Umpolen)", round(suppressWarnings(allbus %>% goodman_gamma(ps03, ep01, weights = wghtpew)), 3), 0.544)
-ok("A3 Tau-b mit ps03 im Original (ohne Umpolen)", koeff(druck(allbus %>% kendall_tau(ps03, ep01, weights = wghtpew)), "tau"), 0.387)
-ok("A3 Reihenfolge vertauscht: Tau-b gleich", koeff(druck(allbus %>% kendall_tau(ep01, zufriedenheit, weights = wghtpew)), "tau"), -0.387)
+ok("A3 Tau-b mit ps03 im Original (ohne Umpolen)", koeff(druck(allbus %>% kendall_tau(ps03, ep01)), "tau"), 0.393)
+ok("A3 Reihenfolge vertauscht: Tau-b gleich", koeff(druck(allbus %>% kendall_tau(ep01, zufriedenheit)), "tau"), -0.393)
 zw <- druck(allbus %>% crosstab(ep01, zufrieden, percentages = "row", weights = wghtpew))
 lage <- c("SEHR GUT" = 95.7, "GUT" = 90.1, "TEILS/TEILS" = 76.9, "SCHLECHT" = 45.6, "SEHR SCHLECHT" = 14.0)
 for (l in names(lage)) ok(paste("Fürs Plenum/Lösung: zufrieden % bei Wirtschaftslage", l), ct_row(zw, l)[2], lage[[l]])
@@ -866,9 +880,7 @@ ok("Kursplan A2: chi_square() gewichtet, chi2", as.numeric(sub("^.*chi2\\(7\\) =
 ok("Kursplan A2: chi_square() gewichtet, V", as.numeric(sub("^.*V = ([0-9.]+) .*$", "\\1", zeile_chi)), 0.478)
 ok("Kursplan A2: chi_square() gewichtet, N", n_aus(out), 2775)
 # Funktionen im Kern (27.11.2026): cramers_v() im letzten Block, ein zweiter Weg zu V
-v_cv <- as.numeric(sub("^\\[1\\] ([0-9.]+)$", "\\1", out[grepl("^\\[1\\] ", out)][1]))
-ok("Kursplan A2: cramers_v() gewichtet (hinter [1])", round(v_cv, 4), 0.4783)
-ok("Kursplan A2: cramers_v() gerundet wie V in der Zeile von chi_square()", round(v_cv, 3), 0.478)
+ok("Kursplan A2: cramers_v() gewichtet, gedruckt wie V in der Zeile von chi_square()", koeff(out, "V"), 0.478)
 stopifnot(grepl("p < 0.001", zeile_chi, fixed = TRUE), grepl("(medium)", zeile_chi, fixed = TRUE), any(grepl("[Weighted]", out, fixed = TRUE)))
 cat("  ok  Kursplan A2: p < 0.001, Einordnung medium, gewichtet\n")
 z_ohne <- druck(allbus %>% mutate(zufrieden = rec(ps03, rules = "1:3=1 [zufrieden]; 4:6=0 [unzufrieden]; else=NA")) %>% chi_square(pv01, zufrieden))
@@ -929,9 +941,9 @@ invisible(ggplot_build(bild))
 ok("Kursplan A3: Streudiagramm, Punkte (beide Angaben vorhanden, ohne Gewicht)", nrow(bild$data), 3591)
 # Gegenlesung Nr. 4: die drei Maße stehen jetzt in derselben Vorlage a4d (vorher eigene Vorlage a4o)
 ok("Kursplan A3, Vorlage a4d nach pearson_cor(): spearman_rho() (ohne Gewicht), rho", koeff(out, "rho"), 0.268)
-ok("Kursplan A3, Vorlage a4d: kendall_tau() gewichtet, tau", koeff(out, "tau"), 0.221)
-g_ls <- as.numeric(sub("^\\[1\\] (-?[0-9.]+)$", "\\1", out[grepl("^\\[1\\] ", out)][1]))
-ok("Kursplan A3, Vorlage a4d: goodman_gamma() gewichtet (hinter [1])", round(g_ls, 3), 0.285)
+ok("Kursplan A3, Vorlage a4d: kendall_tau() ohne Gewicht, tau", koeff(out, "tau"), 0.219)
+g_ls <- koeff(out, "gamma")
+ok("Kursplan A3, Vorlage a4d: goodman_gamma() gewichtet, gedruckt", g_ls, 0.285)
 ok("Kursplan A3, Vorlage a4d: alle drei positiv wie r", as.numeric(koeff(out, "rho") > 0 && koeff(out, "tau") > 0 && g_ls > 0), 1)
 
 # =============================================================================================

@@ -1,5 +1,15 @@
 # Sitzung 6 „Gewichtung und Zusammenhang“: Inhaltsplan des Kapitels
 
+## Nachtrag mariposa 0.7.5 (7.12.2026, maßgeblich)
+
+`kendall_tau()` und `spearman_rho()` runden jedes Gewicht auf eine ganze Zahl (wie SPSS). Alle ALLBUS-Gewichte (0,50 bis 1,25) runden auf 1, `weights = wghtpew` ist dort wirkungslos und löst eine Warnung aus. `cramers_v()`, `phi()` und `goodman_gamma()` drucken jetzt ein vollständiges Ergebnis statt `[1] …`; Gamma warnt nicht mehr wegen kleiner erwarteter Häufigkeiten.
+
+- **Vorlagen:** Tau-b ohne `weights` (`a3b`, `a4d`, `frei_a3`); `lesen_mass` zeigt statt `kendall_tau()` jetzt `goodman_gamma(hs01, id02, weights = wghtpew)` (−0,357, N = 5153).
+- **Zahlen:** Übung 1 Tau-b −0,393 (bisher −0,387; der Hinweis erklärt die alte Zahl), Vorlage `a4d` Tau-b 0,219 (bisher 0,221). Alle anderen Werte bleiben.
+- **Frage `a3-warum`:** Die Falschantwort „Gamma rechnet mit Gewicht, Tau-b ohne“ wäre jetzt wahr; neu: „Gamma zählt nur die Gleichlauf-Paare, Tau-b auch die Gegenlauf-Paare“.
+
+Wo der Plan unten `[1]`, „immer ohne Gewicht“, −0,387 oder 0,221 nennt, gilt dieser Nachtrag.
+
 Stand: 23.11.2026. Plan für den Bau im Atlas (`src/chapter/s06/`), nach dem Muster von Sitzung 4 (`prototyp/sitzung4.html`). Curriculum: id 6, Sitzungsplan 5, bisherige Aufgabe `s05` (`src/tasks/s05-treiber/`). Alle Zahlen: ALLBUS 2023, ZA8831 v1.3.0, mariposa 0.7.4, **gewichtet mit `wghtpew`**, ungewichtete Werte nur zum Vergleich. Jede Zahl und jede Vorlage ist in `sitzung06-zahlen.R` geprüft (läuft mit `Rscript` ohne Fehler; prüft am Ende, dass jeder ```r-Block dieser Datei wörtlich eine geprüfte Vorlage ist).
 
 Schreibweisen in diesem Plan: `⟦…⟧` markiert eine Stelle in einer Vorlage, die angepasst wird (im Atlas: Hervorhebung, verschwindet nach Änderung); der Inhalt ist der lauffähige Beispielwert. Zahlen im Fließtext deutsch (Komma, Tausenderpunkt), in R-Ausgaben so, wie R sie druckt.
@@ -72,13 +82,13 @@ allbus %>%
   pearson_cor(zufriedenheit, ls01, weights = wghtpew)
 
 # Zum Vergleich drei Maße, die nur die Reihenfolge der Antworten nutzen
-# Spearman rho (rechnet ohne Gewicht)
+# Spearman rho (rechnet hier ohne Gewicht)
 allbus %>%
   spearman_rho(zufriedenheit, ls01)
 
-# Tau-b, gewichtet
+# Tau-b (rechnet hier ohne Gewicht)
 allbus %>%
-  kendall_tau(zufriedenheit, ls01, weights = wghtpew)
+  kendall_tau(zufriedenheit, ls01)
 
 # Gamma, gewichtet
 allbus %>%
@@ -368,7 +378,7 @@ Die zweite Tabelle trägt die Überschrift „Weighted Frequency Analysis Result
 ```r
 # Ein Zusammenhangsmaß: zwei Variablen und das Gewicht in einer Klammer
 allbus %>%
-  kendall_tau(hs01, id02, weights = wghtpew)
+  goodman_gamma(hs01, id02, weights = wghtpew)
 ```
 
 R antwortet so (Bild `s6-ausgabe-lesen`: diese drei Zeilen mit Pfeilen auf „tau = -0.241“ „das Maß“, „p < 0.001 ***“ „p-Wert, heute nicht nötig“, „N = 5151“ „so viele zählen mit (gewichtet: Summe der Gewichte)“, „[Weighted]“ „gewichtet gerechnet“):
@@ -783,9 +793,9 @@ allbus <- allbus %>%
 allbus %>%
   goodman_gamma(zufriedenheit, ep01, weights = wghtpew)
 
-# Tau-b für dieselben Variablen, gewichtet
+# Tau-b für dieselben Variablen (rechnet hier ohne Gewicht)
 allbus %>%
-  kendall_tau(zufriedenheit, ep01, weights = wghtpew)
+  kendall_tau(zufriedenheit, ep01)
 ```
 
 Bild am Schritt `s6-vorzeichen-lesen` (Schema, ohne Zahlen der Lösung): zwei senkrechte Pfeile nebeneinander. Links „zufriedenheit“: unten „1 sehr unzufrieden“, oben „6 sehr zufrieden“. Rechts „ep01“: unten „1 sehr gut“, oben „5 sehr schlecht“. Darunter zwei Lesehilfen: „positiv: beide Pfeile gehen zusammen nach oben, also: je schlechter die Lage eingeschätzt wird, desto zufriedener“; „negativ: wenn der eine nach oben geht, geht der andere nach unten, also: je schlechter die Lage eingeschätzt wird, desto unzufriedener“. Textfassung: genau diese Sätze.
@@ -822,7 +832,7 @@ allbus <- allbus %>%
   )
 
 allbus %>%
-  kendall_tau(zufriedenheit, ep03, weights = wghtpew)
+  kendall_tau(zufriedenheit, ep03)
 ```
 
 (Kontrolle, nicht abgefragt: Tau-b = −0,249, schwach. Die Lage des Landes hängt stärker mit der Demokratiezufriedenheit zusammen als die eigene.)
@@ -946,7 +956,7 @@ allbus <- allbus %>%
 allbus %>%
   pearson_cor(zufriedenheit, ls01, weights = wghtpew)
 
-# Spearman rho zum Vergleich (rechnet ohne Gewicht)
+# Spearman rho zum Vergleich (rechnet hier ohne Gewicht)
 allbus %>%
   spearman_rho(zufriedenheit, ls01)
 ```
